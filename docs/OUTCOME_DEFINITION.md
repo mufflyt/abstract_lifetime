@@ -182,13 +182,14 @@ becomes 1 January. `months_to_pub = (that date − congress date) / 30.44`. See
 
 ## Important caveat on the time-to-publication outcome
 
-`months_to_pub` is available for **104 of the 178 published abstracts (58%)**.
-The other 74 have a confirmed publication and a PMID but no publication date,
-because their PMID is missing from the candidate file that
-`R/05_adjudicate.R` joins against. Aim 2's median, the Kaplan–Meier curve and
-the Cox model therefore run on 104 events, not 178.
+`months_to_pub` is available for **all 170 published abstracts**. Until
+2026-09-03 it was available for 104 of 178, because the candidate file was stale
+([FAILURE_MODES.md](FAILURE_MODES.md) F2).
 
-The missingness is a file-staleness artefact
-([FAILURE_MODES.md](FAILURE_MODES.md) F2), not a property of the publications,
-but it is not random with respect to congress year and should be treated as
-informative until the candidate pool is rebuilt.
+It is complete only where `data/processed/pubmed_candidates.csv` is present. On a
+clean clone 18 published abstracts lose their date, and two papers that precede
+their congress can no longer be recognised as such, which gives 172 published
+instead of 170. See appendix A29.
+
+The 2022 congress is dated 2022-11-06 in `config.yml` and opened on 2022-12-01,
+so intervals for that year are about 0.8 months too long. See appendix A28.

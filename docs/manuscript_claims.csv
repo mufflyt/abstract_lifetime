@@ -26,3 +26,10 @@ aic_proportional,AIC of the proportional-hazards Cox fit,2294.7,aic,output/cox_p
 aic_time_varying,AIC of the time-varying Cox fit,2287.3,aic,output/cox_ph_support.csv,"d$value[d$metric == ""aic_time_varying""]",0.05,docs/STATISTICAL_ANALYSIS.md; appendix A16
 schoenfeld_rho_violator,Spearman correlation of the violator Schoenfeld residuals with time,0.184,correlation,output/cox_ph_support.csv,"d$value[d$metric == ""schoenfeld_rho_violator""]",5e-4,docs/STATISTICAL_ANALYSIS.md; appendix A16
 author_ceiling_pct,Share of the Cox model frame at the author-count ceiling,49,percent,output/cox_ph_support.csv,"d$value[d$metric == ""violator_pct_at_ceiling""]",0.05,README.md; docs/STATISTICAL_ANALYSIS.md; appendix A16
+cox_production_rct_hr,Production-model hazard ratio for randomized design,1.991,ratio,output/aim2b_cox_regression_stratified.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,README.md; abstract_results_section.Rmd
+logit_rct_or,Odds ratio for randomized design,2.441,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
+logit_nauthors_or,Odds ratio per additional author,1.262,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""n_authors""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
+tv_nauthors_hr_24mo,Hazard ratio per additional author at 24 months,1.46,ratio,output/cox_time_varying_hr.csv,"d$hazard_ratio[d$months == 24]",0.0005,README.md; abstract_results_section.Rmd
+retention_rct,Bootstrap retention of randomized design,93.2,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""is_rct""]",0.05,README.md
+retention_nauthors,Bootstrap retention of author count,88.6,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""n_authors""]",0.05,README.md
+pending_ruled_matches,PI-ruled matches not yet in the decision log,17,count,docs/pending_adjudications.csv,"sum(d$ruling == ""match"" & d$record_status == ""pending"")",0,README.md; technical_appendix.Rmd A27

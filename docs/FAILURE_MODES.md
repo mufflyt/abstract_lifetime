@@ -11,6 +11,7 @@ interpretation · 🟡 latent.
 fixed and their entries record what changed. F1 is unfixed and cannot be fixed
 without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
 F11, F13, F14 and F17 are unfixed and each says why.
+F18 and F19 were added on 2026-12-26 and are unfixed.
 
 ---
 
@@ -540,3 +541,37 @@ The NPPES mirror is present at `$NPPES_DUCKDB_PATH` (84 GB); the
 configured path lacks the volume suffix macOS assigns when more than one copy of
 the drive is mounted, so the taxonomy fallback is skipped with a warning rather
 than failing.
+
+---
+
+## F18 🔴 `06` counts two pre-congress papers when the candidate pool is absent — **unfixed, committed results unaffected**
+
+**Failure.** `R/06_analyze_results.R` dates reviewer-supplied PMIDs from
+`data/processed/pubmed_candidates.csv`, which is gitignored. On a clean clone the
+look-up returns nothing, 18 published abstracts lose their dates, and the
+pre-congress rule, which reads a missing date as "not early", cannot exclude
+AAGL2018_002 and AAGL2018_019. The run finishes normally and reports 172 of 1,051
+(16.4%).
+
+**Detection.** Compare `n_with_dates` with `n_published` in
+`output/aim2_time_to_pub.csv`. They are equal (170) in a correct run and read 154
+and 172 without the pool. `scripts/completion_report.R` says which case applies.
+
+**Prevention.** Not in place. Either track a small file of dates for the credited
+PMIDs, or have `06` stop when a credited PMID has no date. See appendix A29.
+
+---
+
+## F19 🟠 The 2022 congress is dated 25 days early — **has occurred, unfixed**
+
+**Failure.** `config.yml` has 2022-11-06 and the meeting opened on 2022-12-01.
+Every 2022 interval is about 0.8 months too long. No abstract changes outcome. The
+overall median stays at 13.6 months, and the lower quartile would move from 5.7
+to 5.0.
+
+**Detection.** `tests/testthat/test-congress_dates.R` compares the configured
+dates with the meetings checked against a source, so far 2022 and 2023. The
+failing assertion is registered in `tests/expected_failures.yaml`.
+
+**Prevention.** Check the other ten dates, correct the configuration once, and
+re-run the analysis with the pending rulings. See appendix A28.

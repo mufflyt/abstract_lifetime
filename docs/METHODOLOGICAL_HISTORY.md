@@ -29,6 +29,10 @@ estimating one.
 | 2026-09-03 | `fb71bbb` | Denominator chain documented (A13); STROBE flowchart added |
 | 2026-09-03 | `49e6c95` | Decision logic extracted to `R/utils_decisions.R`; BVA + mutation tests; CI gates |
 | 2026-09-03 | `665c551` | Threshold, contract and vintage tests |
+| 2026-09-05 | see CHANGELOG | Pre-congress papers never count (178 → **171**); a human `no_match` outranks a `definite` (171 → **170**); affiliation covariates read from affiliations |
+| 2026-09-09 | see CHANGELOG | Proportional-hazards remediation for any set of violators; manuscript reads the remediated model |
+| 2026-12-25 | pending | PI rules on 29 abstracts, 17 of them matches. Not in the decision log yet |
+| 2026-12-26 | see CHANGELOG | The 172-against-170 discrepancy explained; the 2022 congress date found to be 25 days early |
 
 ---
 
@@ -211,6 +215,19 @@ cohort figure cannot drift from the data the way the prose numbers did.
 
 ---
 
+## 4b. September 5 and December 2026 — the rules, then the rulings
+
+Two PI decisions on 2026-09-05 changed the numerator. A paper that precedes its
+congress never counts, which took it from 178 to 171 (appendix A19). A human
+`no_match` outranks the algorithm, which took it to 170 (appendix A20). The rate
+became 16.2%.
+
+On 2026-12-25 the PI applied those rules to 29 more abstracts and found 17
+matches. They will take the numerator to 187 and the rate to 17.8% once they are
+in the decision log (appendix A27). Nothing about the method changed.
+
+---
+
 ## 5. Numbers that should no longer be quoted
 
 | Value | What it was | Superseded by |
@@ -219,12 +236,16 @@ cohort figure cannot drift from the data the way the prose numbers did.
 | 1,070 abstracts | the initial 12-congress cohort, 2026-04-17 | 1,106 |
 | 1,067 abstracts | the cohort with the denominator defect live | **1,106** |
 | 1,051 abstracts | *still current* — but it is the **denominator**, not the cohort | — |
-| 174 publications | numerator with the denominator defect live | **178** |
-| 17.2% | rate with the denominator defect live | **16.9%** |
-| 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **16.9%** |
-| 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 16.9% against 1,051 |
+| 174 publications | numerator with the denominator defect live | **170** |
+| 178 publications, 16.9% | before the two PI decisions of 2026-09-05 | **170**, **16.2%** |
+| 171 publications, 16.3% | after the first of those decisions only | **170**, **16.2%** |
+| 172 publications, 16.4% | what `06` reports without the gitignored candidate pool | **170**, **16.2%** |
+| 170 publications, 16.2% | *still current*, but 17 ruled matches are pending | 187, 17.8% once entered |
+| 17.2% | rate with the denominator defect live | **16.2%** |
+| 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **16.2%** |
+| 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 16.2% against 1,051 |
 | 55 "skipped" records | correct as the count of **unresolved** abstracts; **212** abstracts carry a reviewer `skip`, of which 157 are resolved by the cascade | both, distinguished |
-| 277 gender conflicts | pre-2026-09-01 value | **228** |
+| 277, 228 or 231 gender conflicts | earlier runs; the committed log still lists 231 | **282** flagged in the dataset |
 | 1,738 abstracts searched | `search_strategy_efficacy.csv`, contaminated by the superseded 2023 ID scheme | not currently measurable |
 
 ---
@@ -235,11 +256,10 @@ None of these is a defect; each is a choice that has been made implicitly and
 should be stated explicitly in the manuscript.
 
 1. **The 55 unresolved.** Removed from the denominator (available-case).
-   Bounds: 16.1% if all unpublished, 21.1% if all published.
-2. **Branch order in `assign_final_published()`.** `definite` beats every
-   reviewer decision, so 4 reviewer `no_match` and 44 reviewer `skip` decisions
-   on `definite` abstracts are recorded as published. Reordering moves 48
-   abstracts.
+   Bounds: 15.4% if all unpublished, 20.3% if all published.
+2. **Branch order in `assign_final_published()`.** Settled for `no_match` on
+   2026-09-05: a human `no_match` outranks `definite`. Still open for the 44
+   `definite` abstracts whose reviewer recorded `skip`, which count as published.
 3. **The pre-congress boundary.** Currently the congress start date. Appendix
    A13.6 argues for the abstract submission deadline (roughly six months
    earlier), which is not recorded in `config.yml` and has not been verified.
@@ -249,3 +269,5 @@ should be stated explicitly in the manuscript.
 5. **The A13.6 audit of the 39 `excluded` abstracts** found 10 misclassified
    (6 self-matches to the AAGL supplement, 2 genuinely post-congress, 2 scoring
    false positives). This has not been acted on.
+6. **The 2022 congress date.** `config.yml` has 6 November; the meeting opened on
+   1 December. Correcting it moves time-to-publication figures (appendix A28).

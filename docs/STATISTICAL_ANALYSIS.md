@@ -34,19 +34,23 @@ publication status could be determined.
 
 **Population.** The 1,051 abstracts with a non-`NA` `final_published`.
 
-**Numerator.** `sum(results$final_published, na.rm = TRUE)` = **178**.
+**Numerator.** `sum(results$final_published, na.rm = TRUE)` = **170**.
 **Denominator.** `n_evaluated <- n_total - n_pending` = 1,106 − 55 = **1,051**.
 
-**Point estimate.** 178 / 1,051 = **16.94%**, reported as **16.9%**.
+**Point estimate.** 170 / 1,051 = **16.18%**, reported as **16.2%**.
 
-**Interval.** `prop.test(178, 1051, correct = FALSE)` — the **Wilson score
+**Interval.** `prop.test(170, 1051, correct = FALSE)` — the **Wilson score
 interval without continuity correction**, not an exact binomial interval.
-**95% CI 14.8% – 19.3%.**
+**95% CI 14.1% – 18.5%.**
+
+These are the committed figures. Seventeen matches that the PI ruled on on
+2026-12-25 are not in the decision log yet; with them the rate becomes 187 / 1,051
+= 17.8% (15.6–20.2). See appendix A27.
 
 **The 55 excluded from the denominator** are all `probable`/`possible` with a
 reviewer `skip`. Removing them is an available-case analysis that assumes they
-are missing at random with respect to publication. Bounding: 178/1,106 = 16.1%
-if all were unpublished, 233/1,106 = 21.1% if all were published.
+are missing at random with respect to publication. Bounding: 170/1,106 = 15.4%
+if all were unpublished, 225/1,106 = 20.3% if all were published.
 
 **Stratified outputs** (all restricted to `!is.na(final_published)`):
 `aim1_by_congress_year.csv`, `aim1_by_practice_type.csv`,
@@ -77,7 +81,7 @@ empirical median, **not** a Kaplan–Meier median:
 |---|---:|
 | n_published | 170 |
 | n_with_dates | **170** |
-| n_pre_congress | 7 |
+| n_pre_congress | 0 |
 | n_undated | 0 |
 | median_months | **13.6** |
 | q1_months | 5.7 |
@@ -86,20 +90,19 @@ empirical median, **not** a Kaplan–Meier median:
 | min_months | 0.5 |
 | max_months | 149.8 |
 
-**All 178 published abstracts now carry a publication date** (it was 104 until
+**All 170 published abstracts carry a publication date** (104 of 178 did until
 2026-09-03, when `scripts/rebuild_candidate_pool.R` repaired the candidate pool
 — [FAILURE_MODES.md](FAILURE_MODES.md) F2 — and `06` began re-joining on
-`final_pmid` rather than `best_pmid`, F12).
+`final_pmid` rather than `best_pmid`, F12). That holds only where the gitignored
+candidate pool is present; see appendix A29.
 
-The median is computed on the **170** whose publication follows their congress.
-Seven confirmed publications appeared *before* their meeting: four are
-pre-conference candidates a reviewer confirmed anyway, one is a `definite`
-online-first paper two weeks ahead of the 2015 congress, and two are 2018
-reviewer-supplied PMIDs resolved for the first time. They belong in the
-numerator — a reviewer ruled they are the abstract's publication — but a
-negative interval is not a time to publication. The four counts above partition
-the published set exactly, which
-`tests/testthat/test-remediation_invariants.R` asserts.
+`n_pre_congress` is zero by construction. Since 2026-09-05 an abstract whose
+paper precedes its congress is counted as unpublished, so no negative interval
+can reach this summary. The four counts above partition the published set
+exactly, which `tests/testthat/test-remediation_invariants.R` asserts.
+
+The 2022 congress is dated 25 days early in `config.yml`, which makes that year's
+intervals about 0.8 months too long. See appendix A28.
 
 ### Kaplan–Meier
 
@@ -130,10 +133,9 @@ by year.
 
 **The exclusion that used to matter no longer bites.** The code drops published
 abstracts with no event time rather than censoring them, on the grounds that they
-are known events. That was removing 74 of 178 events until the candidate pool was
-repaired; it now removes none. The seven pre-congress publications are still
-dropped by `filter(time > 0)`, which is correct — they have no positive time at
-risk.
+are known events. That removed 74 of 178 events until the candidate pool was
+repaired; it now removes none. `filter(time > 0)` removes none either, because
+pre-congress papers are no longer counted as published.
 
 `survfit` uses the Kaplan–Meier product-limit estimator with the default
 `conf.type = "log"`.
@@ -215,12 +217,12 @@ confidence intervals from `broom::tidy(exponentiate = TRUE, conf.int = TRUE)`:
 
 | term | HR | 95% CI | p |
 |---|---:|---|---:|
-| `is_rctTRUE` | 2.002 | 1.336 – 3.001 | 0.001 |
-| `is_academicTRUE` | 1.097 | 0.782 – 1.539 | 0.587 |
-| `is_us_basedTRUE` | 0.787 | 0.575 – 1.078 | 0.136 |
-| `n_authors` | 1.218 | 1.058 – 1.402 | 0.006 |
-| `gender_unifiedmale` | 0.746 | 0.549 – 1.014 | 0.066 |
-| `is_multicenterTRUE`&nbsp;† | 1.361 | 0.793 – 2.336 | 0.265 |
+| `is_rctTRUE` | 2.002 | 1.344 – 2.981 | 0.001 |
+| `is_academicTRUE` | 1.097 | 0.785 – 1.533 | 0.587 |
+| `is_us_basedTRUE` | 0.787 | 0.574 – 1.078 | 0.136 |
+| `n_authors` | 1.218 | 1.058 – 1.401 | 0.006 |
+| `gender_unifiedmale` | 0.746 | 0.546 – 1.019 | 0.066 |
+| `is_multicenterTRUE`&nbsp;† | 1.361 | 0.791 – 2.342 | 0.265 |
 
 † `is_multicenter` records whether the abstract *describes* the study as
 multicentre, not a verified design fact. It is TRUE for 65 of 1,106, while
@@ -234,49 +236,42 @@ The `n_authors` row is a hazard ratio **averaged over follow-up** and should not
 be quoted on its own; that term violates proportional hazards and the effect it
 summarises is not constant. The time-specific estimates are below.
 
-These moved substantially on 2026-09-03. The event count rose from 104 to 171
-(F2) and five covariates were re-derived from text that had not been available
-when they were first computed (F3). `is_academic` went from HR 0.87 (p = 0.62)
-to HR 0.62 (p = 0.007) — academic affiliation now looks associated with *slower*
-publication — while `is_us_based` and `gender_unified` lost significance. Both
-changes are consequences of measurement corrections, not of new data, and the
-`is_academic` estimate in particular rests on a variable whose ascertainment
-just tripled (148 → 371 TRUE). Treat it as provisional.
+`is_academic` was reported at HR 0.62 (p = 0.007) between 2026-09-03 and
+2026-09-05. That was an artefact of reading academic status from abstract text,
+and it disappeared once affiliations were used (appendix A21).
 
 ### Proportional hazards
 
 **Resolved 2026-09-04.** This was an open methodological decision, recorded as a
 preserved failing test, from 2026-09-03 until the diagnosis below was run.
 
-The global Schoenfeld test is significant (`cox.zph`, global χ² = 12.99 on 6 df,
-**p = 0.043**), but a global test cannot say which covariate is responsible and
+The global Schoenfeld test is significant (`cox.zph`, global χ² = 16.79 on 6 df,
+**p = 0.010**), but a global test cannot say which covariate is responsible and
 the remedy depends entirely on that answer. `R/06_analyze_results.R` now writes
 the per-term tests to `output/cox_ph_terms.csv`:
 
 | term | χ² | df | p |
 |---|---:|---:|---:|
-| `is_rct` | 2.121 | 1 | 0.145 |
+| `is_rct` | 2.125 | 1 | 0.145 |
 | `is_academic` | 3.383 | 1 | 0.066 |
-| **`is_us_based`** | **8.028** | 1 | **0.005** |
-| **`n_authors`** | **8.756** | 1 | **0.003** |
-| `gender_unified` | 0.002 | 1 | 0.962 |
-| `is_multicenter` | 0.297 | 1 | 0.586 |
-| GLOBAL | 16.735 | 6 | 0.010 |
+| **`is_us_based`** | 7.805 | 1 | 0.005 |
+| **`n_authors`** | 8.875 | 1 | 0.003 |
+| `gender_unified` | 0.001 | 1 | 0.977 |
+| `is_multicenter` | 0.305 | 1 | 0.581 |
+| GLOBAL | 16.791 | 6 | 0.010 |
 
-The violation is **entirely attributable to `n_authors`**. Every other term sits
-between p = 0.13 and p = 0.96, and refitting without `n_authors` returns the
-global test to **p = 0.48**. The Schoenfeld residuals for `n_authors` correlate
-positively with time (Spearman ρ = +0.253): the effect of team size *grows* over
-follow-up rather than being constant.
+Two terms violate: `n_authors` and `is_us_based`. The Schoenfeld residuals for
+`n_authors` correlate positively with time (Spearman ρ = +0.184): the effect of
+team size *grows* over follow-up rather than being constant.
 
 **What was chosen, and why.** Three responses were available and all three were
 fitted before choosing.
 
 | option | global p after | consequence |
 |---|---:|---|
-| Report the HRs as averages over follow-up | 0.043 (unchanged) | Honest but uninformative — it names the problem without measuring it, and leaves `n_authors` = 1.266 to be read as a constant anyway |
-| Stratify on both violators | 0.607 | Restores the assumption but **discards the estimate**. `n_authors` is one of only two predictors that survive bootstrap resampling (88.6% retention, `R/06d_model_stability.R`); stratifying it away deletes a real finding to fix a diagnostic |
-| **Time-varying coefficient** (chosen) | — | Keeps the term and estimates its drift. AIC 2286.3 vs 2294.1 for the PH fit; the log-time interaction is significant at p = 0.001 |
+| Report the HRs as averages over follow-up | 0.010 (unchanged) | Honest but uninformative — it names the problem without measuring it, and leaves `n_authors` = 1.218 to be read as a constant anyway |
+| Stratify on both violators (production model since 2026-09-09) | 0.607 | Restores the assumption but **discards the estimate**. `n_authors` is one of only two predictors that survive bootstrap resampling (88.6% retention, `R/06d_model_stability.R`); stratifying it away deletes a real finding to fix a diagnostic |
+| **Time-varying coefficient** (reported beside it) | — | Keeps the term and estimates its drift. AIC 2287.3 vs 2294.7 for the PH fit |
 
 The model is `coxph(..., + tt(n_authors), tt = function(x, t, ...) x * log(t))`,
 written to `data/processed/cox_model_timevarying.rds` and
@@ -290,40 +285,40 @@ raised, rather than a different one chosen after the fact.
 
 | follow-up | HR | 95% CI |
 |---:|---:|---|
-| 3 months | 1.004 | 0.835 – 1.209 |
-| 6 months | 1.150 | 0.994 – 1.330 |
-| 12 months | 1.316 | 1.134 – 1.528 |
-| 24 months | 1.507 | 1.240 – 1.830 |
-| 36 months | 1.631 | 1.294 – 2.056 |
-| 48 months | 1.725 | 1.330 – 2.238 |
+| 3 months | 0.982 | 0.816 – 1.183 |
+| 6 months | 1.121 | 0.968 – 1.298 |
+| 12 months | 1.279 | 1.100 – 1.487 |
+| 24 months | 1.460 | 1.201 – 1.775 |
+| 36 months | 1.577 | 1.250 – 1.989 |
+| 48 months | 1.666 | 1.284 – 2.161 |
 
 Team size has **no detectable effect on early publication** and a substantial
-one later. The single PH estimate of 1.252 was averaging a null first three months
-against an effect that reaches ~1.75 by four years. Substantively this is a
+one later. The single PH estimate of 1.218 was averaging a null first three months
+against an effect that reaches ~1.67 by four years. Substantively this is a
 statement about persistence rather than speed: larger teams are not faster to
 first publication, they are the ones still converting abstracts to papers years
 afterwards, while small-team abstracts go dead.
 
-**Sensitivity.** `output/aim2b_cox_regression_stratified.csv` stratifies on
-`n_authors` instead, which restores the assumption (global p = 0.607) and lets
-the other five hazard ratios be read as constants. They barely move — every one
-is within 2% of the primary fit:
+**The production model.** `output/aim2b_cox_regression_stratified.csv` stratifies
+on both violators, which restores the assumption (global p = 0.607) and lets the
+other four hazard ratios be read as constants. They barely move from the original
+fit, and this is the model the manuscript quotes:
 
-| term | primary (PH) | stratified | time-varying |
+| term | original | production | time-varying |
 |---|---:|---:|---:|
-| `is_rctTRUE` | 2.146 | 2.183 | 2.138 |
-| `is_academicTRUE` | 0.637 | 0.624 | 0.632 |
-| `is_us_basedTRUE` | 1.374 | 1.373 | 1.372 |
-| `gender_unifiedmale` | 0.779 | 0.782 | 0.776 |
-| `is_multicenterTRUE` | 1.372 | 1.354 | 1.355 |
+| `is_rctTRUE` | 2.002 | 1.991 | 1.992 |
+| `is_academicTRUE` | 1.097 | 1.103 | 1.098 |
+| `is_us_basedTRUE` | 0.787 | stratified | 0.794 |
+| `gender_unifiedmale` | 0.746 | 0.748 | 0.745 |
+| `is_multicenterTRUE` | 1.361 | 1.332 | 1.344 |
 
 So the reported covariate effects do not depend on how `n_authors` is handled.
 `tests/testthat/test-pipeline_semantics.R` asserts this as a contract: any
 non-violating hazard ratio that moved by more than 15% under stratification, or
 changed direction, fails the suite.
 
-**Limitation, stated plainly.** `n_authors` is **censored at 5** — 506 of the
-1,027 abstracts in the model frame (49.3%) sit at that ceiling, an artefact of
+**Limitation, stated plainly.** `n_authors` is **censored at 5** — 499 of the
+1,018 abstracts in the model frame (49.0%) sit at that ceiling, an artefact of
 the ScienceDirect ingest recording at most five authors. The time-varying
 pattern is therefore estimated on a compressed covariate, which biases the
 effect toward the null rather than creating it, but the *magnitude* of the
@@ -334,8 +329,8 @@ per-author hazard ratio should not be read as if the count were complete.
 ## Aim 3 — Predictors of publication (logistic regression)
 
 **Population.** `results |> filter(!is.na(final_published))`, then
-`drop_na()` on the model terms → **n = 1,010** (reported as `n_obs` in the
-output file since 2026-09-03). Forty-one of the 1,051 evaluated abstracts leave
+`drop_na()` on the model terms → **n = 1,018** (reported as `n_obs` in the
+output file since 2026-09-03). Thirty-three of the 1,051 evaluated abstracts leave
 through complete-case deletion.
 
 **Outcome.** `published_int = as.integer(final_published)`.
@@ -348,11 +343,11 @@ back from `data/processed/logistic_model.rds`):
 
 ```r
 published_int ~ is_rct + log_sample_size + is_academic + is_us_based +
-                n_authors + gender_unified + is_multicenter + has_funding
+                n_authors + gender_unified + is_multicenter
 ```
 
 `family = binomial(link = "logit")`. `log_sample_size = log1p(coalesce(sample_size, 0))`
-— **note that a missing sample size is coalesced to 0, not dropped**, so the 741 of
+— **note that a missing sample size is coalesced to 0, not dropped**, so the 407 of
 1,106 abstracts with no extractable sample size contribute `log1p(0) = 0` and are pooled with genuine
 zero-size studies. That is an implicit and undeclared imputation.
 
@@ -361,15 +356,14 @@ CIs):
 
 | term | OR | 95% CI | p |
 |---|---:|---|---:|
-| `(Intercept)` | 0.056 | 0.026 – 0.114 | <0.001 |
-| `is_rctTRUE` | 2.556 | 1.551 – 4.156 | <0.001 |
-| `log_sample_size` | 0.952 | 0.884 – 1.024 | 0.190 |
-| `is_academicTRUE` | **0.603** | 0.405 – 0.887 | **0.011** |
-| `is_us_basedTRUE` | 1.621 | 0.964 – 2.808 | 0.075 |
-| `n_authors` | 1.336 | 1.154 – 1.560 | <0.001 |
-| `gender_unifiedmale` | 0.835 | 0.594 – 1.171 | 0.298 |
-| `is_multicenterTRUE` | 1.482 | 0.769 – 2.718 | 0.218 |
-| `has_fundingTRUE` | 2.211 | 0.293 – 11.345 | 0.372 |
+| `(Intercept)` | 0.101 | 0.047 – 0.207 | <0.001 |
+| `is_rctTRUE` | 2.441 | 1.496 – 3.920 | <0.001 |
+| `log_sample_size` | 0.947 | 0.885 – 1.012 | 0.113 |
+| `is_academicTRUE` | 1.127 | 0.782 – 1.637 | 0.526 |
+| `is_us_basedTRUE` | 0.735 | 0.517 – 1.045 | 0.086 |
+| `n_authors` | 1.262 | 1.087 – 1.477 | 0.003 |
+| `gender_unifiedmale` | 0.725 | 0.511 – 1.025 | 0.070 |
+| `is_multicenterTRUE` | 1.558 | 0.806 – 2.866 | 0.168 |
 
 `broom::tidy(conf.int = TRUE)` is wrapped in `tryCatch`; if the profile
 likelihood fails the script silently falls back to point estimates without
@@ -398,10 +392,10 @@ so this block was gated off from 2026-04-17 until 2026-09-03. It now runs.
 
 | result_positivity | n | n_published | rate |
 |---|---:|---:|---:|
-| negative | 48 | 15 | 31.2% |
+| negative | 48 | 14 | 29.2% |
 | neutral | 119 | 17 | 14.3% |
-| positive | 248 | 50 | 20.2% |
-| **positive vs negative, OR** | 296 | — | **0.556** |
+| positive | 248 | 48 | 19.4% |
+| **positive vs negative, OR** | 296 | — | **0.583** |
 
 The direction is the opposite of the classic file-drawer prediction: abstracts
 classified as reporting a negative result published at a *higher* rate than
@@ -420,15 +414,15 @@ the earlier congresses.
 |---|---|---:|---:|---:|
 | Definite only | cohort | 1,106 | 131 | 11.8% |
 | Definite + probable | cohort | 1,106 | 212 | 19.2% |
-| Definite + reviewer-confirmed | evaluated | 1,051 | 178 | 16.9% |
-| Published within 12 months | evaluated with sufficient follow-up | 1,051 | 75 | 7.1% |
-| Published within 24 months | evaluated with sufficient follow-up | 1,051 | 133 | 12.7% |
+| Definite + reviewer-confirmed | evaluated | 1,051 | 170 | 16.2% |
+| Published within 12 months | evaluated with sufficient follow-up | 1,051 | 71 | 6.8% |
+| Published within 24 months | evaluated with sufficient follow-up | 1,051 | 132 | 12.6% |
 | Published within 36 months | evaluated with sufficient follow-up | 991 | 136 | 13.7% |
 | Published within 48 months | evaluated with sufficient follow-up | 901 | 118 | 13.1% |
 
 The `denominator` column was added on 2026-09-03: rows 1–2 are decidable without
 a reviewer and divide by the cohort, row 3 onward require an adjudicated outcome
-and divide by the evaluated set. A reader comparing 11.8% with 16.9% was
+and divide by the evaluated set. A reader comparing 11.8% with 16.2% was
 otherwise comparing two different populations with nothing in the file to say so.
 
 The follow-up-window rows also moved sharply (12 months 4.1% → 7.1%, 24 months
@@ -452,23 +446,22 @@ leave-one-out or stability diagnostic, and `is_academic` was described as
 
 ### Bootstrap predictor retention
 
-500 resamples of the logistic model's complete-case frame (n = 1,027), counting
+500 resamples of the logistic model's complete-case frame (n = 1,018), counting
 how often each term is retained at p < 0.05
 (`output/model_predictor_stability.csv`):
 
 | predictor | retained | reading |
 |---|---:|---|
 | `is_rct` | **93.2%** | robust |
-| `n_authors` | **88.6%** | robust |
+| `n_authors` | **88.6%** | moderate |
+| `gender_unified` | 45.4% | unstable |
+| `is_us_based` | 41.6% | unstable |
+| `log_sample_size` | 35.2% | unstable |
+| `is_multicenter` | 29.8% | unstable |
 | `is_academic` | 5.6% | unstable |
-| `is_us_based` | 37.4% | unstable |
-| `log_sample_size` | 27.4% | unstable |
-| `is_multicenter` | 23.6% | unstable |
-| `gender_unified` | 22.2% | unstable |
 
-**Only two terms are robust to resampling.** `is_academic` reaches p = 0.012 in
-the fitted model but survives in barely two-thirds of resamples, which is the
-quantitative form of the caution already attached to it.
+**Only two terms hold up under resampling.** `is_academic` is not significant in
+the fitted model either (p = 0.526).
 
 ### Leave-one-congress-out
 
@@ -478,13 +471,13 @@ terms — 84 refits, all converged
 
 | term | ratio range | significant in |
 |---|---|---:|
-| `is_rctTRUE` | 2.09 – 3.12 | 12 / 12 |
-| `n_authors` | 1.28 – 1.39 | 12 / 12 |
-| `is_academicTRUE` | 0.58 – 0.66 | 11 / 12 |
-| `is_us_basedTRUE` | 1.15 – 5.15 | 1 / 12 |
-| `is_multicenterTRUE` | 1.26 – 1.79 | 0 / 12 |
-| `gender_unifiedmale` | 0.75 – 0.86 | 0 / 12 |
-| `log_sample_size` | 0.93 – 0.97 | 1 / 12 |
+| `is_rctTRUE` | 2.01 – 3.03 | 12 / 12 |
+| `n_authors` | 1.24 – 1.31 | 12 / 12 |
+| `is_us_basedTRUE` | 0.64 – 0.94 | 3 / 12 |
+| `gender_unifiedmale` | 0.67 – 0.80 | 3 / 12 |
+| `log_sample_size` | 0.92 – 0.97 | 2 / 12 |
+| `is_multicenterTRUE` | 1.34 – 1.94 | 1 / 12 |
+| `is_academicTRUE` | 1.02 – 1.33 | 0 / 12 |
 
 No term changes direction when a congress is dropped. This matters
 specifically because 2017 and 2018 have no recoverable abstract text, so their
@@ -493,13 +486,11 @@ None does.
 
 ### Reading the two together
 
-They disagree about `is_academic`, and the disagreement is informative rather
-than contradictory. It is significant in **eleven of twelve** leave-one-congress-out
-refits — so it is close to congress-independent, though no longer entirely so —
-but survives only **5.6%** of bootstrap resamples — so it is sensitive to which *abstracts* are
-drawn. The two diagnostics test different things, and the honest summary is
-that `is_academic` is not congress-driven but is not sampling-robust either. It
-should be reported with that qualification, not as a headline.
+They agree. `is_academic` is significant in none of the leave-one-congress-out
+refits and in 5.6% of bootstrap resamples, so there is no evidence of an
+association. An earlier version of this section found the two in conflict,
+because it was written before academic status was read from affiliations
+(appendix A21).
 
 `is_rct` and `n_authors` pass both.
 
@@ -570,10 +561,10 @@ for adaptation into Methods.
 
 | Check | Implemented | Result |
 |---|---|---|
-| Proportional hazards | `cox.zph(cox_model)`; global test and remediation in `output/cox_ph_assumption.csv`, per-term tests in `output/cox_ph_terms.csv` | global p = **0.010**, violated by two terms. **Diagnosed and remediated 2026-09-04**: the violation is confined to `n_authors` (p = 0.002; every other term p ≥ 0.13), which now carries a log-time interaction. Stratifying on it instead restores global p = **0.607** and moves no other HR by more than 2%. See *Proportional hazards* under Aim 2b. |
+| Proportional hazards | `cox.zph(cox_model)`; global test and remediation in `output/cox_ph_assumption.csv`, per-term tests in `output/cox_ph_terms.csv` | global p = **0.010**, violated by two terms. **Diagnosed and remediated**: the violators are `n_authors` (p = 0.003) and `is_us_based` (p = 0.005). The production model stratifies on both, which restores global p = **0.607** and barely moves the other HRs. See *Proportional hazards* under Aim 2b. |
 | Collinearity | **not implemented** | — |
-| Predictor stability | `R/06d_model_stability.R`, 500 bootstrap refits | Only `is_rct` (93.2%) and `n_authors` (88.6%) are robust |
-| Leave-one-congress-out | `R/06d_model_stability.R`, 84 refits | No term changes direction; `is_academic` significant in 11 of 12, `is_us_based` in only 1 of 12 |
+| Predictor stability | `R/06d_model_stability.R`, 500 bootstrap refits | `is_rct` (93.2%) is robust and `n_authors` (88.6%) moderate; nothing else reaches 50% |
+| Leave-one-congress-out | `R/06d_model_stability.R`, 84 refits | No term changes direction; `is_academic` significant in 0 of 12, `is_us_based` in 3 of 12 |
 | Goodness of fit (Hosmer–Lemeshow, calibration, AUC) | **not implemented** | — |
 | Sparse-category handling | **Explicit** since 2026-09-04: `screen_model_vars()` applies a near-zero-variance rule and records every decision to `output/model_variable_screen.csv`. | `has_funding` is TRUE for 7 of 1,106 abstracts (it was 3 before `02d` re-derived the predictors from the backfilled text); its Cox CI spans 0.43–7.17 and its logistic CI 0.29–11.3. `mysterycall_remove_near_zero()` flags it automatically at a frequency ratio of 1044:7 |
 | Influence / outliers | partially — leave-one-congress-out covers group-level influence | no single-observation diagnostic |
@@ -598,15 +589,17 @@ screen because the screen tests *missingness and level count*, not cell counts.
    [FAILURE_MODES.md](FAILURE_MODES.md) F3.
 2. **`n_authors` is censored at 5** and is the second-strongest term in both
    models.
-3. **`gender_unified` is only partly a registry value.** 267 of 1,066 come from
-   NPPES or ABOG; the remaining 799 are inferred from a name and 287 of those
-   from a single first initial. 231 abstracts carry a cross-source
-   disagreement. Adding the NPPES tier on 2026-09-04 moved the Cox estimate
-   from HR 0.783 (p = 0.120) to 0.811 (p = 0.181) — still not significant, and
-   the movement is a reminder of how sensitive it is to the gender source.
-4. **Proportional hazards is now only marginally supported** (global p = 0.052
-   on 171 events, against 0.32 on 104). The constant-hazard-ratio reading of the
-   Cox table should be checked with a stratified or time-varying model.
-5. **`is_academic` changed direction and significance** when its ascertainment
-   was corrected (148 → 371 TRUE). It is the single least stable estimate in
-   either model.
+3. **`gender_unified` is only partly a registry value.** 267 of 1,082 come from
+   NPPES or ABOG; the remaining 815 are inferred from a name, 179 of them from a
+   single first initial. 282 abstracts carry a cross-source disagreement. Adding
+   the NPPES tier on 2026-09-04 moved the Cox estimate from HR 0.783 (p = 0.120)
+   to 0.811 (p = 0.181), and later corrections to 0.746 (p = 0.066). It has never
+   been significant, and it is sensitive to the gender source.
+4. **Proportional hazards fails in the original fit** (global p = 0.010). Quote
+   the production model, and the time-varying fit for author count.
+5. **`is_academic` has changed direction and significance with each change of
+   instrument**, most recently when it was read from affiliations (now 695 TRUE).
+   The current estimate is null.
+6. **The published set is about to change.** Seventeen matches await entry in the
+   decision log (appendix A27), and the 2022 congress date needs correcting
+   (appendix A28). Every estimate here has to be regenerated after that.

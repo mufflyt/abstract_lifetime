@@ -12,12 +12,12 @@ meta:
   repository: abstract_lifetime
   commit: 665c551b74f4c6b2796de03b23596f27e6f7ac9d
   branch: fix/denominator-excluded-abstracts
-  verified: 2026-09-03
+  verified: 2026-09-03          # stages; the counts below: 2026-12-26
   cohort_n: 1106
   denominator_n: 1051
-  published_n: 178
+  published_n: 170
   unresolved_n: 55
-  publication_rate: 0.1694
+  publication_rate: 0.1618
 
 stages:
 

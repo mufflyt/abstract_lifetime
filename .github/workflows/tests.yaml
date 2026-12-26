@@ -56,6 +56,7 @@ jobs:
             any::renv
             any::withr
             any::here
+            any::assertthat
             any::config
             any::dplyr
             any::tibble

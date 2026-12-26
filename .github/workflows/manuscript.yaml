@@ -57,6 +57,9 @@ jobs:
             any::rmarkdown
             any::knitr
             any::here
+            any::assertthat
+            any::purrr
+            any::tidyr
             any::readr
             any::dplyr
             any::tibble

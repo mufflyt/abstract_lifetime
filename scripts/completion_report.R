@@ -64,7 +64,12 @@ f("README image references", sprintf("%d / %d resolve", length(imgs) - length(ba
 if (length(bad)) for (b in bad) f("  MISSING", b)
 
 cat("\n-- known blockers --\n")
+candidate_pool <- here("data", "processed", "pubmed_candidates.csv")
 f("committed outputs reproducible",
-  "NO - re-running 06 gives 172/16.4% vs committed 170/16.2%")
+  if (file.exists(candidate_pool)) {
+    "yes - candidate pool present, 06 gives the committed 170/16.2%"
+  } else {
+    "NO - candidate pool absent, 06 would give 172/16.4% (appendix A29)"
+  })
 f("twelve-PDF acquisition", if (length(pdfs) == 12) "satisfied" else "blocked: manual acquisition")
 cat("\n")

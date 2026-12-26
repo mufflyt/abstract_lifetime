@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![R >= 4.4](https://img.shields.io/badge/R-%3E%3D%204.4-blue.svg)](https://www.r-project.org/)
-[![Tests](https://img.shields.io/badge/tests-1%2C870%20passing%2C%2021%20registered-brightgreen.svg)](docs/VALIDATION.md)
+[![Tests](https://img.shields.io/badge/tests-1%2C969%20passing%2C%2022%20registered-brightgreen.svg)](docs/VALIDATION.md)
 [![Shiny App](https://img.shields.io/badge/Shiny-Live%20App-orange.svg)](https://mufflyt.shinyapps.io/aagl-adjudication/)
 
 **Publication Rate, Time to Publication, and Predictors of Full Publication
@@ -25,12 +25,21 @@ analysed against the methodological standards of the
 **170 of 1,051 evaluated** (95% CI 14.1–18.5). The cohort is **1,106** oral
 presentations; a further **55** remain unresolved in adjudication and are
 excluded from the denominator. For context, the Cochrane review of this
-literature reports a pooled rate near 45% across specialties.
+literature reports that 37.3% of abstracts reach full publication across
+specialties (425 reports, 307,028 abstracts), and 46.4% by ten years.
 
 Median time from congress to publication was **13.6 months** (IQR 5.7–22.4),
 computed on the 170 published abstracts whose publication follows their
-congress. Seven confirmed publications appeared shortly *before* their meeting
-and are excluded from that summary but counted in the numerator.
+congress. An abstract whose paper appeared *before* its meeting is counted as
+unpublished, so every published abstract contributes to that summary.
+
+> **This number is about to move.** On 2026-12-25 the PI ruled on 29 abstracts
+> after a second look, and 17 of them are matches that the decision log does not
+> hold yet. Entered as ruled they give **187 of 1,051 (17.8%, 95% CI
+> 15.6–20.2)**. Until then 16.2% is the figure the committed data support, and
+> every number on this page describes that state. The rulings are in
+> [docs/pending_adjudications.csv](docs/pending_adjudications.csv) and the
+> reasoning is in [technical appendix A27](docs/technical_appendix.Rmd).
 
 > Cohort 1,106 and denominator 1,051 are different quantities. See
 > [docs/COHORT_ASSEMBLY.md](docs/COHORT_ASSEMBLY.md).
@@ -110,7 +119,7 @@ Recent congresses carry less follow-up and are right-censored. Note that the
 crude rate *rises* with congress recency, the opposite of what censoring alone
 predicts:
 
-![Bar chart of publication rate by congress year from 2012 to 2023, rising from 5.6 percent in 2017 to 33.3 percent in 2023.](output/figures/figureS1_pub_rate_by_year.png)
+![Bar chart of publication rate by congress year from 2012 to 2023, with a low of 5.6 percent in 2017 and a peak of 31.1 percent in 2022, followed by 30.0 percent in 2023.](output/figures/figureS1_pub_rate_by_year.png)
 
 Two congresses drive much of that shape. 2017 and 2018 have no recoverable
 abstract text (1 of 97 and 0 of 95), so every text-derived covariate is near
@@ -121,10 +130,11 @@ zero for them — see [Known limitations](#known-limitations).
 ![Cox proportional hazards forest plot showing hazard ratios with 95% confidence intervals for randomized design, academic affiliation, US location, author count, inferred male first author and multicenter conduct.](output/figures/figure5_cox_forest.png)
 
 Two covariates violate proportional hazards -- US-based affiliation and author
-count -- so the forest plot above comes from the **remediated** model, not the
-original fit. Each violator is remediated by a rule keyed on its type, and a
-stratified covariate has no constant hazard ratio, so neither appears among the
-estimates.
+count. The forest plot above draws the **original** fit, with all six terms. The
+estimates quoted below, and in the manuscript, come from the **remediated**
+model. Each violator is remediated there by a rule keyed on its type, and a
+stratified covariate has no constant hazard ratio, so neither of the two has an
+estimate in that model.
 
 ![Two-panel bar chart comparing four Cox models. Upper panel, global Schoenfeld p: the original fit is 0.010, below the 0.05 threshold; the production model reaches 0.607; dropping both violators reaches 0.263; the time-varying fit has no bar, annotated as not defined because cox.zph rejects tt() terms. Lower panel, change in AIC against the original: production is 617.8 lower, dropping violators is 8.4 higher, time-varying is 7.4 lower.](output/figures/ph_remediation.png)
 
@@ -134,54 +144,55 @@ fit has no Schoenfeld p at all, because `survival::cox.zph()` refuses to run on
 models containing `tt()` terms -- absent for a reason rather than a failure.
 Full reasoning in [technical appendix A26](docs/technical_appendix.Rmd).
 
-Randomized design (HR 2.00, 95% CI 1.34–3.00) is associated with faster
-publication. **Academic affiliation is not** (HR 1.10, 0.78–1.55, p = 0.59):
-the apparent protective effect reported earlier was an artefact of deriving
-academic status from abstract body text rather than from the author's
-affiliation, and it disappears once the affiliation is read (appendix A21). US
-location (HR 0.79, 0.58–1.08), male first authorship (HR 0.75, 0.55–1.02) and
-multicenter conduct (HR 1.36, 0.79–2.34) are not statistically distinguishable
-from no effect. `has_funding` is not a term in this model — the
+Randomized design (HR 1.99, 95% CI 1.33–2.98, p = 0.001) is associated with
+faster publication. **Academic affiliation is not** (HR 1.10, 0.79–1.54,
+p = 0.57): the apparent protective effect reported earlier was an artefact of
+deriving academic status from abstract body text rather than from the author's
+affiliation, and it disappears once the affiliation is read (appendix A21). Male
+first authorship (HR 0.75, 0.55–1.02, p = 0.069) and multicenter conduct
+(HR 1.33, 0.77–2.30, p = 0.30) are not statistically distinguishable from no
+effect. US location is stratified, so it has no hazard ratio here; the original
+fit gave 0.79 (0.57–1.08). `has_funding` is not a term in this model — the
 near-zero-variance screen removes it (TRUE for 7 of 1,051).
 
 Author count is reported separately below, because its effect is not constant.
 
 #### Author count: the hazard ratio changes with follow-up
 
-![Line chart of the hazard ratio per additional author against months since congress, rising from about 1.0 at three months to about 1.7 at 48 months with a widening confidence band, against a flat dashed line at 1.26 marking the constant hazard ratio from the main Cox model.](output/figures/figure8_timevarying_n_authors.png)
+![Line chart of the hazard ratio per additional author against months since congress, rising from about 1.0 at three months to about 1.7 at 48 months with a widening confidence band, against a flat dashed line at 1.22 marking the constant hazard ratio from the original Cox model.](output/figures/figure8_timevarying_n_authors.png)
 
-The Cox model reports HR 1.25 per additional author (1.09–1.44, p = 0.002), and
-that single number is the **only** proportional-hazards violation in the model
-(`cox.zph` p = 0.003 for this term; `is_us_based` also violates at p = 0.005). Refitting it
-with a log-time interaction shows what the constant was averaging: no detectable
-effect at three months (HR 1.01, 0.84–1.22), rising to 1.32 (1.13–1.53) at one
-year and 1.51 (1.24–1.83) at two. Team size does not buy speed to first
-publication — it predicts which abstracts are still becoming papers years later.
+The original Cox fit reports HR 1.22 per additional author (1.06–1.40,
+p = 0.006), and that single number hides a proportional-hazards violation
+(`cox.zph` p = 0.003 for this term; `is_us_based` is the other violator, at
+p = 0.005). Refitting it with a log-time interaction shows what the constant was
+averaging: no detectable effect at three months (HR 0.98, 0.82–1.18), rising to
+1.28 (1.10–1.49) at one year and 1.46 (1.20–1.77) at two. Team size does not buy
+speed to first publication — it predicts which abstracts are still becoming
+papers years later.
 
 Read this with the ceiling in mind: `n_authors` is truncated at 5 by the source
-ingest, and 49.3% of the model frame sits at that cap.
+ingest, and 49.0% of the model frame sits at that cap.
 
-Two cautions. Only two terms are robust to resampling:
-across 500 bootstrap refits, `is_rct` is retained 93.2% of the time and
-`n_authors` 88.6%, while `is_academic` survives only 5.6% — it is significant in
-eleven of twelve leave-one-congress-out refits, so it is close to
-congress-independent, but it is not sampling-robust either. And `has_funding` is now
-excluded from both models by a near-zero-variance rule (TRUE for 7 of 1,051).
-See `output/model_predictor_stability.csv` and
-`output/model_variable_screen.csv`.
+Two cautions. Only two terms hold up under resampling: across 500 bootstrap
+refits, `is_rct` is retained 93.2% of the time and `n_authors` 88.6%, while
+`is_academic` survives only 5.6%. And `has_funding` is excluded from both models
+by a near-zero-variance rule (TRUE for 7 of 1,051). See
+`output/model_predictor_stability.csv` and `output/model_variable_screen.csv`.
 
 ### How much do those estimates depend on the sample?
 
-![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial 93.2 percent and number of authors 88.6 percent are shaded green as robust; gender 45.4 percent, US-based 41.6 percent, log sample size 27.4 percent, multicenter 23.6 percent and inferred first-author gender 22.2 percent are shaded red as unstable.](output/figures/figure7_predictor_stability.png)
+![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial at 93.2 percent is shaded green as robust and number of authors at 88.6 percent is shaded amber as moderate; gender 45.4 percent, US-based 41.6 percent, log sample size 35.2 percent, multicenter 29.8 percent and academic affiliation 5.6 percent are shaded red as unstable.](output/figures/figure7_predictor_stability.png)
 
-Only two terms survive resampling. `is_academic` reaches p = 0.020 in the fitted
-model but holds in under two-thirds of bootstrap refits — although it *is*
-significant in eleven of twelve leave-one-congress-out refits, so it is close to
-congress-independent. The two diagnostics measure different things and both
-belong in the reading. See [docs/STATISTICAL_ANALYSIS.md](docs/STATISTICAL_ANALYSIS.md).
-Author gender is **registry-reported for 267 of 1,066 abstracts and inferred
-from a name for the rest**, 287 of those from a single first initial; 231 carry
-a cross-source disagreement recorded in `gender_conflict`.
+The leave-one-congress-out refits say the same thing. `is_rct` and `n_authors`
+are significant in all twelve; `is_us_based` and gender in three,
+`log_sample_size` in two, `is_multicenter` in one, and `is_academic` in none. See
+[docs/STATISTICAL_ANALYSIS.md](docs/STATISTICAL_ANALYSIS.md).
+
+Author gender is **registry-reported for 267 of the 1,082 abstracts that have a
+value and inferred from a name for the rest**, 179 of those from a single first
+initial. `gender_conflict` flags 282 abstracts whose sources disagree; the
+committed conflict log lists 231 of them, a gap registered in
+[DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md).
 
 ### Other figures
 
@@ -242,7 +253,7 @@ ScienceDirect JMIG supplements (12 congress issues)
    1,051 evaluated → 170 published · 881 not · 55 unresolved
         │  07_make_tables.R · 08_make_figures.R · strobe_flowchart.R
         ▼
-   final_analytical_dataset.csv (1,106 × 92), tables, figures
+   final_analytical_dataset.csv (1,106 × 93), tables, figures
 ```
 
 Full stage-by-stage detail, including a Mermaid DAG:
@@ -272,8 +283,12 @@ install.packages(c(
 remotes::install_github("mufflyt/mysterycall@42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e")
 ```
 
-**Reproduce the reported numbers from tracked files** (works from a clean clone,
-takes about a minute):
+**Reproduce the reported numbers** (takes about a minute). This needs
+`data/processed/pubmed_candidates.csv`, which is gitignored. On a clean clone
+without it, `06` runs to completion and reports 172 published and 16.4% instead
+of 170 and 16.2%, because it cannot date two papers that a reviewer supplied and
+that appeared before their congress. See
+[technical appendix A29](docs/technical_appendix.Rmd):
 
 ```r
 source("R/06_analyze_results.R")   # outcome, all five aims, models
@@ -310,18 +325,19 @@ Rscript scripts/rebuild_candidate_pool.R
 | [OUTCOME_DEFINITION.md](docs/OUTCOME_DEFINITION.md) | When does an abstract count as published? (Methods-ready) |
 | [ADJUDICATION.md](docs/ADJUDICATION.md) | Human review: schema, precedence, and the decision accounting |
 | [DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md) · [CSV](docs/data_dictionary.csv) | All 93 variables with derivation and coverage |
-| [DATA_INVENTORY.md](docs/DATA_INVENTORY.md) · [CSV](docs/data_inventory.csv) | All 74 data files with producer, consumers and grain |
+| [DATA_INVENTORY.md](docs/DATA_INVENTORY.md) · [CSV](docs/data_inventory.csv) | All 98 catalogued data files with producer, consumers and grain |
 | [AUTHOR_ENRICHMENT.md](docs/AUTHOR_ENRICHMENT.md) | Identity resolution and the ten-tier gender waterfall |
 | [STATISTICAL_ANALYSIS.md](docs/STATISTICAL_ANALYSIS.md) | Every model as fitted, with diagnostics |
 | [RESULTS_PROVENANCE.md](docs/RESULTS_PROVENANCE.md) | Every reported number → the file and code that produced it |
 | [SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md) | Which file wins when two disagree |
 | [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | What a clean clone gets, and what it does not |
-| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Seventeen ways this pipeline can be plausibly wrong, and which nine are now fixed |
+| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Nineteen ways this pipeline can be plausibly wrong, and which are now fixed |
 | [VALIDATION.md](docs/VALIDATION.md) | The test suite and the invariants that have no test |
 | [TEST_GOVERNANCE.md](docs/TEST_GOVERNANCE.md) | What "green" means: the gate, both manifests, and why a skipped test is not a passing one |
 | [DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md) | Every open decision, generated from the expected-failure manifest |
 | [METHODOLOGICAL_HISTORY.md](docs/METHODOLOGICAL_HISTORY.md) | Corrections, with their effect on the numbers |
-| [technical_appendix.Rmd](docs/technical_appendix.Rmd) | Extended appendices A1–A15. **A14** verifies the cohort truncation against Crossref; **A15** is the September 2026 remediation record |
+| [technical_appendix.Rmd](docs/technical_appendix.Rmd) | Extended appendices A1–A29. **A14** verifies the cohort truncation against Crossref; **A15** is the September 2026 remediation record; **A27–A29** cover the December 2026 rulings, the congress dates and the clean-clone result |
+| [pending_adjudications.csv](docs/pending_adjudications.csv) | Which PI rulings has the decision log not received yet? |
 
 ---
 
@@ -343,10 +359,9 @@ Rscript scripts/rebuild_candidate_pool.R
 
 ## Test status
 
-56 test files. As of 2026-09-05, measured in a clean `git worktree` so the
-numbers are what CI sees rather than what a developer machine sees:
-**1,723 passing, <!--manifest-count-->21<!--/manifest-count--> failing,
-12 skipped.**
+67 test files. As of 2026-12-26, measured in CI:
+**1,969 passing, <!--manifest-count-->22<!--/manifest-count--> failing on purpose,
+13 skipped.**
 
 The failing count is written as a marker and checked against
 [`tests/expected_failures.yaml`](tests/expected_failures.yaml) by
@@ -355,27 +370,28 @@ hand-maintained tables it replaced did.
 
 The other two are observations, not registrations, and are deliberately not
 checked. The pass total moves on almost every commit. The skip total is
-environment-dependent by design: `tests/expected_skips.yaml` registers 13
-approved skips, and 12 of them actually skipped in this run — an approved skip
-that manages to run is not an error, which is why the gate fails on *unapproved*
-skips only.
+environment-dependent by design: `tests/expected_skips.yaml` registers
+<!--skip-count-->14<!--/skip-count--> approved skips, and 13 of them actually
+skipped in this run. An approved skip that manages to run is not an error, which
+is why the gate fails on *unapproved* skips only.
 
 Every failure is deliberately left red, each marking a decision that belongs to
 the author rather than to code. The full list, with the reason and the decision
 each is waiting on, is generated into
-[docs/DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md). Two of them move a number
-that appears in the manuscript:
+[docs/DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md). The newest is the 2022
+congress date, which `config.yml` puts on 6 November although the meeting opened
+on 1 December (appendix A28).
 
-| Failing test | What it reports |
-|---|---|
-| `test-cycle22_decision_log.R` | Four *different* abstracts are counted as published against an explicit human `no_match` |
-
-CI runs five gates in order: decision-logic boundary contracts, mutation tests,
-the two identity guards, then the full suite measured against **both** manifests,
+The `tests` workflow runs five gates in order: decision-logic boundary contracts,
+mutation tests, the two identity guards, then the full suite measured against
+**both** manifests,
 [`tests/expected_failures.yaml`](tests/expected_failures.yaml) and
-[`tests/expected_skips.yaml`](tests/expected_skips.yaml).
+[`tests/expected_skips.yaml`](tests/expected_skips.yaml). `R-CMD-check` runs the
+same full-suite gate on every pull request. GitHub switches a scheduled workflow
+off after a long quiet spell, and `tests` was off for that reason on 2026-12-26,
+so check that it is enabled before relying on the nightly run.
 
-The second manifest is new, and it closes a hole that had already cost two days
+The second manifest closes a hole that had already cost two days
 of red `main`. The gate used to treat a skipped test as a passing one, so a test
 that quietly stopped asserting anything was counted as coverage. **75 assertions
 ran only on a developer machine; 52 of them are now enforced in CI**, including
@@ -390,16 +406,16 @@ worktree. Full inventory and the list of invariants that have **no** test:
 
 ## Known limitations
 
-0. **The committed analytic outputs are not reproducible from the committed
-   inputs.** Re-running `R/06_analyze_results.R` yields 172 published and 16.4%
-   against the committed 170 and 16.2%. The outputs are stale relative to their
-   own inputs, so the headline in this README and in the manuscript is not what
-   the pipeline currently produces. This is unresolved and is a decision for the
-   PI: either the regenerated figures are correct and the manuscript updates, or
-   something drifted upstream that should not have. Run
-   `Rscript scripts/completion_report.R` for the current machine-derived state.
-
-
+0. **A clean clone reports 172 published and 16.4%, not 170 and 16.2%.** The
+   committed figures are the right ones. The refresh step in
+   `R/06_analyze_results.R` dates reviewer-supplied PMIDs from
+   `data/processed/pubmed_candidates.csv`, which is gitignored. Without it, 18
+   published abstracts lose their dates, and AAGL2018_002 and AAGL2018_019 are
+   counted as published although their papers predate the congress. With the
+   dates restored, the same code reproduces every committed output exactly. The
+   earlier reading, that the outputs were stale and the PI had to choose between
+   the two numbers, was wrong. See
+   [appendix A29](docs/technical_appendix.Rmd).
 1. **The cohort is truncated, and it is not a random sample.** The
    ScienceDirect listing scraper captures only the first ~100 items per congress
    supplement, against 392–852 supplement items deposited in Crossref: 1,154 of
@@ -437,9 +453,9 @@ worktree. Full inventory and the list of invariants that have **no** test:
    conditional on a match having been found**, not publication rates — the
    stratifiers come from the matched publication's affiliation. The files now
    carry the availability split that proves it. [F4](docs/FAILURE_MODES.md)
-6. Author gender is registry-reported for 267 of 1,066 abstracts (NPPES, then
-   ABOG) and name-inferred for the rest; 287 rest on a single first initial and
-   231 carry a cross-source disagreement.
+6. Author gender is registry-reported for 267 of the 1,082 abstracts with a
+   value (NPPES, then ABOG) and name-inferred for the rest; 179 rest on a single
+   first initial and 282 carry a cross-source disagreement.
 7. `n_authors` is censored at 5 by ScienceDirect's author-list truncation, and
    is a significant term in both models.
 8. Publication dates are print/issue dates; `ArticleDate` is not read. Eleven
@@ -452,21 +468,26 @@ worktree. Full inventory and the list of invariants that have **no** test:
 10. The 55 unresolved abstracts are removed from the denominator, and they are
     **not** missing completely at random — they differ from the evaluated set on
     `study_design` (p = 0.0004) and `n_authors` (p = 0.013), the latter a
-    significant predictor in both models. Bounds: 16.1% if all unpublished,
-    21.1% if all published. See `output/unresolved_vs_evaluated.csv`.
-11. The proportional-hazards assumption is **violated** (global p = 0.010), and
-    the violation is confined to `n_authors` (p = 0.002). That term is fitted
-    with a log-time interaction and reported as a time-varying hazard ratio;
-    the other five are unchanged when `n_authors` is stratified out instead
-    (global p = 0.607). `n_authors` is separately
-    limited by a ceiling at 5 authors covering 49.3% of the model frame.
-12. **Three publications are each credited to two abstracts**, so six of the 170
-    numerator rows rest on three papers. The numerator is not deduplicated —
-    two abstracts can legitimately merge into one paper — but the affected rows
-    are flagged in `final_pmid_shared` and listed in
-    `output/shared_publication_matches.csv`. One of the three is counted
-    published against an explicit reviewer `no_match`.
+    significant predictor in both models. Bounds: 15.4% if all unpublished,
+    20.3% if all published. See `output/unresolved_vs_evaluated.csv`.
+11. The proportional-hazards assumption is **violated** in the original fit
+    (global p = 0.010) by two terms, `n_authors` (p = 0.003) and `is_us_based`
+    (p = 0.005). The production model stratifies on both, which restores it
+    (global p = 0.607), and author count is also reported as a time-varying
+    hazard ratio. `n_authors` is separately limited by a ceiling at 5 authors
+    covering 49.0% of the model frame.
+12. **Two publications are each credited to two abstracts**, so four of the 170
+    numerator rows rest on two papers and the numerator covers 168 distinct
+    papers. It is not deduplicated — two abstracts can legitimately merge into
+    one paper — but the affected rows are flagged in `final_pmid_shared` and
+    listed in `output/shared_publication_matches.csv`.
     [F17](docs/FAILURE_MODES.md)
+13. **The 2022 congress is dated 25 days early** in `config.yml` (6 November
+    against 1 December), so its times to publication run about 0.8 months long.
+    No abstract changes outcome and the overall median stays at 13.6 months, but
+    the lower quartile would move from 5.7 to 5.0. The other years, 2023 aside,
+    have not been checked. Correcting it re-runs every interval and is a
+    registered decision. See [appendix A28](docs/technical_appendix.Rmd).
 
 ---
 

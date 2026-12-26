@@ -11,6 +11,6 @@
 | `state_unified` | Same problem, 40 levels from two encodings. |
 | `career_stage` (3 rows), `orcid_subspecialty` (2 rows), `orcid_career_stage` (28 rows) | Coverage too low to analyse. |
 | `orcid_false_positive` | Single-valued across all 1,102 non-`NA` rows; carries no information as shipped. |
-| `gender_unified` | Inferred from given names, never self-reported. 228 abstracts carry a cross-source disagreement in `gender_conflict`. |
-| `pub_*`, `months_to_pub` | Now populated for all 178 published abstracts (was 104) after `scripts/rebuild_candidate_pool.R` restored the candidate pool. Seven carry a negative `months_to_pub`: confirmed publications that appeared before their congress. |
+| `gender_unified` | Inferred from given names, never self-reported. 282 abstracts carry a cross-source disagreement in `gender_conflict`. |
+| `pub_*`, `months_to_pub` | Populated for all 170 published abstracts (104 of 178 before `scripts/rebuild_candidate_pool.R` restored the candidate pool). A negative `months_to_pub` marks a paper that appeared before its congress; those abstracts are counted as unpublished. |
 | `final_pmid` | Populated for 1,102 rows including abstracts where `final_published` is `FALSE`. It is the best candidate, not a confirmed publication. |

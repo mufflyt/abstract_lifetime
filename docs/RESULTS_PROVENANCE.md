@@ -4,10 +4,10 @@ Every number that appears in the README, the manuscript drafts, the technical
 appendix, the generated tables or the figures, mapped to the file and the code
 that produced it, with a verification status.
 
-Verification was performed on 2026-09-03. The tables below reflect the state
-**after** the remediation pass described in
-[FAILURE_MODES.md](FAILURE_MODES.md); values that moved during that pass are
-shown with their previous value so the change is auditable. **Status key**: ✅ current and correct · ⚠️ correct but easy to
+Section 1 was re-verified against the committed outputs on 2026-12-26. Sections 2
+to 5 are the record of the 2026-09-03 audit and describe the repository as it
+stood after the remediation pass in [FAILURE_MODES.md](FAILURE_MODES.md); their
+"current value" column means current on that date. **Status key**: ✅ current and correct · ⚠️ correct but easy to
 misread · ❌ stale or wrong.
 
 ---
@@ -21,31 +21,30 @@ misread · ❌ stale or wrong.
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
 | Unresolved adjudication | 55 | same | `R/utils_decisions.R:79-85` | ✅ `sum(is.na(final_published))` |
 | **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:56` | ✅ 1,106 − 55 |
-| **Publications** | **178** | same | `R/utils_decisions.R:78-85` | ✅ `sum(final_published, na.rm=TRUE)` |
-| Not published | 873 | same | | ✅ 1,051 − 178 |
-| **Publication rate** | **16.9%** (16.94%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R:62-63` | ✅ 178/1,051 |
-| 95% CI | 14.8% – 19.3% | same | `prop.test(178, 1051, correct = FALSE)` | ✅ reproduced |
-| Median months to publication | **13.7** (was 13.8) | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ computed on **171 of 178** published; the other 7 published before their congress and are excluded |
-| p25 | **5.7** (was 6.3) | same | | ✅ |
-| p75 | **22.6** (was 25.0) | same | | ✅ |
-| RCT → time to publication | HR **2.146** (1.432–3.214), p < 0.001 | `output/aim2b_cox_regression.csv` | `coxph` | ✅ 170 events, was 104. Proportional hazards holds for this term (p = 0.13) |
-| RCT → publication | OR **2.556** (1.551–4.156), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,010 |
-| Multicenter → time to publication | HR **1.372** (0.800–2.353), p = 0.250 | `output/aim2b_cox_regression.csv` | | ✅ not significant; the README claim of HR ≈ 2.3 has been removed |
-| Multicenter → publication | OR **1.482** (0.769–2.718), p = 0.218 | `output/aim3_logistic_regression.csv` | | ✅ the programmatic abstract now derives its significance wording from the p-value |
-| Author count → time to publication | HR **1.266** (1.101–1.455), p = 0.001 | `output/aim2b_cox_regression.csv` | | ⚠️ **an average over follow-up, not a constant.** This term violates proportional hazards (p = 0.002); do not quote it alone. `n_authors` is also censored at 5 |
-| Author count, 12 months | HR **1.331** (1.146–1.546) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ time-varying fit, resolved 2026-09-04 |
-| Author count, 24 months | HR **1.528** (1.258–1.857) | same | | ✅ |
-| Author count, 3 months | HR **1.010** (0.839–1.216) | same | | ✅ no detectable early effect — this is what the constant 1.257 was averaging |
-| Cox PH global test | p = **0.041**, violated; **0.71** after stratifying on `n_authors` | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ diagnosed per term and remediated |
-| Author count → publication | OR **1.336** (1.154–1.560), p < 0.001 | `output/aim3_logistic_regression.csv` | | ⚠️ same |
-| Male first author → time to publication | HR **0.779** (0.573–1.059), p = 0.110 | `output/aim2b_cox_regression.csv` | | ⚠️ not significant. Moved again on 2026-09-04 when NPPES registry gender became tier 1; 231 abstracts carry a cross-source conflict |
-| US-based → time to publication | HR **1.374** (0.860–2.195), p = 0.184 | same | | ⚠️ **no longer significant** after `is_us_based` was re-derived from the backfilled text (689 → 907 TRUE) |
-| Academic → time to publication | HR **0.621** (0.440–0.876), p = **0.007** | `output/aim2b_cox_regression.csv` | | ⚠️ **newly significant and negative**; `is_academic` went from 148 to 371 TRUE when re-derived. Provisional. |
-| PH assumption, global | p = **0.056** (was 0.32) | `output/cox_ph_assumption.csv` | `cox.zph()` | ⚠️ only marginally supported now that the test has 170 events |
+| **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
+| Not published | 881 | same | | ✅ 1,051 − 170 |
+| **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
+| 95% CI | 14.1% – 18.5% | same | `prop.test(170, 1051, correct = FALSE)` | ✅ reproduced |
+| Median months to publication | **13.6** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 170; the 2022 congress date is 25 days early, appendix A28 |
+| p25 | **5.7** | same | | ⚠️ would be 5.0 with the 2022 date corrected |
+| p75 | **22.4** | same | | ✅ |
+| RCT → time to publication | HR **1.991** (1.331–2.980), p = 0.001 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 170 events |
+| Academic → time to publication | HR **1.103** (0.789–1.541), p = 0.566 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
+| Male first author → time to publication | HR **0.748** (0.546–1.023), p = 0.069 | same | | ✅ not significant |
+| Multicenter → time to publication | HR **1.332** (0.773–2.297), p = 0.302 | same | | ✅ not significant |
+| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.787 (0.574–1.078) |
+| Author count → time to publication | HR **1.218** (1.058–1.401), p = 0.006 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.003); do not quote it alone. Also censored at 5 |
+| Author count, 3 months | HR **0.982** (0.816–1.183) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
+| Author count, 12 months | HR **1.279** (1.100–1.487) | same | | ✅ |
+| Author count, 24 months | HR **1.460** (1.201–1.775) | same | | ✅ |
+| Cox PH global test | p = **0.010**, violated; **0.607** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
+| RCT → publication | OR **2.441** (1.496–3.920), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,018 |
+| Author count → publication | OR **1.262** (1.087–1.477), p = 0.003 | same | | ⚠️ censored at 5 |
+| Multicenter → publication | OR **1.558** (0.806–2.866), p = 0.168 | same | | ✅ not significant |
 | Gold-standard sensitivity | 1.00 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ n = 50, of which **49 classified** (`n_classified`); PPV is **0.50** and accuracy 0.735 |
 | Interrater agreement | 98.1% raw, κ = 0.994, over 519 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers were not blinded to the algorithm's answer |
-| Logistic-model N | 1,010 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R:285` | ✅ 41 abstracts leave the model through complete-case deletion |
-| Cox-model N / events | 938 / 104 | `data/processed/cox_model.rds` | `R/06_analyze_results.R:217` | ⚠️ 104 events, not 178 |
+| Logistic-model N | 1,018 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 33 abstracts leave the model through complete-case deletion |
+| Cox-model N / events | 1,018 / 170 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
 
 ---
 

@@ -169,7 +169,8 @@ disagreement and is logged to
 **Disagreement handling.** `R/10e_merge_demographics.R:314-338` computes, per
 abstract, the set of distinct non-`NA` values across all ten columns. An
 abstract with more than one distinct value is written to
-`data/processed/gender_conflicts.csv` (228 abstracts) and flagged
+`data/processed/gender_conflicts.csv` (231 abstracts in the committed copy, which
+predates the current dataset) and flagged
 `gender_conflict = TRUE`. The conflict is **resolved by priority, not
 adjudicated** — the highest-ranked source simply wins.
 
@@ -177,38 +178,36 @@ adjudicated** — the highest-ranked source simply wins.
 (0–4 in the current data). It is a confidence proxy: a value of 1 means the
 result rests on a single source with no corroboration.
 
-**Current coverage.** `gender_unified` is non-`NA` for **1,065 of 1,106
-(96.3%)**. By source:
+**Current coverage.** `gender_unified` is non-`NA` for **1,082 of 1,106
+(97.8%)**. By source:
 
 | `gender_source` | n |
 |---|---:|
-| `ssa` (tier 11, **initial only**) | 287 |
+| `openalex` (tier 3) | 452 |
 | `nppes` (tier 1, **registry**) | 263 |
-| `obgyn_pubs` (tier 5) | 224 |
-| `openalex_search` (tier 6) | 100 |
-| `openalex` (tier 3) | 82 |
-| `pubmed_fullname` (tier 4) | 82 |
-| `orcid` (tier 7) | 16 |
-| `open_payments` (tier 8) | 7 |
+| `ssa` (tier 11, **initial only**) | 179 |
+| `obgyn_pubs` (tier 5) | 86 |
+| `openalex_search` (tier 6) | 47 |
+| `pubmed_fullname` (tier 4) | 39 |
+| `open_payments` (tier 8) | 6 |
+| `orcid` (tier 7) | 5 |
 | `npi` (tier 2, **registry**) | 4 |
 | `senior_triangulation` (tier 9) | 1 |
 | `second_triangulation` (tier 10) | 0 |
-| unresolved | 40 |
+| unresolved | 24 |
 
-**267 of the 1,066 resolved genders (25.0%) now come from a registry** rather
-than from a name. **287 (26.9%) still rest on tier 11 — a single first
-initial** — and that remains the largest single contributor and the main reason
-to treat gender-stratified estimates cautiously.
+**267 of the 1,082 resolved genders (24.7%) come from a registry** rather than
+from a name. **179 (16.5%) still rest on tier 11 — a single first initial** —
+which is the main reason to treat gender-stratified estimates cautiously.
 
-**40 abstracts have no gender at all.** 231 of the 1,066 resolved values
-(21.7%) rest on a cross-source disagreement — up from 228 because NPPES adds an
-eleventh source that can disagree.
+**24 abstracts have no gender at all.** 282 of the 1,082 resolved values (26.1%)
+rest on a cross-source disagreement.
 
 ### The required statement
 
 **Inferred gender is not self-reported gender.** Every value in
-`gender_unified` except the two registry tiers (`nppes`, `npi` — 267 of 1,066)
-is a probabilistic inference from a given name, and 287 of them from a single
+`gender_unified` except the two registry tiers (`nppes`, `npi` — 267 of 1,082)
+is a probabilistic inference from a given name, and 179 of them from a single
 initial. Name-based inference is
 known to perform worse for non-Western names, which are heavily represented in
 this international cohort. Any estimate stratified by `gender_unified` —
@@ -273,16 +272,16 @@ rather than being silently dropped.
 | Quantity | n | % of 1,106 |
 |---|---:|---:|
 | Full given name recovered for the first author | 211 | 19.1% |
-| Gender resolved | 1,066 | 96.4% |
+| Gender resolved | 1,082 | 97.8% |
 | Gender from a registry rather than a name | 267 | 24.1% |
-| Gender with a cross-source disagreement | 231 | 20.9% |
+| Gender with a cross-source disagreement | 282 | 25.5% |
 | NPI number assigned | 265 | 24.0% |
 | ORCID iD resolved | 198 | 17.9% |
 | Practice type classified | 193 | 17.5% |
 | Subspecialty classified (either source) | 387 | 35.0% |
 | US state (either source) | 336 | 30.4% |
 
-Note the tension between rows 1 and 2: **gender is resolved for 1,065 abstracts
+Note the tension between rows 1 and 2: **gender is resolved for 1,082 abstracts
 but a full given name is recorded for only 211.** The gap is the SSA/genderize
 tier working from initials, the registry tiers that need no name at all, and the
 sidecar sources that returned a gender without their given name surviving into

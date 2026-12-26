@@ -84,7 +84,7 @@ The abstract-to-publication matching pipeline is implemented as a modular, fully
 
 ### A1.1 System Requirements
 
-- R version `r paste(R.version$major, R.version$minor, sep = ".")`
+- R version `r sub(".*R version ([0-9.]+).*", "\\1", grep("^R Version:", readLines(here("output", "session_snapshot.txt"), warn = FALSE), value = TRUE))` for the committed outputs
 - 22 R packages (tidyverse core, rentrez, xml2, httr, jsonlite, survival, gender, shiny, bslib, googlesheets4)
 - Disk cache: `r xml_cache`; `r html_cache`
 - External APIs: NCBI E-Utilities (PubMed), CrossRef, Europe PMC, OpenAlex, Semantic Scholar, genderize.io
@@ -2794,15 +2794,176 @@ time-varying fit for how the effect of author count changes with follow-up.
 
 ### A26.6 What this did not fix
 
-Re-running `R/06_analyze_results.R` from committed inputs produces a different
-analytic dataset from the committed one: 172 published against 170, 16.4%
-against 16.2%. The committed outputs are stale relative to their own inputs.
-That is a reproducibility defect and it moves a reported number, so it is a
-decision for the PI rather than something a diagnostics refactor may absorb.
-Every regenerated output was reverted; `scripts/regen_ph_diagnostics.R` writes
-the new PH artifacts from the committed dataset so nothing else moves, and
-becomes unnecessary once the staleness is resolved.
+Re-running `R/06_analyze_results.R` from a clean clone produced 172 published
+against the committed 170, and 16.4% against 16.2%. This section first recorded
+that as stale committed outputs and a decision for the PI. **That reading was
+wrong.** The cause was found on 2026-12-26 and is set out in A29: the committed
+outputs are current, and a clean clone lacks a gitignored input.
+`scripts/regen_ph_diagnostics.R` stays useful for the same reason, because it
+rebuilds the PH artifacts without that input.
 
 `scripts/ph_diagnostics_figure.R` draws the table above, and
 `scripts/completion_report.R` prints the repository's state from artifacts
 rather than from prose.
+
+## A27. The December 2026 Rulings
+
+```{r a27-setup, include=FALSE}
+source(here("R", "utils_pending_adjudications.R"))
+rulings <- read_csv(here("docs", "pending_adjudications.csv"),
+                    show_col_types = FALSE)
+settled_cohort <- read_csv(here("output", "final_analytical_dataset.csv"),
+                           show_col_types = FALSE)
+projection <- project_pending_adjudications(rulings, settled_cohort,
+                                            verbose = FALSE)
+n_ruled_match <- sum(rulings$ruling == "match")
+n_ruled_no_match <- sum(rulings$ruling == "no_match")
+```
+
+**PI rulings, 2026-12-25.** A second look at abstracts the decision log records
+as `no_match` turned up papers the search had missed. The PI ruled on
+`r nrow(rulings)` of them: `r n_ruled_match` are matches and `r n_ruled_no_match`
+are not. `r projection$n_pending_matches` of the matches have not reached the
+decision log, so **no committed figure in this repository includes them.**
+
+### A27.1 What the rate becomes
+
+| quantity | committed | with the pending rulings |
+|---|---:|---:|
+| Published | `r projection$n_published_committed` | `r projection$n_published_projected` |
+| Denominator | `r format(projection$n_evaluated, big.mark = ",")` | `r format(projection$n_evaluated, big.mark = ",")` |
+| Publication rate | `r sprintf("%.1f%%", projection$rate_committed)` | `r sprintf("%.1f%%", projection$rate_projected)` |
+| Wilson 95% CI | 14.1-18.5 | `r sprintf("%.1f-%.1f", projection$ci_lower_projected, projection$ci_upper_projected)` |
+
+The denominator does not move, because every one of these abstracts is already
+evaluated and counted as unpublished. The time-to-publication summaries, the
+survival curves and both regression models will move as well. They are not
+projected here, because they need the publication dates that only a full re-run
+supplies.
+
+### A27.2 The rulings
+
+`docs/pending_adjudications.csv` is the machine-readable copy.
+
+```{r a27-table}
+rulings |>
+  transmute(abstract = abstract_id, ruling,
+            PMID = if_else(is.na(ruled_pmid), "none",
+                           as.character(ruled_pmid)),
+            reason, status = record_status) |>
+  arrange(ruling, abstract) |>
+  kable()
+```
+
+### A27.3 The rules that decided them
+
+Nothing new was decided about the rules. Each ruling applies one that was
+already written down.
+
+* **A match needs a PMID.** For three abstracts a full paper exists and no
+  PMID was found. *Journal of Gynecologic Surgery* is the usual reason, and it is
+  only partly indexed: AAGL2019_001 and AAGL2021_036 are credited to papers with
+  PMIDs from that journal, so its name alone settles nothing and each paper has
+  to be looked up. AAGL2022_057 still needs that look-up. If PubMed has it, the
+  count rises by one more, to 188 (17.9%).
+* **A paper that precedes its congress never counts** (A19). The comparison uses
+  the print issue date, with a month-only date read as the first of the month.
+  AAGL2023_034 is excluded on that reading: a November 2023 issue against a
+  congress that month, the same call already made for AAGL2023_048.
+* **The print date also works in the other direction.** AAGL2021_037 and
+  AAGL2022_016 were online before their congress and in print after it, so they
+  count.
+* **The follow-up window closes on 2026-04-01.** Two abstracts were published
+  after it. They stay unpublished, like every other abstract censored that day.
+* **Same study, not same numbers.** Sample size, title and even the direction of
+  a finding may change between abstract and paper. In AAGL2021_035 the abstract
+  reported lower odds of reoperation (OR 0.67) and the paper higher (OR 2.33).
+  It is the same study and it counts. It is also a reminder that a match says
+  nothing about whether the conclusion survived.
+
+### A27.4 The weakest evidence
+
+AAGL2018_081, AAGL2018_082 and AAGL2018_094 were judged on title and authors
+alone, because no abstract text survives for 2018. They are the three to revisit
+if any ruling is challenged.
+
+### A27.5 What this says about the search
+
+Seventeen papers missed among abstracts already marked `no_match` is a recall
+problem. The published rate should be read as a floor that manual searching
+keeps raising, and the abstracts re-examined here were not a random sample, so
+the number still missing cannot be estimated from them.
+
+### A27.6 Closing it out
+
+1. Enter the 17 matches, with their PMIDs, in the decision log and export
+   `output/manual_review_decisions.csv`.
+2. `tests/testthat/test-pending_adjudications.R` then fails, by design, because
+   the file still calls them pending. Set `record_status` to `recorded`.
+3. Re-run the analysis **with the candidate pool present** (A29), and update the
+   README, `docs/manuscript_claims.csv` and the manuscripts.
+
+## A28. The 2022 Congress Is Dated 25 Days Early
+
+`config.yml` dates the 51st Global Congress 2022-11-06. It ran 1 to 4 December
+2022 in Aurora, Colorado. The date is the zero point of every interval, so each
+2022 abstract is credited with about 0.8 months of follow-up it did not have.
+
+| quantity | as configured | with 2022-12-01 |
+|---|---:|---:|
+| Published | 170 | 170 |
+| Median months to publication | 13.6 | 13.6 |
+| Lower quartile | 5.7 | 5.0 |
+| Upper quartile | 22.4 | 22.3 |
+| Shortest interval | 0.5 | 0.0 |
+
+No abstract crosses the pre-congress line in either direction, and
+`tests/testthat/test-congress_dates.R` checks that on every push. AAGL2022_076
+is the closest: its paper carries the December 2022 issue date, the opening day
+of the meeting, so its interval becomes zero. It would still count as published
+but would leave the survival models, which keep positive times only.
+
+The 2023 congress is dated 2023-11-07 and ran 5 to 8 November in Nashville, so
+its date falls inside the meeting but is not the opening day. That is worth two
+days. **The other ten dates have not been checked against a source.**
+
+The date is not corrected here. Doing so changes the committed
+time-to-publication figures, and it should happen once, together with the A27
+rulings. It is registered in `tests/expected_failures.yaml` so that it cannot be
+forgotten.
+
+## A29. Why a Clean Clone Reports 172
+
+The README, A26.6 and the 2026-09-09 entries recorded that re-running
+`R/06_analyze_results.R` gives 172 published (16.4%) against the committed 170
+(16.2%), and left the choice between them to the PI. There is no choice to make.
+**170 is right.**
+
+### A29.1 The cause
+
+When a reviewer supplies a PMID other than the algorithm's best candidate, `06`
+looks up that paper's date in `data/processed/pubmed_candidates.csv`. The file is
+about 130 MB and gitignored. On a clean clone the look-up finds nothing and the
+script carries on. Two things follow:
+
+* 18 published abstracts lose their publication date, so the
+  time-to-publication figures rest on 154 papers.
+* The pre-congress rule treats a missing date as "not early" (A19.1). It
+  therefore cannot fire for AAGL2018_002 (PMID 29454147) and AAGL2018_019
+  (PMID 29408695), which A19.2 shows appeared 10.3 months before their congress.
+  Both are counted as published, and 170 becomes 172.
+
+### A29.2 The check
+
+`06` was run twice in a scratch copy on 2026-12-26. Without the candidate file
+it gave 172. With a candidate file holding only the dates of 212 papers, the 170
+published and the 42 that precede their congress, it gave 170 of 1,051, 16.2% (14.1-18.5), and every tracked output
+matched the committed copy with no differences.
+
+### A29.3 What follows
+
+The instruction to reproduce the headline "from tracked files, on a clean clone"
+was false and has been corrected in the README and in `REPRODUCIBILITY.md`. The
+sturdier repair is to track a small file of dates for the credited PMIDs, or to
+have `06` stop when a credited PMID has no date. Neither is done here, because
+both change the analysis code.
