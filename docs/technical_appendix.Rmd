@@ -2956,8 +2956,8 @@ script carries on. Two things follow:
 ### A29.2 The check
 
 `06` was run twice in a scratch copy on 2026-12-26. Without the candidate file
-it gave 172. With a candidate file holding only the dates of the 212 dated
-abstracts it gave 170 of 1,051, 16.2% (14.1-18.5), and every tracked output
+it gave 172. With a candidate file holding only the dates of 212 papers, the 170
+published and the 42 that precede their congress, it gave 170 of 1,051, 16.2% (14.1-18.5), and every tracked output
 matched the committed copy with no differences.
 
 ### A29.3 What follows

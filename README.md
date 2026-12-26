@@ -331,7 +331,7 @@ Rscript scripts/rebuild_candidate_pool.R
 | [RESULTS_PROVENANCE.md](docs/RESULTS_PROVENANCE.md) | Every reported number → the file and code that produced it |
 | [SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md) | Which file wins when two disagree |
 | [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | What a clean clone gets, and what it does not |
-| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Seventeen ways this pipeline can be plausibly wrong, and which are now fixed |
+| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Nineteen ways this pipeline can be plausibly wrong, and which are now fixed |
 | [VALIDATION.md](docs/VALIDATION.md) | The test suite and the invariants that have no test |
 | [TEST_GOVERNANCE.md](docs/TEST_GOVERNANCE.md) | What "green" means: the gate, both manifests, and why a skipped test is not a passing one |
 | [DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md) | Every open decision, generated from the expected-failure manifest |
@@ -382,10 +382,14 @@ each is waiting on, is generated into
 congress date, which `config.yml` puts on 6 November although the meeting opened
 on 1 December (appendix A28).
 
-CI runs five gates in order: decision-logic boundary contracts, mutation tests,
-the two identity guards, then the full suite measured against **both** manifests,
+The `tests` workflow runs five gates in order: decision-logic boundary contracts,
+mutation tests, the two identity guards, then the full suite measured against
+**both** manifests,
 [`tests/expected_failures.yaml`](tests/expected_failures.yaml) and
-[`tests/expected_skips.yaml`](tests/expected_skips.yaml).
+[`tests/expected_skips.yaml`](tests/expected_skips.yaml). `R-CMD-check` runs the
+same full-suite gate on every pull request. GitHub switches a scheduled workflow
+off after a long quiet spell, and `tests` was off for that reason on 2026-12-26,
+so check that it is enabled before relying on the nightly run.
 
 The second manifest closes a hole that had already cost two days
 of red `main`. The gate used to treat a skipped test as a passing one, so a test

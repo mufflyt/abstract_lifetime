@@ -176,11 +176,12 @@ Preferring `ArticleDate` when present would fix both. It has not been changed.
 `no_match`/`no_candidates`/`possible` rows, on the grounds that those fields
 describe a candidate the pipeline is rejecting.
 
-**283 of the 1,102 winning PMIDs are absent from the candidate file on disk**,
-so their publication fields come back `NA` even when the abstract is classified
-`definite`. Only 137 of 1,106 rows carry publication metadata, and only 104 of
-the 178 published abstracts have a `months_to_pub`. This is a file-staleness
-defect, not a scoring one — see [FAILURE_MODES.md](FAILURE_MODES.md) F2.
+In the committed dataset 269 of 1,106 rows carry publication metadata, including
+all 170 published abstracts. Until 2026-09-03 the candidate file was stale: 283
+of the 1,102 winning PMIDs were missing from it, and only 104 of the 178 abstracts
+then counted as published had a `months_to_pub`. See
+[FAILURE_MODES.md](FAILURE_MODES.md) F2, and F18 for what still happens where the
+file is absent.
 
 ---
 

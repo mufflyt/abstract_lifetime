@@ -39,6 +39,10 @@ No committed result changes in this entry. The headline stays 170 of 1,051
   overall median stays at 13.6 months and the lower quartile would move from 5.7
   to 5.0. Registered as a decision, because correcting it moves reported
   figures.
+- The `tests` workflow is switched off on GitHub for inactivity, so the nightly
+  run has stopped. `R-CMD-check` still runs the full suite on pull requests.
+- Both gaps in the analysis are entered in `docs/FAILURE_MODES.md` as F18 (the
+  missing candidate pool) and F19 (the congress date).
 
 ### Fixed
 
@@ -67,7 +71,9 @@ No committed result changes in this entry. The headline stays 170 of 1,051
   from the current source.
 - The same figures in `COHORT_ASSEMBLY.md`, `ADJUDICATION.md`,
   `STATISTICAL_ANALYSIS.md`, `OUTCOME_DEFINITION.md`, `RESULTS_PROVENANCE.md`,
-  `VALIDATION.md`, `DATA_DICTIONARY.md` and `pipeline_manifest.yml`, most of
+  `VALIDATION.md`, `DATA_DICTIONARY.md`, `AUTHOR_ENRICHMENT.md`,
+  `MATCHING_ALGORITHM.md`, `METHODOLOGICAL_HISTORY.md` and
+  `pipeline_manifest.yml`, most of
   which still quoted 178 and 16.9%.
 
 ## [2026-09-09] - PH diagnostics for any number of violators
