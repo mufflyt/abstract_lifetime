@@ -3,11 +3,11 @@
 Inventory of the test suite, plus an audit of which scientific claims are and
 are not protected by a test.
 
-**Current status** (`testthat::test_dir("tests/testthat")`, 2026-09-04,
-27 test files):
+**Current status** (`Rscript tests/run_suite_gate.R` in CI, 2026-12-26, 67 test
+files):
 
 ```
-[ FAIL 4 | WARN 18 | SKIP 1 | PASS 900 ]
+passed: 1969  failed: 22  errors: 0  skipped: 13
 ```
 
 All remaining failures are **deliberately left red**: each marks a decision that

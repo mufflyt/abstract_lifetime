@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![R >= 4.4](https://img.shields.io/badge/R-%3E%3D%204.4-blue.svg)](https://www.r-project.org/)
-[![Tests](https://img.shields.io/badge/tests-22%20registered-brightgreen.svg)](docs/VALIDATION.md)
+[![Tests](https://img.shields.io/badge/tests-1%2C969%20passing%2C%2022%20registered-brightgreen.svg)](docs/VALIDATION.md)
 [![Shiny App](https://img.shields.io/badge/Shiny-Live%20App-orange.svg)](https://mufflyt.shinyapps.io/aagl-adjudication/)
 
 **Publication Rate, Time to Publication, and Predictors of Full Publication
@@ -360,8 +360,8 @@ Rscript scripts/rebuild_candidate_pool.R
 ## Test status
 
 67 test files. As of 2026-12-26, measured in CI:
-**<!--manifest-count-->22<!--/manifest-count--> failing on purpose, everything else
-passing or skipped with a registered reason.**
+**1,969 passing, <!--manifest-count-->22<!--/manifest-count--> failing on purpose,
+13 skipped.**
 
 The failing count is written as a marker and checked against
 [`tests/expected_failures.yaml`](tests/expected_failures.yaml) by
@@ -371,9 +371,9 @@ hand-maintained tables it replaced did.
 The other two are observations, not registrations, and are deliberately not
 checked. The pass total moves on almost every commit. The skip total is
 environment-dependent by design: `tests/expected_skips.yaml` registers
-<!--skip-count-->14<!--/skip-count--> approved skips, and not all of them skip in every run — an approved skip
-that manages to run is not an error, which is why the gate fails on *unapproved*
-skips only.
+<!--skip-count-->14<!--/skip-count--> approved skips, and 13 of them actually
+skipped in this run. An approved skip that manages to run is not an error, which
+is why the gate fails on *unapproved* skips only.
 
 Every failure is deliberately left red, each marking a decision that belongs to
 the author rather than to code. The full list, with the reason and the decision
