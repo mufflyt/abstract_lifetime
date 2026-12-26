@@ -9,6 +9,67 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 
 ## [Unreleased]
 
+## [2026-12-26] - December rulings, congress dates, and why a clean clone says 172
+
+No committed result changes in this entry. The headline stays 170 of 1,051
+(16.2%).
+
+### Added
+
+- `docs/pending_adjudications.csv`: 29 PI rulings dated 2026-12-25, 17 of them
+  matches that the decision log does not hold yet. Entered, they give 187 of
+  1,051 (17.8%, 95% CI 15.6-20.2).
+- `R/utils_pending_adjudications.R` with `compare_rulings_to_log()` and
+  `project_pending_adjudications()`, and
+  `tests/testthat/test-pending_adjudications.R`. The test goes red once a ruling
+  reaches the decision log while the file still calls it pending.
+- `tests/testthat/test-congress_dates.R`, and an entry in
+  `tests/expected_failures.yaml` for the 2022 congress date. The manifest holds
+  22 entries.
+- Technical appendix A27 (the rulings and the rules behind them), A28 (congress
+  dates) and A29 (the clean-clone result).
+- Seven rows in `docs/manuscript_claims.csv`, covering the production Cox model,
+  the logistic model, bootstrap retention and the pending matches.
+- `assertthat` in `renv.lock` and the CI package lists.
+
+### Found, not fixed
+
+- `config.yml` dates the 2022 congress 2022-11-06. It opened on 2022-12-01, so
+  2022 intervals run about 0.8 months long. No abstract changes outcome. The
+  overall median stays at 13.6 months and the lower quartile would move from 5.7
+  to 5.0. Registered as a decision, because correcting it moves reported
+  figures.
+
+### Fixed
+
+- The 2026-09-09 claim that the committed outputs are stale. They are current.
+  A clean clone lacks the gitignored `pubmed_candidates.csv`, so `06` cannot
+  date two pre-congress papers and counts them, giving 172. README, appendix
+  A26.6, `REPRODUCIBILITY.md`, `scripts/completion_report.R` and
+  `scripts/regen_ph_diagnostics.R` are corrected.
+- `docs/abstract_results_section.Rmd`. The Results never stated the headline
+  rate. A 19.2% rate was called consistent with the Cochrane 37.3%. The primary
+  outcome was described as definite plus probable matches. A limitation said
+  that 2017 and 2018 were nearly absent from the logistic model, when 178 of
+  their 185 evaluated abstracts are in it with a missing sample size entered as
+  zero. Subspecialty shares of matched abstracts were presented as publication
+  rates. The R version came from the machine rendering the document.
+- `docs/aagl_abstract_programmatic.Rmd`. The conclusion named multicenter
+  collaboration as a primary predictor (OR 1.56, p = 0.168), and the Results
+  described declared funding as a model term. The committed `.docx` still
+  carried 178 published and 16.9%.
+- README figures left over from earlier fits: the Cochrane rate, the Cox and
+  time-varying estimates, bootstrap retention, leave-one-congress-out counts,
+  gender denominators, the bounds for unresolved abstracts, shared publications,
+  and the alt text of Figures 7, 8 and S1. It also said that Figure 5 shows the
+  remediated Cox model, when it draws the original fit.
+- `docs/abstract_results_section.html`, last rendered in April, is rendered again
+  from the current source.
+- The same figures in `COHORT_ASSEMBLY.md`, `ADJUDICATION.md`,
+  `STATISTICAL_ANALYSIS.md`, `OUTCOME_DEFINITION.md`, `RESULTS_PROVENANCE.md`,
+  `VALIDATION.md`, `DATA_DICTIONARY.md` and `pipeline_manifest.yml`, most of
+  which still quoted 178 and 16.9%.
+
 ## [2026-09-09] - PH diagnostics for any number of violators
 
 ### Fixed

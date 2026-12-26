@@ -29,7 +29,7 @@ The registered failures are **not listed here.** They live in
 
 This document and the README both used to carry their own hand-maintained copy
 of that table. Both drifted to three rows while the manifest grew to
-<!--manifest-count-->21<!--/manifest-count-->, which is the same failure the
+<!--manifest-count-->22<!--/manifest-count-->, which is the same failure the
 manifest gate exists to prevent — a description of the truth kept next to the
 truth, updated separately, and wrong. There is one copy now, it is generated,
 and `tests/testthat/test-decision_registry.R` fails if these counts stop
@@ -195,7 +195,7 @@ means neither test can detect a *degradation* larger than the floor's slack.
    (no documented column has disappeared).
 8. Every variable used in the fitted Cox and logistic models appears in the
    data dictionary.
-9. The documented numerator and denominator (178 / 1,051) agree with
+9. The documented numerator and denominator (170 / 1,051) agree with
    `output/final_analytical_dataset.csv` and with
    `output/aim1_publication_rate.csv`.
 10. The README headline agrees with the generated result.

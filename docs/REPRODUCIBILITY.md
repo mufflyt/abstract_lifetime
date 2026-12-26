@@ -233,7 +233,8 @@ site guards it with `skip_if_not_installed()`, so it is optional by design.
   reused, not rebuilt: `01b` short-circuits on the existing CSV.
 - Scores, classification, adjudication join, all five aims, the three model
   objects, tables and figures.
-- The headline result 178/1,051 = 16.9%.
+- A headline, but not the published one: 172/1,051 = 16.4%. The committed
+  170/1,051 = 16.2% also needs `pubmed_candidates.csv` (below, and appendix A29).
 
 **You do not get**:
 
@@ -259,10 +260,11 @@ the one the shipped scores were computed against.
 
 ## 5. Minimum viable reproduction
 
-To reproduce the **reported numbers** without re-running the search layer:
+To reproduce the **reported numbers** without re-running the search layer you
+need `data/processed/pubmed_candidates.csv` in place:
 
 ```r
-# Everything below reads only tracked files.
+# 06 reads publication dates from data/processed/pubmed_candidates.csv.
 source("R/06_analyze_results.R")   # aims 1-5, models, final_analytical_dataset
 source("R/07_make_tables.R")       # tables 1-4
 source("R/08_make_figures.R")      # figures 1-6, S1-S4
@@ -271,8 +273,11 @@ testthat::test_dir("tests/testthat")
 ```
 
 `output/abstracts_with_matches.csv` and `output/manual_review_decisions.csv` are
-both tracked, so this path works from a clean clone and reproduces
-178/1,051 = 16.9% exactly.
+both tracked, but the candidate pool is not. With it, this path reproduces
+170/1,051 = 16.2% and every tracked output exactly, checked on 2026-12-26.
+Without it, `06` still runs to the end and reports 172/1,051 = 16.4%, because two
+pre-congress papers have no date and are counted. Nothing in the console calls
+that an error. See appendix A29.
 
 To reproduce **from the cohort forward** you additionally need
 `pubmed_candidates.csv`, which means either a copy of the 98 MB file or a

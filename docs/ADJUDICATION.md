@@ -224,8 +224,8 @@ has exactly one decision.** No cohort abstract is undecided.
 
 | Decision | n |
 |---|---:|
-| Confirmed publication (`final_published == TRUE`) | 178 |
-| No publication (`final_published == FALSE`) | 873 |
+| Confirmed publication (`final_published == TRUE`) | 170 |
+| No publication (`final_published == FALSE`) | 881 |
 | Unresolved (`final_published` is `NA`) | 55 |
 | Skipped by a reviewer but still resolved by the cascade | 157 |
 | Explicitly excluded from the analytical cohort | 0 |
@@ -235,18 +235,28 @@ The first three rows sum to 1,106. "Skipped but resolved" is a subset of the
 first two rows (212 skips − 55 that fall through to `NA` = 157), not an
 additional category.
 
-### Where the 178 come from
+### Where the 170 come from
 
 | Route | n |
 |---|---:|
-| `classification == "definite"` (branch 1) | 131 |
-| Non-definite with a reviewer `match` (branch 2) | 47 |
-| **Total published** | **178** |
+| `classification == "definite"`, not overridden | 129 |
+| Non-definite with a reviewer `match` | 41 |
+| **Total published** | **170** |
 
-Of the 47: 25 `probable`, 11 `possible`, 7 `no_match` and 4 `excluded`. The
-seven `no_match` cases are abstracts the algorithm scored below 3 where a
-reviewer nevertheless found the publication — a direct measure of the search
-layer's recall gap.
+Of the 41: 25 `probable`, 11 `possible` and 5 `no_match`. The five `no_match`
+cases are abstracts the algorithm scored below 3 where a reviewer nevertheless
+found the publication, a direct measure of the search layer's recall gap.
+
+Two of the 131 `definite` abstracts are not counted. AAGL2015_010 has a paper
+that predates its congress, and AAGL2021_030 carries a human `no_match`. Four
+`excluded` and two `no_match` abstracts with a reviewer `match` are not counted
+either, because their papers predate the congress. Both rules date from
+2026-09-05; see [OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md).
+
+**Seventeen more matches are on their way.** The PI ruled on them on 2026-12-25
+and they are not in the decision log yet. They are listed in
+[pending_adjudications.csv](pending_adjudications.csv) and explained in appendix
+A27.
 
 ### Where the 55 unresolved come from
 

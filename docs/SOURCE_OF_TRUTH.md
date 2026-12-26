@@ -78,8 +78,8 @@ author.
 **Safe to archive — no code reads them**
 
 - `data/Published_only.rds` — 98 × 53, a 2023-only artefact, referenced nowhere.
-- `docs/abstract_results_section.html` — 658 KB, rendered 2026-04-17, older than
-  both the `.Rmd` and the data.
+- `docs/abstract_results_section.html` — rendered 2026-12-26 from the `.Rmd`. No
+  script regenerates it, so it goes stale with the next change.
 - `deploy_shiny.R` — duplicate of `shiny/adjudication_app/deploy.R`.
 
 **Regenerate, do not archive — stale but load-bearing**

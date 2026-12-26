@@ -17,10 +17,10 @@ on 2026-09-03 at commit `665c551`. Nothing is copied from prose.
 | **Eligible oral presentations (the COHORT)** | **1,106** | `data/processed/abstracts_cleaned.csv` |
 | Unresolved adjudication (removed from the rate) | 55 | `is.na(final_published)` |
 | **Evaluated for publication (the DENOMINATOR)** | **1,051** | `output/final_analytical_dataset.csv` |
-| Published | 178 | `sum(final_published)` |
-| Not published | 873 | 1,051 − 178 |
+| Published | 170 | `sum(final_published)` |
+| Not published | 881 | 1,051 − 170 |
 
-Publication rate **178 / 1,051 = 16.9%** (95% CI 14.8–19.3, Wilson/`prop.test`
+Publication rate **170 / 1,051 = 16.2%** (95% CI 14.1–18.5, Wilson/`prop.test`
 without continuity correction).
 
 The **cohort** (1,106) and the **denominator** (1,051) are different numbers and
@@ -39,23 +39,23 @@ VERIFIED — recomputed by `scripts`-free R over the current files.
 | 2012 | 95 | 95 | 0 | 0 | 95 | 95 | 1 | 94 | 13 | 13.8% |
 | 2013 | 96 | 96 | 0 | 0 | 96 | 96 | 6 | 90 | 8 | 8.9% |
 | 2014 | 93 | 93 | 0 | 0 | 93 | 93 | 3 | 90 | 10 | 11.1% |
-| 2015 | 95 | 95 | 0 | 0 | 95 | 95 | 3 | 92 | 17 | 18.5% |
+| 2015 | 95 | 95 | 0 | 0 | 95 | 95 | 3 | 92 | 16 | 17.4% |
 | 2016 | 96 | 96 | 0 | 0 | 96 | 96 | 4 | 92 | 11 | 12.0% |
 | 2017 | 97 | 97 | 0 | 0 | 97 | 97 | 7 | 90 | 5 | 5.6% |
-| 2018 | 95 | 95 | 0 | 0 | 95 | 95 | 0 | 95 | 26 | 27.4% |
+| 2018 | 95 | 95 | 0 | 0 | 95 | 95 | 0 | 95 | 24 | 25.3% |
 | 2019 | 96 | 96 | 0 | 0 | 96 | 96 | 9 | 87 | 12 | 13.8% |
 | 2020 | 95 | 95 | 0 | 0 | 95 | 95 | 10 | 85 | 14 | 16.5% |
-| 2021 | 98 | 98 | 0 | 0 | 98 | 98 | 12 | 86 | 14 | 16.3% |
+| 2021 | 98 | 98 | 0 | 0 | 98 | 98 | 12 | 86 | 11 | 12.8% |
 | 2022 | 100 | 90 | 10 | 0 | 90 | 90 | 0 | 90 | 28 | 31.1% |
-| 2023 | 98 | 60 | 38 | 0 | 60 | 60 | 0 | 60 | 20 | 33.3% |
-| **ALL** | **1,154** | **1,106** | **48** | **0** | **1,106** | **1,106** | **55** | **1,051** | **178** | **16.9%** |
+| 2023 | 98 | 60 | 38 | 0 | 60 | 60 | 0 | 60 | 18 | 30.0% |
+| **ALL** | **1,154** | **1,106** | **48** | **0** | **1,106** | **1,106** | **55** | **1,051** | **170** | **16.2%** |
 
 Every transition closes exactly:
 
 ```
 1,154 parsed − 48 video − 0 other exclusions + 0 restorations = 1,106 cohort
 1,106 cohort − 55 unresolved                                  = 1,051 evaluated
-1,051 evaluated = 178 published + 873 not published
+1,051 evaluated = 170 published + 881 not published
 ```
 
 There is **no unexplained row loss between parsing and the analytical dataset.**
@@ -77,8 +77,8 @@ ALL PARSED AAGL PRESENTATIONS                       1,154
 = ELIGIBLE ORAL PRESENTATIONS                       1,106
 
 ELIGIBLE ORAL PRESENTATIONS                         1,106
-  = confirmed publication                             178
-  + confirmed unpublished                             873
+  = confirmed publication                             170
+  + confirmed unpublished                             881
   + unresolved                                         55
   + explicitly excluded analytical category              0
 ```
@@ -236,8 +236,8 @@ Every unresolved abstract is the same combination: the algorithm returned
 
 They are spread across nine congress years (2012–2021; none in 2018, 2022 or
 2023). They are not unreviewable records — they require adjudication, not a
-methodological ruling. Treated as unpublished they would give 178/1,106 =
-16.1%; treated as published, 233/1,106 = 21.1%. The reported figure removes
+methodological ruling. Treated as unpublished they would give 170/1,106 =
+15.4%; treated as published, 225/1,106 = 20.3%. The reported figure removes
 them from the denominator, which is the standard available-case treatment and
 assumes they are missing at random with respect to publication status. That
 assumption has not been tested.

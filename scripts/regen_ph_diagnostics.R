@@ -1,17 +1,15 @@
 # regen_ph_diagnostics.R — rebuild the PH diagnostics artifacts from the
 # COMMITTED analytic dataset, without re-running the whole of 06.
 #
-# Why this exists rather than "just run 06": re-running R/06_analyze_results.R
-# from committed inputs currently produces a DIFFERENT analytic dataset from
-# the committed one (172 published against 170, 16.4% against 16.2%). The
-# committed outputs are stale relative to their own inputs. That is a
-# reproducibility defect in its own right and a change in a reported number, so
-# it is not something a diagnostics refactor may absorb silently.
+# Why this exists rather than "just run 06": R/06_analyze_results.R needs
+# data/processed/pubmed_candidates.csv, which is gitignored. Without it, 06
+# cannot date reviewer-supplied PMIDs and produces a DIFFERENT analytic dataset
+# from the committed one (172 published against 170, 16.4% against 16.2%). The
+# committed outputs are the correct ones; see technical appendix A29.
 #
 # This script therefore reads the committed dataset and writes only the two new
-# PH artifacts, leaving every existing number untouched. When the staleness is
-# resolved by whoever owns that decision, 06 produces these artifacts itself and
-# this script becomes unnecessary.
+# PH artifacts, leaving every existing number untouched. Where the candidate pool
+# is present, 06 produces these artifacts itself.
 #
 # Usage: Rscript scripts/regen_ph_diagnostics.R
 

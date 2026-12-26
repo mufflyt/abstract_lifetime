@@ -336,3 +336,18 @@ expected_failures:
       be worse than recording the gap. Remove this entry as soon as that lands.
     documented_in: tests/loop/LEDGER.md cycle 23
 
+  - file: test-congress_dates.R
+    test: the configured date falls inside the meeting where that is known
+    reason: >
+      config.yml dates the 2022 congress 2022-11-06. The meeting ran 1 to 4
+      December 2022 in Aurora, Colorado. Every 2022 interval is therefore about
+      0.8 months too long. No abstract crosses the pre-congress line, so the
+      publication rate does not depend on it, and the overall median stays at
+      13.6 months while the lower quartile would move from 5.7 to 5.0. The 2023
+      date falls inside its meeting; the other ten have not been checked.
+    decision_needed: >
+      Whether to correct the date and re-run the analysis. The correction moves
+      time-to-publication figures, the survival fits and every table built on
+      them, so it is best made once, together with the pending December 2026
+      rulings, and after the remaining ten dates are checked against a source.
+    documented_in: docs/technical_appendix.Rmd A28

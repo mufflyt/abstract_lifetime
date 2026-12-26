@@ -1,5 +1,45 @@
 # NEWS
 
+## 2026-12-26 - seventeen more matches, and the answer to 172
+
+The PI took a second look at abstracts recorded as unpublished and ruled on 29
+of them. Seventeen have a paper the search had missed. None is in the decision
+log yet, so the study still reports 170 of 1,051, or 16.2%. Once they are
+entered it will report 187, or 17.8% (95% CI 15.6-20.2). The rulings now sit in
+`docs/pending_adjudications.csv`, beside an analysis that cannot see them, and a
+test fails on the day the two stop agreeing.
+
+The twelve that stay unpublished show the rules at work. Six papers came out
+before their congress, two after the follow-up window closed on 2026-04-01,
+three have no PMID, and one covers only part of the abstract. Appendix A27 has
+the detail, including the three 2018 rulings that rest on title and authors
+alone.
+
+An older puzzle is settled. In September this file reported that re-running the
+analysis gives 172 published against the committed 170, called the committed
+outputs stale, and left the choice to the PI. That was wrong, and there is
+nothing to choose. The analysis dates reviewer-supplied papers from a 130 MB file
+that is not in git. Without it, two papers that appeared before their congress
+have no date, the rule that excludes them cannot fire, and the count rises by
+two. With the dates restored, the same code reproduces all committed outputs
+exactly. What was broken was the README's promise that a clean clone would do the
+same. Appendix A29 has the check.
+
+One thing was found and left alone. `config.yml` puts the 2022 congress on 6
+November, and it opened on 1 December. Times to publication for that year are
+about 0.8 months too long. No abstract changes outcome, but reported figures
+would move, so it is registered as a decision (appendix A28) and is best
+corrected in the same run that brings in the seventeen matches. Ten other
+congress dates have not been checked.
+
+The manuscripts were read against the numbers they print. The short abstract
+credited multicenter studies with an effect its own results do not support. The
+long draft never stated the headline rate, called 19.2% consistent with a
+Cochrane estimate of 37.3%, and said that two congresses were almost absent from
+a model that contains nearly all of their abstracts. Those sentences are fixed,
+the Word files are rendered again, and each draft opens with a note that its
+figures will change when the pending matches are entered.
+
 ## 2026-09-09 - the diagnostics described a different model than the one they reported
 
 Two covariates violate proportional hazards, and the code that reported on that
