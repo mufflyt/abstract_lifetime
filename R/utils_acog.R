@@ -56,12 +56,29 @@ ACOG_DISTRICT <- c(
 #' character vector defined at the top of this file.
 #'
 #' @examples
-#' \dontrun{
-#' acog_district_for_state("TX")   # "X"
-#' acog_district_for_state("NY")   # "II"
-#' acog_district_for_state("AE")   # "AFS"
-#' acog_district_for_state("ZZ")   # NA_character_
-#' }
+#' # 1. A US state. Case does not matter.
+#' acog_district_for_state(state = "TX")
+#' #> [1] "X"
+#' acog_district_for_state(state = "co")
+#' #> [1] "VIII"
+#'
+#' # 2. A Canadian province, and an Armed Forces code.
+#' acog_district_for_state(state = "ON")
+#' #> [1] "II"
+#' acog_district_for_state(state = "AE")
+#' #> [1] "AFS"
+#'
+#' # 3. A code that is not a state, and a missing one.
+#' acog_district_for_state(state = "ZZ")
+#' #> [1] NA
+#' acog_district_for_state(state = NA_character_)
+#' #> [1] NA
+#'
+#' # 4. The function takes one state. Use vapply() for a column.
+#' vapply(c("NY", "CA", "FL"),
+#'        function(code) acog_district_for_state(state = code), character(1))
+#' #>   NY   CA   FL
+#' #> "II" "IX" "XI"
 #'
 #' @seealso \code{\link{parse_us_state}}, \code{ACOG_DISTRICT}
 #' @export

@@ -19,6 +19,8 @@ library(googlesheets4)
 # to the repo-relative location that here::here() produces.
 APP_DIR <- tryCatch(normalizePath(".", mustWork = FALSE), error = function(e) ".")
 
+#' Path of a data file: the deployed bundle first, then the repository
+#' @noRd
 app_path <- function(...) {
   local <- file.path(APP_DIR, "bundle", ...)
   if (file.exists(local)) return(local)
@@ -28,6 +30,7 @@ app_path <- function(...) {
 # --- Google Sheets helpers ---
 
 #' Get the Google Sheet ID from env or config
+#' @noRd
 get_sheet_id <- function() {
 
   id <- Sys.getenv("GOOGLE_SHEETS_ID", "")
@@ -42,6 +45,7 @@ get_sheet_id <- function() {
 }
 
 #' Attempt Google Sheets authentication via service account
+#' @noRd
 gs_auth_init <- function() {
   json_paths <- c(
     file.path(APP_DIR, "google_credentials.json"),
@@ -61,6 +65,7 @@ gs_auth_init <- function() {
 }
 
 #' Check if Google Sheets backend is available
+#' @noRd
 gs_available <- function() {
   id <- get_sheet_id()
   if (is.null(id)) return(FALSE)
@@ -88,6 +93,8 @@ DECISION_COLS <- c(
   "first_author_gender"
 )
 
+#' A decision table with every column and no rows
+#' @noRd
 empty_decisions <- function() {
   out <- as_tibble(setNames(
     replicate(length(DECISION_COLS), character(), simplify = FALSE),
@@ -97,6 +104,7 @@ empty_decisions <- function() {
 }
 
 #' Read decisions from Google Sheets
+#' @noRd
 gs_read_decisions <- function(sheet_id) {
   tryCatch({
     # Read ALL columns without specifying col_types — the sheet may have more
@@ -126,6 +134,7 @@ gs_read_decisions <- function(sheet_id) {
 
 #' Ensure the sheet's header row contains all DECISION_COLS. Existing columns
 #' keep their position; missing columns are appended to the right.
+#' @noRd
 gs_ensure_headers <- function(sheet_id) {
   tryCatch({
     current <- tryCatch(
@@ -150,6 +159,7 @@ gs_ensure_headers <- function(sheet_id) {
 
 #' Append a single decision row to Google Sheet. Reorders columns to match the
 #' sheet's header so values land in the correct cells.
+#' @noRd
 gs_append_decision <- function(sheet_id, new_row) {
   tryCatch({
     header <- names(read_sheet(sheet_id, sheet = "decisions", n_max = 0))
@@ -168,12 +178,14 @@ gs_append_decision <- function(sheet_id, new_row) {
 }
 
 #' Read all decisions from Google Sheet then download as tibble
+#' @noRd
 gs_all_decisions <- function(sheet_id) {
   gs_read_decisions(sheet_id)
 }
 
 #' Compact the Google Sheet by rewriting only the deduplicated rows.
 #' Removes duplicate rows that accumulate from repeated sheet_append() calls.
+#' @noRd
 gs_dedup_sheet <- function(sheet_id) {
   tryCatch({
     raw <- gs_read_decisions(sheet_id)
@@ -188,6 +200,11 @@ gs_dedup_sheet <- function(sheet_id) {
 }
 
 # --- Data loading ---
+#' Read everything the app shows into one list
+#'
+#' @param use_gs TRUE to read decisions from Google Sheets.
+#' @param sheet_id ID of that sheet.
+#' @noRd
 load_data <- function(use_gs = FALSE, sheet_id = NULL) {
   # Primary queue is the FULL cohort with its algorithm classification, not
   # just output/manual_review_queue.csv. That lets reviewers spot-check
@@ -267,6 +284,7 @@ load_data <- function(use_gs = FALSE, sheet_id = NULL) {
 #' Deduplicate decisions: keep latest per (abstract_id, reviewer) pair.
 #' If any human reviewer has decided an abstract, all AUTO rows for that
 #' abstract are dropped — the human decision supersedes the algorithm.
+#' @noRd
 dedup_decisions <- function(decisions) {
   if (is.null(decisions)) return(empty_decisions())
   if (nrow(decisions) == 0) return(decisions)
@@ -380,6 +398,8 @@ $(document).on('change blur', '#reviewer_initials', function() {
 # --- UI helpers ---
 # Small "?" icon that shows a tooltip on hover. Place next to a label or
 # control when the meaning might not be obvious.
+#' A question mark that shows a hint when pointed at
+#' @noRd
 help_icon <- function(text) {
   bslib::tooltip(
     tags$span(
@@ -709,6 +729,11 @@ ui <- page_sidebar(
 )
 
 # --- Server ---
+#' Server side of the review app
+#'
+#' Loads the queue, shows one abstract with its candidates, and appends each
+#' decision to the log. A decision is never overwritten.
+#' @noRd
 server <- function(input, output, session) {
   # --- Restore reviewer initials from browser localStorage ---
   observeEvent(input$ls_reviewer_initials, {

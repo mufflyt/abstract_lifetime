@@ -60,11 +60,54 @@ source(here::here("R", "utils_congresses.R"))
 #' \code{all_authors_str} (the CSV-serializable form) rather than the list
 #' column dropped at save time.
 #'
+#' @importFrom config get
+#' @importFrom here here
+#' @importFrom stringdist stringdist
+#' @importFrom stringr str_split
+#'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' score_match(abstracts[1, ], candidates[3, ], cfg)
-#' }
+#' # 1. Same title, same authors, published five months after the congress.
+#' scoring_config <- list(
+#'   conference = list(date = "2023-11-07"),
+#'   scoring = list(
+#'     title_jaccard_high = 0.75, title_jaccard_mid = 0.55,
+#'     title_jaccard_low = 0.35, abstract_semantic_high = 0.70,
+#'     abstract_semantic_mid = 0.50, author_fuzzy_threshold = 0.95,
+#'     pre_conference_penalty = -3, pub_date_early_months = 18,
+#'     pub_date_late_months = 30, auto_accept = 7, manual_review = 3))
+#' presented <- list(
+#'   title = "Myomectomy and fertility in women with fibroids",
+#'   abstract_text = NA, first_author_normalized = "smith J",
+#'   last_author_normalized = "jones B", all_authors_str = "smith J; jones B",
+#'   keywords = NULL, congress_year = NULL)
+#' paper <- list(
+#'   pub_title = "Myomectomy and fertility in women with fibroids",
+#'   pub_abstract = NA, pub_first_author = "Smith JA",
+#'   pub_last_author = "Jones B", pub_all_authors = "Smith JA; Jones B",
+#'   pub_journal = "Human Reproduction", pub_keywords = NA,
+#'   pub_year = "2024", pub_month = "Apr", pub_day = "01")
+#' component_scores <- score_match(abstract = presented, candidate = paper,
+#'                                 cfg = scoring_config)
+#' unlist(component_scores[c("title_points", "first_author_points",
+#'                           "date_points", "total")])
+#' #>        title_points first_author_points         date_points
+#' #>                   3                   2                   1
+#' #>               total
+#' #>                  11
+#'
+#' # 2. The same paper printed before the congress loses three points.
+#' early_paper <- modifyList(paper, list(pub_year = "2023", pub_month = "Jan"))
+#' score_match(abstract = presented, candidate = early_paper,
+#'             cfg = scoring_config)$date_points
+#' #> [1] -3
+#'
+#' # 3. Another paper by the same authors. With no text in common it is
+#' #    penalized, so that authors alone cannot make a match.
+#' other_paper <- modifyList(paper, list(pub_title = "Cerclage for twins"))
+#' unlist(score_match(abstract = presented, candidate = other_paper,
+#'                    cfg = scoring_config)[c("no_text_penalty", "total")])
+#' #> no_text_penalty           total
+#' #>              -2               6
 #'
 #' @seealso \code{\link{score_abstract_candidates}}, \code{\link{classify_match}},
 #'   \code{\link{jaccard_similarity}}, \code{\link{compute_text_similarity}}
@@ -277,14 +320,24 @@ score_match <- function(abstract, candidate, cfg = NULL) {
 #' is applied (the corpus is too small to estimate reliable document
 #' frequencies).
 #'
+#' @importFrom stringr str_split
+#'
 #' @examples
-#' \dontrun{
-#' compute_text_similarity(
-#'   "Laparoscopic hysterectomy reduces blood loss and operative time.",
-#'   "Minimally invasive hysterectomy is associated with decreased blood loss."
-#' )
-#' # ~ 0.35
-#' }
+#' # 1. Two descriptions of the same study.
+#' round(compute_text_similarity(
+#'   text_a = "Laparoscopic hysterectomy reduces blood loss.",
+#'   text_b = "Blood loss fell with laparoscopic hysterectomy."), 2)
+#' #> [1] 0.8
+#'
+#' # 2. Only words that every abstract uses are shared, and they do not count.
+#' compute_text_similarity(text_a = "Methods and results in patients.",
+#'                         text_b = "Results of the study in patients.")
+#' #> [1] 0
+#'
+#' # 3. A missing text gives 0, not NA.
+#' compute_text_similarity(text_a = "Laparoscopic hysterectomy",
+#'                         text_b = NA_character_)
+#' #> [1] 0
 #'
 #' @seealso \code{\link{score_match}}, \code{\link{jaccard_similarity}},
 #'   \code{\link{normalize_title}}
@@ -366,14 +419,33 @@ compute_text_similarity <- function(text_a, text_b) {
 #' Ties between candidates further demote \code{"definite"} to
 #' \code{"probable"} in \code{\link{score_abstract_candidates}()}.
 #'
+#' @importFrom config get
+#' @importFrom here here
+#'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' classify_match(8.5, cfg, has_text_evidence = TRUE)   # "definite"
-#' classify_match(5.0, cfg, has_text_evidence = FALSE)  # "possible"
-#' classify_match(2.0, cfg)                             # "no_match"
-#' classify_match(9.0, cfg, pre_conference = TRUE)      # "excluded"
-#' }
+#' # 1. The committed thresholds: 7 for definite, 3 for review.
+#' thresholds <- list(scoring = list(auto_accept = 7, manual_review = 3))
+#' classify_match(score = 8.5, cfg = thresholds, has_text_evidence = TRUE,
+#'                pre_conference = FALSE)
+#' #> [1] "definite"
+#' classify_match(score = 5, cfg = thresholds, has_text_evidence = TRUE,
+#'                pre_conference = FALSE)
+#' #> [1] "probable"
+#'
+#' # 2. Without a similar title or abstract, no score is enough for "definite".
+#' classify_match(score = 8.5, cfg = thresholds, has_text_evidence = FALSE,
+#'                pre_conference = FALSE)
+#' #> [1] "possible"
+#'
+#' # 3. A paper from before the congress is excluded, whatever its score.
+#' classify_match(score = 9, cfg = thresholds, has_text_evidence = TRUE,
+#'                pre_conference = TRUE)
+#' #> [1] "excluded"
+#'
+#' # 4. Below the review threshold.
+#' classify_match(score = 2, cfg = thresholds, has_text_evidence = TRUE,
+#'                pre_conference = FALSE)
+#' #> [1] "no_match"
 #'
 #' @seealso \code{\link{score_match}}, \code{\link{score_abstract_candidates}}
 #' @export
@@ -419,13 +491,54 @@ classify_match <- function(score, cfg = NULL, has_text_evidence = TRUE,
 #'     scores, sorted descending by \code{total_score}.}
 #' }
 #'
+#' @importFrom dplyr arrange desc
+#' @importFrom purrr list_rbind map
+#' @importFrom tibble tibble
+#'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' result <- score_abstract_candidates(abstracts[1, ], candidate_details, cfg)
-#' result$classification
-#' result$score_details[[1]]
-#' }
+#' # 1. The better of two candidates is returned.
+#' scoring_config <- list(
+#'   conference = list(date = "2023-11-07"),
+#'   scoring = list(
+#'     title_jaccard_high = 0.75, title_jaccard_mid = 0.55,
+#'     title_jaccard_low = 0.35, abstract_semantic_high = 0.70,
+#'     abstract_semantic_mid = 0.50, author_fuzzy_threshold = 0.95,
+#'     pre_conference_penalty = -3, pub_date_early_months = 18,
+#'     pub_date_late_months = 30, auto_accept = 7, manual_review = 3))
+#' presented <- list(
+#'   abstract_id = "AAGL2023_001",
+#'   title = "Myomectomy and fertility in women with fibroids",
+#'   abstract_text = NA, first_author_normalized = "smith J",
+#'   last_author_normalized = "jones B", all_authors_str = "smith J; jones B")
+#' found_papers <- data.frame(
+#'   pmid = c("111", "222"),
+#'   pub_title = c("Myomectomy and fertility in women with fibroids",
+#'                 "Cerclage for twins"),
+#'   pub_abstract = NA, pub_first_author = "Smith JA",
+#'   pub_last_author = "Jones B", pub_all_authors = "Smith JA; Jones B",
+#'   pub_journal = "Human Reproduction", pub_keywords = NA,
+#'   pub_year = "2024", pub_month = "Apr", pub_day = "01")
+#' best_match <- score_abstract_candidates(
+#'   abstract_row = presented, candidates_df = found_papers,
+#'   cfg = scoring_config)
+#' as.data.frame(best_match[c("best_pmid", "classification", "n_candidates")])
+#' #>   best_pmid classification n_candidates
+#' #> 1       111       definite            2
+#'
+#' # 2. A tie at the top is sent to a person, however high the score.
+#' tied_papers <- transform(found_papers, pub_title = pub_title[1])
+#' tied_match <- score_abstract_candidates(
+#'   abstract_row = presented, candidates_df = tied_papers,
+#'   cfg = scoring_config)
+#' as.data.frame(tied_match[c("best_score", "classification", "has_tie")])
+#' #>   best_score classification has_tie
+#' #> 1         11       probable    TRUE
+#'
+#' # 3. No search found anything.
+#' score_abstract_candidates(
+#'   abstract_row = presented, candidates_df = found_papers[0, ],
+#'   cfg = scoring_config)$classification
+#' #> [1] "no_candidates"
 #'
 #' @seealso \code{\link{score_match}}, \code{\link{classify_match}}
 #' @export

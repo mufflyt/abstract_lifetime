@@ -69,6 +69,8 @@ cli_h2("Re-deriving study characteristics from backfilled abstract text")
 abstracts_path <- here("data", "processed", "abstracts_cleaned.csv")
 abstracts <- read_csv(abstracts_path, show_col_types = FALSE)
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 for (col in c("affiliation_raw", "abstract_full_text", "abstract_design",
               "abstract_patients_participants", "abstract_measurements",

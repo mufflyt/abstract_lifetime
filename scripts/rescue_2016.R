@@ -16,6 +16,8 @@ cache_dir  <- here("data", "cache", "sd_html")
 dir.create(cache_dir, showWarnings = FALSE, recursive = TRUE)
 
 # --- Fetch listing with backoff on 429 ---
+#' Download a listing page, waiting longer after each refusal
+#' @noRd
 fetch_listing <- function(url, max_attempts = 6) {
   for (i in seq_len(max_attempts)) {
     Sys.sleep(5 * i)
@@ -37,6 +39,8 @@ items <- html_elements(page, "li.js-article-list-item")
 cli_alert_success("Listing items: {length(items)}")
 
 # Replicate parse_sd_item inline
+#' Turn one article of a ScienceDirect listing into a row
+#' @noRd
 parse_sd_item <- function(el) {
   st <- html_text(html_element(el, "span.js-article-subtype"), trim = TRUE)
   ti <- html_text(html_element(el, "a.article-content-title span.js-article-title"), trim = TRUE)
@@ -58,6 +62,8 @@ parse_sd_item <- function(el) {
   )
 }
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
 parsed <- purrr::map(items, parse_sd_item) |> purrr::list_rbind() |>
@@ -76,7 +82,11 @@ parsed <- purrr::map(items, parse_sd_item) |> purrr::list_rbind() |>
 cli_alert_success("Kept {nrow(parsed)} abstracts")
 
 # --- Fetch per-article HTML (with cache + polite delay) ---
+#' Article number (PII) in a ScienceDirect link
+#' @noRd
 sd_pii <- function(u) str_match(u, "/pii/([A-Za-z0-9]+)")[, 2]
+#' Article page from the cache, or downloaded and then cached
+#' @noRd
 fetch_cached <- function(u, max_attempts = 3) {
   pii <- sd_pii(u); cache_file <- file.path(cache_dir, paste0(pii, ".html"))
   if (file.exists(cache_file) && file.info(cache_file)$size > 5000)
@@ -123,6 +133,8 @@ full_details <- lapply(seq_len(nrow(parsed)), function(i) {
   }, error = function(e) list(sections = list(), abstract_full = NA_character_))
 })
 
+#' Text of the first of these sections that the abstract has
+#' @noRd
 get_section <- function(d, ...) {
   for (k in c(...)) {
     v <- d$sections[[k]]

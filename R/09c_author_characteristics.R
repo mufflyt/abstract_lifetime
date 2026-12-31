@@ -44,7 +44,7 @@ cli_h1("Author characteristics")
 #'
 #' @param n Character scalar. Raw first name.
 #' @return Character scalar. Cleaned name or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 clean_first_name <- function(n) {
   if (is.na(n) || nchar(n) < 2) return(NA_character_)
   n <- trimws(n)

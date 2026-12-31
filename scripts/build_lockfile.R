@@ -42,6 +42,8 @@ pkgs <- sort(setdiff(union(unique(deps$Package), RUNTIME_ONLY), BASE))
 # tests/testthat/test-dependency_lockfile.R allows exactly this set.
 OPTIONAL <- c("shinytest2")
 
+#' The renv.lock entry of one installed package, or NULL
+#' @noRd
 record_for <- function(p) {
   if (!requireNamespace(p, quietly = TRUE)) return(NULL)
   d <- packageDescription(p)
@@ -75,6 +77,8 @@ record_for <- function(p) {
   }
   list(Package = p, Version = ver, Source = "Repository", Repository = "CRAN")
 }
+#' Use `b` when `a` is NULL, empty, NA or ""
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || !length(a) || is.na(a[1]) || !nzchar(a[1])) b else a
 
 records <- Filter(Negate(is.null), lapply(pkgs, record_for))

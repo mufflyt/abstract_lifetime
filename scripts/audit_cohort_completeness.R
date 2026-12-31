@@ -53,7 +53,7 @@ parsed <- read_csv(parsed_path, show_col_types = FALSE) |>
 #'
 #' @param year Integer congress year.
 #' @return List of Crossref work items.
-#' @keywords internal
+#' @noRd
 fetch_year <- function(year) {
   cache_file <- file.path(cache_dir, paste0(year, ".json"))
   if (file.exists(cache_file) && file.size(cache_file) > 1000) {

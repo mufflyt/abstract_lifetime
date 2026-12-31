@@ -27,6 +27,8 @@ update_baseline <- "--update-baseline" %in% args
 
 cfg <- config::get(file = here("config.yml"))
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || !length(a)) b else a
 
 # ---- the estimand fingerprint ------------------------------------------------
@@ -88,6 +90,8 @@ fingerprint <- list(
   )
 )
 
+#' Flatten nested settings into one list, with names such as "a.b"
+#' @noRd
 flatten_fp <- function(x, prefix = "") {
   out <- list()
   for (nm in names(x)) {

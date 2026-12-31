@@ -14,7 +14,7 @@
 #' @param typed "character" coerces pmid to character, which is what membership
 #'   and anti_join comparisons want and what stops a 8-digit PMID being read
 #'   back in scientific notation. "infer" leaves readr's inference alone, which
-#'   is what app.R:203 does; the join-fidelity test needs that, because forcing
+#'   is what app.R:220 does; the join-fidelity test needs that, because forcing
 #'   a type in the test would manufacture the very mismatch it exists to detect.
 candidate_pool <- function(typed = c("character", "infer")) {
   typed <- match.arg(typed)

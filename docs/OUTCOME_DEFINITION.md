@@ -22,7 +22,7 @@ from what a reader would assume.
 > and the reviewer declined to rule were treated as unresolved and excluded from
 > the denominator (n = 55 of 1,106).
 
-Code: `assign_final_published()`, `R/utils_decisions.R:70-93`.
+Code: `assign_final_published()`, `R/utils_decisions.R:155-178`.
 
 ---
 
@@ -155,7 +155,9 @@ They are excluded at search time by `build_date_filter()`'s
 Erratum"[PT] OR "Retraction of Publication"[PT])`. But `pub_type_canonical` in
 the final dataset still contains an `Editorial/Letter` level, because the
 supplementary sources (Europe PMC, OpenAlex, Semantic Scholar, DOI chain) do not
-apply that filter and can inject such a record into the pool.
+apply that filter and can inject such a record into the pool. The clause is also
+written as `AND NOT`, which PubMed reads the other way round, so it must be
+corrected before the next search ([FAILURE_MODES.md](FAILURE_MODES.md) F21).
 
 **Do papers with substantially overlapping data count?**
 Yes, implicitly — see "secondary analyses" above.

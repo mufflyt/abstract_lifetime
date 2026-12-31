@@ -18,6 +18,8 @@ suppressPackageStartupMessages({
   library(dplyr); library(readr); library(here); library(jsonlite)
 })
 
+#' Use `b` when `a` is NULL
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 cache_dir <- here("data", "cache", "crossref_supplements")

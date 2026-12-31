@@ -19,6 +19,8 @@ suppressPackageStartupMessages({
   library(purrr); library(cli); library(httr)
 })
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
 cache_dir <- here("data", "cache", "openalex_author")
@@ -56,8 +58,8 @@ JOURNAL_ISSNS <- paste(c(
   "1086-8089"   # JSLS
 ), collapse = "|")
 
-#' @rdname parse_name
-#' @keywords internal
+#' Split "First M Last" into a surname and initials
+#' @noRd
 parse_name <- function(x) {
   if (is.na(x) || nchar(x) < 2) return(list(last = NA_character_, init = NA_character_))
   parts <- str_squish(x) |> str_split("\\s+") |> _[[1]]
@@ -72,7 +74,7 @@ parse_name <- function(x) {
 #' @param display_name Character. OpenAlex author display name.
 #' @param last Character. Known last name to strip.
 #' @return Character scalar. First initial (uppercase), or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 display_to_first_init <- function(display_name, last) {
   parts <- str_squish(display_name) |> str_split("\\s+") |> _[[1]]
   # Remove the last name token(s) — take everything before last word matching <last>
@@ -92,7 +94,7 @@ display_to_first_init <- function(display_name, last) {
 #' @param last Character. Author last name.
 #' @param init Character. Author initials (e.g., "RS").
 #' @return Character scalar. Full first name or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 fetch_openalex_first_name <- function(last, init) {
   cache_key  <- paste0(tolower(last), "_", tolower(init))
   cache_file <- file.path(cache_dir, paste0(cache_key, ".rds"))

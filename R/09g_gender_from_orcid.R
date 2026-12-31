@@ -18,6 +18,8 @@ suppressPackageStartupMessages({
   library(purrr); library(cli); library(httr)
 })
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
 cache_dir    <- here("data", "cache", "orcid")
@@ -37,7 +39,7 @@ cli_h1("Gender enrichment from ORCID person records")
 #'
 #' @param orcid_id Character. ORCID identifier (e.g., "0000-0002-1097-0356").
 #' @return Character scalar. First name or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 extract_first_name <- function(orcid_id) {
   if (is.na(orcid_id)) return(NA_character_)
   cache_file <- file.path(cache_dir, paste0(orcid_id, "_person.rds"))

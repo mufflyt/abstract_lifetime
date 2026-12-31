@@ -145,17 +145,28 @@ INSTITUTION_STATE <- c(
 #' Email addresses and "Electronic address:" suffixes are stripped before
 #' matching.
 #'
+#' @importFrom stringr fixed str_detect str_match str_replace
+#' @importFrom stringr str_replace_all str_split str_squish str_trim
+#'
 #' @examples
-#' \dontrun{
-#' parse_us_state("Department of OB/GYN, Mayo Clinic, Rochester, MN 55905")
-#' # "MN"
+#' # 1. The institution is looked up first. Rochester alone would give NY, and
+#' #    "Washington" alone would give WA.
+#' parse_us_state(aff = "Mayo Clinic, Rochester")
+#' #> [1] "MN"
+#' parse_us_state(aff = "George Washington University Hospital")
+#' #> [1] "DC"
 #'
-#' parse_us_state("Johns Hopkins Hospital, Baltimore, MD")
-#' # "MD"
+#' # 2. A state name, and a two-letter code with a ZIP code.
+#' parse_us_state(aff = "Women's Health Center, Boise, Idaho")
+#' #> [1] "ID"
+#' parse_us_state(aff = "Dept of OB/GYN, Springfield, OR 97477, USA")
+#' #> [1] "OR"
 #'
-#' parse_us_state("Hôpital Lariboisière, Paris, France")
-#' # NA_character_
-#' }
+#' # 3. No US state.
+#' parse_us_state(aff = "Hopital Lariboisiere, Paris, France")
+#' #> [1] NA
+#' parse_us_state(aff = NA_character_)
+#' #> [1] NA
 #'
 #' @seealso \code{\link{parse_country}}, \code{\link{is_us_affiliation}},
 #'   \code{\link{acog_district_for_state}}
@@ -290,17 +301,26 @@ parse_us_state <- function(aff) {
 #' reduce false positives (e.g., "Korea" matched before "South Korea" would
 #' be wrong).
 #'
+#' @importFrom stringr str_detect str_remove str_split str_squish str_trim
+#'
 #' @examples
-#' \dontrun{
-#' parse_country("Department of Surgery, Keio University, Tokyo, Japan")
-#' # "Japan"
+#' # 1. The country is usually the last part.
+#' parse_country(aff = "Keio University, Tokyo, Japan")
+#' #> [1] "Japan"
 #'
-#' parse_country("University of Texas MD Anderson Cancer Center, Houston, TX")
-#' # "USA"
+#' # 2. A US state is enough to give "USA".
+#' parse_country(aff = "MD Anderson Cancer Center, Houston, TX")
+#' #> [1] "USA"
 #'
-#' parse_country("Charité Universitätsmedizin Berlin, Germany")
-#' # "Germany"
-#' }
+#' # 3. Other names for a country give one spelling.
+#' parse_country(aff = "St Mary's Hospital, London, England")
+#' #> [1] "United Kingdom"
+#' parse_country(aff = "Seoul National University, Republic of Korea")
+#' #> [1] "South Korea"
+#'
+#' # 4. No country named.
+#' parse_country(aff = "Department of Surgery")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{parse_us_state}}, \code{\link{is_us_affiliation}},
 #'   \code{.COUNTRY_CANONICAL}
@@ -354,16 +374,36 @@ parse_country <- function(aff) {
 #' Non-US country list covers ~40 countries commonly appearing in AAGL
 #' conference abstract submissions. The check is applied in word-boundary
 #' context to avoid false positives (e.g., "turkey" as a food item is unlikely
-#' in a medical affiliation, but the function relies on context). When both US
-#' and non-US signals appear (unusual), US signals take precedence because
-#' explicit "USA" or a ZIP code is more specific than a matching country name.
+#' in a medical affiliation, but the function relies on context). The country
+#' list is checked first, so when both US and non-US signals appear the answer
+#' is \code{FALSE}.
+#'
+#' Known problem: "mexico" is found inside "New Mexico" and "israel" inside
+#' "Beth Israel", so such US affiliations come back \code{FALSE}. No pipeline
+#' step calls this function, but \code{R/02d_rederive_predictors.R} sets
+#' \code{is_us_based} with patterns that share the problem. See
+#' \code{docs/FAILURE_MODES.md}, F22. \code{\link{parse_country}()} looks for
+#' US signals first and does not have it.
+#'
+#' @importFrom stringr str_detect
 #'
 #' @examples
-#' \dontrun{
-#' is_us_affiliation("Mayo Clinic, Rochester, MN 55905, USA")   # TRUE
-#' is_us_affiliation("University of Tokyo, Tokyo, Japan")       # FALSE
-#' is_us_affiliation("Department of Surgery")                   # NA
-#' }
+#' # 1. A US hospital, and one elsewhere.
+#' is_us_affiliation(aff = "Mayo Clinic, Rochester, MN 55905, USA")
+#' #> [1] TRUE
+#' is_us_affiliation(aff = "University of Tokyo, Tokyo, Japan")
+#' #> [1] FALSE
+#'
+#' # 2. Neither can be told.
+#' is_us_affiliation(aff = "Department of Surgery")
+#' #> [1] NA
+#'
+#' # 3. A known error: "Mexico" is found inside "New Mexico". parse_country()
+#' #    gets this one right.
+#' is_us_affiliation(aff = "University of New Mexico, Albuquerque, NM, USA")
+#' #> [1] FALSE
+#' parse_country(aff = "University of New Mexico, Albuquerque, NM, USA")
+#' #> [1] "USA"
 #'
 #' @seealso \code{\link{parse_us_state}}, \code{\link{parse_country}}
 #' @export

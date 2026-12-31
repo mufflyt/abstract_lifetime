@@ -21,8 +21,8 @@ this document is the current one.
 | Stage | Field | Produced by | Note |
 |---|---|---|---|
 | Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 336 of 1,106 abstracts. |
-| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:58-71` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
-| Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()`, `R/utils_text.R:84` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
+| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:60-73` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
+| Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()`, `R/utils_text.R:111` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
 | Publication author names | `pub_first_author`, `pub_last_author`, `pub_all_authors` | `parse_pubmed_xml()` | `"LastName Initials"` from PubMed `<Author>`. |
 | Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:127-146` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
 
@@ -224,12 +224,12 @@ on the unconflicted subset. That re-run has **not** been done.
 
 | Variable | Function | File | Coverage |
 |---|---|---|---:|
-| `first_author_state` | `parse_us_state()` | `R/utils_states.R:163` | 108 |
-| `first_author_country` | `parse_country()` | `R/utils_states.R:308` | 208 |
-| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R:68` | 197 |
-| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R:122` | 193 |
-| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R:218` | 179 |
-| `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R:283` | 3 |
+| `first_author_state` | `parse_us_state()` | `R/utils_states.R:174` | 108 |
+| `first_author_country` | `parse_country()` | `R/utils_states.R:328` | 208 |
+| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R:85` | 197 |
+| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R:156` | 193 |
+| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R:264` | 179 |
+| `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R:334` | 3 |
 
 All six are parsed from the **matched publication's** PubMed affiliation string,
 so they exist only where a publication was matched — which is why coverage is

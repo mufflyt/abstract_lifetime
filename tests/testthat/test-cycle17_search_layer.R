@@ -2,7 +2,7 @@
 #
 # Target: the candidate-generation layer. R/03_search_pubmed.R builds the
 # candidate pool that every later stage scores, adjudicates and counts, and
-# R/utils_pubmed.R:429 build_search_strategies() decides what is even looked
+# R/utils_pubmed.R:591 build_search_strategies() decides what is even looked
 # for. Nothing had tested it: cycles 4 and 6 measured what the SCORING did with
 # candidates, never how candidates came to exist.
 #
@@ -11,9 +11,9 @@
 # downstream artefact.
 #
 # Contracts read from the source rather than assumed:
-#   utils_pubmed.R:429  six strategies: title, title_fragment, first_author,
+#   utils_pubmed.R:591  six strategies: title, title_fragment, first_author,
 #                       last_author, author_broad, author_keywords
-#   utils_pubmed.R:444  the title window is 8 consecutive words starting at the
+#   utils_pubmed.R:606  the title window is 8 consecutive words starting at the
 #                       first word of >= 3 characters
 #   utils_pubmed.R      build_date_filter() is "<start>:<end>[PDAT]" plus a
 #                       NOT clause over five publication types

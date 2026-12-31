@@ -139,7 +139,7 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `abstracts_parsed.csv`. Grain: one presentation. 1,154 × 20.
 - **Short-circuit**: if the CSV already has ≥ 80 × *n*<sub>congresses</sub> rows
   covering every configured year, the scrape is skipped entirely
-  (`R/01b_parse_web.R:331-341`). In practice **the scrape never re-runs.**
+  (`R/01b_parse_web.R:338-348`). In practice **the scrape never re-runs.**
 - **Caveat**: truncated at ~100 items per congress. See
   [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §5.
 
@@ -258,6 +258,12 @@ from `00_run_all.R` and its outputs were gitignored, so it produced a third flow
 diagram that nothing read.
 
 ---
+
+## Functions
+
+Every function is described in [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md),
+and in full above its definition. `Rscript scripts/build_function_reference.R`
+rebuilds the guide after a comment changes.
 
 ## Scripts in `R/` and `scripts/` not shown above
 

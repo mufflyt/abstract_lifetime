@@ -15,6 +15,8 @@ suppressMessages({
 source(here("R", "01b_parse_web.R"))  # loads fetch_sd_html_cached + sd_pii_from_url
 
 args <- commandArgs(trailingOnly = TRUE)
+#' Value that follows a command-line option, or a default
+#' @noRd
 get_arg <- function(name, default) {
   i <- which(args == name)
   if (length(i) && i < length(args)) args[i + 1] else default

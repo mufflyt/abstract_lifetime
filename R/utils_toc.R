@@ -17,7 +17,24 @@
 #' and 2023 "Video Presentations", and case varies. Only the family matters.
 #'
 #' @param x Character vector of candidate heading text.
-#' @return "Oral", "Video", "Poster" or `NA_character_`.
+#' @return Character vector as long as `x`: `"Oral"`, `"Video"`, `"Poster"`, or
+#'   `NA_character_` for other text and for a heading that names both oral and
+#'   video sessions.
+#'
+#' @examples
+#' # 1. The wording changes from year to year. The family does not.
+#' normalize_session_label(x = c("Oral Presentations", "VIDEO SESSIONS",
+#'                               "Virtual Posters"))
+#' #> [1] "Oral"   "Video"  "Poster"
+#'
+#' # 2. A heading that names both families is left unresolved.
+#' normalize_session_label(x = "Oral and Video Presentations")
+#' #> [1] NA
+#'
+#' # 3. Text that is not a session heading.
+#' normalize_session_label(x = c("Author Index", ""))
+#' #> [1] NA NA
+#'
 #' @export
 normalize_session_label <- function(x) {
   y <- tolower(trimws(x %||% ""))
@@ -33,8 +50,24 @@ normalize_session_label <- function(x) {
 
 #' Extract the S-page number from a line of table-of-contents text.
 #'
-#' @param x Character vector.
-#' @return Integer vector; `NA` where no S-page appears.
+#' @param x Character vector, one table-of-contents line per element.
+#' @return Integer vector as long as `x`: the first S-page of each line, or `NA`
+#'   where there is none.
+#'
+#' @examples
+#' # 1. The S-page at the end of an entry.
+#' toc_page_number(x = "12. Myomectomy and fertility ... S45")
+#' #> [1] 45
+#'
+#' # 2. Several lines. A line without a page gives NA in its own place.
+#' toc_page_number(x = c("Oral Presentations", "1. A study ... S1",
+#'                       "2. Another ... s 12"))
+#' #> [1] NA  1 12
+#'
+#' # 3. An ordinary page number is not an S-page.
+#' toc_page_number(x = "Editorial ... 7")
+#' #> [1] NA
+#'
 #' @export
 toc_page_number <- function(x) {
   # regmatches() returns one element PER MATCH, not per input, so the hits have
@@ -56,13 +89,38 @@ toc_page_number <- function(x) {
 #' @param min_items Integer. A block yielding fewer entries than this is
 #'   reported but flagged, because a stray heading in running text can otherwise
 #'   masquerade as a session.
-#' @return A data frame with `section`, `heading`, `first_page`, `last_page`,
-#'   `n_entries`. Empty (0 rows) when no heading is recognised -- callers must
-#'   treat that as failure, not as "no sections".
+#' @return A data frame with one row per session family, in page order:
+#'   `section`, `heading`, `first_page`, `last_page`, `n_entries` and `sparse`,
+#'   which is `TRUE` below `min_items`. Several headings of one family are
+#'   merged into one row. Zero rows when no heading is recognised -- callers
+#'   must treat that as failure, not as "no sections".
+#'
 #' @examples
-#' toc <- c("Oral Presentations", "1. A study ... S1", "2. Another ... S12",
-#'          "Video Sessions", "91. A video ... S37")
-#' find_session_boundaries(toc)
+#' # 1. Oral abstracts run from S1 to S12, and videos start at S37.
+#' contents_page <- c("Oral Presentations", "1. A study ... S1",
+#'                    "2. Another ... S12", "Video Sessions",
+#'                    "91. A video ... S37")
+#' find_session_boundaries(lines = contents_page, min_items = 1)
+#' #>   section            heading first_page last_page n_entries sparse
+#' #> 1    Oral Oral Presentations          1        12         2  FALSE
+#' #> 2   Video     Video Sessions         37        37         1  FALSE
+#'
+#' # 2. A higher minimum marks blocks with too few entries as sparse.
+#' find_session_boundaries(lines = contents_page, min_items = 2)$sparse
+#' #> [1] FALSE  TRUE
+#'
+#' # 3. The oral block is often printed under several headings. They are merged.
+#' split_block <- c("Oral Session 1", "1. A ... S1", "2. B ... S4",
+#'                  "Oral Session 2", "3. C ... S9")
+#' find_session_boundaries(lines = split_block, min_items = 3)[
+#'   c("section", "first_page", "last_page", "n_entries")]
+#' #>   section first_page last_page n_entries
+#' #> 1    Oral          1         9         3
+#'
+#' # 4. No heading recognized: zero rows, to be treated as a failure.
+#' nrow(find_session_boundaries(lines = "Author Index", min_items = 3))
+#' #> [1] 0
+#'
 #' @export
 find_session_boundaries <- function(lines, min_items = 3L) {
   lines <- as.character(lines)
@@ -105,4 +163,6 @@ find_session_boundaries <- function(lines, min_items = 3L) {
   agg
 }
 
+#' Use `b` when `a` is NULL
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a

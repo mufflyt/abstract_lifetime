@@ -23,6 +23,8 @@ suppressPackageStartupMessages({
 
 source(here("R", "utils_acog.R"))   # for any shared helpers
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
 cache_dir <- here("data", "cache", "pubmed_author")
@@ -44,7 +46,7 @@ cli_h1("Gender enrichment via PubMed author search")
 #' @param x Character scalar. Author string (e.g., "R.S. Guido").
 #' @return Named list with \code{last} (character) and \code{init} (character,
 #'   periods stripped, e.g., "RS").
-#' @keywords internal
+#' @noRd
 parse_name <- function(x) {
   if (is.na(x) || nchar(x) < 2) return(list(last = NA_character_, init = NA_character_))
   parts <- str_squish(x) |> str_split("\\s+") |> _[[1]]
@@ -68,6 +70,11 @@ SKIP_PREFIXES <- paste0(
   "obstetrics|gynecology|ob|gyn|medicine|surgery|women)"
 )
 
+#' First institution named in an affiliation
+#'
+#' Skips departments, state codes and ZIP codes. Used to tell apart authors
+#' who share a surname and initial.
+#' @noRd
 extract_institution <- function(aff) {
   if (is.na(aff) || nchar(aff) < 5) return(NA_character_)
   first_aff <- str_split(aff, "\\|")[[1]][1]
@@ -96,7 +103,7 @@ extract_institution <- function(aff) {
 #' @param institution Character. Institution keyword for affiliation filter.
 #' @return Character scalar. Full first name (e.g., "Richard"), or
 #'   \code{NA_character_} if not found.
-#' @keywords internal
+#' @noRd
 fetch_full_name <- function(last, init, institution) {
   cache_key  <- paste0(tolower(last), "_", tolower(init))
   cache_file <- file.path(cache_dir, paste0(cache_key, ".rds"))
@@ -192,7 +199,7 @@ cli_alert_success("Full first names recovered: {nrow(name_tbl)} / {n} ({round(nr
 #' Title-case a first name for gender lookup
 #' @param n Character scalar. First name.
 #' @return Character scalar. Title-cased name or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 clean_first <- function(n) {
   if (is.na(n) || nchar(n) < 2) return(NA_character_)
   paste0(toupper(substr(n, 1, 1)), tolower(substr(n, 2, nchar(n))))

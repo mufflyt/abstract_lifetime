@@ -331,7 +331,8 @@ Rscript scripts/rebuild_candidate_pool.R
 | [RESULTS_PROVENANCE.md](docs/RESULTS_PROVENANCE.md) | Every reported number → the file and code that produced it |
 | [SOURCE_OF_TRUTH.md](docs/SOURCE_OF_TRUTH.md) | Which file wins when two disagree |
 | [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) | What a clean clone gets, and what it does not |
-| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Nineteen ways this pipeline can be plausibly wrong, and which are now fixed |
+| [FUNCTION_REFERENCE.md](docs/FUNCTION_REFERENCE.md) | What does each function do, take and return? Generated from the code |
+| [FAILURE_MODES.md](docs/FAILURE_MODES.md) | Twenty-two ways this pipeline can be plausibly wrong, and which are now fixed |
 | [VALIDATION.md](docs/VALIDATION.md) | The test suite and the invariants that have no test |
 | [TEST_GOVERNANCE.md](docs/TEST_GOVERNANCE.md) | What "green" means: the gate, both manifests, and why a skipped test is not a passing one |
 | [DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md) | Every open decision, generated from the expected-failure manifest |

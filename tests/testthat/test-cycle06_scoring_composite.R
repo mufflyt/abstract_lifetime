@@ -64,7 +64,7 @@ test_that("a tied best candidate is never left classified definite", {
   skip_if(!"has_tie" %in% names(f), "has_tie absent")
   bad <- f |> filter(classification == "definite", has_tie %in% c(TRUE, "TRUE"))
   expect_equal(nrow(bad), 0L,
-               label = "utils_scoring.R:481 demotes tied definites to probable; these escaped")
+               label = "utils_scoring.R:594 demotes tied definites to probable; these escaped")
 })
 
 # ============================================================

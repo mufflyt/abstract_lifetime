@@ -30,7 +30,7 @@ source(here("R", "utils_acog.R"))
 #'
 #' @param x Character vector to normalize.
 #' @return Character vector with all Unicode dashes replaced by ASCII hyphen.
-#' @keywords internal
+#' @noRd
 normalize_dashes <- function(x) {
   gsub("[\u2010\u2011\u2012\u2013\u2014\u2015\uFE58\uFE63\uFF0D]", "-", x)
 }

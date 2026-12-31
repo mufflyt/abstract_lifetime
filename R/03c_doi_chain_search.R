@@ -52,7 +52,7 @@ ua_email <- Sys.getenv("PIPELINE_EMAIL", cfg$contact_email %||% "abstract.lifeti
 #'
 #' @param url Character. OpenAlex API URL (mailto appended automatically).
 #' @return Parsed JSON list, or NULL on failure.
-#' @keywords internal
+#' @noRd
 oa_get <- function(url) {
   Sys.sleep(0.15)
   full_url <- paste0(url, if (grepl("\\?", url)) "&" else "?",
@@ -72,7 +72,7 @@ oa_get <- function(url) {
 #' @param doi_bare Character. DOI without URL prefix.
 #' @return Tibble with \code{pub_title}, \code{pub_doi}, \code{pub_year},
 #'   \code{strategy}. Empty tibble if no citations found.
-#' @keywords internal
+#' @noRd
 find_citing_papers <- function(doi_bare) {
   d1 <- oa_get(paste0("https://api.openalex.org/works/doi:", doi_bare,
                        "?select=id,cited_by_count"))
@@ -96,7 +96,7 @@ find_citing_papers <- function(doi_bare) {
 #'
 #' @param doi_bare Character. DOI without URL prefix.
 #' @return Character scalar. PMID or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 doi_to_pmid <- function(doi_bare) {
   d <- oa_get(paste0("https://api.openalex.org/works/doi:", doi_bare,
                       "?select=ids"))
@@ -110,7 +110,7 @@ doi_to_pmid <- function(doi_bare) {
 #'
 #' @param dois Character vector. DOIs to resolve.
 #' @return Named character vector (DOI -> PMID or NA).
-#' @keywords internal
+#' @noRd
 dois_to_pmids_batch <- function(dois) {
   dois <- dois[!is.na(dois) & nchar(dois) > 0]
   if (length(dois) == 0) return(setNames(character(0), character(0)))

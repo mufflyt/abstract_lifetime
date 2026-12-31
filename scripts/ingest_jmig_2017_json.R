@@ -18,6 +18,8 @@ cli_alert_info("With text: {sum(!is.na(jmig$abstract_text) & nchar(jmig$abstract
 
 # Map PII back to abstract_id using the cached ScienceDirect PII filenames
 # PII format S1553-4650(17)30453-3 → S1553465017304533
+#' Rewrite a printed article number (PII) the way ScienceDirect does
+#' @noRd
 pii_to_sd <- function(jmig_pii) {
   x <- str_remove_all(jmig_pii, "[-()]")   # remove dashes and parens
   x  # already matches ScienceDirect format

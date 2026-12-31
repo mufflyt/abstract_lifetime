@@ -4,7 +4,7 @@
 # time-to-publication quantity in the study is measured FROM a congress date:
 # months_to_pub at 06_analyze_results.R:97, the survival censoring time at :467,
 # the figures at 08_make_figures.R:156, and the date component of the match
-# score at utils_scoring.R:208. If a row resolves to the wrong congress date,
+# score at utils_scoring.R:251. If a row resolves to the wrong congress date,
 # it does not error, it just measures from the wrong origin, and the abstract
 # still appears in every table.
 #
@@ -12,8 +12,8 @@
 # about the resolution FUNCTION and, specifically, its fallback.
 #
 # Contracts read from the source:
-#   utils_congresses.R:36  lookup is built from cfg$congresses year/date pairs
-#   utils_congresses.R:71  an unrecognised or NA year silently receives
+#   utils_congresses.R:49  lookup is built from cfg$congresses year/date pairs
+#   utils_congresses.R:96  an unrecognised or NA year silently receives
 #                          cfg$conference$date, defaulting to 2023-11-07
 
 library(testthat)
@@ -75,7 +75,7 @@ test_that("the lookup handles zero-length and single-element input", {
 # ============================================================
 test_that("an unrecognised or missing year silently receives the legacy date", {
   legacy <- as.Date(CFG$conference$date %||% "2023-11-07")
-  # This is the documented behaviour at utils_congresses.R:71, asserted so the
+  # This is the documented behaviour at utils_congresses.R:96, asserted so the
   # blast radius is written down rather than discovered. An abstract with a
   # missing or out-of-range congress year is NOT dropped and does NOT error: it
   # is measured from the legacy date, so its months_to_pub, its censoring time
@@ -137,7 +137,7 @@ test_that("the search end date lies after the last congress it censors at", {
   lkp <- congress_date_lookup(CFG)
   end <- as.Date(CFG$pubmed$date_end, "%Y/%m/%d")
   skip_if(is.na(end), "date_end not parseable with the format 06 uses")
-  # 06_analyze_results.R:467 computes censor_time as date_end minus the congress
+  # 06_analyze_results.R:475 computes censor_time as date_end minus the congress
   # date. If date_end preceded a congress, that abstract's censoring time would
   # be negative and it would enter the survival model as a subject observed for
   # less than no time.
@@ -162,7 +162,7 @@ test_that("no publication event falls outside its own censoring horizon", {
            over   = months_to_pub - censor)
   skip_if(nrow(d) == 0, "no publication times")
 
-  # 06_analyze_results.R:467 censors non-events at date_end minus the congress
+  # 06_analyze_results.R:475 censors non-events at date_end minus the congress
   # date. An EVENT recorded after that same horizon is internally inconsistent:
   # the subject is credited with an event at a time when an identical
   # unpublished subject would already have left the risk set.

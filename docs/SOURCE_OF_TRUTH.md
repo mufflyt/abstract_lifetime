@@ -13,7 +13,7 @@ disagree, the file named here wins.
 | **The cohort** | `data/processed/abstracts_cleaned.csv` | It is the only file where the video exclusion is applied, and every downstream row count is a function of its 1,106 `abstract_id` values. Its `abstract_id` set is a hard invariant asserted by `tests/testthat/test-pipeline_semantics.R:276`. |
 | **Publication candidates** | `data/processed/match_scores_detailed.rds` | **Not** `pubmed_candidates.csv`. The RDS holds all 64,718 (abstract × candidate) pairs that were actually scored; the CSV on disk holds 48,984 rows, is missing 283 of the 1,102 winning PMIDs, and contains 610 `abstract_id`s from a superseded ID scheme. The CSV was rewritten by a later `03b` run than the one `04` scored against. |
 | **Scored candidates and classification** | `data/processed/match_scores.csv` | `04_score_matches.R` is the only writer. `classification`, `best_pmid`, `best_score`, `has_tie` and `n_candidates` originate here and are copied — never recomputed — downstream. |
-| **Human adjudication** | The **Google Sheet** `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`, worksheet `decisions` | It is where the Shiny app appends. `output/manual_review_decisions.csv` is a manual export; `app.R:1760` also writes it, but on shinyapps.io that write lands in an ephemeral container. For any *offline* analysis the CSV in the tree is authoritative, because it is what `06_analyze_results.R` reads. |
+| **Human adjudication** | The **Google Sheet** `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`, worksheet `decisions` | It is where the Shiny app appends. `output/manual_review_decisions.csv` is a manual export; `app.R:1785` also writes it, but on shinyapps.io that write lands in an ephemeral container. For any *offline* analysis the CSV in the tree is authoritative, because it is what `06_analyze_results.R` reads. |
 | **Deduplicated decisions** | `dedup_decisions_for_analysis()` in `R/utils_decisions.R` | The raw log has 1–10 rows per abstract. Three different dedup implementations exist (`utils_decisions.R`, the inline versions in `07_make_tables.R:21-26` and `08_make_figures.R:26-30`, and `dedup_decisions()` in the Shiny app). Only `utils_decisions.R` applies the human-outranks-AUTO precedence rule, and only it is covered by boundary and mutation tests. |
 | **Final publication classification** | `final_published` in `output/final_analytical_dataset.csv` | Produced by `assign_final_published()`. `07` and `08` re-derive their own copy; they currently agree on all 1,106 rows but are not guaranteed to. |
 | **Author demographics** | `output/abstracts_with_matches.csv` after `10e_merge_demographics.R` has run | `10e` is the only script that resolves the ten-tier gender waterfall and joins the NPI and ORCID sidecars. The sidecar CSVs in `data/processed/` are inputs, not answers. |
@@ -33,11 +33,11 @@ Each of these is a place where two implementations can silently diverge.
 
 | Logic | Canonical | Duplicates | Currently agree? |
 |---|---|---|---|
-| Decision deduplication | `dedup_decisions_for_analysis()` | `R/07_make_tables.R:21-26`, `R/08_make_figures.R:26-30`, `dedup_decisions()` in `app.R:268` | ✅ verified on all 1,106 rows — but the duplicates lack the human-over-AUTO rule and would diverge if `prefill_algorithm_decisions.R` were re-run after human review |
+| Decision deduplication | `dedup_decisions_for_analysis()` | `R/07_make_tables.R:21-26`, `R/08_make_figures.R:26-30`, `dedup_decisions()` in `app.R:285` | ✅ verified on all 1,106 rows — but the duplicates lack the human-over-AUTO rule and would diverge if `prefill_algorithm_decisions.R` were re-run after human review |
 | `final_published` assignment | `assign_final_published()` | `R/07_make_tables.R:29-35`, `R/08_make_figures.R:34-42` | ✅ identical `case_when` |
 | JMIG supplement detection | `is_supplement_article()` | none — six copies removed 2026-12-31 (FAILURE_MODES F20) | ✅ single source |
-| Study-design classification | `classify_study_design()` in `R/utils_classify.R` | the inline `case_when` in `R/02_clean_abstracts.R:186-207` | ⚠️ the inline version is what runs; the function is what the tests cover |
-| Research category / primary procedure | `classify_research_category()`, `classify_primary_procedure()` | inline `case_when` in `02_clean_abstracts.R:241-265` | ⚠️ same |
+| Study-design classification | `classify_study_design()` in `R/utils_classify.R` | the inline `case_when` in `R/02_clean_abstracts.R:188-209` | ⚠️ the inline version is what runs; the function is what the tests cover |
+| Research category / primary procedure | `classify_research_category()`, `classify_primary_procedure()` | inline `case_when` in `02_clean_abstracts.R:243-267` | ⚠️ same |
 | Cohort flow diagram | `R/strobe_flowchart.R` | none — `R/strobe_flow_diagram.R` deleted 2026-09-05; the flow block in `08_make_figures.R` now emits `classification_tiers.*`, a different cut | ✅ single source |
 | Shiny deployment | `shiny/adjudication_app/deploy.R` | `deploy_shiny.R` at the repository root | — `00_run_all.R:169` calls the former |
 
@@ -56,11 +56,11 @@ contents depend on execution order:
 
 | Order in `00_run_all.R` | Writer | Adds |
 |---|---|---|
-| Step 1d | `R/01d_tag_session_type.R:132` | `session_type` |
+| Step 1d | `R/01d_tag_session_type.R:134` | `session_type` |
 | Step 5 | `R/05_adjudicate.R:117` | **creates the file** — 45 columns |
 | Step 5b | `R/09b_enrich_pub_types.R:81` | `pub_types`, `pub_type_canonical` |
-| Step 5e | `R/09d_enrich_metrics.R:108` | `cited_by_count`, `journal_impact_proxy` |
-| Step 5g | `R/09e_enrich_orcid.R:284` | the eight `orcid_*` columns |
+| Step 5e | `R/09d_enrich_metrics.R:110` | `cited_by_count`, `journal_impact_proxy` |
+| Step 5g | `R/09e_enrich_orcid.R:292` | the eight `orcid_*` columns |
 | Step 5h7 | inline block, `00_run_all.R:127-146` | consolidates `first_author_first` |
 | **not called by `00_run_all.R`** | `R/10e_merge_demographics.R:445` | gender waterfall, NPI, unified state/subspecialty |
 

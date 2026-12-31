@@ -27,6 +27,8 @@ unlink(bundle_dir, recursive = TRUE)
 dir.create(file.path(bundle_dir, "output"), recursive = TRUE, showWarnings = FALSE)
 dir.create(file.path(bundle_dir, "data", "processed"), recursive = TRUE, showWarnings = FALSE)
 
+#' Copy a file into the app folder, and warn when it is missing
+#' @noRd
 copy_if <- function(src, dst) {
   if (file.exists(src)) {
     file.copy(src, dst, overwrite = TRUE)

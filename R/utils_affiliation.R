@@ -23,7 +23,7 @@ TEACHING_HOSPITAL_NAMES <- if (file.exists(.teaching_names_path)) {
 #'   \code{is_teaching_hospital()}.
 #' @param x Character scalar or vector. Raw affiliation text.
 #' @return Character scalar or vector. Normalized string(s).
-#' @keywords internal
+#' @noRd
 .normalize_aff <- function(x) gsub("\\s+", " ", trimws(gsub("[^a-z0-9 ]", " ", tolower(x))))
 
 # Normalize hospital names at load time; stored as a plain character vector.
@@ -53,11 +53,22 @@ TEACHING_HOSPITAL_NAMES <- if (file.exists(.teaching_names_path)) {
 #' reference list at load time. If the external file is absent the function
 #' always returns \code{FALSE} without error.
 #'
+#' @importFrom stringr fixed str_detect
+#'
 #' @examples
-#' \dontrun{
-#' is_teaching_hospital("Johns Hopkins Hospital, Baltimore, MD")  # TRUE
-#' is_teaching_hospital("Dr. Smith Private Practice")             # FALSE
-#' }
+#' # 1. A hospital on the ACGME list. Case and punctuation do not matter.
+#' is_teaching_hospital(aff = "The Johns Hopkins Hospital, Baltimore, MD, USA")
+#' #> [1] TRUE
+#' is_teaching_hospital(aff = "JOHNS HOPKINS HOSPITAL (Baltimore)")
+#' #> [1] TRUE
+#'
+#' # 2. A private office.
+#' is_teaching_hospital(aff = "Smith Private Practice, Dallas, TX")
+#' #> [1] FALSE
+#'
+#' # 3. A missing affiliation is FALSE, not NA.
+#' is_teaching_hospital(aff = NA_character_)
+#' #> [1] FALSE
 #'
 #' @seealso \code{\link{classify_practice_type}}, \code{.normalize_aff}
 #' @export
@@ -104,17 +115,40 @@ is_teaching_hospital <- function(aff) {
 #'         \code{"academic"}.
 #' }
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_practice_type("Department of OB/GYN, Harvard Medical School, Boston, MA")
-#' # "academic"
+#' # 1. A medical school.
+#' classify_practice_type(
+#'   aff = "Department of OB/GYN, Harvard Medical School, Boston, MA",
+#'   all_aff = NA_character_, country = "USA")
+#' #> [1] "academic"
 #'
-#' classify_practice_type("Walter Reed National Military Medical Center")
-#' # "military_va"
+#' # 2. The military and VA test comes first, ahead of "medical center".
+#' classify_practice_type(
+#'   aff = "Walter Reed National Military Medical Center, Bethesda, MD",
+#'   all_aff = NA_character_, country = "USA")
+#' #> [1] "military_va"
 #'
-#' classify_practice_type("Women's Health Associates LLC")
-#' # "private_practice"
-#' }
+#' # 3. A company name marks a private practice.
+#' classify_practice_type(aff = "Women's Health Associates LLC, Tampa, FL",
+#'                        all_aff = NA_character_, country = "USA")
+#' #> [1] "private_practice"
+#'
+#' # 4. The same wording is community in the US and academic elsewhere.
+#' classify_practice_type(aff = "Riverbend Women's Hospital",
+#'                        all_aff = "Riverbend Women's Hospital",
+#'                        country = "USA")
+#' #> [1] "community"
+#' classify_practice_type(aff = "Riverbend Women's Hospital",
+#'                        all_aff = "Riverbend Women's Hospital",
+#'                        country = "Japan")
+#' #> [1] "academic"
+#'
+#' # 5. Nothing to go on.
+#' classify_practice_type(aff = "Lisbon", all_aff = NA_character_,
+#'                        country = "Portugal")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{is_teaching_hospital}}, \code{\link{classify_subspecialty}},
 #'   \code{\link{classify_career_stage}}
@@ -201,17 +235,29 @@ classify_practice_type <- function(aff, all_aff = NA_character_, country = NA_ch
 #' based on common abbreviations and phrases (e.g., \code{"\\bfpmrs\\b"},
 #' \code{"minimally invasive"}, \code{"gyn.?onc"}).
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_subspecialty("Division of FPMRS, University of Colorado")
-#' # "FPMRS"
+#' # 1. Named divisions.
+#' classify_subspecialty(aff = "Division of FPMRS, University of Colorado")
+#' #> [1] "FPMRS"
+#' classify_subspecialty(aff = "Department of Gynecologic Oncology")
+#' #> [1] "GYN_ONC"
 #'
-#' classify_subspecialty("Department of Gynecologic Oncology")
-#' # "GYN_ONC"
+#' # 2. The first rule that matches wins. This author's minimally invasive
+#' #    surgery division outranks the general department.
+#' classify_subspecialty(aff = paste(
+#'   "Division of Minimally Invasive Gynecologic Surgery,",
+#'   "Department of Obstetrics and Gynecology"))
+#' #> [1] "MIGS"
 #'
-#' classify_subspecialty("General Surgery")
-#' # "surgery_other"
-#' }
+#' # 3. A department outside gynecology.
+#' classify_subspecialty(aff = "Department of General Surgery")
+#' #> [1] "surgery_other"
+#'
+#' # 4. No specialty named.
+#' classify_subspecialty(aff = "University of Lisbon")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{classify_practice_type}}, \code{\link{classify_career_stage}}
 #' @export
@@ -266,17 +312,22 @@ classify_subspecialty <- function(aff) {
 #' pattern. Affiliation text alone may not reliably distinguish staff physicians
 #' from faculty — \code{NA_character_} is returned rather than guessing.
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_career_stage("PGY-3 Resident, OB/GYN, Mayo Clinic")
-#' # "resident"
+#' # 1. A trainee.
+#' classify_career_stage(aff = "PGY-3 Resident, OB/GYN, Mayo Clinic")
+#' #> [1] "resident"
 #'
-#' classify_career_stage("Associate Professor of OB/GYN, Stanford")
-#' # "faculty_junior"
+#' # 2. "Associate professor" is junior here, although it contains "professor".
+#' classify_career_stage(aff = "Associate Professor of OB/GYN, Stanford")
+#' #> [1] "faculty_junior"
+#' classify_career_stage(aff = "Professor and Chair, Department of Gynecology")
+#' #> [1] "faculty_senior"
 #'
-#' classify_career_stage("Chair, Department of Gynecology")
-#' # "faculty_senior"
-#' }
+#' # 3. Most affiliations do not give a rank.
+#' classify_career_stage(aff = "Department of OB/GYN, Duke University")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{classify_practice_type}}, \code{\link{classify_subspecialty}}
 #' @export

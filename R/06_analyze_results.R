@@ -191,6 +191,14 @@ cli_alert_success("Exported unified dataset to output/final_analytical_dataset.c
 # the manuscript reads these files, but every row now carries the availability
 # split that produced it and an explicit flag.
 # ------------------------------------------------------------------
+#' Publication rate within each level of one variable
+#'
+#' Uses only abstracts with a known outcome. Every row also carries how often
+#' the variable is available among published and unpublished abstracts, and a
+#' flag when the first is more than three times the second.
+#' @param data Analytical table with `final_published`.
+#' @param var Name of the grouping column, as text.
+#' @noRd
 subgroup_rate <- function(data, var) {
   present <- !is.na(data[[var]])
   pub <- !is.na(data$final_published) & data$final_published
@@ -263,7 +271,7 @@ PH_TV_MONTHS <- c(3, 6, 12, 24, 36, 48)
 #' Is a vector near-zero-variance?
 #' @param x A vector.
 #' @return Logical scalar.
-#' @keywords internal
+#' @noRd
 is_near_zero_var <- function(x) {
   v <- x[!is.na(x)]
   if (length(v) == 0) return(TRUE)
@@ -280,7 +288,7 @@ is_near_zero_var <- function(x) {
 #' @param candidates Character vector of candidate column names.
 #' @param model_label Character; which model this screen is for.
 #' @return Character vector of the terms that pass.
-#' @keywords internal
+#' @noRd
 screen_model_vars <- function(data, candidates, model_label) {
   rows <- lapply(candidates, function(v) {
     if (!v %in% names(data)) {

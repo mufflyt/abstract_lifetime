@@ -168,7 +168,7 @@ test_that("gold-standard abstracts outside the cohort do not enter the metrics",
 
   orphans <- setdiff(g$abstract_id, f$abstract_id)
   # AAGL2023_081 is in the gold standard and not in the cohort because it is a
-  # Video presentation, excluded by 02_clean_abstracts.R:34. My first version
+  # Video presentation, excluded by 02_clean_abstracts.R:36. My first version
   # of this test simply forbade that, which is too strong: whoever drew the
   # sample can label whatever they like. What must hold is that a labelled
   # abstract the study does not analyse cannot contribute to a reported rate.

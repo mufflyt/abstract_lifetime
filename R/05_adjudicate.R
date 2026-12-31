@@ -97,7 +97,7 @@ results_out <- results |>
              "has_numeric_results", "is_database_study", "has_industry",
              "has_trial_registration", "has_irb_statement",
              "abstract_word_count",
-             # authors_truncated is computed at 02_clean_abstracts.R:54 and used
+             # authors_truncated is computed at 02_clean_abstracts.R:56 and used
              # there to suppress last-author credit, then was dropped here. With
              # it gone nothing downstream can tell a censored author list from a
              # genuinely short one, so author_count and n_authors read as real

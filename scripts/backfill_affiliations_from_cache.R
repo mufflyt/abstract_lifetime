@@ -24,6 +24,8 @@ html_files <- list.files(cache_dir, pattern = "\\.html$", full.names = TRUE)
 cli_alert_info("Parsing {length(html_files)} cached HTML files")
 
 # ── Extract affiliations JSON block ────────────────────────────────────────────
+#' Affiliations of one ScienceDirect page, as a list named by affiliation ID
+#' @noRd
 parse_affiliations <- function(html_txt) {
   # The affiliations block spans multiple nested braces — extract via fixed markers
   start <- regexpr('"affiliations":\\{', html_txt, fixed = FALSE)
@@ -81,6 +83,8 @@ parse_affiliations <- function(html_txt) {
 #
 # Both tables are written. The per-author one remains the source for
 # author-level work; this one is the source for covariates.
+#' Every distinct affiliation on one page, in printed order
+#' @noRd
 parse_affiliations_union <- function(html_txt) {
   start <- regexpr('"affiliations":\\{', html_txt, fixed = FALSE)
   if (start < 0) return(character(0))
@@ -96,6 +100,11 @@ parse_affiliations_union <- function(html_txt) {
 }
 
 # ── Extract authors with name + affiliation ref ────────────────────────────────
+#' Authors of one ScienceDirect page, each with an affiliation
+#'
+#' @param html_txt Page source, as one string.
+#' @param aff_map Result of `parse_affiliations()` for the same page.
+#' @noRd
 parse_authors_json <- function(html_txt, aff_map) {
   # Strategy: find the ordered author list block. ScienceDirect places all authors
   # inside an "authors" array that begins after "normalized-first-auth-surname".
@@ -137,7 +146,11 @@ parse_authors_json <- function(html_txt, aff_map) {
   bind_rows(rows)
 }
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
+#' Is a value NULL, empty or a single NA?
+#' @noRd
 null_or_na <- function(x) is.null(x) || length(x) == 0 || (length(x) == 1 && is.na(x))
 
 # ── Main loop ─────────────────────────────────────────────────────────────────
@@ -170,6 +183,10 @@ cli_alert_info("Authors with affiliation: {sum(!is.na(author_aff$affiliation))} 
 
 # ── Map PII → abstract_id ─────────────────────────────────────────────────────
 # DOI contains the PII: 10.1016/j.jmig.2012.08.010 → pii S1553465012003433
+#' Read the ScienceDirect article number (PII) from a link
+#'
+#' Needs a link that contains `pii/`. A plain DOI gives NA.
+#' @noRd
 pii_from_doi <- function(doi) {
   m <- str_match(doi, "pii/([A-Za-z0-9]+)")
   if (!is.na(m[1, 2])) return(m[1, 2])

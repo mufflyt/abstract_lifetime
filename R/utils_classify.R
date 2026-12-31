@@ -31,17 +31,34 @@ library(stringr)
 #' \code{"retrospective_cohort"}. Returns \code{"other"} when no pattern
 #' matches or when text is missing or shorter than 10 characters.
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_study_design("We performed a retrospective chart review of 200 patients.")
-#' # "retrospective_cohort"
+#' # 1. A chart review, and a national database.
+#' classify_study_design(
+#'   text = "We performed a retrospective chart review of 200 patients.",
+#'   is_rct = FALSE)
+#' #> [1] "retrospective_cohort"
+#' classify_study_design(text = "This is an NSQIP analysis of hysterectomy.",
+#'                       is_rct = FALSE)
+#' #> [1] "retrospective_cohort"
 #'
-#' classify_study_design("This is an NSQIP database analysis.")
-#' # "retrospective_cohort"
+#' # 2. The trial flag settles the design before the text is read.
+#' classify_study_design(text = "Women were assigned to one of two groups.",
+#'                       is_rct = TRUE)
+#' #> [1] "rct"
 #'
-#' classify_study_design("A systematic review and meta-analysis was conducted.")
-#' # "systematic_review"
-#' }
+#' # 3. The review rule comes first, even when cohorts are mentioned.
+#' classify_study_design(
+#'   text = "A systematic review of retrospective cohort studies.",
+#'   is_rct = FALSE)
+#' #> [1] "systematic_review"
+#'
+#' # 4. Nothing recognized, or no text.
+#' classify_study_design(text = "We describe our experience.", is_rct = FALSE)
+#' #> [1] "other"
+#' classify_study_design(text = NA_character_, is_rct = FALSE)
+#' #> [1] "other"
 #'
 #' @seealso \code{\link{classify_research_category}}, \code{\link{classify_primary_procedure}}
 #' @export
@@ -94,17 +111,34 @@ classify_study_design <- function(text, is_rct = FALSE) {
 #' then device/AI, then general clinical. Returns \code{"other"} for missing or
 #' very short text.
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_research_category("We assessed disparities in Medicaid coverage for hysterectomy.")
-#' # "health_services"
+#' # 1. Health services research.
+#' classify_research_category(
+#'   text = "Disparities in Medicaid coverage for hysterectomy.",
+#'   study_design = "retrospective_cohort")
+#' #> [1] "health_services"
 #'
-#' classify_research_category("Robot-assisted surgery using da Vinci platform.")
-#' # "device_technology"
+#' # 2. A quality improvement project.
+#' classify_research_category(
+#'   text = "A PDSA cycle put the surgical checklist into use.",
+#'   study_design = "quality_improvement")
+#' #> [1] "quality_improvement"
 #'
-#' classify_research_category("A PDSA cycle was implemented to improve OR checklists.")
-#' # "quality_improvement"
-#' }
+#' # 3. A trainee study is education, unless it is a randomized trial.
+#' classify_research_category(
+#'   text = "Residents completed a laparoscopy curriculum before surgery.",
+#'   study_design = "prospective_cohort")
+#' #> [1] "education"
+#' classify_research_category(
+#'   text = "Residents completed a laparoscopy curriculum before surgery.",
+#'   study_design = "rct")
+#' #> [1] "clinical"
+#'
+#' # 4. No text.
+#' classify_research_category(text = NA_character_, study_design = "other")
+#' #> [1] "other"
 #'
 #' @seealso \code{\link{classify_study_design}}, \code{\link{classify_primary_procedure}}
 #' @export
@@ -144,17 +178,22 @@ classify_research_category <- function(text, study_design = "other") {
 #' for non-procedural abstracts (e.g., pure health-services or education
 #' papers) rather than a fallback category.
 #'
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' classify_primary_procedure("Laparoscopic sacrocolpopexy for pelvic organ prolapse.")
-#' # "sacrocolpopexy"
+#' # 1. One procedure.
+#' classify_primary_procedure(
+#'   text = "Outcomes following total laparoscopic hysterectomy.")
+#' #> [1] "hysterectomy"
 #'
-#' classify_primary_procedure("Outcomes following total laparoscopic hysterectomy.")
-#' # "hysterectomy"
+#' # 2. Two procedures. The more specific one comes first.
+#' classify_primary_procedure(
+#'   text = "Sacrocolpopexy at the time of supracervical hysterectomy.")
+#' #> [1] "sacrocolpopexy"
 #'
-#' classify_primary_procedure("Patient satisfaction survey.")
-#' # NA_character_
-#' }
+#' # 3. No procedure named.
+#' classify_primary_procedure(text = "A survey of patient satisfaction.")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{classify_study_design}}, \code{\link{classify_research_category}}
 #' @export

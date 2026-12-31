@@ -41,6 +41,8 @@ out_path <- here("data", "processed", "gender_from_nppes.csv")
 cache_dir <- here("data", "cache", "nppes_gender")
 dir.create(cache_dir, showWarnings = FALSE, recursive = TRUE)
 
+#' The output table with no rows, for when the registry is unavailable
+#' @noRd
 empty_out <- function() {
   tibble(abstract_id = character(), npi_number = character(),
          nppes_gender = character(), nppes_sex_raw = character())

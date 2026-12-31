@@ -50,6 +50,8 @@ if (nrow(auto_fill) == 0) {
   quit(save = "no")
 }
 
+#' First value of a column as text, or NA when there is none
+#' @noRd
 pick <- function(df, col) {
   if (!col %in% names(df) || nrow(df) == 0) return(NA_character_)
   v <- df[[col]][1]
@@ -113,6 +115,8 @@ header <- names(read_sheet(sheet_id, sheet = "decisions", n_max = 0))
 for (col in setdiff(header, names(new_rows))) new_rows[[col]] <- NA_character_
 new_rows <- new_rows[, header, drop = FALSE]
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 sheet_append(sheet_id, new_rows, sheet = "decisions")

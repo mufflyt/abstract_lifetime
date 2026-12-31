@@ -41,7 +41,7 @@ cli_h1("Merging all demographic sources (sole merge point)")
 #' @param path Character. File path to the sidecar CSV.
 #' @param label Character. Human-readable label for CLI messages.
 #' @return A tibble (empty if file not found).
-#' @keywords internal
+#' @noRd
 read_sidecar <- function(path, label) {
   if (file.exists(path)) {
     d <- read_csv(path, show_col_types = FALSE)
@@ -61,7 +61,7 @@ read_sidecar <- function(path, label) {
 #' @param tbl Tibble with an \code{abstract_id} column.
 #' @param source_label Character. Name of the sidecar for the error message.
 #' @return The input tibble (invisible), for pipe chaining.
-#' @keywords internal
+#' @noRd
 assert_unique_keys <- function(tbl, source_label) {
   if (nrow(tbl) == 0) return(invisible(tbl))
   dupes <- sum(duplicated(tbl$abstract_id))
@@ -92,7 +92,7 @@ assert_unique_keys <- function(tbl, source_label) {
 #' @param by Character. Join key. Defaults to \code{"abstract_id"}.
 #' @param label Character. Name of the right table, for error messages.
 #' @return \code{left} with \code{right}'s columns, same row count.
-#' @keywords internal
+#' @noRd
 safe_join <- function(left, right, by = "abstract_id", label = "sidecar") {
   # A right table with no columns carries nothing to join. A right table with
   # columns but zero rows still must be joined: it contributes the columns as
@@ -134,7 +134,7 @@ safe_join <- function(left, right, by = "abstract_id", label = "sidecar") {
 #' @param tbl Tibble. The table to check.
 #' @param source_label Character. Name of the merge source for the error message.
 #' @return The input tibble (invisible), for pipe chaining.
-#' @keywords internal
+#' @noRd
 assert_rows <- function(tbl, source_label) {
   if (nrow(tbl) != base_n) {
     stop(sprintf("Row count changed after merging %s: expected %d, got %d",
@@ -268,7 +268,7 @@ npi_gender_tbl <- if (nrow(npi) > 0) {
 #' @param n Character scalar. Raw first name string.
 #' @return Character scalar. Cleaned first name, or \code{NA_character_}
 #'   if the name is too short or missing.
-#' @keywords internal
+#' @noRd
 clean_first_name <- function(n) {
   if (is.na(n) || nchar(n) < 2) return(NA_character_)
   n <- trimws(sub("\\s+[A-Z]\\.?$", "", n))
@@ -314,7 +314,7 @@ oa_gender_tbl <- if (nrow(oa) > 0) {
 #' @param new_name Character. Name for the output gender column.
 #' @return Tibble with columns \code{abstract_id} and \code{new_name},
 #'   one row per abstract (deduplicated), NAs removed.
-#' @keywords internal
+#' @noRd
 extract_gender <- function(tbl, gender_col, new_name) {
   if (nrow(tbl) == 0 || !gender_col %in% names(tbl)) {
     return(tibble(abstract_id = character(), !!new_name := character()))
@@ -363,7 +363,7 @@ matches <- matches |> assert_rows("gender waterfall joins")
 #' @return Character vector using the short-code vocabulary. Unrecognised values
 #'   are returned unchanged so a new upstream label is visible rather than
 #'   silently dropped.
-#' @keywords internal
+#' @noRd
 harmonise_subspecialty <- function(x) {
   map <- c(
     "Female Pelvic Medicine & Reconstructive Surgery" = "FPMRS",
