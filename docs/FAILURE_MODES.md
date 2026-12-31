@@ -11,7 +11,8 @@ interpretation · 🟡 latent.
 fixed and their entries record what changed. F1 is unfixed and cannot be fixed
 without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
 F11, F13, F14 and F17 are unfixed and each says why.
-F18 and F19 were added on 2026-12-26 and are unfixed.
+F18 and F19 were added on 2026-12-26 and are unfixed. F20
+was added on 2026-12-31: its code is fixed and its re-run is outstanding.
 
 ---
 
@@ -575,3 +576,38 @@ failing assertion is registered in `tests/expected_failures.yaml`.
 
 **Prevention.** Check the other ten dates, correct the configuration once, and
 re-run the analysis with the pending rulings. See appendix A28.
+
+---
+
+## F20 🔴 The supplementary searches found papers that the merge then discarded — **code FIXED 2026-12-31, committed results not yet re-run**
+
+**Failure.** `R/03b_search_crossref.R` dropped candidates in two ways before
+anything scored them:
+
+1. **By volume.** Any JMIG paper sharing a volume and year with a congress
+   supplement was treated as the supplement. The volumes cover 2012 to 2023, so
+   that is every regular JMIG paper of those years. The same rule sat in
+   `search_openalex()`, `search_europmc()` and `search_semantic_scholar()`.
+2. **By PMID alone.** A paper was skipped when it was already a candidate for a
+   *different* abstract, so it was never offered to the abstract it belongs to.
+
+**Size.** Reviewers have linked papers to 32 abstracts that the pipeline left
+unmatched. For 27 of them the paper was already in a saved search file: 17 were
+lost to the first rule and 10 to the second. None of the 27 is in
+`output/candidate_pool_index.csv`. The direction is downward, towards too few
+publications.
+
+**A second gap, found while fixing the first.** `is_supplement_article()` looked
+for the text `suppl`, but PubMed writes the 2015 supplement as issue `6S`.
+Without the old over-broad rule those records would have entered the pool as
+perfect matches to themselves, so the function now recognises both forms.
+
+**Detection.** `tests/testthat/test-candidate_merge.R`, with the 27 pairs kept in
+`tests/testthat/fixtures/dropped_publications_hall_of_shame.csv`.
+
+**Prevention.** One merge function, `merge_candidate_source()`, compares pairs of
+abstract and PMID, applies the one supplement rule, and warns when PubMed does
+not return a paper.
+
+**Still to do.** Re-run `03b`, `04` and the later stages, and have new candidates
+reviewed. Until then the committed figures carry the loss.

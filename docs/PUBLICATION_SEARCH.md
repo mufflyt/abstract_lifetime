@@ -11,10 +11,11 @@ Five external sources are active today, plus one derived source:
 | CrossRef | `R/03b_search_crossref.R` | only abstracts with ≤ 2 PubMed hits | yes |
 | Europe PMC | `R/03b_search_crossref.R` | all abstracts, 3 strategies | yes |
 | OpenAlex | `R/03b_search_crossref.R` | all abstracts | yes |
+| OpenAlex, author field | `R/03b_search_crossref.R` | all abstracts, first and last author | yes |
 | Semantic Scholar | `R/03b_search_crossref.R` | all abstracts, 2 strategies | yes |
 | DOI-chain (reverse citation, via OpenAlex) | `R/03c_doi_chain_search.R` | all abstracts | yes |
 
-All six write into a single pooled candidate table,
+All seven write into a single pooled candidate table,
 `data/processed/pubmed_candidates.csv`, keyed on (`abstract_id`, `pmid`).
 Only PubMed-resolvable records enter the pool: CrossRef, Europe PMC, OpenAlex,
 Semantic Scholar and the DOI chain all contribute by handing a PMID to
@@ -66,22 +67,19 @@ itself. The current rule requires **all four** of:
 - journal abbreviation matches `j minim invasive gynecol`,
 - `pub_volume` ∈ `config.yml: pubmed.exclude_supplement_vol` (19–30),
 - `pub_year` ∈ `pubmed.exclude_supplement_year` (2012–2023),
-- `pub_issue` contains `suppl` **or**, when `pub_issue` is missing, `pub_month`
-  starts with `nov`/`11`.
+- `pub_issue` names a supplement (`6 Suppl`, or `6S` as PubMed writes the 2015
+  one) **or**, when `pub_issue` is missing, `pub_month` starts with `nov`/`11`.
 
 The last condition is the April 2026 correction (A12.3). Before it, every
 regular JMIG article sharing a volume with a congress supplement was discarded —
 precisely the journal where AAGL abstracts are most likely to publish.
 
-**Two places still use the pre-correction rule**, and neither was updated:
-
-- `R/03b_search_crossref.R:292-297, 336-341, 380-…` — the inline supplement
-  filter applied to OpenAlex, Semantic Scholar and Europe PMC candidates tests
-  journal + volume + year only, with no `Suppl` requirement.
-- `R/utils_crossref.R:553-556` — `search_europmc()` drops **every**
-  `j minim invasive gynecol` record in the year range, supplement or not.
-
-Both over-exclude. They are documented here, not fixed.
+Until 2026-12-31 six other places carried the pre-correction rule: three inline
+filters in `R/03b_search_crossref.R` and one each in `search_openalex()`,
+`search_europmc()` and `search_semantic_scholar()`. All six are gone.
+`is_supplement_article()` is now the only supplement rule. See
+[FAILURE_MODES.md](FAILURE_MODES.md) F20. **The committed candidate pool and
+scores predate the fix.**
 
 ### Rate limiting, caching, retries
 
@@ -126,7 +124,7 @@ lost silently.
 
 ## 3. Europe PMC
 
-`search_europmc()` (`R/utils_crossref.R:502-559`). Three strategies against
+`search_europmc()` (`R/utils_crossref.R`). Three strategies against
 `www.ebi.ac.uk/europepmc/webservices/rest/search`, all filtered by
 `PUB_YEAR:[2012 TO 2026]`:
 
@@ -145,17 +143,39 @@ key, `Sys.sleep(0.3)` between abstracts. Checkpoint:
 
 ## 4. OpenAlex
 
-`search_openalex()` (`R/utils_crossref.R:291-…`). Keyword search against
+`search_openalex()` (`R/utils_crossref.R`). Keyword search against
 `api.openalex.org/works` with a `from_publication_date` filter, `per-page` =
 `openalex.max_results` (20), polite pool via `mailto` = `PIPELINE_EMAIL` or
 `config.yml: contact_email`. OpenAlex exposes `ids.pmid`, which is parsed to a
 bare PMID. No key. Checkpoint: `openalex_search_checkpoint.rds`.
 
+Its second strategy adds the surname to the text search, and OpenAlex does not
+search author names there. Checked on 2026-12-31 against the 202 abstracts whose
+paper is known, that strategy found 45 and the keyword strategy 148.
+
+### Author-field search, added 2026-12-31
+
+`search_openalex_by_author()` (`R/utils_openalex_author.R`) uses the `openalexR`
+package and asks for works where
+
+- `raw_author_name.search` matches the abstract's first author, then its last,
+- `title.search` matches **any** of the title's first six keywords,
+- the publication date is inside the configured window.
+
+It keeps the best 50 works for the first author and 25 for the last. On the same
+202 abstracts the first-author search alone found 187, including the papers of
+five abstracts that no earlier search had offered them.
+
+`openalexR` retries a refused request, then gives up with a warning and an empty
+list. The function turns that into an error, and the abstract is left out of
+`openalex_author_checkpoint.rds`, so the next run tries it again. Results go to
+`data/processed/openalex_author_candidates.csv`, limited to works with a PMID.
+
 ---
 
 ## 5. Semantic Scholar
 
-`search_semantic_scholar()` (`R/utils_crossref.R:604-…`) against the bulk
+`search_semantic_scholar()` (`R/utils_crossref.R`) against the bulk
 endpoint `api.semanticscholar.org/graph/v1/paper/search/bulk`, which has more
 generous limits than the relevance endpoint. Two strategies: (1) top 6 title
 keywords, (2) surname + top 4 keywords. `year=<start>-<end>` filter. On HTTP 429
@@ -178,17 +198,21 @@ following run.
 
 ## 7. Deduplication and pooling
 
-`R/03b_search_crossref.R:264-464` merges each supplementary source in turn:
+`R/03b_search_crossref.R` passes each supplementary source in turn to
+`merge_candidate_source()` (`R/utils_candidate_merge.R`):
 
-1. Keep rows with a non-empty PMID that is not already in the pool.
-2. `fetch_pubmed_details()` on the new PMIDs.
+1. Keep rows with a non-empty PMID whose **pair** (`abstract_id`, `pmid`) is not
+   already in the pool. Until 2026-12-31 the test was on the PMID alone, which
+   hid a paper from every abstract but the first (F20).
+2. `fetch_pubmed_details()` on those PMIDs. A paper PubMed does not return raises
+   a warning with the count.
 3. `inner_join` back to (`pmid`, `abstract_id`) with
    `relationship = "many-to-many"` — one PMID may legitimately be a candidate
    for several abstracts.
 4. Tag `strategies = "<source name>"`, `n_strategies = 1`.
-5. Apply the inline JMIG supplement filter (see the caveat in §1).
+5. Remove records of the supplement itself with `is_supplement_article()` (§1).
 6. `bind_rows()` then `distinct(abstract_id, pmid, .keep_all = TRUE)`.
-7. Rewrite `pubmed_candidates.csv` **in place**.
+7. After the last source, rewrite `pubmed_candidates.csv` **in place**.
 
 Step 7 is destructive and non-idempotent with respect to a pool built by an
 earlier code version. It is the mechanism behind
@@ -207,7 +231,7 @@ is:
 |---|---|---|---|---|---|
 | Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R:43` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
 | Non-article publication types | Letters, comments, editorials, errata and retractions were eligible candidates | They carry the title and authors of the paper they discuss and can outrank it | `NOT ("Letter"[PT] OR …)` added to `build_date_filter()` | Yes | None. **GAP.** |
-| Over-broad JMIG supplement exclusion | Journal + volume + year matched every regular JMIG article in a congress volume | Removed candidates from the single most likely destination journal. The most consequential of the four. | `is_supplement_article()` now also requires `Suppl` in `pub_issue` | Yes | None. **GAP** — and two call sites still use the old rule (§1). |
+| Over-broad JMIG supplement exclusion | Journal + volume + year matched every regular JMIG article in a congress volume | Removed candidates from the single most likely destination journal. The most consequential of the four. | `is_supplement_article()` now also requires `pub_issue` to name a supplement. The copies elsewhere were removed on 2026-12-31 (F20). | April correction yes, December removal **no** | `test-candidate_merge.R` |
 | Stopword removal broke `[TI]` phrase search | Tokens under 3 characters were dropped from the title phrase | A phrase with holes matches no title, disabling the highest-precision strategy | Strategy 1 now takes a **consecutive** 8-word window starting at the first word of ≥ 3 characters | Yes | None. **GAP.** |
 
 The four shipped in a single re-run. Their individual contributions are **not

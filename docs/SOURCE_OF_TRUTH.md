@@ -35,7 +35,7 @@ Each of these is a place where two implementations can silently diverge.
 |---|---|---|---|
 | Decision deduplication | `dedup_decisions_for_analysis()` | `R/07_make_tables.R:21-26`, `R/08_make_figures.R:26-30`, `dedup_decisions()` in `app.R:268` | ✅ verified on all 1,106 rows — but the duplicates lack the human-over-AUTO rule and would diverge if `prefill_algorithm_decisions.R` were re-run after human review |
 | `final_published` assignment | `assign_final_published()` | `R/07_make_tables.R:29-35`, `R/08_make_figures.R:34-42` | ✅ identical `case_when` |
-| JMIG supplement detection | `is_supplement_article()` | `R/03b_search_crossref.R:292-297, 336-341` (journal+vol+year only), `search_europmc()` in `R/utils_crossref.R:553-556` (drops *all* JMIG) | ❌ the duplicates use the pre-April-2026 rule |
+| JMIG supplement detection | `is_supplement_article()` | none — six copies removed 2026-12-31 (FAILURE_MODES F20) | ✅ single source |
 | Study-design classification | `classify_study_design()` in `R/utils_classify.R` | the inline `case_when` in `R/02_clean_abstracts.R:186-207` | ⚠️ the inline version is what runs; the function is what the tests cover |
 | Research category / primary procedure | `classify_research_category()`, `classify_primary_procedure()` | inline `case_when` in `02_clean_abstracts.R:241-265` | ⚠️ same |
 | Cohort flow diagram | `R/strobe_flowchart.R` | none — `R/strobe_flow_diagram.R` deleted 2026-09-05; the flow block in `08_make_figures.R` now emits `classification_tiers.*`, a different cut | ✅ single source |

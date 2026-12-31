@@ -1,5 +1,28 @@
 # NEWS
 
+## 2026-12-31 - the search had found most of the missing papers
+
+Reviewers have now linked papers to 32 abstracts that the pipeline called
+unpublished. The searches had already found 27 of those papers. The step that
+merges the search results threw them away before anything was scored.
+
+Seventeen went because every regular JMIG paper from 2012 to 2023 was treated as
+part of the congress supplement. JMIG is the AAGL's own journal and the likeliest
+home for these studies. Ten went because the same paper had already come up for a
+different abstract. Both rules are gone, one tested function does the merge, and
+the 27 papers are kept as a regression fixture.
+
+A second gap was in the search itself. The OpenAlex step looked for the author's
+name in the text of papers, where it rarely appears. Searching the author field
+instead finds 187 of the 202 papers we already know, and the papers of five
+abstracts that no earlier search had offered them. That search is now part of the
+pipeline.
+
+Nothing reported has changed yet. The committed pool, scores and rate predate the
+fix, so the study still reports 170 of 1,051, or 16.2%. A re-run will bring new
+candidates that need review, most of them from 2012 to 2017, the years with the
+least hand checking.
+
 ## 2026-12-26 - seventeen more matches, and the answer to 172
 
 The PI took a second look at abstracts recorded as unpublished and ruled on 29

@@ -163,6 +163,12 @@
       "RemoteRepo": "mysterycall",
       "RemoteSha": "42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e"
     },
+    "openalexR": {
+      "Package": "openalexR",
+      "Version": "3.1.2",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
     "pdftools": {
       "Package": "pdftools",
       "Version": "3.7.0",

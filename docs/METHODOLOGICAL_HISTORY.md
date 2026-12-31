@@ -112,11 +112,12 @@ recovery from the external drive.
   destination journal.
 - **Correction.** The rule now also requires `Suppl` in `pub_issue`, or — when
   PubMed omits the issue field — a November publication month.
-- **Residual.** Two call sites were **not** updated and still use the old rule:
-  the inline filter in `R/03b_search_crossref.R` and `search_europmc()` in
-  `R/utils_crossref.R:553-556`, the latter dropping *all* JMIG records in range.
-  See [PUBLICATION_SEARCH.md](PUBLICATION_SEARCH.md) §1.
-- **Effect.** Not separately identifiable.
+- **Residual, removed 2026-12-31.** Six copies of the old rule were not updated:
+  three inline filters in `R/03b_search_crossref.R` and one in each of
+  `search_openalex()`, `search_europmc()` and `search_semantic_scholar()`. They
+  cost at least 17 papers that reviewers later found by hand. See
+  [FAILURE_MODES.md](FAILURE_MODES.md) F20.
+- **Effect of the April correction.** Not separately identifiable.
 
 ### A12.4 Stopword removal destroyed the title phrase search
 

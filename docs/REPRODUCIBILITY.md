@@ -93,12 +93,13 @@ end-to-end suite skips.
 | `ENTREZ_KEY` | `rate_limited_search()`, `fetch_pubmed_details()`, `fetch_pubmed_xml()` | No | Rate drops from 10 to 3 requests/second. A cold PubMed run takes roughly 3× longer. |
 | `CROSSREF_EMAIL` | CrossRef polite pool | No | Requests leave the polite pool; CrossRef may throttle. |
 | `PIPELINE_EMAIL` | OpenAlex and CrossRef `mailto` | No | Same. |
+| `openalexR.apikey` | `search_openalex_by_author()`, through `openalexR` | No | Requests share OpenAlex's anonymous daily allowance. If it runs out, the search stops for that abstract and is retried on the next run. |
 | `GENDERIZE_API_KEY` | `R/09c_author_characteristics.R` | No | genderize.io free tier is 100 names/day; beyond that the fallback silently returns nothing and gender tier 10 loses coverage. |
 | `GOOGLE_SHEETS_ID` | Shiny app | No | Falls back to `config.yml: google_sheet_id`. |
 | `shiny/adjudication_app/google_credentials.json` | `googlesheets4` service-account auth | **Yes, for the app** | `gs4_deauth()` — the app runs read-only from the bundled CSVs and cannot record decisions. |
 
-`.Renviron.example` documents only `ENTREZ_KEY` and `CROSSREF_EMAIL`; the other
-three are documented in the README but not in the example file.
+`.Renviron.example` documents only `ENTREZ_KEY` and `CROSSREF_EMAIL`; `PIPELINE_EMAIL`,
+`GENDERIZE_API_KEY` and `GOOGLE_SHEETS_ID` are documented in the README but not in the example file.
 
 ---
 

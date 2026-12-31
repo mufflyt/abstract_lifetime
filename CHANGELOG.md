@@ -9,6 +9,36 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 
 ## [Unreleased]
 
+No committed result changes. The headline stays 170 of 1,051 (16.2%) until the
+search merge, scoring and analysis are re-run.
+
+### Fixed
+
+- `R/03b_search_crossref.R` discarded papers its own searches had found. It
+  removed every regular JMIG paper of 2012 to 2023 as if it were the congress
+  supplement, and skipped a paper that was already a candidate for a different
+  abstract. Of 32 papers reviewers linked by hand, 27 had been found and lost
+  this way. The step is now `merge_candidate_source()` in
+  `R/utils_candidate_merge.R`. See `docs/FAILURE_MODES.md` F20.
+- `search_openalex()`, `search_europmc()` and `search_semantic_scholar()` no
+  longer drop JMIG papers by year.
+- `is_supplement_article()` recognises the 2015 supplement, which PubMed records
+  as issue `6S`.
+
+### Added
+
+- `search_openalex_by_author()` and `run_openalex_author_search()` in
+  `R/utils_openalex_author.R`, called by `03b`. They search OpenAlex's author
+  field through `openalexR`, which the old text search never reached. On the 202
+  abstracts with a known paper the first-author search found 187, against 45. A
+  request that OpenAlex refuses is retried on the next run and is never recorded
+  as "nothing found". Results are in
+  `data/processed/openalex_author_candidates.csv`.
+- `openalexR` 3.1.2 in `renv.lock`.
+- `tests/testthat/test-candidate_merge.R` and
+  `tests/testthat/fixtures/dropped_publications_hall_of_shame.csv`, which holds
+  the 27 lost pairs and three supplement records that must stay out.
+
 ## [2026-12-26] - December rulings, congress dates, and why a clean clone says 172
 
 No committed result changes in this entry. The headline stays 170 of 1,051

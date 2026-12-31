@@ -249,7 +249,7 @@ search_crossref <- function(title, max_results = 5,
 #' @description
 #' Queries the OpenAlex API using up to two complementary search strategies
 #' (keywords-only and author-plus-keywords) and returns a deduplicated tibble
-#' of candidate publications. JMIG supplement articles are excluded from results.
+#' of candidate publications. No journal is excluded here.
 #'
 #' @param title Character scalar. The conference abstract title.
 #' @param first_author Character scalar or \code{NULL}. Normalized first-author
@@ -272,9 +272,9 @@ search_crossref <- function(title, max_results = 5,
 #' @details
 #' Strategy 1 uses the top 6 title keywords. Strategy 2 prepends the author
 #' last name to the top 4 keywords. Both strategies call \code{.openalex_query()}
-#' and results are combined with deduplication on \code{oa_id}. JMIG supplement
-#' issues within the date range are excluded because they contain the conference
-#' abstracts themselves, which would produce spurious self-matches.
+#' and results are combined with deduplication on \code{oa_id}. Records of
+#' the congress supplement would match their own abstract, and are removed by
+#' \code{merge_candidate_source()} once PubMed has supplied the issue.
 #'
 #' @examples
 #' \dontrun{
@@ -327,14 +327,8 @@ search_openalex <- function(title, first_author = NULL, max_results = 5,
     dplyr::distinct(oa_id, .keep_all = TRUE) |>
     dplyr::mutate(source = "openalex")
 
-  # Filter out JMIG supplement across all congress years in range
-  excl_years <- as.character(
-    seq(as.integer(substr(date_start, 1, 4)), as.integer(substr(date_end, 1, 4)))
-  )
-  combined <- combined |>
-    dplyr::filter(!(grepl("minim.*invasive.*gynecol", tolower(oa_journal), perl = TRUE) &
-                      oa_year %in% excl_years))
-
+  # No journal filter here. Dropping JMIG by year loses every regular JMIG paper;
+  # merge_candidate_source() removes the supplement once PubMed gives the issue.
   combined
 }
 
@@ -457,8 +451,8 @@ search_openalex <- function(title, first_author = NULL, max_results = 5,
 #'
 #' @description
 #' Queries the Europe PMC REST API using up to three complementary strategies
-#' and returns a deduplicated tibble of candidate publications. JMIG supplement
-#' articles are excluded from results to prevent self-matching.
+#' and returns a deduplicated tibble of candidate publications. No journal
+#' is excluded here; \code{merge_candidate_source()} removes the supplement.
 #'
 #' @param title Character scalar. The conference abstract title.
 #' @param first_author Character scalar or \code{NULL}. Normalized first-author
@@ -484,8 +478,8 @@ search_openalex <- function(title, first_author = NULL, max_results = 5,
 #'   \item Top 5 title keywords only (handles author name changes).
 #'   \item Author last name + top 2 title keywords (broad catch-all).
 #' }
-#' Results are combined and deduplicated on (\code{pmid}, \code{doi}) before
-#' JMIG supplement filtering.
+#' Results are combined and deduplicated on (\code{pmid}, \code{doi}). No
+#' journal filter is applied.
 #'
 #' @examples
 #' \dontrun{
@@ -549,12 +543,8 @@ search_europmc <- function(title, first_author = NULL, max_results = 5,
     dplyr::distinct(pmid, doi, .keep_all = TRUE) |>
     dplyr::mutate(source = "europmc")
 
-  # Filter out JMIG supplement across all congress years in range
-  excl_years_epmc <- as.character(seq(year_start, year_end))
-  combined <- combined |>
-    dplyr::filter(!(tolower(epmc_journal) %in% c("j minim invasive gynecol") &
-                      epmc_year %in% excl_years_epmc))
-
+  # No journal filter here. Dropping JMIG by year loses every regular JMIG paper;
+  # merge_candidate_source() removes the supplement once PubMed gives the issue.
   combined
 }
 
@@ -563,8 +553,8 @@ search_europmc <- function(title, first_author = NULL, max_results = 5,
 #' @description
 #' Queries the Semantic Scholar Graph API bulk-search endpoint using keyword
 #' strategies and returns a deduplicated tibble of candidate publications with
-#' PMIDs extracted from external identifiers. JMIG supplement articles are
-#' excluded.
+#' PMIDs extracted from external identifiers. No journal is
+#' excluded here; \code{merge_candidate_source()} removes the supplement.
 #'
 #' @param title Character scalar. The conference abstract title.
 #' @param first_author Character scalar or \code{NULL}. Normalized first-author
@@ -638,12 +628,8 @@ search_semantic_scholar <- function(title, first_author = NULL, max_results = 5,
     dplyr::distinct(s2_id, .keep_all = TRUE) |>
     dplyr::mutate(source = "semantic_scholar")
 
-  # Filter out JMIG supplement across all congress years in range
-  excl_years_s2 <- as.character(seq(year_start, year_end))
-  combined <- combined |>
-    dplyr::filter(!(grepl("minim.*invasive.*gynecol", tolower(s2_journal), perl = TRUE) &
-                      s2_year %in% excl_years_s2))
-
+  # No journal filter here. Dropping JMIG by year loses every regular JMIG paper;
+  # merge_candidate_source() removes the supplement once PubMed gives the issue.
   combined
 }
 

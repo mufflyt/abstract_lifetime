@@ -10,6 +10,8 @@ library(config)
 source(here("R", "utils_crossref.R"))
 source(here("R", "utils_text.R"))
 source(here("R", "utils_pubmed.R"))
+source(here("R", "utils_candidate_merge.R"))
+source(here("R", "utils_openalex_author.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -196,6 +198,27 @@ if (nrow(oa_df) > 0) {
 }
 
 # ============================================================
+# OpenAlex author field: search ALL abstracts by first and last author
+# ============================================================
+cli_h3("OpenAlex: author-field search for all {nrow(abstracts)} abstracts")
+
+oa_author_df <- run_openalex_author_search(
+  abstracts,
+  checkpoint_path = here(cfg$pipeline$checkpoint_dir,
+                         "openalex_author_checkpoint.rds"),
+  date_start = date_start_oa, date_end = date_end_oa)
+if (nrow(oa_author_df) > 0) {
+  oa_author_path <- here("data", "processed", "openalex_author_candidates.csv")
+  # Only a paper with a PMID can enter the pool, and the full author lists would
+  # make the file five times larger.
+  oa_author_df |>
+    filter(!is.na(pmid)) |>
+    select(-oa_all_authors) |>
+    write_csv(oa_author_path)
+  cli_alert_success("OpenAlex author candidates written to {oa_author_path}")
+}
+
+# ============================================================
 # Semantic Scholar: search ALL abstracts
 # ============================================================
 cli_h3("Semantic Scholar: keyword search for all {nrow(abstracts)} abstracts")
@@ -263,138 +286,18 @@ if (nrow(s2_df) > 0) {
 # ============================================================
 cli_h3("Merging new candidates into PubMed pool")
 
-new_pmid_count <- 0
+# Each source goes through merge_candidate_source(), which compares pairs of
+# abstract and PMID and applies the one supplement rule, is_supplement_article().
+pool_rows_before <- nrow(pubmed_candidates)
 
-# From OpenAlex
-if (nrow(oa_df) > 0) {
-  oa_with_pmid <- oa_df |>
-    filter(!is.na(pmid) & pmid != "") |>
-    filter(!pmid %in% pubmed_candidates$pmid)
-
-  new_oa_pmids <- unique(oa_with_pmid$pmid)
-
-  if (length(new_oa_pmids) > 0) {
-    cli_alert_info("Fetching PubMed details for {length(new_oa_pmids)} new PMIDs from OpenAlex")
-    oa_details <- fetch_pubmed_details(new_oa_pmids, cfg)
-
-    if (nrow(oa_details) > 0) {
-      oa_details <- oa_details |> mutate(across(everything(), as.character))
-      pmid_to_abstract <- oa_with_pmid |>
-        mutate(pmid = as.character(pmid)) |>
-        select(pmid, abstract_id) |>
-        distinct()
-      oa_details <- oa_details |>
-        inner_join(pmid_to_abstract, by = "pmid", relationship = "many-to-many") |>
-        mutate(strategies = "openalex", n_strategies = 1L) |>
-        mutate(across(everything(), as.character))
-
-      # Filter out JMIG supplement
-      is_suppl <- vapply(seq_len(nrow(oa_details)), function(j) {
-        is_jmig <- grepl("j minim invasive gynecol", tolower(oa_details$pub_journal_abbrev[j]), fixed = TRUE)
-        is_vol <- !is.na(oa_details$pub_volume[j]) && oa_details$pub_volume[j] %in% as.character(cfg$pubmed$exclude_supplement_vol)
-        is_yr <- !is.na(oa_details$pub_year[j]) && oa_details$pub_year[j] %in% as.character(cfg$pubmed$exclude_supplement_year)
-        is_jmig && is_vol && is_yr
-      }, logical(1))
-      oa_details <- oa_details[!is_suppl, ]
-
-      if (nrow(oa_details) > 0) {
-        pubmed_candidates <- bind_rows(pubmed_candidates, oa_details) |>
-          distinct(abstract_id, pmid, .keep_all = TRUE)
-        new_pmid_count <- new_pmid_count + nrow(oa_details)
-        cli_alert_success("Added {nrow(oa_details)} new OpenAlex candidates to pool")
-      }
-    }
-  } else {
-    cli_alert_info("No new PMIDs from OpenAlex (all already in pool)")
-  }
-}
-
-# From Semantic Scholar
-if (nrow(s2_df) > 0) {
-  s2_with_pmid <- s2_df |>
-    filter(!is.na(pmid) & pmid != "") |>
-    filter(!pmid %in% pubmed_candidates$pmid)
-
-  new_s2_pmids <- unique(s2_with_pmid$pmid)
-
-  if (length(new_s2_pmids) > 0) {
-    cli_alert_info("Fetching PubMed details for {length(new_s2_pmids)} new PMIDs from Semantic Scholar")
-    s2_details <- fetch_pubmed_details(new_s2_pmids, cfg)
-
-    if (nrow(s2_details) > 0) {
-      s2_details <- s2_details |> mutate(across(everything(), as.character))
-      pmid_to_abstract <- s2_with_pmid |>
-        mutate(pmid = as.character(pmid)) |>
-        select(pmid, abstract_id) |>
-        distinct()
-      s2_details <- s2_details |>
-        inner_join(pmid_to_abstract, by = "pmid", relationship = "many-to-many") |>
-        mutate(strategies = "semantic_scholar", n_strategies = 1L) |>
-        mutate(across(everything(), as.character))
-
-      # Filter out JMIG supplement
-      is_suppl <- vapply(seq_len(nrow(s2_details)), function(j) {
-        is_jmig <- grepl("j minim invasive gynecol", tolower(s2_details$pub_journal_abbrev[j]), fixed = TRUE)
-        is_vol <- !is.na(s2_details$pub_volume[j]) && s2_details$pub_volume[j] %in% as.character(cfg$pubmed$exclude_supplement_vol)
-        is_yr <- !is.na(s2_details$pub_year[j]) && s2_details$pub_year[j] %in% as.character(cfg$pubmed$exclude_supplement_year)
-        is_jmig && is_vol && is_yr
-      }, logical(1))
-      s2_details <- s2_details[!is_suppl, ]
-
-      if (nrow(s2_details) > 0) {
-        pubmed_candidates <- bind_rows(pubmed_candidates, s2_details) |>
-          distinct(abstract_id, pmid, .keep_all = TRUE)
-        new_pmid_count <- new_pmid_count + nrow(s2_details)
-        cli_alert_success("Added {nrow(s2_details)} new Semantic Scholar candidates to pool")
-      }
-    }
-  } else {
-    cli_alert_info("No new PMIDs from Semantic Scholar (all already in pool)")
-  }
-}
-
-# From Europe PMC
-if (nrow(epmc_df) > 0) {
-  epmc_with_pmid <- epmc_df |>
-    filter(!is.na(pmid) & pmid != "") |>
-    filter(!pmid %in% pubmed_candidates$pmid)
-
-  new_epmc_pmids <- unique(epmc_with_pmid$pmid)
-
-  if (length(new_epmc_pmids) > 0) {
-    cli_alert_info("Fetching PubMed details for {length(new_epmc_pmids)} new PMIDs from Europe PMC")
-    new_details <- fetch_pubmed_details(new_epmc_pmids, cfg)
-
-    if (nrow(new_details) > 0) {
-      new_details <- new_details |> mutate(across(everything(), as.character))
-      # Map PMIDs back to abstract_ids (one PMID may match multiple abstracts)
-      pmid_to_abstract <- epmc_with_pmid |>
-        mutate(pmid = as.character(pmid)) |>
-        select(pmid, abstract_id) |>
-        distinct()
-      new_details <- new_details |>
-        inner_join(pmid_to_abstract, by = "pmid", relationship = "many-to-many") |>
-        mutate(strategies = "europmc", n_strategies = 1L) |>
-        mutate(across(everything(), as.character))
-
-      # Filter out JMIG supplement
-      is_suppl <- vapply(seq_len(nrow(new_details)), function(j) {
-        is_jmig <- grepl("j minim invasive gynecol", tolower(new_details$pub_journal_abbrev[j]), fixed = TRUE)
-        is_vol <- !is.na(new_details$pub_volume[j]) && new_details$pub_volume[j] %in% as.character(cfg$pubmed$exclude_supplement_vol)
-        is_yr <- !is.na(new_details$pub_year[j]) && new_details$pub_year[j] %in% as.character(cfg$pubmed$exclude_supplement_year)
-        is_jmig && is_vol && is_yr
-      }, logical(1))
-      new_details <- new_details[!is_suppl, ]
-
-      if (nrow(new_details) > 0) {
-        pubmed_candidates <- bind_rows(pubmed_candidates, new_details) |>
-          distinct(abstract_id, pmid, .keep_all = TRUE)
-        new_pmid_count <- new_pmid_count + nrow(new_details)
-        cli_alert_success("Added {nrow(new_details)} new Europe PMC candidates to pool")
-      }
-    }
-  }
-}
+pubmed_candidates <- merge_candidate_source(
+  oa_df, pubmed_candidates, cfg, source_label = "openalex")
+pubmed_candidates <- merge_candidate_source(
+  oa_author_df, pubmed_candidates, cfg, source_label = "openalex_author")
+pubmed_candidates <- merge_candidate_source(
+  s2_df, pubmed_candidates, cfg, source_label = "semantic_scholar")
+pubmed_candidates <- merge_candidate_source(
+  epmc_df, pubmed_candidates, cfg, source_label = "europmc")
 
 # From CrossRef: try DOI->PMID lookup via Europe PMC
 if (nrow(cr_df) > 0) {
@@ -418,29 +321,9 @@ if (nrow(cr_df) > 0) {
       }
       Sys.sleep(0.2)
     }
-    cr_pmid_df <- bind_rows(cr_pmids)
-
-    if (nrow(cr_pmid_df) > 0) {
-      # Fetch details for truly new PMIDs
-      truly_new <- cr_pmid_df |>
-        mutate(pmid = as.character(pmid)) |>
-        filter(!pmid %in% pubmed_candidates$pmid)
-      if (nrow(truly_new) > 0) {
-        cr_details <- fetch_pubmed_details(unique(truly_new$pmid), cfg)
-        if (nrow(cr_details) > 0) {
-          cr_details <- cr_details |>
-            mutate(across(everything(), as.character)) |>
-            inner_join(truly_new |> select(pmid, abstract_id) |> distinct(),
-                       by = "pmid", relationship = "many-to-many") |>
-            mutate(strategies = "crossref_doi", n_strategies = 1L) |>
-            mutate(across(everything(), as.character))
-          pubmed_candidates <- bind_rows(pubmed_candidates, cr_details) |>
-            distinct(abstract_id, pmid, .keep_all = TRUE)
-          new_pmid_count <- new_pmid_count + nrow(cr_details)
-          cli_alert_success("Added {nrow(cr_details)} new CrossRef DOI-resolved candidates")
-        }
-      }
-    }
+    pubmed_candidates <- merge_candidate_source(
+      bind_rows(cr_pmids), pubmed_candidates, cfg,
+      source_label = "crossref_doi")
   }
 }
 
@@ -450,15 +333,15 @@ if (file.exists(doi_chain_path)) {
   doi_chain <- read_csv(doi_chain_path, show_col_types = FALSE) |>
     mutate(across(everything(), as.character))
   new_from_chain <- doi_chain |>
-    filter(!pmid %in% as.character(pubmed_candidates$pmid))
+    anti_join(pubmed_candidates, by = c("abstract_id", "pmid"))
   if (nrow(new_from_chain) > 0) {
     pubmed_candidates <- bind_rows(pubmed_candidates, new_from_chain) |>
       distinct(abstract_id, pmid, .keep_all = TRUE)
-    new_pmid_count <- new_pmid_count + nrow(new_from_chain)
     cli_alert_success("Added {nrow(new_from_chain)} new DOI-chain candidates to pool")
   }
 }
 
 # Save updated candidates
+new_pmid_count <- nrow(pubmed_candidates) - pool_rows_before
 write_csv(pubmed_candidates, here("data", "processed", "pubmed_candidates.csv"))
 cli_alert_success("Supplementary search complete — {new_pmid_count} new candidates added (total: {nrow(pubmed_candidates)})")
