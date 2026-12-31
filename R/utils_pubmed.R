@@ -366,12 +366,12 @@ is_supplement_article <- function(details_row, cfg = NULL) {
   is_supplement_year <- !is.na(details_row$pub_year) &&
     details_row$pub_year %in% as.character(cfg$pubmed$exclude_supplement_year)
 
-  # Require the PubMed Issue field to actually contain "Suppl" (or be November,
-  # the congress month). This prevents regular JMIG issues from being wrongly
-  # excluded just because they share a volume number with the supplement.
+  # Require the PubMed Issue field to name a supplement: "6 Suppl", or "6S" as
+  # PubMed writes the 2015 one. With no issue, fall back to November, the congress
+  # month. A shared volume alone must not exclude a regular JMIG article.
   pub_issue <- if ("pub_issue" %in% names(details_row)) details_row$pub_issue else NA_character_
   pub_month <- if ("pub_month" %in% names(details_row)) details_row$pub_month else NA_character_
-  is_suppl_issue <- (!is.na(pub_issue) && str_detect(tolower(pub_issue), "suppl")) ||
+  is_suppl_issue <- (!is.na(pub_issue) && str_detect(tolower(pub_issue), "suppl|^[0-9]*s[0-9]*$")) ||
     (is.na(pub_issue) && !is.na(pub_month) &&
        str_detect(tolower(pub_month), "^(nov|11)"))
 

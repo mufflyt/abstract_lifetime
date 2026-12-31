@@ -1,0 +1,31 @@
+abstract_id,pmid,pub_journal_abbrev,pub_volume,pub_issue,pub_year,pub_month,lost_to,must_be_kept
+AAGL2018_003,30506805,J Obstet Gynaecol Res,45,3,2019,Mar,pmid_seen_elsewhere,TRUE
+AAGL2018_081,31279776,J Minim Invasive Gynecol,27,4,2020,May,jmig_volume_rule,TRUE
+AAGL2018_094,31004795,J Minim Invasive Gynecol,27,2,2020,Feb,jmig_volume_rule,TRUE
+AAGL2019_015,33839309,J Minim Invasive Gynecol,28,10,2021,Oct,jmig_volume_rule,TRUE
+AAGL2019_028,31536836,J Minim Invasive Gynecol,27,6,2020,Sep,jmig_volume_rule,TRUE
+AAGL2019_033,31927043,J Minim Invasive Gynecol,27,7,2020,Nov,jmig_volume_rule,TRUE
+AAGL2019_060,34149018,Female Pelvic Med Reconstr Surg,28,1,2022,Jan,pmid_seen_elsewhere,TRUE
+AAGL2020_005,35227913,J Minim Invasive Gynecol,29,6,2022,Jun,jmig_volume_rule,TRUE
+AAGL2020_016,33610755,J Minim Invasive Gynecol,28,10,2021,Oct,jmig_volume_rule,TRUE
+AAGL2020_023,34610464,J Minim Invasive Gynecol,29,3,2022,Mar,jmig_volume_rule,TRUE
+AAGL2020_042,33894146,Am J Obstet Gynecol,225,3,2021,Sep,pmid_seen_elsewhere,TRUE
+AAGL2020_044,34648931,J Minim Invasive Gynecol,29,3,2022,Mar,jmig_volume_rule,TRUE
+AAGL2020_064,41584373,JSLS,30,1,2026,Jan,pmid_seen_elsewhere,TRUE
+AAGL2020_077,34192565,J Minim Invasive Gynecol,29,1,2022,Jan,pmid_seen_elsewhere,TRUE
+AAGL2020_093,35025036,J Robot Surg,16,6,2022,Dec,pmid_seen_elsewhere,TRUE
+AAGL2021_019,39021507,Gynecol Oncol Rep,54,,2024,Aug,pmid_seen_elsewhere,TRUE
+AAGL2021_035,35781056,J Minim Invasive Gynecol,29,10,2022,Oct,jmig_volume_rule,TRUE
+AAGL2021_037,34343712,J Minim Invasive Gynecol,29,1,2022,Jan,jmig_volume_rule,TRUE
+AAGL2021_064,35123041,J Minim Invasive Gynecol,29,6,2022,Jun,jmig_volume_rule,TRUE
+AAGL2021_067,39277104,J Minim Invasive Gynecol,32,1,2025,Jan,pmid_seen_elsewhere,TRUE
+AAGL2021_087,35472598,J Minim Invasive Gynecol,29,7,2022,Jul,jmig_volume_rule,TRUE
+AAGL2022_006,37245673,J Minim Invasive Gynecol,30,10,2023,Oct,jmig_volume_rule,TRUE
+AAGL2022_016,36103970,J Minim Invasive Gynecol,30,1,2023,Jan,jmig_volume_rule,TRUE
+AAGL2022_020,36921892,J Minim Invasive Gynecol,30,7,2023,Jul,jmig_volume_rule,TRUE
+AAGL2022_026,37422052,J Minim Invasive Gynecol,30,11,2023,Nov,jmig_volume_rule,TRUE
+AAGL2022_050,37690282,Eur J Obstet Gynecol Reprod Biol,289,,2023,Oct,pmid_seen_elsewhere,TRUE
+AAGL2023_058,39053009,Obstet Gynecol,144,3,2024,Sep,pmid_seen_elsewhere,TRUE
+AAGL2015_001,27678556,J Minim Invasive Gynecol,22,6S,2015,Nov,supplement_itself,FALSE
+AAGL2015_002,27678555,J Minim Invasive Gynecol,22,6S,2015,Nov,supplement_itself,FALSE
+AAGL2015_003,27679030,J Minim Invasive Gynecol,22,6S,2015,Nov,supplement_itself,FALSE

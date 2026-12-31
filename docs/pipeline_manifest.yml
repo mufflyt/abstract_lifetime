@@ -216,7 +216,8 @@ stages:
     script: R/03b_search_crossref.R
     in_run_all: true
     functions: [search_crossref, search_europmc, search_openalex,
-                search_semantic_scholar, fetch_pubmed_details]
+                search_semantic_scholar, fetch_pubmed_details,
+                merge_candidate_source, is_supplement_article]
     inputs:
       - data/processed/abstracts_cleaned.csv
       - data/processed/pubmed_candidates.csv
@@ -237,11 +238,12 @@ stages:
       - data/cache/checkpoints/semantic_scholar_checkpoint.rds
     manual_step: false
     reproducible: true
-    tests: [tests/testthat/test-utils_crossref.R]
+    tests: [tests/testthat/test-utils_crossref.R,
+            tests/testthat/test-candidate_merge.R]
     notes: >
       Rewrites pubmed_candidates.csv in place - the mechanism behind
-      FAILURE_MODES.md F2. Its inline JMIG supplement filter and
-      search_europmc() still use the pre-April-2026 over-broad rule.
+      FAILURE_MODES.md F2. The committed pool predates the 2026-12-31 merge
+      fix (FAILURE_MODES.md F20).
 
   - id: "03c"
     name: DOI-chain reverse-citation search
