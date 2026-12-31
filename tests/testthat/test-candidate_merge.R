@@ -179,7 +179,7 @@ test_that("03b routes every source through the merge and keeps no old filter", {
   expect_false(grepl("exclude_supplement_vol", search_script, fixed = TRUE),
                label = "03b carries its own copy of the supplement rule")
   merge_calls <- gregexpr("<- merge_candidate_source\\(", search_script)[[1]]
-  expect_equal(sum(merge_calls > 0), 4)
+  expect_equal(sum(merge_calls > 0), 5)
 })
 
 test_that("no search function filters on the journal before the merge", {

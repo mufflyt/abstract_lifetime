@@ -11,6 +11,7 @@ source(here("R", "utils_crossref.R"))
 source(here("R", "utils_text.R"))
 source(here("R", "utils_pubmed.R"))
 source(here("R", "utils_candidate_merge.R"))
+source(here("R", "utils_openalex_author.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -197,6 +198,27 @@ if (nrow(oa_df) > 0) {
 }
 
 # ============================================================
+# OpenAlex author field: search ALL abstracts by first and last author
+# ============================================================
+cli_h3("OpenAlex: author-field search for all {nrow(abstracts)} abstracts")
+
+oa_author_df <- run_openalex_author_search(
+  abstracts,
+  checkpoint_path = here(cfg$pipeline$checkpoint_dir,
+                         "openalex_author_checkpoint.rds"),
+  date_start = date_start_oa, date_end = date_end_oa)
+if (nrow(oa_author_df) > 0) {
+  oa_author_path <- here("data", "processed", "openalex_author_candidates.csv")
+  # Only a paper with a PMID can enter the pool, and the full author lists would
+  # make the file five times larger.
+  oa_author_df |>
+    filter(!is.na(pmid)) |>
+    select(-oa_all_authors) |>
+    write_csv(oa_author_path)
+  cli_alert_success("OpenAlex author candidates written to {oa_author_path}")
+}
+
+# ============================================================
 # Semantic Scholar: search ALL abstracts
 # ============================================================
 cli_h3("Semantic Scholar: keyword search for all {nrow(abstracts)} abstracts")
@@ -270,6 +292,8 @@ pool_rows_before <- nrow(pubmed_candidates)
 
 pubmed_candidates <- merge_candidate_source(
   oa_df, pubmed_candidates, cfg, source_label = "openalex")
+pubmed_candidates <- merge_candidate_source(
+  oa_author_df, pubmed_candidates, cfg, source_label = "openalex_author")
 pubmed_candidates <- merge_candidate_source(
   s2_df, pubmed_candidates, cfg, source_label = "semantic_scholar")
 pubmed_candidates <- merge_candidate_source(

@@ -12,6 +12,12 @@ home for these studies. Ten went because the same paper had already come up for 
 different abstract. Both rules are gone, one tested function does the merge, and
 the 27 papers are kept as a regression fixture.
 
+A second gap was in the search itself. The OpenAlex step looked for the author's
+name in the text of papers, where it rarely appears. Searching the author field
+instead finds 187 of the 202 papers we already know, and the papers of five
+abstracts that no earlier search had offered them. That search is now part of the
+pipeline.
+
 Nothing reported has changed yet. The committed pool, scores and rate predate the
 fix, so the study still reports 170 of 1,051, or 16.2%. A re-run will bring new
 candidates that need review, most of them from 2012 to 2017, the years with the

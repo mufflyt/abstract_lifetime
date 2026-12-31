@@ -217,7 +217,8 @@ stages:
     in_run_all: true
     functions: [search_crossref, search_europmc, search_openalex,
                 search_semantic_scholar, fetch_pubmed_details,
-                merge_candidate_source, is_supplement_article]
+                merge_candidate_source, is_supplement_article,
+                run_openalex_author_search, search_openalex_by_author]
     inputs:
       - data/processed/abstracts_cleaned.csv
       - data/processed/pubmed_candidates.csv
@@ -226,6 +227,7 @@ stages:
       - data/processed/crossref_candidates.csv
       - data/processed/europmc_candidates.csv
       - data/processed/openalex_candidates.csv
+      - data/processed/openalex_author_candidates.csv
       - data/processed/semantic_scholar_candidates.csv
       - data/processed/pubmed_candidates.csv
     external_sources: [CrossRef REST, Europe PMC REST, OpenAlex, Semantic Scholar Graph]
@@ -235,11 +237,13 @@ stages:
     cache:
       - data/cache/checkpoints/europmc_search_checkpoint.rds
       - data/cache/checkpoints/openalex_search_checkpoint.rds
+      - data/cache/checkpoints/openalex_author_checkpoint.rds
       - data/cache/checkpoints/semantic_scholar_checkpoint.rds
     manual_step: false
     reproducible: true
     tests: [tests/testthat/test-utils_crossref.R,
-            tests/testthat/test-candidate_merge.R]
+            tests/testthat/test-candidate_merge.R,
+            tests/testthat/test-openalex_author_search.R]
     notes: >
       Rewrites pubmed_candidates.csv in place - the mechanism behind
       FAILURE_MODES.md F2. The committed pool predates the 2026-12-31 merge

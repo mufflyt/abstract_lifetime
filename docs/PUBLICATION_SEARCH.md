@@ -11,10 +11,11 @@ Five external sources are active today, plus one derived source:
 | CrossRef | `R/03b_search_crossref.R` | only abstracts with ≤ 2 PubMed hits | yes |
 | Europe PMC | `R/03b_search_crossref.R` | all abstracts, 3 strategies | yes |
 | OpenAlex | `R/03b_search_crossref.R` | all abstracts | yes |
+| OpenAlex, author field | `R/03b_search_crossref.R` | all abstracts, first and last author | yes |
 | Semantic Scholar | `R/03b_search_crossref.R` | all abstracts, 2 strategies | yes |
 | DOI-chain (reverse citation, via OpenAlex) | `R/03c_doi_chain_search.R` | all abstracts | yes |
 
-All six write into a single pooled candidate table,
+All seven write into a single pooled candidate table,
 `data/processed/pubmed_candidates.csv`, keyed on (`abstract_id`, `pmid`).
 Only PubMed-resolvable records enter the pool: CrossRef, Europe PMC, OpenAlex,
 Semantic Scholar and the DOI chain all contribute by handing a PMID to
@@ -147,6 +148,28 @@ key, `Sys.sleep(0.3)` between abstracts. Checkpoint:
 `openalex.max_results` (20), polite pool via `mailto` = `PIPELINE_EMAIL` or
 `config.yml: contact_email`. OpenAlex exposes `ids.pmid`, which is parsed to a
 bare PMID. No key. Checkpoint: `openalex_search_checkpoint.rds`.
+
+Its second strategy adds the surname to the text search, and OpenAlex does not
+search author names there. Checked on 2026-12-31 against the 202 abstracts whose
+paper is known, that strategy found 45 and the keyword strategy 148.
+
+### Author-field search, added 2026-12-31
+
+`search_openalex_by_author()` (`R/utils_openalex_author.R`) uses the `openalexR`
+package and asks for works where
+
+- `raw_author_name.search` matches the abstract's first author, then its last,
+- `title.search` matches **any** of the title's first six keywords,
+- the publication date is inside the configured window.
+
+It keeps the best 50 works for the first author and 25 for the last. On the same
+202 abstracts the first-author search alone found 187, including the papers of
+five abstracts that no earlier search had offered them.
+
+`openalexR` retries a refused request, then gives up with a warning and an empty
+list. The function turns that into an error, and the abstract is left out of
+`openalex_author_checkpoint.rds`, so the next run tries it again. Results go to
+`data/processed/openalex_author_candidates.csv`, limited to works with a PMID.
 
 ---
 

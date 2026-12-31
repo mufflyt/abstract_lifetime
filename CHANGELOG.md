@@ -27,6 +27,14 @@ search merge, scoring and analysis are re-run.
 
 ### Added
 
+- `search_openalex_by_author()` and `run_openalex_author_search()` in
+  `R/utils_openalex_author.R`, called by `03b`. They search OpenAlex's author
+  field through `openalexR`, which the old text search never reached. On the 202
+  abstracts with a known paper the first-author search found 187, against 45. A
+  request that OpenAlex refuses is retried on the next run and is never recorded
+  as "nothing found". Results are in
+  `data/processed/openalex_author_candidates.csv`.
+- `openalexR` 3.1.2 in `renv.lock`.
 - `tests/testthat/test-candidate_merge.R` and
   `tests/testthat/fixtures/dropped_publications_hall_of_shame.csv`, which holds
   the 27 lost pairs and three supplement records that must stay out.
