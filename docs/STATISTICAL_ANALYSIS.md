@@ -598,8 +598,8 @@ evidence.
 Most of these are structural rather than accidental: a citation count or a
 practice type can only exist for an abstract with a matched publication.
 
-**Little's MCAR test** (`output/missingness_mcar.csv`): chi-square 26.7, df 7,
-**p = 0.00038** — MCAR is rejected. Two caveats travel with that number and are
+**Little's MCAR test** (`output/missingness_mcar.csv`): chi-square 25.3, df 7,
+**p = 0.00066** — MCAR is rejected. Two caveats travel with that number and are
 recorded in the output file rather than left implicit. It covers only the
 **numeric block** (`sample_size`, `months_to_pub`, `cited_by_count`,
 `journal_impact_proxy`); the six categorical variables were described but not
