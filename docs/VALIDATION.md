@@ -159,6 +159,9 @@ shinyapps.io.
 | `test-cycle18_missingness_stability.R` | The checks of missing data and model stability |
 | `test-publication_models.R` | Chances, the model with a level per congress, and the curve for team size |
 | `test-chance_report.R` | That the sentences and figures for the Results say what the tables say |
+| `test-source_chart.R` | Which searches found each published paper, and the UpSet chart of it |
+| `test-saved_inputs.R` | That every paper and text the results need is saved, and that a missing date stops the run |
+| `test-reproduction.R` | That the comparison after a rerun notices every change and accepts rounding |
 | `test-utils_ph.R` | The remedy for effects that change over time, and its labels |
 | `test-cycle05_flow_fidelity_tables.R` | The flow-chart numbers and the derived tables |
 | `test-figure1_flow_contract.R` | Every number in Figure 1 and in its description in the README |

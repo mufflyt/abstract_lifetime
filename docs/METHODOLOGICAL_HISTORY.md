@@ -161,7 +161,7 @@ Four documented GAPs in [VALIDATION.md](VALIDATION.md) §2.
 - **Affected files.** `R/05_adjudicate.R`; everything downstream of
   `output/abstracts_with_matches.csv`.
 - **Correction** (`1781d59`). The `filter()` was removed and replaced with the
-  explanatory comment now at `R/05_adjudicate.R:74-104`. No downstream change was
+  explanatory comment now at `R/05_adjudicate.R:71-101`. No downstream change was
   needed: `06`, `07`, `08` and the Shiny app already map `excluded` to
   `published = FALSE`.
 - **Searches re-run?** No — the search results were unaffected.
@@ -243,7 +243,7 @@ in the decision log (appendix A27). Nothing about the method changed.
 | 174 publications | numerator with the denominator defect live | **170** |
 | 178 publications, 16.9% | before the two PI decisions of 2026-09-05 | **170**, **16.2%** |
 | 171 publications, 16.3% | after the first of those decisions only | **170**, **16.2%** |
-| 172 publications, 16.4% | what `06` reports without the gitignored candidate pool | **170**, **16.2%** |
+| 172 publications, 16.4% | what `06` reported until 2027-01-01 without the gitignored candidate pool | **170**, **16.2%** |
 | 170 publications, 16.2% | *still current*, but 17 ruled matches are pending | 187, 17.8% once entered |
 | 17.2% | rate with the denominator defect live | **16.2%** |
 | 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **16.2%** |

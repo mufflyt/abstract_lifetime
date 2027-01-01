@@ -1,5 +1,21 @@
 # NEWS
 
+## 2027-01-01 - anyone can now get our numbers
+
+`Rscript reproduce.R` rebuilds every table and compares it with the saved one. Until
+today a fresh copy of this project said 172 published abstracts where we say 170,
+because one file was too large to share. What mattered in it is now saved in a small
+one, and GitHub repeats the whole check after every change.
+
+Searching again is another matter. PubMed and the others change, so their answers of
+April 2026 are kept and not asked for again.
+
+The check also found something: OpenAlex had answered nothing for two congresses, and
+we had taken that for "no papers". Those abstracts were searched again on December 31.
+
+There is a new figure of where the 170 papers were found. PubMed returned 129, and the
+other sources added 41.
+
 ## 2027-01-01 - team size counted in full, and results in plain words
 
 For years our author counts stopped at five, because the website we read them from

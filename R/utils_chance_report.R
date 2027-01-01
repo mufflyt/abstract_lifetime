@@ -495,12 +495,12 @@ draw_author_figure <- function(author_curve, verbose = TRUE) {
 #' @param figure A ggplot object.
 #' @param figure_folder Folder to save in.
 #' @param file_stem File name without its ending.
-#' @param height Height in inches. The width is 7, two columns of a journal.
+#' @param height,width Size in inches. 7 wide is two columns of a journal.
 #' @param verbose TRUE to print the paths.
 #' @return The three paths.
 #' @noRd
 save_journal_figure <- function(figure, figure_folder, file_stem, height,
-                                verbose) {
+                                verbose = TRUE, width = 7) {
   dir.create(figure_folder, showWarnings = FALSE, recursive = TRUE)
   figure_paths <- file.path(figure_folder,
                             paste0(file_stem, c(".png", ".pdf", ".tiff")))
@@ -508,7 +508,7 @@ save_journal_figure <- function(figure, figure_folder, file_stem, height,
     compression <- if (grepl("tiff$", one_path)) list(compression = "lzw") else
       list()
     do.call(ggplot2::ggsave, c(list(
-      filename = one_path, plot = figure, width = 7, height = height,
+      filename = one_path, plot = figure, width = width, height = height,
       dpi = 300, bg = "white"), compression))
     say_chance_report(verbose, "saved %s", one_path)
   })

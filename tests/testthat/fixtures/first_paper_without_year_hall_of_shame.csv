@@ -1,0 +1,6 @@
+pub_year,pub_month,expected_date
+NA,NA,NA
+2016,Feb,2016-02-01
+2017,11,2017-11-01
+2018,NA,2018-01-01
+2019,Winter,2019-01-01

@@ -1,5 +1,9 @@
 #!/usr/bin/env Rscript
-# 00_run_all.R - run every step of the pipeline, in order
+# 00_run_all.R - search again and run every step of the pipeline, in order
+#
+# To check the saved results, run reproduce.R instead. This one asks the live
+# services again. They give other answers today, so the results change, and it
+# overwrites the saved files. It therefore runs only with AAGL_REFRESH=true.
 #
 # Runs the steps in the order printed below as headings, from reading the
 # congress supplements to drawing the figures. Each step is a script that can
@@ -21,11 +25,17 @@
 # Needs:  network access to PubMed, CrossRef, Europe PMC, OpenAlex, Semantic
 #         Scholar, ORCID and genderize.io. ENTREZ_KEY in ~/.Renviron makes
 #         the PubMed steps faster
-# Run:    Rscript 00_run_all.R
+# Run:    AAGL_REFRESH=true Rscript 00_run_all.R
 
 library(here)
 library(config)
 library(cli)
+
+if (!identical(tolower(Sys.getenv("AAGL_REFRESH")), "true")) {
+  stop("This searches again and overwrites the saved results. To rebuild and ",
+       "check them, run: Rscript reproduce.R. To search again, run: ",
+       "AAGL_REFRESH=true Rscript 00_run_all.R", call. = FALSE)
+}
 
 if (file.exists("~/.Renviron")) readRenviron("~/.Renviron")
 cfg <- config::get(file = here("config.yml"))
@@ -64,6 +74,12 @@ source(here("R", "02b_backfill_abstract_text.R"))
 cli_h2("Step 2c: Abstract Text Backfill (ScienceDirect snippets)")
 source(here("scripts", "backfill_sciencedirect_snippets.R"))
 
+# Step 2f: Fill what the two steps above could not fetch today from the saved
+# copy. New abstracts are added to the copy first.
+cli_h2("Step 2f: Saved Abstract Texts and Affiliations")
+source(here("scripts", "update_saved_inputs.R"))
+source(here("R", "02f_restore_fetched_fields.R"))
+
 # Step 2d: Re-derive the study characteristics now that the text exists.
 # 02 computes them from `search_text`, which for 2012-2018 is the title alone
 # because the backfills above had not yet run. Without this step the covariates
@@ -91,6 +107,10 @@ source(here("R", "03c_doi_chain_search.R"))
 # Step 4: Score matches
 cli_h2("Step 4: Scoring Matches")
 source(here("R", "04_score_matches.R"))
+
+# Step 4b: Save the details of every new best candidate
+cli_h2("Step 4b: Saved Details of the Linked Papers")
+source(here("scripts", "update_saved_inputs.R"))
 
 # Step 5: Adjudicate
 cli_h2("Step 5: Adjudication")
@@ -210,6 +230,10 @@ source(here("R", "06d_model_stability.R"))
 # curve for the number of authors, and the sentences and figures for the Results.
 cli_h2("Step 6a3: Chances, Congress Year and Team Size")
 source(here("R", "06e_publication_models.R"))
+
+# Step 6a4: Which searches found the published papers, as an UpSet chart.
+cli_h2("Step 6a4: Where the Papers Were Found")
+source(here("R", "06f_publication_sources.R"))
 
 # Step 6b0: Missing-data analysis. Reports item-level missingness, Little's
 # MCAR test, and whether the 55 unresolved abstracts differ from the evaluated

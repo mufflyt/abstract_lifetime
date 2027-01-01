@@ -4,7 +4,7 @@
 
 # Function reference
 
-282 functions: 84 shared ones, listed first, and 198 helpers that serve a single step.
+297 functions: 93 shared ones, listed first, and 204 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -93,7 +93,7 @@ Generates a stable MD5 fingerprint by concatenating the normalized title and nor
 Submits a PubMed search query via `rentrez` while respecting NCBI's API rate limits (3 requests/second without an API key, up to 10/second with one).
 
 - **Returns:** An `entrez_search` result object (from `rentrez`) with `ids` and `count` fields, or `NULL` on error (a warning is emitted and the function sleeps 1 second before returning).
-- **Used by:** `R/utils_pubmed.R`
+- **Used by:** `R/utils_pubmed.R`, `scripts/update_saved_inputs.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`fetch_pubmed_details(pmids, cfg)`**
@@ -109,7 +109,7 @@ Retrieves full PubMed article metadata (title, authors, journal, date, DOI, keyw
 Parses raw PubMed XML (as returned by `rentrez::entrez_fetch()`) and coerces each `PubmedArticle` node into a one-row tibble, then combines all rows into a single tibble.
 
 - **Returns:** A `tibble` with columns: `pmid`, `pub_title`, `pub_abstract`, `pub_first_author`, `pub_last_author`, `pub_all_authors`, `pub_journal`, `pub_journal_abbrev`, `pub_volume`, `pub_issue`, `pub_year`, `pub_month`, `pub_day`, `pub_doi`, `pub_keywords`, `pub_types`.
-- **Used by:** `R/utils_pubmed.R`, `scripts/rebuild_candidate_pool.R`
+- **Used by:** `R/utils_pubmed.R`, `scripts/rebuild_candidate_pool.R`, `scripts/update_saved_inputs.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`fetch_pubmed_xml(pmid, cache_dir, delay)`**
@@ -453,6 +453,84 @@ Fits the logistic model, turns it into chances with the package marginaleffects,
 - **Returns:** A list: `paragraph` (one string, ready for the Results section), `sentences`, `chances`, `author_curve` (tables), `figures` (two ggplot objects) and `figure_files` (the paths).
 - **Used by:** `R/06e_publication_models.R`, `docs/aagl_abstract_programmatic.Rmd`, `docs/abstract_results_section.Rmd`
 - **Source:** `R/utils_chance_report.R`, with 3 worked examples
+
+### Which searches found the papers, as an UpSet chart
+
+**`find_paper_sources(published_papers, returned_by_source, verbose)`**
+
+Looks for every published paper among those that each search returned for the same abstract.
+
+- **Returns:** A tibble with `abstract_id`, `pmid` and one logical column per search.
+- **Used by:** `R/06f_publication_sources.R`
+- **Source:** `R/utils_source_chart.R`, with 3 worked examples
+
+**`count_source_combinations(paper_sources, source_names)`**
+
+The numbers behind an UpSet chart: how many papers were found by exactly this combination of searches, and by no other.
+
+- **Returns:** A tibble, largest combination first: `combination` (the names, joined with " + "), `n_sources` and `n_papers`.
+- **Used by:** `R/06f_publication_sources.R`, `R/utils_source_chart.R`
+- **Source:** `R/utils_source_chart.R`, with 3 worked examples
+
+**`draw_source_chart(paper_sources, source_notes, main_source, chart_title, note_below, verbose)`**
+
+An UpSet chart replaces a Venn diagram when there are more than three sets.
+
+- **Returns:** A ggplot object. Save it about 10 inches wide and 6.5 high.
+- **Used by:** `R/06f_publication_sources.R`
+- **Source:** `R/utils_source_chart.R`, with 3 worked examples
+
+### What came from outside, saved for a rerun
+
+**`publication_date(pub_year, pub_month)`**
+
+PubMed gives the month as a number, as an English abbreviation or not at all.
+
+- **Returns:** A `Date` vector, `NA` where the year is missing.
+- **Used by:** `R/05_adjudicate.R`, `R/06_analyze_results.R`, `R/utils_crossref.R`, `R/utils_openalex_author.R`
+- **Source:** `R/utils_saved_inputs.R`, with 3 worked examples
+
+**`restore_fetched_fields(abstract_table, saved_fields, verbose)`**
+
+Cleaning starts from the congress listing, which lacks many abstract texts and all affiliations.
+
+- **Returns:** `abstract_table` with the gaps filled.
+- **Used by:** `R/02f_restore_fetched_fields.R`
+- **Source:** `R/utils_saved_inputs.R`, with 3 worked examples
+
+**`check_linked_papers(needed_pmids, linked_papers, need_date, verbose)`**
+
+Every paper that is linked to an abstract needs a date.
+
+- **Returns:** `linked_papers` with `pmid` as text, one row per paper.
+- **Used by:** `R/05_adjudicate.R`, `R/06_analyze_results.R`
+- **Source:** `R/utils_saved_inputs.R`, with 3 worked examples
+
+**`repeat_saved_searches(abstract_papers, saved_searches, ask_pubmed, verbose)`**
+
+Repeats each saved PubMed search of an abstract and looks for its paper among the first results, as many as `R/03_search_pubmed.R` kept.
+
+- **Returns:** A tibble with one row per abstract and search: `abstract_id`, `pmid`, `strategy` and `found`.
+- **Used by:** `scripts/update_saved_inputs.R`
+- **Source:** `R/utils_saved_inputs.R`, with 3 worked examples
+
+### Comparing a rerun with the saved results
+
+**`compare_saved_table(saved_table, rebuilt_table, tolerance)`**
+
+Compares two tables cell by cell, in order.
+
+- **Returns:** A tibble with one row: `verdict` (`"same"` or `"different"`), `n_cells_different` and `first_difference`, a sentence that says where the first difference is.
+- **Used by:** `R/utils_reproduction.R`
+- **Source:** `R/utils_reproduction.R`, with 3 worked examples
+
+**`compare_result_folders(file_names, saved_folder, rebuilt_folder, tolerance, verbose)`**
+
+Reads each file from two folders, compares them with `compare_saved_table()` and prints one line per file.
+
+- **Returns:** A tibble with one row per file: `file_name`, `verdict` (`"same"`, `"different"` or `"missing"`), `n_cells_different` and `first_difference`.
+- **Used by:** `reproduce.R`
+- **Source:** `R/utils_reproduction.R`, with 3 worked examples
 
 ### Congress dates
 
@@ -806,6 +884,12 @@ many of them, returns its right side when its left side is empty.
 |---|---|---|
 | `save_model_table(model_table, file_name)` | Round the numbers, save the table and say where it is | The path, invisibly |
 
+### `R/06f_publication_sources.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `read_returned_papers(file_name)` | Read the abstract and paper numbers that one search returned | A tibble with `abstract_id` and `pmid`, `doi` or both |
+
 ### `R/09_enrich_authors.R`
 
 | Function | What it does | Returns |
@@ -945,7 +1029,7 @@ many of them, returns its right side when its left side is empty.
 | `name_the_groups(chances, group_names)` | Add the reader's name of each group, and stop where one is missing | `chances` with the column `group_name` |
 | `journal_look()` | The look of the figures: white, sans serif, black axes, 10 points | A ggplot2 theme |
 | `start_sentence_each(words)` | Start each text of a vector with a capital letter | The texts with an upper-case first letter |
-| `save_journal_figure(figure, figure_folder, file_stem, height, verbose)` | Save a figure as PNG, PDF and TIFF at 300 dots per inch | The three paths |
+| `save_journal_figure(figure, figure_folder, file_stem, height, verbose, width)` | Save a figure as PNG, PDF and TIFF at 300 dots per inch | The three paths |
 
 ### `R/utils_crossref.R`
 
@@ -981,6 +1065,26 @@ many of them, returns its right side when its left side is empty.
 |---|---|---|
 | `say_publication_models(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
 | `prepare_model_rows(abstract_table, predictors, needed, verbose)` | Check the input, keep the complete rows and build the formula | A list with the complete rows and the right-hand side of the formula |
+
+### `R/utils_reproduction.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `same_value(saved_value, rebuilt_value, tolerance)` | Is this the same value, up to a small relative difference? | A logical vector |
+| `read_as_text(file_path)` | Read a CSV or text file as a table of text | A tibble |
+
+### `R/utils_saved_inputs.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_saved_inputs(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+
+### `R/utils_source_chart.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_source_chart(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `was_returned(published_papers, returned_papers)` | Was each paper returned for its own abstract? | A logical vector, one per published paper |
 
 ### `scripts/audit_cohort_completeness.R`
 

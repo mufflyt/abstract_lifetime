@@ -1289,7 +1289,7 @@ Two reductions occur, and they are different in kind. The video exclusion is a p
 
 ### A13.2 Where the `r n_pending_a13` unresolved abstracts come from
 
-`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:92`:
+`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:94`:
 
 ```r
 final_published = case_when(
@@ -1311,7 +1311,7 @@ final_a13 |>
   kable(col.names = c("Algorithm classification", "Reviewer decision", "n"))
 ```
 
-These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:125` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
+These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:399` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
 
 ### A13.3 Reviewer skips are not the same population as unresolved abstracts
 
@@ -2906,7 +2906,7 @@ the number still missing cannot be estimated from them.
    `output/manual_review_decisions.csv`.
 2. `tests/testthat/test-pending_adjudications.R` then fails, by design, because
    the file still calls them pending. Set `record_status` to `recorded`.
-3. Re-run the analysis **with the candidate pool present** (A29), and update the
+3. Run `scripts/update_saved_inputs.R` and `reproduce.R --accept` (A32), and update the
    README, `docs/manuscript_claims.csv` and the manuscripts.
 
 ## A28. The 2022 Congress Is Dated 25 Days Early
@@ -2968,11 +2968,9 @@ matched the committed copy with no differences.
 
 ### A29.3 What follows
 
-The instruction to reproduce the headline "from tracked files, on a clean clone"
-was false and has been corrected in the README and in `REPRODUCIBILITY.md`. The
-sturdier repair is to track a small file of dates for the credited PMIDs, or to
-have `06` stop when a credited PMID has no date. Neither is done here, because
-both change the analysis code.
+Both repairs are in place since 2027-01-01. The dates of all linked papers are tracked
+in `data/saved_inputs/linked_papers.csv`, and `06` stops when a credited paper has
+none. A clean clone gives 170. See A32.
 
 ## A30. Team Size, Counted in Full
 
@@ -3117,3 +3115,64 @@ read_csv(here("output", "congress_year_model.csv"), show_col_types = FALSE) |>
   than 0.03.
 - **Corrections for wrong links** (`postlink`). It handles papers matched to the wrong
   abstract. The problem of this study is papers that were missed.
+
+## A32. Running the Study Again
+
+On 2027-01-01 every step was run again and compared with the saved result.
+
+### A32.1 What gave the same result
+
+| step | result of the rerun |
+|---|---|
+| `02`, `02f`, `02d` | the cohort table, all 1,106 rows and 50 columns |
+| `04` | the best score of 1,092 of 1,106 abstracts |
+| `05` | the same table, but for one paper that PubMed has corrected since |
+| `06` to `08`, `06b`, `06d`, `06e` | every table |
+| validation and agreement | every table |
+
+The 14 other scores come from PubMed records that were corrected, removed or added
+since April. Another paper came first for nine abstracts. Two moved from `no_match`, to
+`probable` (AAGL2012_065) and `possible` (AAGL2014_090). Neither would count without a
+reviewer, so the rate is the same.
+
+### A32.2 What was wrong
+
+- A fresh copy gave 172 instead of 170 (A29).
+- `02` overwrote 387 abstract texts that can no longer be fetched.
+- A missing year in the first row stopped `05` and `06` (F25).
+- `00_run_all.R` searched again without asking and overwrote the saved answers.
+- `output/aim4_strategy_performance.csv` rested on a record that was lost in April, so it
+  gave too few papers to each PubMed search.
+- `data/processed/fidelity_checks.csv` lacked two abstracts, because it was older than
+  the scores.
+- OpenAlex had answered nothing for 2016, 2020 and most of 2019 (F24).
+
+### A32.3 What changed
+
+Everything that came from outside is saved in `data/saved_inputs/` or
+`data/processed/`. `reproduce.R` copies what git holds to a new folder, runs the steps
+there and compares every table. The workflow `reproduce` does this on every push.
+`00_run_all.R` still searches again, but only with `AAGL_REFRESH=true`.
+
+### A32.4 Where the papers were found
+
+```{r a32-sources, echo=FALSE, message=FALSE}
+read_csv(here("output", "publication_source_combinations.csv"),
+         show_col_types = FALSE) |>
+  kable(caption = "Published abstracts by the exact combination of sources")
+```
+
+The PubMed column comes from repeating the saved searches. A paper counts when it is
+among the first 100 results, which is as many as the pipeline kept. Six papers match a
+search but come later in its list. All six were found by another source. Every paper
+that was scored is explained by at least one source, which supports the repeated
+searches. One paper, for AAGL2018_049, was found only by a reviewer.
+
+The author search in OpenAlex of 2026-12-31 returns 161 of the 170. It is not in the
+chart, because it ran after these papers were known.
+
+### A32.5 What still cannot be repeated
+
+The scrape of ScienceDirect, the searches as they were in April 2026, the decisions of
+the reviewers, and the NPI step, which needs files outside the repository. Kappa needs
+the package irr and Figure 1 the package flowchart.

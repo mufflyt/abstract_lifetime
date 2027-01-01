@@ -127,7 +127,7 @@ A pre-conference best candidate produces two effects, and they are independent:
 
 `"excluded"` is a statement about the **candidate**, not the abstract. The
 abstract stays in the cohort and is counted unpublished
-(`R/05_adjudicate.R:74-104`). A reviewer can still override it: 4 of the 39
+(`R/05_adjudicate.R:71-101`). A reviewer can still override it: 4 of the 39
 carry `manual_decision == "match"` and are counted as published.
 
 The technical appendix (A13.6) audits these 39 and finds 10 misclassified: six
@@ -144,7 +144,7 @@ acted on.
 
 `parse_pubmed_xml()` (`R/utils_pubmed.R:279-281`) reads
 `.//JournalIssue/PubDate/Year`, `/Month` and `/Day`, defaulting month and day to
-`"01"` when absent. `score_match()` and `R/05_adjudicate.R:50-61` then assemble
+`"01"` when absent. `score_match()` and `publication_date()` then assemble
 `as.Date(sprintf("%s-%02d-%s", year, month, day))`.
 
 This is the **print/issue date**, not:
@@ -171,7 +171,7 @@ Preferring `ArticleDate` when present would fix both. It has not been changed.
 ## 6. What happens after the best PMID is chosen
 
 `R/05_adjudicate.R` joins the winning PMID's publication fields back from
-`pubmed_candidates.csv`, then blanks `pub_title`, `pub_journal`, `pub_year`,
+`data/saved_inputs/linked_papers.csv`, then blanks `pub_title`, `pub_journal`, `pub_year`,
 `pub_doi`, `pub_first_author` and `months_to_pub` for
 `no_match`/`no_candidates`/`possible` rows, on the grounds that those fields
 describe a candidate the pipeline is rejecting.

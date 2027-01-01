@@ -189,10 +189,10 @@ becomes 1 January. `months_to_pub = (that date − congress date) / 30.44`. See
 2026-09-03 it was available for 104 of 178, because the candidate file was stale
 ([FAILURE_MODES.md](FAILURE_MODES.md) F2).
 
-It is complete only where `data/processed/pubmed_candidates.csv` is present. On a
-clean clone 18 published abstracts lose their date, and two papers that precede
-their congress can no longer be recognised as such, which gives 172 published
-instead of 170. See appendix A29.
+The dates come from `data/saved_inputs/linked_papers.csv`, and the analysis stops when
+a credited paper has none. Until 2027-01-01 they came from a file that is not in git,
+so a clean clone lost 18 dates and counted 172 published instead of 170
+([FAILURE_MODES.md](FAILURE_MODES.md) F18).
 
 The 2022 congress is dated 2022-11-06 in `config.yml` and opened on 2022-12-01,
 so intervals for that year are about 0.8 months too long. See appendix A28.

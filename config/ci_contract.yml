@@ -141,3 +141,11 @@ workflows:
       Renders every document under docs/ from a clean checkout. Their chunks
       read output/ and data/processed/ at knit time, so a renamed column breaks
       the manuscript while the whole suite stays green.
+
+  # Rebuilds rather than gates: it runs every step that needs no network and
+  # compares each table with the committed one.
+  - path: .github/workflows/reproduce.yaml
+    must_invoke_gate: false
+    role: >
+      Runs reproduce.R from a clean checkout. The suite reads the committed
+      results and cannot notice that the code no longer produces them.

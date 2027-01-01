@@ -184,6 +184,29 @@ stages:
     tests: [tests/testthat/test-shiny_app.R]
     notes: Same limitation as 02b.
 
+  - id: "02f"
+    name: Put the saved abstract texts and affiliations back
+    script: R/02f_restore_fetched_fields.R
+    in_run_all: true
+    functions: [restore_fetched_fields]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/saved_inputs/fetched_abstract_fields.csv
+    outputs:
+      - data/processed/abstracts_cleaned.csv
+    external_sources: []
+    grain_in: one eligible oral presentation
+    grain_out: one eligible oral presentation
+    primary_key: abstract_id
+    cache: null
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-saved_inputs.R]
+    notes: >
+      02 starts from the listing, which lacks 387 of the texts. They came from
+      PubMed and ScienceDirect, and ScienceDirect blocks the scraper today. Fills
+      gaps only.
+
   - id: "02d"
     name: Re-derive study characteristics after the text backfill
     script: R/02d_rederive_predictors.R
@@ -357,11 +380,11 @@ stages:
     name: Adjudication join and review queue
     script: R/05_adjudicate.R
     in_run_all: true
-    functions: [conference_date_for]
+    functions: [conference_date_for, check_linked_papers, publication_date]
     inputs:
       - data/processed/abstracts_cleaned.csv
       - data/processed/match_scores.csv
-      - data/processed/pubmed_candidates.csv
+      - data/saved_inputs/linked_papers.csv
       - config.yml
       - output/abstracts_with_matches.csv
     outputs:
@@ -374,7 +397,9 @@ stages:
     cache: null
     manual_step: false
     reproducible: true
-    tests: [tests/testthat/test-pipeline_semantics.R]
+    tests:
+      - tests/testthat/test-pipeline_semantics.R
+      - tests/testthat/test-saved_inputs.R
     notes: >
       Builds output/abstracts_with_matches.csv again and carries over the columns
       that later stages added to the previous version, so running it alone keeps
@@ -969,11 +994,14 @@ stages:
       - subgroup_rate
       - is_near_zero_var
       - screen_model_vars
+      - check_linked_papers
+      - publication_date
     inputs:
       - output/abstracts_with_matches.csv
       - output/manual_review_decisions.csv
       - data/processed/pubmed_strategy_results.csv
-      - data/processed/pubmed_candidates.csv
+      - data/saved_inputs/linked_papers.csv
+      - data/saved_inputs/pubmed_search_hits.csv
       - "data/processed/{crossref,europmc,openalex,semantic_scholar}_candidates.csv"
       - config.yml
       - data/processed/crossref_candidates.csv
@@ -1022,11 +1050,12 @@ stages:
       - tests/testthat/test-decision_mutation.R
       - tests/testthat/test-cycle01_thresholds_contracts.R
       - tests/testthat/test-pipeline_semantics.R
+      - tests/testthat/test-saved_inputs.R
     notes: >
       Model terms are chosen at run time by a screen for missingness and
       variation, recorded in output/model_variable_screen.csv.
       aim1_by_category.csv is written only when the table has a category column.
-      Needs pubmed_candidates.csv to reproduce the committed 170 of 1,051 (F18).
+      Stops when a paper counted as published has no saved date (F18, fixed).
 
   - id: "06d"
     name: Model stability - bootstrap retention and leave-one-congress-out
@@ -1088,6 +1117,90 @@ stages:
       Same predictors as the logistic model of 06. Needs marginaleffects, lme4 and
       rms and stops without them. The manuscript takes its sentences from
       results_sentences.csv, so that text and tables cannot drift apart.
+
+  - id: "06f"
+    name: Where the published papers were found, with an UpSet chart
+    script: R/06f_publication_sources.R
+    in_run_all: true
+    functions:
+      - find_paper_sources
+      - count_source_combinations
+      - draw_source_chart
+    inputs:
+      - output/final_analytical_dataset.csv
+      - data/saved_inputs/linked_papers.csv
+      - data/saved_inputs/pubmed_search_hits.csv
+      - data/processed/europmc_candidates.csv
+      - data/processed/semantic_scholar_candidates.csv
+      - data/processed/openalex_candidates.csv
+      - data/processed/crossref_candidates.csv
+      - data/processed/match_scores_detailed.rds
+    outputs:
+      - output/publication_sources.csv
+      - output/publication_source_combinations.csv
+      - "output/figures/publication_sources.{png,pdf,tiff}"
+    external_sources: []
+    grain_in: one abstract counted as published
+    grain_out: one abstract / one combination of sources
+    primary_key: abstract_id / combination
+    cache: null
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-source_chart.R]
+    notes: >
+      The searches covered different abstracts, so their totals are not
+      comparable. OpenAlex answered nothing for 2016 and 2020 in April 2026.
+
+  - id: update_saved_inputs
+    name: Save what a new ruling or a new search needs
+    script: scripts/update_saved_inputs.R
+    in_run_all: true
+    functions: [repeat_saved_searches, parse_pubmed_xml, rate_limited_search]
+    inputs:
+      - data/saved_inputs/linked_papers.csv
+      - data/saved_inputs/fetched_abstract_fields.csv
+      - data/saved_inputs/pubmed_search_hits.csv
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/match_scores.csv
+      - data/processed/pubmed_strategy_results.csv
+      - output/manual_review_decisions.csv
+      - config.yml
+    outputs:
+      - data/saved_inputs/linked_papers.csv
+      - data/saved_inputs/fetched_abstract_fields.csv
+      - data/saved_inputs/pubmed_search_hits.csv
+    external_sources: [PubMed, only for papers that are not saved yet]
+    grain_in: one linked paper / one abstract
+    grain_out: one linked paper / one abstract
+    primary_key: pmid / abstract_id
+    cache: null
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-saved_inputs.R, tests/testthat/test-source_chart.R]
+    notes: >
+      Adds rows and never changes one, so that a correction at PubMed cannot
+      change a saved result.
+
+  - id: reproduce
+    name: Rebuild every result and compare it with the saved one
+    script: reproduce.R
+    in_run_all: false
+    functions: [compare_result_folders, compare_saved_table]
+    inputs:
+      - docs/pipeline_manifest.yml
+      - data/processed/abstracts_cleaned.csv
+      - output/abstracts_with_matches.csv
+    outputs: []
+    external_sources: []
+    grain_in: one result table
+    grain_out: one verdict
+    primary_key: file name
+    cache: reproduction/
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-reproduction.R]
+    notes: >
+      Works on a copy that holds only what git holds. Runs on every push.
 
   - id: "06b"
     name: Missing-data analysis and the MAR assumption for the unresolved

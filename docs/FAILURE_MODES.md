@@ -11,10 +11,11 @@ interpretation · 🟡 latent.
 fixed and their entries record what changed. F1 is unfixed and cannot be fixed
 without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
 F11, F13, F14 and F17 are unfixed and each says why.
-F18 and F19 were added on 2026-12-26 and are unfixed. F20
+F18 and F19 were added on 2026-12-26. F18 was fixed on 2027-01-01, F19 is not. F20
 was added on 2026-12-31: its code is fixed and its re-run is outstanding. F21 and
 F22 were added the same day. F21 was fixed on 2027-01-01, and F22 is unfixed.
-F23 was added on 2027-01-01; nothing calls the function it describes.
+F23 was added on 2027-01-01; nothing calls the function it describes. F24 and F25
+were found the same day by rebuilding everything.
 
 ---
 
@@ -58,7 +59,7 @@ The file now on disk is a **strict subset** of the pool that was scored:
 | Winning PMIDs (`best_pmid`) absent from the file | **283 of 1,102 (25.7%)** |
 | `abstract_id` values in the file that are not in the cohort | 610 (from the superseded 686-row 2023 scrape, `AAGL2023_099`–`AAGL2023_686`) |
 
-`R/05_adjudicate.R:38-45` joins publication metadata onto `best_pmid` from this
+`R/05_adjudicate.R:46-51` joins publication metadata onto `best_pmid` from this
 file. For the 283 unresolvable PMIDs the join yields `NA`, so `pub_title`,
 `pub_journal`, `pub_year`, `pub_doi`, `pub_first_author` and `months_to_pub` are
 blank **even for `definite` matches**.
@@ -278,7 +279,7 @@ and drop `completed_ids` when it changes.
 **Failure.** `R/01b_parse_web.R:376-386` skips the scrape entirely whenever the
 existing CSV has ≥ 80 rows per configured congress. The scrape has not run since
 2026-04-19 and will not run again while that file exists — which is how F1
-persists. Likewise `00_run_all.R:44-47` runs the PDF fallback only if
+persists. Likewise `00_run_all.R:54-57` runs the PDF fallback only if
 `abstracts_parsed.csv` is missing, and `01c_compare_sources.R` runs only if a
 file that has never existed is present.
 
@@ -344,7 +345,7 @@ its own `dedup_decisions()` because it deduplicates for display per
 
 ## F10 🟡 ~~`05_adjudicate.R` recreates the accumulator~~ — **FIXED 2026-09-03**
 
-**Failure.** `R/05_adjudicate.R:133` writes `output/abstracts_with_matches.csv`
+**Failure.** `R/05_adjudicate.R:130` writes `output/abstracts_with_matches.csv`
 from scratch with 45 columns. Six pieces of code later add columns to the same
 file in place. Re-running step 5 alone — the obvious thing to do after changing
 a threshold — destroys every enrichment column and every demographic variable.
@@ -453,7 +454,7 @@ median on post-congress publications only.
 
 ## F13 🟡 A missing decisions file changes the headline silently
 
-**Failure.** `R/06_analyze_results.R:86-93`: with no
+**Failure.** `R/06_analyze_results.R:88-95`: with no
 `output/manual_review_decisions.csv`, `final_published` becomes
 `classification == "definite"`, nothing is `NA`, and the reported rate becomes
 131/1,106 = 11.8% on a denominator of 1,106. Only a `cli` warning distinguishes
@@ -547,21 +548,23 @@ than failing.
 
 ---
 
-## F18 🔴 `06` counts two pre-congress papers when the candidate pool is absent — **unfixed, committed results unaffected**
+## F18 🔴 ~~`06` counts two pre-congress papers when the candidate pool is absent~~ — **FIXED 2027-01-01, committed results unaffected**
 
-**Failure.** `R/06_analyze_results.R` dates reviewer-supplied PMIDs from
+**Failure.** `R/06_analyze_results.R` dated reviewer-supplied PMIDs from
 `data/processed/pubmed_candidates.csv`, which is gitignored. On a clean clone the
-look-up returns nothing, 18 published abstracts lose their dates, and the
-pre-congress rule, which reads a missing date as "not early", cannot exclude
-AAGL2018_002 and AAGL2018_019. The run finishes normally and reports 172 of 1,051
+look-up returned nothing, 18 published abstracts lost their dates, and the
+pre-congress rule, which reads a missing date as "not early", could not exclude
+AAGL2018_002 and AAGL2018_019. The run finished normally and reported 172 of 1,051
 (16.4%).
 
 **Detection.** Compare `n_with_dates` with `n_published` in
 `output/aim2_time_to_pub.csv`. They are equal (170) in a correct run and read 154
 and 172 without the pool. `scripts/completion_report.R` says which case applies.
 
-**Prevention.** Not in place. Either track a small file of dates for the credited
-PMIDs, or have `06` stop when a credited PMID has no date. See appendix A29.
+**Prevention.** The details of every linked paper are in
+`data/saved_inputs/linked_papers.csv`, and `06` stops when a credited paper has no
+date. `reproduce.R` rebuilds all results from a clean checkout on every push. See
+appendix A32.
 
 ---
 
@@ -680,3 +683,33 @@ the 24 columns the app knows, so the rest would be lost for good.
 
 **Prevention.** Do not call it. Remove duplicates when reading, as
 `dedup_decisions_for_analysis()` does, and leave the log as it is.
+
+---
+
+## F24 🟠 A source that answers nothing looks like a source that finds nothing — **has occurred, abstracts searched again**
+
+**Failure.** `data/processed/openalex_candidates.csv` has no paper for any of the 96
+abstracts of 2016 or the 95 of 2020, and only for 31 of the 96 of 2019. In the other
+years OpenAlex offered papers for 809 of 819. The search of April 2026 took refused
+requests for empty answers and recorded those abstracts as done.
+
+**Size.** OpenAlex found 58 of the 170 published papers. Papers of those three
+years that only OpenAlex would have found were missed. `search_openalex_by_author()` has
+covered all 1,106 abstracts since 2026-12-31, and what it found waits for rulings.
+
+**Detection.** Count the abstracts with a candidate by congress year and source. No
+test does this. `output/figures/publication_sources.png` says so beside OpenAlex.
+
+**Prevention.** The author search stops on a refused request (F20). The three older
+supplementary searches still record a failure as an empty answer.
+
+---
+
+## F25 🟡 ~~A paper without a year in the first row stopped the analysis~~ — **FIXED 2027-01-01, never reached a result**
+
+**Failure.** `as.Date()` guesses the date format from the first value. `05` and `06`
+gave it "NA-01-01" when the first paper had no year, and stopped. Whether that
+happened depended on the order of the rows.
+
+**Prevention.** `publication_date()` in `R/utils_saved_inputs.R` names the format.
+The case is a fixture in `tests/testthat/test-saved_inputs.R`.

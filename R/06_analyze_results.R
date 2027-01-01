@@ -9,14 +9,13 @@
 #   4. the yield of each search
 #   5. publication by direction of the result.
 #
-# docs/STATISTICAL_ANALYSIS.md describes the models. Without
-# pubmed_candidates.csv this runs, but gives 172 published and 16.4% instead
-# of 170 and 16.2%: see appendix A29 in docs/technical_appendix.Rmd.
+# docs/STATISTICAL_ANALYSIS.md describes the models.
 #
 # Reads:  config.yml, output/abstracts_with_matches.csv,
 #         output/manual_review_decisions.csv,
 #         data/processed/openalex_author_counts.csv,
-#         data/processed/pubmed_candidates.csv,
+#         data/saved_inputs/linked_papers.csv,
+#         data/saved_inputs/pubmed_search_hits.csv,
 #         data/processed/pubmed_strategy_results.csv,
 #         data/processed/crossref_candidates.csv,
 #         data/processed/europmc_candidates.csv,
@@ -41,8 +40,9 @@
 #         km_fit.rds, cox_model.rds, cox_model_stratified.rds,
 #         cox_model_production.rds, cox_model_timevarying.rds,
 #         logistic_model.rds
-# Needs:  pubmed_candidates.csv, which is too large for git, to reproduce the
-#         committed numbers. The mysterycall package is optional
+# Needs:  a row in linked_papers.csv for every paper counted as published.
+#         scripts/update_saved_inputs.R adds the missing ones. The mysterycall
+#         package is optional
 # Run:    Rscript R/06_analyze_results.R
 
 library(here)
@@ -57,6 +57,8 @@ source(here("R", "utils_congresses.R"))
 source(here("R", "utils_decisions.R"))
 source(here("R", "utils_ph.R"))
 source(here("R", "utils_author_counts.R"))
+source(here("R", "utils_saved_inputs.R"))
+source(here("R", "utils_source_chart.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -106,65 +108,40 @@ if (file.exists(manual_review_path)) {
 #      or `no_match`, 05 had already blanked the publication fields, so a
 #      confirmed publication carried no date at all.
 #
-# Both are fixed here by re-joining on final_pmid. This is a file operation
-# against the candidate pool - no network call - so 06 stays offline.
+# Both are fixed here by re-joining on final_pmid, against the saved details of
+# every linked paper (data/saved_inputs/linked_papers.csv). Until January 2027 the
+# details came from the candidate pool, which is too large for git: without it 06
+# only warned and counted 172 instead of 170. Now a paper without a date stops it.
 # ------------------------------------------------------------------
-candidates_path <- here("data", "processed", "pubmed_candidates.csv")
-if (file.exists(candidates_path)) {
-  pool <- read_csv(candidates_path, show_col_types = FALSE,
-                   col_types = cols(.default = col_character()))
+linked_papers <- check_linked_papers(
+  results$final_pmid[results$final_published %in% TRUE],
+  read_csv(here("data", "saved_inputs", "linked_papers.csv"),
+           show_col_types = FALSE)) |>
+  transmute(.fp = pmid, .pub_title = pub_title, .pub_journal = pub_journal,
+            .pub_year = pub_year, .pub_month = pub_month, .pub_doi = pub_doi,
+            .pub_first_author = pub_first_author)
 
-  refreshed <- results |>
-    transmute(abstract_id, .fp = as.character(final_pmid)) |>
-    filter(!is.na(.fp)) |>
-    left_join(
-      pool |>
-        transmute(abstract_id, .fp = as.character(pmid),
-                  .pub_title = pub_title, .pub_journal = pub_journal,
-                  .pub_year = pub_year, .pub_month = pub_month,
-                  .pub_doi = pub_doi, .pub_first_author = pub_first_author) |>
-        distinct(abstract_id, .fp, .keep_all = TRUE),
-      by = c("abstract_id", ".fp")
+results <- results |>
+  mutate(.fp = as.character(final_pmid)) |>
+  left_join(linked_papers, by = ".fp") |>
+  mutate(
+    .pub_date = publication_date(.pub_year, .pub_month),
+    # Only fill where the outcome is TRUE: a publication field on an abstract
+    # counted unpublished would describe a rejected candidate.
+    .fill = !is.na(final_published) & final_published & !is.na(.pub_year),
+    pub_title        = if_else(.fill, .pub_title, pub_title),
+    pub_journal      = if_else(.fill, .pub_journal, pub_journal),
+    pub_doi          = if_else(.fill, .pub_doi, pub_doi),
+    pub_first_author = if_else(.fill, .pub_first_author, pub_first_author),
+    pub_year         = if_else(.fill, as.numeric(.pub_year), as.numeric(pub_year)),
+    months_to_pub    = if_else(
+      .fill,
+      as.numeric(difftime(.pub_date, conference_date_for(congress_year, cfg),
+                          units = "days")) / 30.44,
+      months_to_pub
     )
-
-  results <- results |>
-    left_join(select(refreshed, -.fp), by = "abstract_id") |>
-    mutate(
-      .pub_month_num = case_when(
-        !is.na(suppressWarnings(as.integer(.pub_month))) ~ as.integer(.pub_month),
-        .pub_month %in% month.abb ~ match(.pub_month, month.abb),
-        TRUE ~ 1L
-      ),
-      .pub_date = if_else(!is.na(.pub_year),
-                          as.Date(sprintf("%s-%02d-01", .pub_year, .pub_month_num)),
-                          as.Date(NA)),
-      # Only fill where the outcome is TRUE: a publication field on an abstract
-      # counted unpublished would describe a rejected candidate.
-      .fill = !is.na(final_published) & final_published & !is.na(.pub_year),
-      pub_title        = if_else(.fill, .pub_title, pub_title),
-      pub_journal      = if_else(.fill, .pub_journal, pub_journal),
-      pub_doi          = if_else(.fill, .pub_doi, pub_doi),
-      pub_first_author = if_else(.fill, .pub_first_author, pub_first_author),
-      pub_year         = if_else(.fill, as.numeric(.pub_year), as.numeric(pub_year)),
-      months_to_pub    = if_else(
-        .fill,
-        as.numeric(difftime(.pub_date, conference_date_for(congress_year, cfg),
-                            units = "days")) / 30.44,
-        months_to_pub
-      )
-    )
-
-  n_pub   <- sum(results$final_published, na.rm = TRUE)
-  n_dated <- sum(results$final_published & !is.na(results$months_to_pub), na.rm = TRUE)
-  cli_alert_info("Publication dates available for {n_dated}/{n_pub} published abstracts")
-  if (n_dated < n_pub) {
-    cli_alert_warning("{n_pub - n_dated} published abstract{?s} still lack a \
-                       publication date; time-to-event analyses use {n_dated} events")
-  }
-  results <- results |> select(-starts_with(".pub"), -.fill)
-} else {
-  cli_alert_warning("No candidate pool found - publication fields not refreshed")
-}
+  ) |>
+  select(-starts_with(".pub"), -.fill, -.fp)
 
 # ------------------------------------------------------------------
 # Re-apply the pre-congress exclusion now that months_to_pub describes the
@@ -813,45 +790,50 @@ accepted_pmids <- results |>
   select(abstract_id, final_pmid)
 
 # --- PubMed strategy performance ---
-strategy_path <- here("data", "processed", "pubmed_strategy_results.csv")
-candidates_path <- here("data", "processed", "pubmed_candidates.csv")
-
-aim4_pubmed <- NULL
-if (file.exists(strategy_path) && file.exists(candidates_path)) {
-  strategy_results <- read_csv(strategy_path, show_col_types = FALSE)
-  candidates <- read_csv(candidates_path, show_col_types = FALSE)
-
-  strategy_contribution <- candidates |>
-    mutate(pmid = as.character(pmid)) |>
-    inner_join(accepted_pmids, by = c("abstract_id", "pmid" = "final_pmid")) |>
-    mutate(strategy_list = strsplit(strategies, ";\\s*")) |>
-    unnest(strategy_list) |>
-    count(strategy_list, name = "n_found_correct") |>
-    rename(strategy = strategy_list)
-
-  aim4_pubmed <- strategy_results |>
-    group_by(strategy) |>
-    summarise(
-      n_searched = n(),
-      n_with_hits = sum(n_results > 0),
-      yield_pct = round(mean(n_results > 0) * 100, 1),
-      .groups = "drop"
-    ) |>
-    left_join(
-      strategy_contribution |>
-        mutate(pct_found = round(n_found_correct / nrow(accepted_pmids) * 100, 1)) |>
-        select(strategy, n_found_correct, pct_found),
-      by = "strategy"
-    ) |>
-    mutate(source = "PubMed")
+# The record of which search found which paper was lost in April 2026 (F2), so the
+# saved searches were repeated for each paper: data/saved_inputs/
+# pubmed_search_hits.csv, which scripts/update_saved_inputs.R extends.
+strategy_results <- read_csv(
+  here("data", "processed", "pubmed_strategy_results.csv"),
+  show_col_types = FALSE)
+pubmed_hits <- read_csv(
+  here("data", "saved_inputs", "pubmed_search_hits.csv"),
+  show_col_types = FALSE) |>
+  mutate(pmid = as.character(pmid))
+never_asked <- anti_join(accepted_pmids, pubmed_hits,
+                         by = c("abstract_id", "final_pmid" = "pmid"))
+if (nrow(never_asked) > 0) {
+  cli_alert_warning("PubMed was not asked about {nrow(never_asked)} published \
+                     paper{?s}. Run Rscript scripts/update_saved_inputs.R")
 }
+strategy_contribution <- pubmed_hits |>
+  semi_join(accepted_pmids, by = c("abstract_id", "pmid" = "final_pmid")) |>
+  summarise(n_found_correct = sum(found), .by = strategy)
+
+aim4_pubmed <- strategy_results |>
+  group_by(strategy) |>
+  summarise(
+    n_searched = n(),
+    n_with_hits = sum(n_results > 0),
+    yield_pct = round(mean(n_results > 0) * 100, 1),
+    .groups = "drop"
+  ) |>
+  left_join(
+    strategy_contribution |>
+      mutate(pct_found = round(n_found_correct / nrow(accepted_pmids) * 100, 1)),
+    by = "strategy"
+  ) |>
+  mutate(source = "PubMed")
 
 # --- Supplementary API performance ---
+accepted_papers <- accepted_pmids |>
+  rename(pmid = final_pmid) |>
+  left_join(select(linked_papers, pmid = .fp, doi = .pub_doi), by = "pmid")
 supp_apis <- list(
-  list(file = "crossref_candidates.csv", name = "CrossRef", pmid_col = NULL, doi_col = "doi"),
-  list(file = "europmc_candidates.csv", name = "Europe PMC", pmid_col = "pmid", doi_col = "doi"),
-  list(file = "openalex_candidates.csv", name = "OpenAlex", pmid_col = "pmid", doi_col = "doi"),
-  list(file = "semantic_scholar_candidates.csv", name = "Semantic Scholar", pmid_col = "pmid", doi_col = "doi")
+  list(file = "crossref_candidates.csv", name = "CrossRef"),
+  list(file = "europmc_candidates.csv", name = "Europe PMC"),
+  list(file = "openalex_candidates.csv", name = "OpenAlex"),
+  list(file = "semantic_scholar_candidates.csv", name = "Semantic Scholar")
 )
 
 aim4_supp <- purrr::map(supp_apis, function(api) {
@@ -863,17 +845,8 @@ aim4_supp <- purrr::map(supp_apis, function(api) {
   n_abstracts_with_hits <- length(unique(cands$abstract_id))
   n_candidates <- nrow(cands)
 
-  # Check if this source found the winning PMID for any accepted match
-  n_found <- 0L
-  if (!is.null(api$pmid_col) && api$pmid_col %in% names(cands)) {
-    cands_pmid <- cands[[api$pmid_col]]
-    if (!is.null(cands_pmid)) {
-      matched <- cands |>
-        mutate(.pmid = as.character(.data[[api$pmid_col]])) |>
-        inner_join(accepted_pmids, by = c("abstract_id", ".pmid" = "final_pmid"))
-      n_found <- nrow(matched)
-    }
-  }
+  # Found by PubMed number or by DOI: CrossRef gives no PubMed numbers.
+  n_found <- sum(was_returned(accepted_papers, cands))
 
   tibble::tibble(
     strategy = api$name,

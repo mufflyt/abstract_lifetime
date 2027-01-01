@@ -215,6 +215,12 @@ all because the cohort carries no keywords column.
 
 ![Yield per PubMed search strategy.](../output/figures/figureS2_strategy_perf.png)
 
+Where the papers were found. PubMed returned 129 of the 170, and no single source
+returned them all. The sources were not used on the same abstracts, so the rows say
+where each was used.
+
+![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+
 The composite match-score distribution, which is what the adjudication
 thresholds cut across. The mid-score band is the one escalated to human review.
 

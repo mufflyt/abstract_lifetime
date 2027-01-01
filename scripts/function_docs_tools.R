@@ -290,7 +290,8 @@ called_imports <- function(function_body, own_names) {
 #'   Tests and the technical appendix are included.
 #' @noRd
 find_users <- function(function_docs, root = here::here()) {
-  code_paths <- c(documented_files(root), file.path(root, "00_run_all.R"),
+  code_paths <- c(documented_files(root),
+                  file.path(root, c("00_run_all.R", "reproduce.R")),
                   Sys.glob(file.path(root, "docs", "*.Rmd")),
                   Sys.glob(file.path(root, "tests", "testthat", "*.R")))
   code_paths <- code_paths[file.exists(code_paths)]
