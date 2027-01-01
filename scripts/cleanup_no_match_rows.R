@@ -1,6 +1,14 @@
 #!/usr/bin/env Rscript
-# Blank out matched-publication columns on existing no_match / skip rows in the
-# Google Sheet decisions tab. Idempotent — safe to run multiple times.
+# cleanup_no_match_rows.R - clear the paper columns on "no match" rows
+#
+# For rows decided no_match or skip, where a paper would be misleading. It
+# can be run again safely.
+#
+# Reads:  config.yml, shiny/adjudication_app/google_credentials.json, the
+#         Google Sheet
+# Writes: the Google Sheet, which reviewers use. It is rewritten in place
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/cleanup_no_match_rows.R
 
 suppressPackageStartupMessages({
   library(googlesheets4)

@@ -1,5 +1,4 @@
-# regen_ph_diagnostics.R — rebuild the PH diagnostics artifacts from the
-# COMMITTED analytic dataset, without re-running the whole of 06.
+# regen_ph_diagnostics.R - rebuild the Cox model checks without running step 6
 #
 # Why this exists rather than "just run 06": R/06_analyze_results.R needs
 # data/processed/pubmed_candidates.csv, which is gitignored. Without it, 06
@@ -7,11 +6,17 @@
 # from the committed one (172 published against 170, 16.4% against 16.2%). The
 # committed outputs are the correct ones; see technical appendix A29.
 #
-# This script therefore reads the committed dataset and writes only the two new
-# PH artifacts, leaving every existing number untouched. Where the candidate pool
+# This script therefore reads the committed dataset and writes only the
+# proportional-hazards files below, leaving every existing number untouched. Where the candidate pool
 # is present, 06 produces these artifacts itself.
 #
-# Usage: Rscript scripts/regen_ph_diagnostics.R
+# Reads:  config.yml, output/final_analytical_dataset.csv,
+#         output/cox_ph_terms.csv
+# Writes: output/cox_ph_remediation.csv, output/cox_ph_model_comparison.csv,
+#         output/cox_ph_assumption.csv,
+#         data/processed/cox_model_production.rds
+# Needs:  nothing else
+# Run:    Rscript scripts/regen_ph_diagnostics.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(survival)

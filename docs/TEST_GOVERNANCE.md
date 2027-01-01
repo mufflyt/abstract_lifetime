@@ -33,7 +33,7 @@ Two real defects lived in that blind spot in this repository:
 
 Both were found by accident. Nothing would have caught the third.
 
-## The three-gate pipeline
+## The gates, in order
 
 `.github/workflows/tests.yaml` runs gates in order, cheapest and most
 diagnostic first, and stops at the first failure. `config/ci_contract.yml`

@@ -1,4 +1,13 @@
-# 01c_compare_sources.R — Compare PDF vs web parsing for QA
+# 01c_compare_sources.R - compare the web version with the PDF version
+#
+# Pairs the two tables by title similarity and reports how many agree. Runs
+# only when both tables exist, which has not happened yet.
+#
+# Reads:  data/processed/abstracts_parsed_web.csv,
+#         data/processed/abstracts_parsed_pdf.csv
+# Writes: data/processed/source_comparison.csv
+# Needs:  nothing else
+# Run:    Rscript R/01c_compare_sources.R
 
 library(here)
 library(readr)

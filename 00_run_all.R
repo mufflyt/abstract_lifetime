@@ -1,7 +1,27 @@
 #!/usr/bin/env Rscript
-# 00_run_all.R — Master pipeline for AAGL 2023 abstract-to-publication tracking
+# 00_run_all.R - run every step of the pipeline, in order
 #
-# Usage: source("00_run_all.R") or Rscript 00_run_all.R
+# Runs the steps in the order printed below as headings, from reading the
+# congress supplements to drawing the figures. Each step is a script that can
+# also be run alone. Steps that search or download keep their progress in
+# data/cache/, so an interrupted run carries on where it stopped.
+#
+# The human decisions are not made here. They are read from
+# output/manual_review_decisions.csv, which the review app fills.
+#
+# Reads:  config.yml, then what each step reads. Step 5h7 is written out
+#         below and reads output/abstracts_with_matches.csv,
+#         data/processed/author_characteristics.csv and
+#         data/processed/gender_from_pubmed.csv. Step 1 checks for
+#         data/processed/abstracts_parsed.csv,
+#         data/processed/abstracts_parsed_web.csv and
+#         data/processed/abstracts_parsed_pdf.csv
+# Writes: output/abstracts_with_matches.csv (step 5h7), and what each step
+#         writes
+# Needs:  network access to PubMed, CrossRef, Europe PMC, OpenAlex, Semantic
+#         Scholar, ORCID and genderize.io. ENTREZ_KEY in ~/.Renviron makes
+#         the PubMed steps faster
+# Run:    Rscript 00_run_all.R
 
 library(here)
 library(config)
@@ -155,8 +175,8 @@ local({
   readr::write_csv(matches, here("output", "abstracts_with_matches.csv"))
 })
 
-# Step 5h8: Demographics merge. R/10e_merge_demographics.R resolves the ten-tier
-# gender waterfall and joins the NPI and ORCID sidecars onto
+# Step 5h8: Demographics merge. R/10e_merge_demographics.R resolves the
+# eleven-tier gender waterfall and joins the NPI and ORCID sidecars onto
 # output/abstracts_with_matches.csv. It was previously reachable only through
 # R/run_demographics.R, so a clean run of this pipeline produced a dataset with
 # no gender_unified, npi_* or state_unified columns, and 06_analyze_results.R

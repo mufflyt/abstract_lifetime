@@ -1,4 +1,19 @@
-# 07_make_tables.R — Generate publication-quality tables
+# 07_make_tables.R - make the manuscript's tables
+#
+# Table 1 describes the abstracts, Table 2 gives the publication rate by
+# subgroup, Table 3 the logistic regression and Table 4 the yield of each
+# search. Uses the outcome that 06_analyze_results.R settled.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv,
+#         output/aim3_logistic_regression.csv,
+#         output/aim4_strategy_performance.csv
+# Writes: in output/tables/: table1_characteristics.csv,
+#         table1_column_ns.csv, table2_pub_rate_subgroups.csv,
+#         table3_logistic_regression.csv, table4_search_strategies.csv
+# Needs:  the mysterycall package for the full Table 1. Without it the table
+#         is shorter and has no p values
+# Run:    Rscript R/07_make_tables.R
 
 library(here)
 library(readr)

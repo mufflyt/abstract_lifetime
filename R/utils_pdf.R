@@ -1,4 +1,4 @@
-# utils_pdf.R — PDF text extraction utilities for JMIG supplement
+# utils_pdf.R - read abstracts from a supplement PDF
 
 library(pdftools)
 library(stringr)

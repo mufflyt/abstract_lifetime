@@ -1,4 +1,4 @@
-# utils_congresses.R — helpers for multi-congress (year-aware) pipeline steps.
+# utils_congresses.R - the date of each congress
 
 #' @title Build a Congress-Year to Conference-Date Lookup Table
 #'
@@ -102,5 +102,8 @@ conference_date_for <- function(congress_year, cfg) {
 }
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a

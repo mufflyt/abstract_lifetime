@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09h_gender_from_obgyn_pubs.R — Gender inference via any OB/GYN publication
+# 09h_gender_from_obgyn_pubs.R - first author gender, from any OB/GYN paper
 #
 # For abstracts still missing gender after 09c/09f/09g:
 #   1. Search PubMed: "Last Init"[Author] AND (obgyn journal list)
@@ -10,7 +10,12 @@
 # ~423 with affiliation where 09f found no PubMed match.
 #
 # Cache: data/cache/pubmed_obgyn/<last>_<init>.rds
+#
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         data/processed/gender_from_obgyn_pubs.csv (from an earlier run)
 # Writes: data/processed/gender_from_obgyn_pubs.csv
+# Needs:  network access to PubMed and genderize.io, and the gender package
+# Run:    Rscript R/09h_gender_from_obgyn_pubs.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -18,6 +23,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 

@@ -1,4 +1,17 @@
-# validation_gold_standard.R — Gold standard validation of matching algorithm
+# validation_gold_standard.R - test the matching against hand-checked abstracts
+#
+# Compares the class from 04_score_matches.R with 50 abstracts whose papers
+# were looked up separately, and reports sensitivity, specificity and
+# predictive values. When sensitivity misses the target in config.yml, it
+# also tries other thresholds.
+#
+# Reads:  config.yml, data/validation/gold_standard.csv,
+#         data/processed/match_scores.csv
+# Writes: output/validation_metrics.csv,
+#         data/validation/gold_standard_results.csv,
+#         output/validation_threshold_tuning.csv (only below the target)
+# Needs:  nothing else
+# Run:    Rscript R/validation_gold_standard.R
 
 library(here)
 library(readr)

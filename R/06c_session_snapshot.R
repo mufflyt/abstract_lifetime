@@ -1,21 +1,20 @@
-# 06c_session_snapshot.R — Record the environment a run was produced in.
+# 06c_session_snapshot.R - record the R version and packages of a run
 #
 # Why this exists
 # ---------------
-# docs/REPRODUCIBILITY.md names the absence of dependency pinning as this
-# project's largest reproducibility gap: there is no renv.lock, no DESCRIPTION
-# and no version constraint anywhere, so "R >= 4.4 plus these packages" is the
-# whole specification. That cannot be tightened retrospectively, but it can at
-# least be RECORDED, so a future run that disagrees with the committed outputs
-# has something to diff against.
+# When a later run disagrees with the committed outputs, this record shows
+# whether R or a package has changed in between.
 #
 # mysterycall::mysterycall_session_snapshot() writes R version, platform, the
 # seed and every loaded package version. It is base-R only.
 #
-# This is not a substitute for renv.lock. It records what was used; it does not
-# let anyone reinstall it. Adding renv remains the recommendation.
+# It records what was used and does not let anyone reinstall it. renv.lock,
+# which scripts/build_lockfile.R writes, is for that.
 #
-# Output: output/session_snapshot.txt
+# Reads:  config.yml
+# Writes: output/session_snapshot.txt
+# Needs:  the mysterycall package
+# Run:    Rscript R/06c_session_snapshot.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(config)

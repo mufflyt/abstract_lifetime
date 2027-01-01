@@ -333,11 +333,7 @@ The complete pipeline can be reproduced by executing `Rscript 00_run_all.R` from
 
 ### A9.1 Testing
 
-The codebase includes 391 automated tests across 12 test files:
-
-- **Unit tests** (8 files): Text normalization, author parsing, Jaccard/cosine similarity, ACOG district mapping, US state parsing, publication type canonicalization, result positivity classification, practice type and subspecialty classification, study design and research category classification
-- **Semantic tests** (1 file): Pipeline output plausibility checks against Cochrane MR000005 benchmarks, including publication rate bounds, time-to-publication bounds, classification vocabulary validation, cross-file consistency, predictor coverage thresholds, and Cox PH model validity
-- **Integration tests** (3 files): Shiny app data integrity, Google Sheets schema consistency, bundle synchronization
+The tests are described file by file in `docs/VALIDATION.md`. They cover the single functions, the rules for decisions and denominators, the agreement between the data files, the plausibility of the results against Cochrane MR000005, the review app, and the agreement between this text and the results. `docs/TEST_GOVERNANCE.md` explains which tests fail on purpose and why.
 
 ### A9.2 Data Dictionary
 
@@ -1281,7 +1277,7 @@ n_skip_definite <- skip_by_class$n[skip_by_class$classification == "definite"]
 
 ```
 `r format(n_parsed_a13, big.mark = ",")`   parsed from the congress supplements
-  -`r n_video_a13`   video presentations, dropped at R/02_clean_abstracts.R:36
+  -`r n_video_a13`   video presentations, dropped at R/02_clean_abstracts.R:54
 `r format(n_cohort_a13, big.mark = ",")`   cleaned cohort, all oral            <- the COHORT
   -`r n_pending_a13`   final_published = NA
 `r format(n_eval_a13, big.mark = ",")`   evaluated                           <- the DENOMINATOR
@@ -1293,7 +1289,7 @@ Two reductions occur, and they are different in kind. The video exclusion is a p
 
 ### A13.2 Where the `r n_pending_a13` unresolved abstracts come from
 
-`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:39`:
+`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:83`:
 
 ```r
 final_published = case_when(
@@ -1315,7 +1311,7 @@ final_a13 |>
   kable(col.names = c("Algorithm classification", "Reviewer decision", "n"))
 ```
 
-These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:72` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
+These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:116` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
 
 ### A13.3 Reviewer skips are not the same population as unresolved abstracts
 

@@ -1,4 +1,4 @@
-# acquire_supplements.R — manifest and integrity gate for the raw supplements.
+# acquire_supplements.R - check and list the supplement PDFs saved by hand
 #
 # Mandate steps 2 and 3. The boundary recovery converts twelve PDFs into twelve
 # numbers no reader can verify by eye, so the identity of the inputs is part of
@@ -24,6 +24,11 @@
 #      a source is not evidence.
 #   4. Re-run. When it reports PASS, proceed to
 #      Rscript scripts/extract_session_boundaries.R
+#
+# Reads:  data/raw/ (one PDF per congress), data/raw/acquisition_manifest.csv
+# Writes: data/raw/acquisition_manifest.csv
+# Needs:  the supplement PDFs, which are not in the repository
+# Run:    Rscript scripts/acquire_supplements.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(cli)

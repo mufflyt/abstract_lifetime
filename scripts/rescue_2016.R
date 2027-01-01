@@ -1,7 +1,17 @@
 #!/usr/bin/env Rscript
-# Rescue the 2016 cohort after its listing page hit HTTP 429 during scrape.
-# Fetches the listing + per-article pages, tags session type, and appends to
-# existing parsed CSVs without overwriting other years.
+# rescue_2016.R - read the 2016 supplement, which the first run was refused
+#
+# The listing page answered "too many requests" when 01b_parse_web.R ran.
+# This fetches that one congress, tags its session types and adds it to the
+# parsed tables without changing other years. It has done its work.
+#
+# Reads:  data/processed/abstracts_parsed_web.csv
+# Writes: data/processed/abstracts_parsed_web.csv,
+#         data/processed/abstracts_parsed.csv
+# Needs:  network access to sciencedirect.com, which now refuses it (HTTP
+#         403)
+# Cache:  data/cache/sd_html/<PII>.html
+# Run:    Rscript scripts/rescue_2016.R
 
 suppressPackageStartupMessages({
   library(here); library(rvest); library(xml2); library(httr)
@@ -17,6 +27,9 @@ dir.create(cache_dir, showWarnings = FALSE, recursive = TRUE)
 
 # --- Fetch listing with backoff on 429 ---
 #' Download a listing page, waiting longer after each refusal
+#' @param url Address of the listing page.
+#' @param max_attempts Requests to make before stopping with an error.
+#' @return The page source, as one string.
 #' @noRd
 fetch_listing <- function(url, max_attempts = 6) {
   for (i in seq_len(max_attempts)) {
@@ -40,6 +53,8 @@ cli_alert_success("Listing items: {length(items)}")
 
 # Replicate parse_sd_item inline
 #' Turn one article of a ScienceDirect listing into a row
+#' @param el One article node of the listing.
+#' @return A one-row tibble with the columns that `R/01b_parse_web.R` writes.
 #' @noRd
 parse_sd_item <- function(el) {
   st <- html_text(html_element(el, "span.js-article-subtype"), trim = TRUE)
@@ -63,6 +78,9 @@ parse_sd_item <- function(el) {
 }
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
@@ -83,9 +101,14 @@ cli_alert_success("Kept {nrow(parsed)} abstracts")
 
 # --- Fetch per-article HTML (with cache + polite delay) ---
 #' Article number (PII) in a ScienceDirect link
+#' @param u Address that contains `/pii/`.
+#' @return The article number, or NA.
 #' @noRd
 sd_pii <- function(u) str_match(u, "/pii/([A-Za-z0-9]+)")[, 2]
 #' Article page from the cache, or downloaded and then cached
+#' @param u Address of the article page.
+#' @param max_attempts Requests to make before giving up.
+#' @return The page source as one string, or NA.
 #' @noRd
 fetch_cached <- function(u, max_attempts = 3) {
   pii <- sd_pii(u); cache_file <- file.path(cache_dir, paste0(pii, ".html"))
@@ -134,6 +157,9 @@ full_details <- lapply(seq_len(nrow(parsed)), function(i) {
 })
 
 #' Text of the first of these sections that the abstract has
+#' @param d Parsed article, with its text in `d$sections`.
+#' @param ... Headings to look for, the preferred one first.
+#' @return One string, or NA.
 #' @noRd
 get_section <- function(d, ...) {
   for (k in c(...)) {

@@ -1,4 +1,4 @@
-# utils_affiliation.R — Extract demographics from PubMed affiliation text.
+# utils_affiliation.R - practice type, subspecialty and career stage
 # Cross-references against 2754 ACGME-accredited teaching hospitals from the
 # isochrones project's validated hospital classifier.
 

@@ -2,7 +2,7 @@
 #
 # Target: the candidate-generation layer. R/03_search_pubmed.R builds the
 # candidate pool that every later stage scores, adjudicates and counts, and
-# R/utils_pubmed.R:590 build_search_strategies() decides what is even looked
+# R/utils_pubmed.R:593 build_search_strategies() decides what is even looked
 # for. Nothing had tested it: cycles 4 and 6 measured what the SCORING did with
 # candidates, never how candidates came to exist.
 #
@@ -11,13 +11,13 @@
 # downstream artefact.
 #
 # Contracts read from the source rather than assumed:
-#   utils_pubmed.R:590  six strategies: title, title_fragment, first_author,
+#   utils_pubmed.R:593  six strategies: title, title_fragment, first_author,
 #                       last_author, author_broad, author_keywords
-#   utils_pubmed.R:605  the title window is 8 consecutive words starting at the
+#   utils_pubmed.R:608  the title window is 8 consecutive words starting at the
 #                       first word of >= 3 characters
 #   utils_pubmed.R      build_date_filter() is "<start>:<end>[PDAT]" plus a
 #                       NOT clause over five publication types
-#   03_search_pubmed.R:133 efficacy is grouped by strategy over strategy_df
+#   03_search_pubmed.R:151 efficacy is grouped by strategy over strategy_df
 
 library(testthat)
 library(dplyr)
@@ -130,7 +130,7 @@ test_that("efficacy percentages are consistent with the counts they summarise", 
   expect_true(all(e$n_with_results <= e$n_abstracts_searched),
               label = "a strategy reports more hits than searches")
   expect_true(all(e$n_with_results >= 0) && all(e$n_abstracts_searched > 0))
-  # round(mean * 100, 1) at 03_search_pubmed.R:137. Allow one rounding step.
+  # round(mean * 100, 1) at 03_search_pubmed.R:155. Allow one rounding step.
   recomputed <- round(e$n_with_results / e$n_abstracts_searched * 100, 1)
   expect_true(all(abs(recomputed - e$pct_with_results) <= 0.15),
               label = paste("pct_with_results does not reconcile with its own",

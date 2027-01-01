@@ -8,6 +8,10 @@
 # recorded as a search that found nothing (docs/FAILURE_MODES.md F5).
 
 #' Print one line to the console
+#' @param verbose TRUE to print.
+#' @param template Text for `sprintf()`.
+#' @param ... Values for the template.
+#' @return NULL, invisibly.
 #' @noRd
 say_openalex <- function(verbose, template, ...) {
   if (verbose) message("[openalex author] ", sprintf(template, ...))
@@ -15,6 +19,8 @@ say_openalex <- function(verbose, template, ...) {
 }
 
 #' Return a text value, or NA when the field is absent
+#' @param field_value Value of one field, or NULL.
+#' @return One string: the first value, or NA.
 #' @noRd
 text_or_na <- function(field_value) {
   if (is.null(field_value) || length(field_value) == 0) return(NA_character_)
@@ -22,6 +28,11 @@ text_or_na <- function(field_value) {
 }
 
 #' Turn one OpenAlex work into a row
+#' @param work One work as openalexR returns it, a list.
+#' @param strategy_label Name of the search that found it, kept in
+#'   `oa_strategy`.
+#' @return A one-row tibble: identifiers, title, first, last and all authors,
+#'   journal, date, `oa_strategy` and `source`. Absent fields are NA.
 #' @noRd
 work_to_row <- function(work, strategy_label) {
   author_names <- vapply(work$authorships, function(authorship) {
@@ -50,6 +61,11 @@ work_to_row <- function(work, strategy_label) {
 #'
 #' openalexR reports a service that keeps refusing as a warning plus an empty
 #' list. Left alone, that reads as "no papers found".
+#' @param fetch_works Function that sends the request, such as
+#'   `openalexR::oa_fetch`.
+#' @param ... Arguments for that function.
+#' @return What `fetch_works` returned. Otherwise an error of class
+#'   `openalex_search_failed`.
 #' @noRd
 fetch_or_stop <- function(fetch_works, ...) {
   stop_search <- function(condition) {
@@ -193,6 +209,17 @@ search_openalex_by_author <- function(title, first_author, last_author,
 #'
 #' An abstract whose search failed is left out of the checkpoint, so the next
 #' run tries it again, and the warning at the end names it.
+#' @param abstracts Table with `abstract_id`, `title`,
+#'   `first_author_normalized` and `last_author_normalized`.
+#' @param checkpoint_path File that keeps the progress, written every 50
+#'   abstracts.
+#' @param date_start,date_end First and last publication date, as "YYYY-MM-DD".
+#' @param search_one Function that searches for one abstract. Tests pass a
+#'   stand-in.
+#' @param pause_seconds Seconds to wait between abstracts.
+#' @param verbose TRUE to print progress.
+#' @return A tibble of every paper found in this and earlier runs, with its
+#'   `abstract_id`.
 #' @noRd
 run_openalex_author_search <- function(abstracts, checkpoint_path,
                                        date_start, date_end,

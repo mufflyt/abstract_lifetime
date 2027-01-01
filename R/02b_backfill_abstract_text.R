@@ -1,4 +1,4 @@
-# 02b_backfill_abstract_text.R — Backfill abstract_text for 2012-2018 congresses
+# 02b_backfill_abstract_text.R - get missing abstract text from PubMed, for 2012 to 2018
 #
 # ScienceDirect paywalls the individual article pages for older supplement issues,
 # so the web scraper could not retrieve abstract text for 2012-2018.
@@ -6,6 +6,13 @@
 # then patches abstracts_cleaned.csv in place.
 #
 # Safe to re-run: skips any abstract_id that already has abstract_text.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv
+# Writes: data/processed/abstracts_cleaned.csv (`abstract_text` only),
+#         output/backfill_coverage.csv
+# Needs:  network access to PubMed. ENTREZ_KEY makes it faster
+# Cache:  data/cache/pubmed_xml/<DOI>.xml
+# Run:    Rscript R/02b_backfill_abstract_text.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)
@@ -35,6 +42,10 @@ cli_alert_info("{nrow(missing)} abstracts need backfill")
 #'
 #' Writes `output/backfill_coverage.csv`, one row per abstract without text,
 #' and returns it. `attempted` is TRUE when a cached PubMed reply exists.
+#' @param missing_df Abstracts without text, with `abstract_id`,
+#'   `congress_year` and `doi`.
+#' @param cache_dir Folder of cached PubMed replies.
+#' @return The table it wrote: `abstract_id`, `congress_year` and `attempted`.
 #' @noRd
 write_backfill_coverage <- function(missing_df, cache_dir) {
   key <- function(d) {

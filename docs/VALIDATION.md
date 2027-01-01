@@ -3,14 +3,14 @@
 Inventory of the test suite, plus an audit of which scientific claims are and
 are not protected by a test.
 
-**Current status** (`Rscript tests/run_suite_gate.R` in CI, 2027-01-01, 70 test
-files):
+- To run the tests: `Rscript tests/run_suite_gate.R`.
+- What counts as green, and why some tests fail on purpose:
+  [TEST_GOVERNANCE.md](TEST_GOVERNANCE.md).
+- Which decisions the failing tests wait for:
+  [DECISIONS_PENDING.md](DECISIONS_PENDING.md).
 
-```
-passed: 2078  failed: 22  errors: 0  skipped: 13
-```
-
-All remaining failures are **deliberately left red**: each marks a decision that
+**Current status**: the checks on the newest pull request show it. Every failing
+test is **deliberately left red**: each marks a decision that
 belongs to the author rather than to code.
 
 `test-cycle03_model_contracts.R:57` — which asserts that no reported odds ratio
@@ -65,9 +65,6 @@ knit after `sensitivity_analyses.csv` gained a column, and an outdated
 assertion in `test-cycle02_survival_estimand.R` that no confirmed publication
 may carry a negative interval.
 
-Before this work the suite stood at
-`[ FAIL 1 | WARN 17 | SKIP 1 | PASS 519 ]` across 16 files.
-
 **Note on the deploy-bundle tests.** They measure whether `bundle/` matches the
 analysis, not whether the *deployed* application does. A green result means the
 next deploy will ship current data; it does not mean reviewers are seeing it.
@@ -94,40 +91,113 @@ shinyapps.io.
 
 | File | `test_that` blocks | Kind | Runs in CI | Can skip | Requires | Scientific invariant protected |
 |---|---:|---|---|---|---|---|
-| `test-decision_precedence_bva.R` | 23 | unit + contract, boundary-value | **CI gate 1** | Only the last two blocks, on missing output files | `R/utils_decisions.R`; `output/final_analytical_dataset.csv` and `aim1_publication_rate.csv` for the last two | AUTO-vs-human precedence; the four-branch outcome cascade; denominator arithmetic; that the exported rate is reconstructible |
+| `test-decision_precedence_bva.R` | 33 | unit + contract, boundary-value | **CI gate 1** | Only the last two blocks, on missing output files | `R/utils_decisions.R`; `output/final_analytical_dataset.csv` and `aim1_publication_rate.csv` for the last two | AUTO-vs-human precedence; the four-branch outcome cascade; denominator arithmetic; that the exported rate is reconstructible |
 | `test-decision_mutation.R` | 3 (drives 10+ planted mutants) | mutation | **CI gate 2** | No | `R/utils_decisions.R` | That the BVA battery still *detects* each defect it was written for. A surviving mutant fails the build. |
-| `test-cycle01_thresholds_contracts.R` | 10 | unit + contract | Gate 3 | No | `utils_scoring.R`, `utils_congresses.R`, `utils_decisions.R`, `config.yml` | Threshold inclusivity at the cutoff; `Inf`/`NA` handling; cohort sizes 0 and 1; pre-conference short-circuit; date-vector length; order-invariance of dedup; every congress year has a config date |
-| `test-pipeline_semantics.R` | 24 | semantic / integration | Gate 3 | Yes — every block guards on file existence | `abstracts_cleaned.csv`, `abstracts_with_matches.csv`, model RDS, `validation_metrics.csv`, `sensitivity_analyses.csv` | Row counts and years; no videos downstream; unique IDs; ID naming; classification vocabulary; score-to-class consistency; plausibility bounds against Cochrane MR000005; coverage floors; Cox validity; PH assumption; gold-standard sensitivity and NPV; cohort ID equality; pre-conference retention; sensitivity monotonicity |
-| `test-shiny_app.R` | 27 | integration | Gate 3 | Yes — gitignored artefacts guarded by `skip_if_no_file()` | `shiny/adjudication_app/app.R`, the deploy bundle, `pubmed_candidates.csv` | App parses; required files exist; column contracts; abstract-text coverage by era; reactive behaviour; bundle freshness |
+| `test-cycle01_thresholds_contracts.R` | 10 | unit + contract | Gate 5 | No | `utils_scoring.R`, `utils_congresses.R`, `utils_decisions.R`, `config.yml` | Threshold inclusivity at the cutoff; `Inf`/`NA` handling; cohort sizes 0 and 1; pre-conference short-circuit; date-vector length; order-invariance of dedup; every congress year has a config date |
+| `test-pipeline_semantics.R` | 25 | semantic / integration | Gate 5 | Yes — every block guards on file existence | `abstracts_cleaned.csv`, `abstracts_with_matches.csv`, model RDS, `validation_metrics.csv`, `sensitivity_analyses.csv` | Row counts and years; no videos downstream; unique IDs; ID naming; classification vocabulary; score-to-class consistency; plausibility bounds against Cochrane MR000005; coverage floors; Cox validity; PH assumption; gold-standard sensitivity and NPV; cohort ID equality; pre-conference retention; sensitivity monotonicity |
+| `test-shiny_app.R` | 27 | integration | Gate 5 | Yes — gitignored artefacts guarded by `skip_if_no_file()` | `shiny/adjudication_app/app.R`, the deploy bundle, `pubmed_candidates.csv` | App parses; required files exist; column contracts; abstract-text coverage by era; reactive behaviour; bundle freshness |
 | `test-shiny_e2e.R` | 17, plus 1 that always runs | end-to-end (browser) | Gate 5 | **Opt-in: off unless `RUN_SHINY_E2E=true`** | `shinytest2`, Chrome, `pubmed_candidates.csv` | Full reviewer workflow. Excluded from CI by decision, not by accident: installing `shinytest2` on the runner would launch a browser against an app with no candidate pool to render, producing failures rather than coverage. The exclusion is registered in `tests/expected_skips.yaml`, and a floor assertion inside the file runs in every environment and fails if that entry is removed, so the gap cannot go unrecorded. |
-| `test-utils_classify.R` | 32 | unit | Gate 3 | No | `R/utils_classify.R` | Study-design, research-category and procedure classifier behaviour |
-| `test-utils_affiliation.R` | 26 | unit | Gate 3 | No | `R/utils_affiliation.R`, `teaching_hospital_names.txt` | Practice type, subspecialty, career stage, teaching-hospital match |
-| `test-utils_states.R` | 10 | unit | Gate 3 | No | `R/utils_states.R` | US state and country parsing from affiliations |
-| `test-utils_pub_types.R` | 8 | unit | Gate 3 | No | `R/utils_pub_types.R` | Publication-type canonicalisation priority |
-| `test-utils_acog.R` | 7 | unit | Gate 3 | No | `R/utils_acog.R` | State → ACOG district mapping |
-| `test-utils_scoring.R` | 6 | unit | Gate 3 | No | `R/utils_scoring.R` | Component scoring and `classify_match()` |
-| `test-utils_congresses.R` | 6 | unit | Gate 3 | No | `R/utils_congresses.R`, `config.yml` | Congress date lookup |
-| `test-utils_text.R` | 5 | unit | Gate 3 | No | `R/utils_text.R` | Title/author normalisation, Jaccard, keyword extraction |
-| `test-utils_positivity.R` | 5 | unit | Gate 3 | No | `R/utils_positivity.R` | Result-direction classification |
-| `test-utils_crossref.R` | 2 | unit | Gate 3 | No | `R/utils_crossref.R` | Query construction only — no network |
-| `test-candidate_merge.R` *(added 2026-12-31)* | 14 | unit + regression | Gate 3 | No | `R/utils_candidate_merge.R`, `is_supplement_article()`, `fixtures/dropped_publications_hall_of_shame.csv` | The 27 papers the merge used to discard reach the pool, the 2015 supplement does not, and no copy of either old filter returns — no network |
-| `test-openalex_author_search.R` *(added 2026-12-31)* | 11 | unit | Gate 3 | No | `R/utils_openalex_author.R` | The surname goes to the author field; a refused request stops and is retried on the next run, never recorded as no result — no network, and `openalexR` need not be installed |
-| `test-cycle02_survival_estimand.R` | 10 | BVA + semantic + adversarial | Gate 3 | Partially | `final_analytical_dataset.csv`, `km_fit.rds` | Kaplan–Meier set construction; the time-to-publication estimand and its population; per-year denominators; the join that builds the analytical dataset (found and fixed a missing duplicate-`abstract_id` guard in `assign_final_published()`) |
-| `test-cycle03_model_contracts.R` | 10 | BVA + semantic + adversarial | Gate 3 | Partially | model RDS, `aim2b`/`aim3` CSVs | Logistic and Cox output contracts; the ≥50%-missing exclusion rule; complete-case attrition; determinism; artefact vintage. Added `n_obs` to `aim3_logistic_regression.csv` (1,010 against a denominator of 1,051 — 41 abstracts leave through complete-case deletion, previously invisible). |
-| `test-cycle04_validation_sensitivity.R` | 10 | semantic + adversarial | Gate 3 | Partially | `validation_metrics.csv`, `sensitivity_analyses.csv`, `interrater_agreement.csv`, `search_strategy_efficacy.csv` | Gold-standard confusion-cell partition; sensitivity-scenario denominator consistency; interrater completeness; search-efficacy vintage |
-| `test-docs_drift.R` *(added by this pass)* | 12 | contract | Gate 3 | Partially | `docs/*.csv`, the analytical outputs | Documentation-to-data agreement; see §4 |
-| `test-model_stability.R` *(added 2026-09-04)* | 7 | contract | Gate 3 | Partially | `model_variable_screen.csv`, the stability outputs, the fitted models | That the screen records a reason for every candidate; that its kept set is exactly what the models were fitted on; that a near-zero-variance term is excluded by that named rule; that a never-present candidate is recorded rather than vanishing; that stability is reported for every fitted term and its label follows its number; that every congress is dropped for every term; and that `is_rct` and `n_authors` survive dropping any single congress |
-| `test-mysterycall_integrations.R` *(added 2026-09-04)* | 9 | contract | Gate 3 | Partially | Table 1 outputs, `10e` helpers, the missingness outputs, the session snapshot | The four borrowed functions: Table 1 is stratified and its stratum sizes reconcile with the cohort; `safe_join()` blocks a duplicated sidecar key, preserves row count, and still creates columns from an empty-but-typed sidecar; missingness counts match the dataset; the MCAR row records what it did not test; `best_score` is labelled definitional; the snapshot records version, platform and seed |
-| `test-gender_nppes_tier.R` *(added 2026-09-04)* | 6 | contract | Gate 3 | Partially | `gender_from_nppes.csv`, `npi_matches.csv`, `gender_resolution_policy.csv`, `abstracts_with_matches.csv` | The NPPES registry tier: population identity with the high-confidence NPI set, vocabulary, resolution rate, NPPES/ABOG agreement floor, that the policy file puts NPPES first and matches the coalesce order in the code, and that every row labelled `nppes` carries the sidecar's value |
-| `test-shiny_bundle_currency.R` *(added by this pass)* | 9 | contract + end-to-end | Gate 3 | Yes — the bundle is gitignored | `shiny/adjudication_app/bundle/**`, `abstracts_cleaned.csv`, `match_scores.csv`, `pubmed_candidates.csv` | Whether the adjudication app serves the data the analysis was run on: md5 equality for the five verbatim files, cohort identity, no abstract under-served candidates, every winning PMID displayable, the candidate-to-score join resolves, and `deploy.R` gates publication behind `SHINY_DEPLOY`. Two tests drive the real server through `shiny::testServer()`. |
-| `test-remediation_invariants.R` *(added by this pass)* | 8 | contract | Gate 3 | Partially | `abstracts_cleaned.csv`, `final_analytical_dataset.csv`, `pubmed_candidates.csv`, the aim CSVs | The defects fixed on 2026-09-03: no scraper footnote in `abstract_text`; no covariate structurally zero across a congress outside 2017–2018; `abstract_word_count` nonzero wherever text exists; the enrichment block survives a step-5 re-run; one subspecialty vocabulary; subgroup tables carry their availability split; sensitivity scenarios name their denominator; every winning PMID resolves; every published abstract carries a date; pre-congress publications are confined and excluded from Aim 2 |
+| `test-utils_classify.R` | 32 | unit | Gate 5 | No | `R/utils_classify.R` | Study-design, research-category and procedure classifier behaviour |
+| `test-utils_affiliation.R` | 26 | unit | Gate 5 | No | `R/utils_affiliation.R`, `teaching_hospital_names.txt` | Practice type, subspecialty, career stage, teaching-hospital match |
+| `test-utils_states.R` | 10 | unit | Gate 5 | No | `R/utils_states.R` | US state and country parsing from affiliations |
+| `test-utils_pub_types.R` | 8 | unit | Gate 5 | No | `R/utils_pub_types.R` | Publication-type canonicalisation priority |
+| `test-utils_acog.R` | 7 | unit | Gate 5 | No | `R/utils_acog.R` | State → ACOG district mapping |
+| `test-utils_scoring.R` | 6 | unit | Gate 5 | No | `R/utils_scoring.R` | Component scoring and `classify_match()` |
+| `test-utils_congresses.R` | 6 | unit | Gate 5 | No | `R/utils_congresses.R`, `config.yml` | Congress date lookup |
+| `test-utils_text.R` | 5 | unit | Gate 5 | No | `R/utils_text.R` | Title/author normalisation, Jaccard, keyword extraction |
+| `test-utils_positivity.R` | 5 | unit | Gate 5 | No | `R/utils_positivity.R` | Result-direction classification |
+| `test-utils_crossref.R` | 2 | unit | Gate 5 | No | `R/utils_crossref.R` | Query construction only — no network |
+| `test-candidate_merge.R` *(added 2026-12-31)* | 14 | unit + regression | Gate 5 | No | `R/utils_candidate_merge.R`, `is_supplement_article()`, `fixtures/dropped_publications_hall_of_shame.csv` | The 27 papers the merge used to discard reach the pool, the 2015 supplement does not, and no copy of either old filter returns — no network |
+| `test-openalex_author_search.R` *(added 2026-12-31)* | 11 | unit | Gate 5 | No | `R/utils_openalex_author.R` | The surname goes to the author field; a refused request stops and is retried on the next run, never recorded as no result — no network, and `openalexR` need not be installed |
+| `test-cycle02_survival_estimand.R` | 10 | BVA + semantic + adversarial | Gate 5 | Partially | `final_analytical_dataset.csv`, `km_fit.rds` | Kaplan–Meier set construction; the time-to-publication estimand and its population; per-year denominators; the join that builds the analytical dataset (found and fixed a missing duplicate-`abstract_id` guard in `assign_final_published()`) |
+| `test-cycle03_model_contracts.R` | 10 | BVA + semantic + adversarial | Gate 5 | Partially | model RDS, `aim2b`/`aim3` CSVs | Logistic and Cox output contracts; the ≥50%-missing exclusion rule; complete-case attrition; determinism; artefact vintage. Added `n_obs` to `aim3_logistic_regression.csv` (1,010 against a denominator of 1,051 — 41 abstracts leave through complete-case deletion, previously invisible). |
+| `test-cycle04_validation_sensitivity.R` | 10 | semantic + adversarial | Gate 5 | Partially | `validation_metrics.csv`, `sensitivity_analyses.csv`, `interrater_agreement.csv`, `search_strategy_efficacy.csv` | Gold-standard confusion-cell partition; sensitivity-scenario denominator consistency; interrater completeness; search-efficacy vintage |
+| `test-docs_drift.R` *(added by this pass)* | 15 | contract | Gate 5 | Partially | `docs/*.csv`, the analytical outputs | Documentation-to-data agreement; see §4 |
+| `test-model_stability.R` *(added 2026-09-04)* | 7 | contract | Gate 5 | Partially | `model_variable_screen.csv`, the stability outputs, the fitted models | That the screen records a reason for every candidate; that its kept set is exactly what the models were fitted on; that a near-zero-variance term is excluded by that named rule; that a never-present candidate is recorded rather than vanishing; that stability is reported for every fitted term and its label follows its number; that every congress is dropped for every term; and that `is_rct` and `n_authors` survive dropping any single congress |
+| `test-mysterycall_integrations.R` *(added 2026-09-04)* | 9 | contract | Gate 5 | Partially | Table 1 outputs, `10e` helpers, the missingness outputs, the session snapshot | The four borrowed functions: Table 1 is stratified and its stratum sizes reconcile with the cohort; `safe_join()` blocks a duplicated sidecar key, preserves row count, and still creates columns from an empty-but-typed sidecar; missingness counts match the dataset; the MCAR row records what it did not test; `best_score` is labelled definitional; the snapshot records version, platform and seed |
+| `test-gender_nppes_tier.R` *(added 2026-09-04)* | 6 | contract | Gate 5 | Partially | `gender_from_nppes.csv`, `npi_matches.csv`, `gender_resolution_policy.csv`, `abstracts_with_matches.csv` | The NPPES registry tier: population identity with the high-confidence NPI set, vocabulary, resolution rate, NPPES/ABOG agreement floor, that the policy file puts NPPES first and matches the coalesce order in the code, and that every row labelled `nppes` carries the sidecar's value |
+| `test-shiny_bundle_currency.R` *(added by this pass)* | 12 | contract + end-to-end | Gate 5 | Yes — the bundle is gitignored | `shiny/adjudication_app/bundle/**`, `abstracts_cleaned.csv`, `match_scores.csv`, `pubmed_candidates.csv` | Whether the adjudication app serves the data the analysis was run on: md5 equality for the five verbatim files, cohort identity, no abstract under-served candidates, every winning PMID displayable, the candidate-to-score join resolves, and `deploy.R` gates publication behind `SHINY_DEPLOY`. Two tests drive the real server through `shiny::testServer()`. |
+| `test-remediation_invariants.R` *(added by this pass)* | 10 | contract | Gate 5 | Partially | `abstracts_cleaned.csv`, `final_analytical_dataset.csv`, `pubmed_candidates.csv`, the aim CSVs | The defects fixed on 2026-09-03: no scraper footnote in `abstract_text`; no covariate structurally zero across a congress outside 2017–2018; `abstract_word_count` nonzero wherever text exists; the enrichment block survives a step-5 re-run; one subspecialty vocabulary; subgroup tables carry their availability split; sensitivity scenarios name their denominator; every winning PMID resolves; every published abstract carries a date; pre-congress publications are confined and excluded from Aim 2 |
 
-CI (`.github/workflows/tests.yaml`) runs on every push and pull request, plus a
-nightly cron, in three gates: the BVA contracts, then the mutation tests, then
-the full suite. Gate 2 is unusual and worth keeping — it fails the build when
-the suite *stops detecting* a defect, which a passing run alone cannot reveal.
-`.github/workflows/R-CMD-check.yaml` runs the same suite again on `main`/`master`
-without the gates.
+### The other test files
+
+**The cohort and the source**
+
+| File | Protects |
+|---|---|
+| `test-cycle16_session_type.R` | The split into oral and video presentations, which sets the cohort of 1,106 |
+| `test-cycle21_id_integrity.R` | `abstract_id`, the key that joins every file |
+| `test-cycle11_authors_and_queue.R` | Author lists cut at five names, and the list of abstracts to review |
+| `test-cycle15_backfill_contract.R` | The step that fetches missing abstract text from PubMed |
+| `test-utils_acquisition.R` | That a supplement PDF is the right file before it is used |
+| `test-utils_toc.R` | Reading where the orals end from a table of contents |
+| `test-congress_dates.R` | The congress dates against the real meetings. Fails on purpose for 2022 |
+| `test-cycle19_congress_dates.R` | How a congress date is looked up and used |
+
+**Searching, scoring and the decisions**
+
+| File | Protects |
+|---|---|
+| `test-cycle17_search_layer.R` | The PubMed queries and the candidates they give |
+| `test-candidate_pool_index.R` | That `candidate_pool_index.csv` is a true extract of the full candidate pool |
+| `test-cycle10_score_component_rules.R` | Each rule of the score at its threshold |
+| `test-publication_date_basis.R` | That the date of the printed issue is the publication date |
+| `test-cycle22_decision_log.R` | The 2,372 rows of the decision log |
+| `test-pending_adjudications.R` | The rulings not yet in the log, and the rate they would give |
+| `test-cycle23_validation_fidelity.R` | The gold-standard measures and the comparison of abstract and paper |
+
+**Covariates, models and figures**
+
+| File | Protects |
+|---|---|
+| `test-cycle12_covariate_integrity.R` | That each model variable holds what its name says |
+| `test-cycle13_enrichment_quality.R` | The author details added from other sources |
+| `test-cycle14_text_flags_and_tables.R` | The yes/no variables read from the abstract text |
+| `test-cycle20_gender_resolution.R` | The order of the eleven gender sources |
+| `test-multicenter_semantics.R` | That `is_multicenter` is what the abstract claims, not a count of affiliations |
+| `test-cycle18_missingness_stability.R` | The checks of missing data and model stability |
+| `test-utils_ph.R` | The remedy for effects that change over time, and its labels |
+| `test-cycle05_flow_fidelity_tables.R` | The flow-chart numbers and the derived tables |
+| `test-figure1_flow_contract.R` | Every number in Figure 1 and in its description in the README |
+
+**Agreement between text, files and results**
+
+| File | Protects |
+|---|---|
+| `test-data_contract.R` | Every row of the final table against `config/` rules |
+| `test-estimand_drift.R` | That the question, such as who is in the denominator, has not changed unnoticed |
+| `test-manuscript_claims.R` | That every number in `manuscript_claims.csv` can be computed again |
+| `test-cycle07_manuscript_consistency.R` | The sentences of the manuscript against the results |
+| `test-decisions_pending_current.R` | That `DECISIONS_PENDING.md` matches the list it is made from |
+| `test-function_docs.R` | That every function is documented, and that its examples are true |
+| `test-script_docs.R` | That every script header, `pipeline_manifest.yml` and this list match the code |
+
+**The project itself**
+
+| File | Protects |
+|---|---|
+| `test-ci_contract.R` | That `config/ci_contract.yml` describes the checks that run |
+| `test-gate_rules.R` | The rules that decide between green and red |
+| `test-gate_skip_report.R` | The report on skipped tests |
+| `test-skip_guard.R` | Which skipped tests are allowed |
+| `test-cycle24_governance_coherence.R` | That these rules do not contradict each other |
+| `test-deidentification_guard.R` | That no reviewer can be identified from the repository |
+| `test-operator_identity.R` | That no name or path of a machine is committed |
+| `test-dependency_lockfile.R` | That `renv.lock` lists every package the code uses |
+| `test-cycle08_reproducibility_contracts.R` | The order of the pipeline, and that the documents render |
+| `test-cycle09_encoding_locale_seed.R` | Accents, language settings and random seeds |
+| `test-yaml_reader_consistency.R` | That settings files are read in one way |
+
+### When they run
+
+`.github/workflows/tests.yaml` runs on every push and pull request, and every
+night. It has five gates, in the order given in
+[TEST_GOVERNANCE.md](TEST_GOVERNANCE.md#the-gates-in-order): the decision
+rules, the mutation tests, two identity guards, then the full suite. The mutation
+tests are unusual and worth keeping. They fail when the suite stops detecting a
+planted fault, which a passing run cannot show.
+`.github/workflows/R-CMD-check.yaml` runs the full suite again under the same
+rules.
 
 **No network test exists.** Every API wrapper is tested on query construction
 only. A live-API contract test would have caught the Europe PMC over-exclusion
@@ -151,11 +221,11 @@ described in [PUBLICATION_SEARCH.md](PUBLICATION_SEARCH.md) §1.
 | Publication-date validity | Partial | `test-pipeline_semantics.R:129, 139` | Moderate — bounds the median at 6–36 months and forbids negative times among the published |
 | Missing-data mechanism | **Yes** | `test-mysterycall_integrations.R`, `R/06b_missingness.R` | Moderate. Little's MCAR is run and recorded, and the 55 unresolved are compared against the evaluated on every model covariate. Two substantive differences found. |
 | Human-adjudication completeness | **No** | — | **GAP.** Nothing asserts that every cohort abstract has a decision, nor that decisions with no matching abstract are accounted for (47 video orphans). |
-| One publication per abstract | **Yes** | `test-cycle06_scoring_composite.R:116` | **Strong, and currently violated by design** — 3 PMIDs are credited to 6 abstracts. Surfaced in `final_pmid_shared`. F17. |
+| One publication per abstract | **Yes** | `test-cycle06_scoring_composite.R:116` | **Strong, and currently violated by design** — 2 PMIDs are credited to 4 abstracts. Surfaced in `final_pmid_shared`. F17. |
 | Final dataset grain | Partial | `test-pipeline_semantics.R:18` | Moderate — row count and year set, on `abstracts_with_matches.csv` |
 | Model specification is recorded, not inferred | **Yes** | `test-model_stability.R` | **Strong.** `output/model_variable_screen.csv` gives a decision and a reason for every candidate, and the test asserts the kept set equals the fitted terms. |
 | Regression findings are sample- and congress-robust | **Yes** | `test-model_stability.R` | Moderate. 500 bootstrap refits and 84 leave-one-congress-out refits; the test pins the two robust terms. |
-| Model cohort reconciliation | **Yes** | `test-cycle03_model_contracts.R`, `test-remediation_invariants.R` | Moderate. `aim3_logistic_regression.csv` now exports `n_obs` (1,010 against a denominator of 1,051), and publication-date coverage among the published is asserted at ≥ 95% — it is now 178/178, was 104/178. |
+| Model cohort reconciliation | **Yes** | `test-cycle03_model_contracts.R`, `test-remediation_invariants.R` | Moderate. `aim3_logistic_regression.csv` now exports `n_obs` (1,010 against a denominator of 1,051), and publication-date coverage among the published is asserted at ≥ 95% — it is now 170 of 170. |
 | Manuscript numbers match generated output | Partial → **now yes** | `test-docs_drift.R` | Moderate — see §4 |
 | Every congress year has a config date | Yes | `test-cycle01_thresholds_contracts.R:175` | Strong |
 | Classifier boundary behaviour | Yes | `test-cycle01_thresholds_contracts.R:24, 41, 90` | Strong |
@@ -166,7 +236,7 @@ described in [PUBLICATION_SEARCH.md](PUBLICATION_SEARCH.md) §1.
 | **Subgroup variables are not outcome-conditional** | **Partly** | `test-remediation_invariants.R` | Moderate. The rate is still emitted, but every row now carries the availability split and an `outcome_conditional_stratifier` flag, and the test asserts those columns exist. |
 | **The demographics merge ran** | **Partly** | `test-remediation_invariants.R` | Moderate. The enrichment block's presence in `abstracts_with_matches.csv` is asserted, and `00_run_all.R` now calls `10e`. The automatic variable screen in `06` still drops an absent term silently. |
 | Search failure is distinguishable from a zero result | **No** | — | **GAP.** No status is recorded, so no test is possible without a code change. F5. |
-| Gender inference quality | Partial | `test-pipeline_semantics.R:156` (coverage ≥ 60%) | **Weak.** Coverage is not accuracy. Nothing tests the 228 conflicts or the 292 initial-only calls. |
+| Gender inference quality | Partial | `test-pipeline_semantics.R:156` (coverage ≥ 60%) | **Weak.** Coverage is not accuracy. Nothing tests the 282 conflicts or the 179 values from an initial. |
 
 ---
 
@@ -188,7 +258,7 @@ means neither test can detect a *degradation* larger than the floor's slack.
 1. Every script path named in `docs/pipeline_manifest.yml` exists.
 2. Every file marked `authoritative` in `docs/data_inventory.csv` exists.
 3. `output/final_analytical_dataset.csv` has exactly the documented dimensions
-   (1,106 × 90).
+   (1,106 × 93).
 4. The `classification` levels in the data are exactly the six documented.
 5. `manual_decision` levels are exactly `match`/`no_match`/`skip`.
 6. Every column of the final dataset appears in `docs/data_dictionary.csv`

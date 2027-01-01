@@ -1,17 +1,30 @@
-# completion_report.R — machine-derived state of the repository.
+# completion_report.R - print the state of the repository, from its files
 #
 # Written because "is this finished?" kept being answered by reading prose. Every
 # line below is read from an artifact or computed, so the answer does not depend
 # on anyone's summary of it. Nothing here fixes anything; it reports.
 #
-# Usage: Rscript scripts/completion_report.R
+# Reads:  README.md, output/final_analytical_dataset.csv,
+#         output/cox_ph_assumption.csv, output/cox_ph_remediation.csv,
+#         output/cox_ph_model_comparison.csv,
+#         output/supplement_session_boundaries.csv,
+#         data/raw/acquisition_manifest.csv,
+#         data/processed/pubmed_candidates.csv. Missing files are reported
+# Writes: nothing. It prints
+# Needs:  git
+# Run:    Rscript scripts/completion_report.R
 
 suppressPackageStartupMessages({library(here); library(readr); library(dplyr)})
 
 #' Print one line of the report: a label and its value
+#' @param k Label.
+#' @param v Value to print after it.
+#' @return NULL. Called for what it prints.
 #' @noRd
 f <- function(k, v) cat(sprintf("  %-40s %s\n", k, v))
 #' Read a CSV file of the repository, or NULL when it is not there
+#' @param p Path from the top of the repository.
+#' @return A tibble, or NULL.
 #' @noRd
 read_if <- function(p) if (file.exists(here(p)))
   suppressWarnings(read_csv(here(p), show_col_types = FALSE, progress = FALSE)) else NULL

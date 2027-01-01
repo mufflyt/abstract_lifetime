@@ -7,7 +7,7 @@ primary outcome.
 
 ## 1. What requires human review
 
-`R/05_adjudicate.R:120-132` writes `output/manual_review_queue.csv` containing
+`R/05_adjudicate.R:136-148` writes `output/manual_review_queue.csv` containing
 every abstract where
 
 ```r
@@ -22,24 +22,24 @@ current.
 Accepted without human review: `definite` (131) and `no_match` /
 `no_candidates` / `excluded` (752). The Shiny app nevertheless presents all
 1,106 abstracts so reviewers can spot-check auto-accepts and auto-rejects
-(`shiny/adjudication_app/app.R:208-214`), and in practice they did.
+(`shiny/adjudication_app/app.R:251-257`), and in practice they did.
 
 ---
 
 ## 2. The decision vocabulary
 
 Reviewers choose exactly one of three values
-(`shiny/adjudication_app/app.R:688-691`):
+(`shiny/adjudication_app/app.R:736-739`):
 
 | Stored value | UI label | Meaning |
 |---|---|---|
-| `match` | "Confirmed match" | This publication is the full-text version of this abstract. Requires a PMID (`app.R:1653`). |
+| `match` | "Confirmed match" | This publication is the full-text version of this abstract. Requires a PMID (`app.R:1703`). |
 | `no_match` | "No match found" | No candidate shown is the publication of this abstract. |
 | `skip` | "Skip / Unsure" | Reviewer declined to rule. The default selection. |
 
 There is **no** `excluded`, `definite`, `probable` or `possible` in the reviewer
 vocabulary. Those words are algorithm classifications and appear in the app only
-as filters (`app.R:545`). Historical labels: none — the vocabulary has been
+as filters (`app.R:593`). Historical labels: none — the vocabulary has been
 `match`/`no_match`/`skip` since the app was written.
 
 The `skip` default matters: a reviewer who advances without choosing records
@@ -54,7 +54,7 @@ Sheet ID `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`
 name `decisions`. Service-account credentials at
 `shiny/adjudication_app/google_credentials.json` (gitignored).
 
-Schema — `DECISION_COLS`, `shiny/adjudication_app/app.R:83-94`. Order is
+Schema — `DECISION_COLS`, `shiny/adjudication_app/app.R:106-117`. Order is
 canonical; new columns are appended on the right so older rows stay valid:
 
 ```
@@ -69,17 +69,17 @@ first_author_acog_district, first_author_gender
 
 The exported CSV, `output/manual_review_decisions.csv`, has **56** columns —
 `gs_append_decision()` reorders to the sheet's *actual* header
-(`app.R:163-176`), and `scripts/backfill_*.R` have added further context columns
+(`app.R:196-209`), and `scripts/backfill_*.R` have added further context columns
 over time. The four fields that matter downstream are `abstract_id`,
 `reviewer`, `manual_decision` and `review_timestamp`, plus `manual_pmid` for
 confirmed matches.
 
 Writes go to the sheet with `sheet_append()`. `gs_dedup_sheet()`
-(`app.R:189-200`) can clear `A2:Z` and rewrite the deduplicated set.
+(`app.R:229-240`) can clear `A2:Z` and rewrite the deduplicated set.
 `gs_read_decisions()` normalises `reviewer` to upper case and maps a missing
 reviewer to the literal `"AUTO"`.
 
-`app.R:1785` also writes `output/manual_review_decisions.csv` locally. On
+`app.R:1835` also writes `output/manual_review_decisions.csv` locally. On
 shinyapps.io that write lands in an ephemeral container, so **the Google Sheet
 is the live store and the repository CSV is a manual export.** There is no
 scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
@@ -101,7 +101,7 @@ scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
 `AUTO` is not a person. `scripts/prefill_algorithm_decisions.R` writes the
 algorithm's own classification into the sheet as a reviewer row, mapping
 `definite → match`, `no_match`/`no_candidates`/`excluded` → `no_match`, and
-everything else → `skip` (`app.R:1083-1090` implements the same map for the
+everything else → `skip` (`app.R:1133-1140` implements the same map for the
 UI's pre-selected radio button).
 
 **Blinding.** Review is *not* blinded to the algorithm: the app shows the
@@ -109,7 +109,7 @@ classification tier, the composite score and every score component
 (`CHIP_TIPS`), and pre-selects the radio button to the algorithm's answer. It
 *is* side-by-side — abstract text against candidate title, journal, year and
 authors. Reviewer identity is self-entered initials validated against a regex
-(`app.R:443`); there is no authentication.
+(`app.R:491`); there is no authentication.
 
 ---
 
@@ -129,7 +129,7 @@ Interrater agreement (`R/10_interrater.R`, `output/interrater_agreement.csv`):
 κ = 0.994**.
 
 κ was `NA` until 2026-09-03 because the `irr` package was not installed on the
-machine producing the file; `R/10_interrater.R:67` degrades silently rather than
+machine producing the file; `R/10_interrater.R:71` degrades silently rather than
 failing, so the gap was invisible in the output. It matters: with 1,491 of 2,372
 decisions being `no_match`, raw agreement is inflated by the base rate and κ is
 the number that should be reported. κ = 0.994 is near-perfect, which is
@@ -145,7 +145,7 @@ reviewer, 507 have two, 12 have three.
 
 ## 6. From the sheet to the analysis
 
-`R/06_analyze_results.R:30-32` calls two pure functions in
+`R/06_analyze_results.R:74-76` calls two pure functions in
 `R/utils_decisions.R`:
 
 ### `dedup_decisions_for_analysis(decisions)`
@@ -272,7 +272,7 @@ This is the **only** route to `NA`, and
 
 ## 8. What happens when no human decision exists
 
-`R/06_analyze_results.R:33-40`: if `output/manual_review_decisions.csv` is
+`R/06_analyze_results.R:77-84`: if `output/manual_review_decisions.csv` is
 absent, the script warns and sets `final_published = (classification ==
 "definite")`. Every `probable`, `possible`, `no_match`, `excluded` and
 `no_candidates` abstract becomes `FALSE`, no row is `NA`, and the reported rate

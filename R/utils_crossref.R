@@ -1,4 +1,4 @@
-# utils_crossref.R — CrossRef, Europe PMC, OpenAlex, and Semantic Scholar search utilities
+# utils_crossref.R - search CrossRef, Europe PMC, OpenAlex and Semantic Scholar
 
 library(httr)
 library(jsonlite)
@@ -7,6 +7,9 @@ library(stringr)
 library(cli)
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

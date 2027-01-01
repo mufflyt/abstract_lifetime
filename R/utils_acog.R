@@ -1,4 +1,4 @@
-# utils_acog.R — US state / territory → ACOG District mapping.
+# utils_acog.R - the ACOG district of a state or province
 # Source: https://www.acog.org/community/districts
 # Districts I-XI cover states + territories + several Canadian provinces;
 # Armed Forces Section (AFS) is treated separately.

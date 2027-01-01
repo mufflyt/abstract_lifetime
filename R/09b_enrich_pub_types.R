@@ -1,9 +1,16 @@
-# 09b_enrich_pub_types.R — Add publication-type information for every matched
-# PMID. Uses the cached PubMed XML at data/cache/pubmed_xml/ where available;
-# falls back to a fresh EFetch for any PMID not yet cached.
+# 09b_enrich_pub_types.R - add the publication type of every matched paper
 #
-# Writes data/processed/matched_pub_types.csv (pmid, pub_types, pub_type_canonical)
-# then merges pub_types + pub_type_canonical into output/abstracts_with_matches.csv.
+# Reads PubMed's types, such as "Randomized Controlled Trial", from the
+# cached record when there is one, and sums them up in one label.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv
+# Writes: data/processed/matched_pub_types.csv,
+#         output/abstracts_with_matches.csv (the columns `pub_types` and
+#         `pub_type_canonical`)
+# Needs:  network access to PubMed. ENTREZ_KEY makes it faster
+# Cache:  data/cache/pubmed_xml/<PMID>.xml
+# Run:    Rscript R/09b_enrich_pub_types.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)

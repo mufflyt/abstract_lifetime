@@ -1,12 +1,15 @@
-# 09_enrich_authors.R — Stage 1 author enrichment
+# 09_enrich_authors.R - full author names and affiliations of matched papers
 #
-# For every PMID associated with an AAGL 2023 abstract (best_pmid in
-# review_queue plus any reviewer-overridden manual_pmid), fetch the PubMed XML
-# record and extract full author names + affiliations. PubMed's web view only
-# shows initials, but the EFetch XML includes <ForeName> and <Affiliation>.
+# PubMed's web page shows initials only, but its XML record holds given names
+# and affiliations. Fetches the record of each abstract's best paper, and of
+# any paper that a reviewer entered instead.
 #
-# Writes: data/processed/authors_pubmed.csv  (one row per author per PMID)
-# Cache:  data/cache/pubmed_xml/<pmid>.xml   (per-PMID, resumable)
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv
+# Writes: data/processed/authors_pubmed.csv (one row per author per paper)
+# Needs:  network access to PubMed. ENTREZ_KEY makes it faster
+# Cache:  data/cache/pubmed_xml/<PMID>.xml
+# Run:    Rscript R/09_enrich_authors.R
 
 suppressPackageStartupMessages({
   library(here)
@@ -25,6 +28,9 @@ source(here("R", "utils_pubmed.R"))
 
 cfg <- config::get(file = here("config.yml"))
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

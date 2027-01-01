@@ -1,6 +1,8 @@
 #!/usr/bin/env Rscript
-# rebuild_candidate_pool.R — Restore data/processed/pubmed_candidates.csv to the
-# pool that R/04_score_matches.R actually scored.
+# rebuild_candidate_pool.R - restore the candidate pool that was scored
+#
+# Puts data/processed/pubmed_candidates.csv back to the pool that
+# R/04_score_matches.R used.
 #
 # Why this exists
 # ---------------
@@ -27,8 +29,21 @@
 # Rows keyed to abstract_ids outside the 1,154 parsed presentations are dropped.
 # Those are residue from the superseded 686-row 2023 scrape.
 #
-# Usage: Rscript scripts/rebuild_candidate_pool.R
+# It needs an existing pubmed_candidates.csv to start from and stops without
+# one, so it cannot make the file in a fresh clone.
+#
 # Resumable: refetched metadata is checkpointed after every batch.
+#
+# Reads:  config.yml, data/processed/match_scores_detailed.rds,
+#         data/processed/match_scores.csv,
+#         data/processed/abstracts_parsed_web.csv,
+#         output/manual_review_decisions.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/cache/checkpoints/candidate_pool_rebuild.rds
+# Writes: data/processed/pubmed_candidates.csv,
+#         data/cache/checkpoints/candidate_pool_rebuild.rds
+# Needs:  network access to PubMed. ENTREZ_KEY makes it faster
+# Run:    Rscript scripts/rebuild_candidate_pool.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(purrr)

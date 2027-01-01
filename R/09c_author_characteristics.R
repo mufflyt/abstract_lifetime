@@ -1,20 +1,28 @@
-# 09c_author_characteristics.R — Aggregate per-abstract author characteristics
-# from the PubMed-sourced author roster + original AAGL listing.
+# 09c_author_characteristics.R - describe the authors of each abstract
 #
-# Output columns (per abstract_id):
-#   n_authors              — count from PubMed author list (where available)
-#   n_authors_aagl         — count from AAGL "authors_raw" comma-split fallback
-#   n_unique_affiliations  — distinct affiliation strings across authors
-#   first_author_last      — PubMed surname (first position)
-#   first_author_first     — PubMed given name (first position)
-#   first_author_state     — parsed 2-letter state from first author's affiliation
-#   first_author_country   — parsed country from first author's affiliation
-#   first_author_acog_district — mapped from state
-#   first_author_gender    — inferred from given name via Social Security data
-#   first_author_gender_p  — probability / confidence of gender call
+# One row per abstract, with:
+#   n_authors, n_authors_aagl    authors on the paper, and in the program
+#   n_unique_affiliations        different affiliations on the paper
+#   first_author_last, _first    name of the first author
+#   first_author_state, _country, _acog_district
+#                                from the first author's affiliation
+#   first_author_gender, _p      from the given name, and how sure it is
+#   practice_type, subspecialty, career_stage
+#                                from the affiliation on the matched paper.
 #
+# The last three exist only for abstracts with a matched paper, so they must
+# not be used to compare publication rates (docs/FAILURE_MODES.md F4).
+# 10e_merge_demographics.R joins the columns to the abstracts.
+#
+# Reads:  data/processed/authors_pubmed.csv,
+#         output/abstracts_with_matches.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/validation/international_gender_lookup.csv
 # Writes: data/processed/author_characteristics.csv
-# Also merges those columns into output/abstracts_with_matches.csv.
+# Needs:  the gender package, and network access to genderize.io.
+#         GENDERIZE_API_KEY raises its daily limit. The list of teaching
+#         hospitals in data/validation/ is read by R/utils_affiliation.R
+# Run:    Rscript R/09c_author_characteristics.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)

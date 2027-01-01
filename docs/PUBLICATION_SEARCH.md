@@ -25,12 +25,12 @@ Semantic Scholar and the DOI chain all contribute by handing a PMID to
 
 ## 1. PubMed — the six strategies, in executable order
 
-Built by `build_search_strategies()` in `R/utils_pubmed.R:590-667` and executed
-by `search_abstract()` (`R/utils_pubmed.R:743-781`) with
+Built by `build_search_strategies()` in `R/utils_pubmed.R:593-670` and executed
+by `search_abstract()` (`R/utils_pubmed.R:746-784`) with
 `retmax = 100` (`config.yml: pubmed.max_results_per_query`).
 
 Every strategy is `AND`-ed with the shared date filter from
-`build_date_filter()` (`R/utils_pubmed.R:437-446`):
+`build_date_filter()` (`R/utils_pubmed.R:440-449`):
 
 ```
 2012/11/01:2026/04/01[PDAT]
@@ -65,7 +65,7 @@ each confirmed match back to the strategies that found it.
 ### Self-match filtering
 
 After details are fetched, `is_supplement_article()`
-(`R/utils_pubmed.R:504-524`) drops candidates that are the AAGL supplement
+(`R/utils_pubmed.R:507-527`) drops candidates that are the AAGL supplement
 itself. The current rule requires **all four** of:
 
 - journal abbreviation matches `j minim invasive gynecol`,
@@ -99,7 +99,7 @@ scores predate the fix.**
 ### Failed search vs genuine zero result — you cannot tell them apart
 
 `rate_limited_search()` catches every error, emits a `cli` warning and returns
-`NULL` (`R/utils_pubmed.R:95-99`). `search_abstract()` treats `NULL` exactly like
+`NULL` (`R/utils_pubmed.R:98-102`). `search_abstract()` treats `NULL` exactly like
 an empty result set. `03_search_pubmed.R` then records `n_results = 0` for that
 strategy and marks the abstract **complete** in the checkpoint.
 
@@ -113,8 +113,8 @@ weakness in the search layer.
 
 ## 2. CrossRef
 
-`search_crossref()` (`R/utils_crossref.R:78`). Called only for abstracts with
-zero PubMed candidates **or** ≤ 2 candidates (`R/03b_search_crossref.R:34-41`) —
+`search_crossref()` (`R/utils_crossref.R:81`). Called only for abstracts with
+zero PubMed candidates **or** ≤ 2 candidates (`R/03b_search_crossref.R:59-66`) —
 12 abstracts in the last recorded 2023-only run. Title-based query against
 `api.crossref.org/works` with `from-pub-date`/`until-pub-date` from
 `config.yml: pubmed.date_start/date_end`, `rows = crossref.max_results` (20),
@@ -233,7 +233,7 @@ is:
 
 | Defect | Original behaviour | Why it biased | Correction | Data regenerated? | Test |
 |---|---|---|---|---|---|
-| Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R:45` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
+| Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R:63` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
 | Non-article publication types | Letters, comments, editorials, errata and retractions were eligible candidates | They carry the title and authors of the paper they discuss and can outrank it | `NOT ("Letter"[PT] OR …)` added to `build_date_filter()`, joined with `AND NOT` until 2027-01-01 (F21) | No run with the corrected clause yet | `test-cycle17_search_layer.R` |
 | Over-broad JMIG supplement exclusion | Journal + volume + year matched every regular JMIG article in a congress volume | Removed candidates from the single most likely destination journal. The most consequential of the four. | `is_supplement_article()` now also requires `pub_issue` to name a supplement. The copies elsewhere were removed on 2026-12-31 (F20). | April correction yes, December removal **no** | `test-candidate_merge.R` |
 | Stopword removal broke `[TI]` phrase search | Tokens under 3 characters were dropped from the title phrase | A phrase with holes matches no title, disabling the highest-precision strategy | Strategy 1 now takes a **consecutive** 8-word window starting at the first word of ≥ 3 characters | Yes | None. **GAP.** |

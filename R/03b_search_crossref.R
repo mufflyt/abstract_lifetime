@@ -1,4 +1,29 @@
-# 03b_search_crossref.R — Supplementary search via CrossRef + Europe PMC
+# 03b_search_crossref.R - search four more indexes
+#
+# CrossRef is asked only about abstracts for which PubMed gave few papers.
+# Europe PMC, OpenAlex (by keyword and by author) and Semantic Scholar are
+# asked about every abstract. New papers, and those from
+# 03c_doi_chain_search.R, join the PubMed candidates.
+#
+# This rewrites pubmed_candidates.csv. Run 04_score_matches.R afterwards, or
+# the scores describe an older pool (docs/FAILURE_MODES.md F2).
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/processed/doi_chain_candidates.csv, and the checkpoints named
+#         below
+# Writes: data/processed/pubmed_candidates.csv,
+#         data/processed/crossref_candidates.csv,
+#         data/processed/europmc_candidates.csv,
+#         data/processed/openalex_candidates.csv,
+#         data/processed/openalex_author_candidates.csv,
+#         data/processed/semantic_scholar_candidates.csv, and in
+#         data/cache/checkpoints/ europmc_search_checkpoint.rds,
+#         openalex_search_checkpoint.rds, openalex_author_checkpoint.rds and
+#         semantic_scholar_checkpoint.rds
+# Needs:  network access to CrossRef, Europe PMC, OpenAlex, Semantic Scholar
+#         and PubMed. The openalexR package for the author search
+# Run:    Rscript R/03b_search_crossref.R
 
 library(here)
 library(readr)

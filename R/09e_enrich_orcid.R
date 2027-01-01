@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09e_enrich_orcid.R — Enrich first-author records with ORCID data
+# 09e_enrich_orcid.R - look up each first author in ORCID
 #
 # Source: abstracts_cleaned.csv (the actual conference presenters), NOT
 # authors_pubmed.csv (which contains publication authors, potentially different people).
@@ -23,6 +23,13 @@
 #
 # Cache: data/cache/orcid/<orcid_id>.rds  (one RDS per profile)
 # Rate limit: ~1 req/sec (ORCID public API is generous; no key required)
+#
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         output/abstracts_with_matches.csv
+# Writes: data/processed/orcid_enrichment.csv,
+#         output/abstracts_with_matches.csv
+# Needs:  network access to ORCID's public service. No key
+# Run:    Rscript R/09e_enrich_orcid.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -30,6 +37,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
@@ -203,12 +213,18 @@ search_orcid <- function(last, first_word, aff = NA_character_) {
 }
 
 #' Name and biography section of an ORCID record, or NULL
+#' @param oid ORCID iD, such as "0000-0002-1825-0097".
+#' @return The parsed reply as a list, or NULL.
 #' @noRd
 fetch_orcid_person      <- function(oid) .orcid_get(oid, "person")
 #' Employment section of an ORCID record, or NULL
+#' @param oid ORCID iD.
+#' @return The parsed reply as a list, or NULL.
 #' @noRd
 fetch_orcid_employments <- function(oid) .orcid_get(oid, "employments")
 #' Publications section of an ORCID record, or NULL
+#' @param oid ORCID iD.
+#' @return The parsed reply as a list, or NULL.
 #' @noRd
 fetch_orcid_works       <- function(oid) .orcid_get(oid, "works")
 

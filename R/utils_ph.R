@@ -1,4 +1,4 @@
-# utils_ph.R — proportional-hazards remediation for an arbitrary set of violators.
+# utils_ph.R - check and repair the proportional hazards assumption
 #
 # The previous implementation carried a singleton assumption in the place that
 # mattered least visibly. It built two sensitivity fits -- strata on every
@@ -404,5 +404,8 @@ ph_model_comparison <- function(fits) {
 }
 
 #' Use `b` when `a` is NULL
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a

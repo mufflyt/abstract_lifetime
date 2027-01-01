@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09j_gender_from_open_payments.R — Gender inference via CMS Open Payments
+# 09j_gender_from_open_payments.R - first author gender, from CMS Open Payments
 #
 # For each AAGL presenter still missing gender, search the CMS Open Payments
 # (Sunshine Act) database for payments received during the AAGL conference
@@ -20,8 +20,15 @@
 #
 # DuckDB: resolved from NPPES_DUCKDB_PATH / config.yml external_data
 # Cache:  data/cache/open_payments/<last>_<init>_<year>.rds
+#
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         data/processed/gender_from_open_payments.csv (from an earlier run),
+#         and the DuckDB copy of Open Payments
 # Writes: data/processed/gender_from_open_payments.csv
-# Updates: output/abstracts_with_matches.csv
+# Needs:  the Open Payments database, which is outside the repository
+#         (NPPES_DUCKDB_PATH), network access to genderize.io, and the gender
+#         package
+# Run:    Rscript R/09j_gender_from_open_payments.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -29,6 +36,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 

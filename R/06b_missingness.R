@@ -1,4 +1,4 @@
-# 06b_missingness.R — Missing-data reporting for the analytical dataset.
+# 06b_missingness.R - report missing data, and test the assumption behind the rate
 #
 # Why this exists
 # ---------------
@@ -21,11 +21,12 @@
 # the unresolved abstracts against the evaluated ones on every covariate the
 # models use, which is the assumption test the denominator rests on.
 #
-# Outputs:
-#   output/missingness_by_variable.csv
-#   output/missingness_mcar.csv
-#   output/missingness_interpretation.txt
-#   output/unresolved_vs_evaluated.csv
+# Reads:  output/final_analytical_dataset.csv
+# Writes: output/missingness_by_variable.csv, output/missingness_mcar.csv,
+#         output/missingness_interpretation.txt,
+#         output/unresolved_vs_evaluated.csv
+# Needs:  the mysterycall package for the test of randomness
+# Run:    Rscript R/06b_missingness.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(cli); library(tibble)

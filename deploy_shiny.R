@@ -1,13 +1,19 @@
 #!/usr/bin/env Rscript
-# deploy_shiny.R — Build the adjudication app bundle and deploy to shinyapps.io
+# deploy_shiny.R - build and deploy the review app, the older way
 #
-# Prereqs (one-time):
-#   rsconnect::setAccountInfo(name=..., token=..., secret=...)
-#   shiny/adjudication_app/google_credentials.json present
+# shiny/adjudication_app/deploy.R replaces this. It also checks that the
+# bundle matches the analysis, which this does not.
 #
-# Usage:
-#   Rscript deploy_shiny.R                 # deploy to default app name
-#   Rscript deploy_shiny.R my-app-name     # custom app slug
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_queue.csv, output/manual_review_decisions.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/processed/match_scores_detailed.rds,
+#         data/processed/abstracts_cleaned.csv,
+#         shiny/adjudication_app/google_credentials.json
+# Writes: shiny/adjudication_app/bundle/, and the app on shinyapps.io
+# Needs:  a shinyapps.io account set up with rsconnect::setAccountInfo(), and
+#         the key file
+# Run:    Rscript deploy_shiny.R [app-name]
 
 suppressPackageStartupMessages({
   library(rsconnect)
@@ -28,6 +34,9 @@ dir.create(file.path(bundle_dir, "output"), recursive = TRUE, showWarnings = FAL
 dir.create(file.path(bundle_dir, "data", "processed"), recursive = TRUE, showWarnings = FALSE)
 
 #' Copy a file into the app folder, and warn when it is missing
+#' @param src File to copy.
+#' @param dst Where to put it. An older copy is replaced.
+#' @return Nothing of use. Called for the copy.
 #' @noRd
 copy_if <- function(src, dst) {
   if (file.exists(src)) {

@@ -1,4 +1,4 @@
-# utils_decisions.R — adjudication precedence and publication-status assignment.
+# utils_decisions.R - decide whether an abstract was published
 #
 # Extracted from 06_analyze_results.R so the rules can be exercised directly by
 # tests. Both functions are pure: they take data frames and return data frames,

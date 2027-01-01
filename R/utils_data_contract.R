@@ -1,4 +1,4 @@
-# utils_data_contract.R - the row-level data contract, as a pointblank agent.
+# utils_data_contract.R - check tables against the rules in the data contract
 #
 # This was a hand-rolled validator: a YAML schema plus about 150 lines of
 # checking code that reimplemented column types, ranges, regexes, uniqueness and
@@ -25,6 +25,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a
 

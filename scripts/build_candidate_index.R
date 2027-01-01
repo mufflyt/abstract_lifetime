@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# build_candidate_index.R — write the committable slice of the candidate pool.
+# build_candidate_index.R - the part of the candidate pool that fits in git
 #
 # data/processed/pubmed_candidates.csv is 136,339,347 bytes and gitignored, so
 # every assertion about the candidate pool skipped in CI. Among them was
@@ -11,7 +11,10 @@
 # for the pool: it answers membership and coverage questions, not anything
 # about candidate metadata or scores.
 #
-# Usage: Rscript scripts/build_candidate_index.R
+# Reads:  data/processed/pubmed_candidates.csv
+# Writes: output/candidate_pool_index.csv
+# Needs:  pubmed_candidates.csv, which is too large for git
+# Run:    Rscript scripts/build_candidate_index.R
 
 suppressPackageStartupMessages({library(readr); library(dplyr); library(here)})
 

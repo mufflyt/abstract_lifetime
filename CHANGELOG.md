@@ -32,6 +32,34 @@ search merge, scoring and analysis are re-run.
 
 ### Documentation
 
+- `README.md` is rewritten for a reader who is new here: the answer, how the study
+  works, how to run it, and a guide to the documents by question. Its detailed
+  results are now in `docs/RESULTS.md` and its limitations in
+  `docs/LIMITATIONS.md`.
+- The quick start installs from `renv.lock`, and says that a fresh copy gives 172
+  and 16.4% because one file is too large for git.
+- `scripts/rebuild_candidate_pool.R` needs an existing pool to repair. The documents
+  that recommended it for a fresh copy are corrected.
+- New: `docs/GLOSSARY.md`, `CONTRIBUTING.md`, and `docs/REVIEWER_GUIDE.md`, which
+  replaces `docs/reviewer_email.md`.
+- Every helper function now describes each argument and what it returns, and
+  `test-function_docs.R` requires it. `docs/FUNCTION_REFERENCE.md` lists them by
+  file and shows which scripts and tests use each function.
+- Every script opens with what it does, reads, writes and needs, and how to run
+  it. `tests/testthat/test-script_docs.R` compares each header with the files named
+  in the code. `docs/SCRIPT_REFERENCE.md` is generated from the headers by
+  `scripts/build_script_reference.R`.
+- `docs/pipeline_manifest.yml` had about 90 wrong or missing inputs and outputs.
+  It is corrected, and the same test compares it with the code. The test also
+  fails on a broken link between documents, and on a test file that
+  `docs/VALIDATION.md` does not list.
+- `docs/PIPELINE.md`, `docs/SOURCE_OF_TRUTH.md`, `docs/REPRODUCIBILITY.md` and
+  `docs/DATA_INVENTORY.md` no longer say that the demographics merge is missing
+  from the pipeline, that the candidate pool is stale, or that there is no
+  lockfile. All three were fixed in September.
+- `docs/FAILURE_MODES.md` F23: `gs_dedup_sheet()` in the review app would lose
+  columns of the decision log if it were called. Nothing calls it.
+- `.Renviron.example` names every key that the code reads.
 - Every function is documented. 68 of 215 had no comment. The 74 shared functions
   now state every argument, what they return and what they import, with at least
   three worked examples each. Apart from the PubMed filter above, the code of

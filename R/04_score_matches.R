@@ -1,4 +1,17 @@
-# 04_score_matches.R — Score all candidate matches
+# 04_score_matches.R - score the candidates and pick the best one
+#
+# The score adds points for title, text, authors, journal, keywords and date
+# (docs/MATCHING_ALGORITHM.md). The best candidate decides the class of the
+# abstract: definite, probable, possible, no_match, excluded (the paper is
+# older than the congress) or no_candidates.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         data/processed/pubmed_candidates.csv
+# Writes: data/processed/match_scores.csv (one row per abstract),
+#         data/processed/match_scores_detailed.rds (every candidate)
+# Needs:  pubmed_candidates.csv, which is too large for git. Restore it with
+#         scripts/rebuild_candidate_pool.R
+# Run:    Rscript R/04_score_matches.R
 
 library(here)
 library(readr)

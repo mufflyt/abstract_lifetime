@@ -1,9 +1,13 @@
-# 09d_enrich_metrics.R — Fetch citation count + journal impact proxy from
-# OpenAlex for every matched DOI. Adds cited_by_count and journal_impact_proxy
-# (2-year mean citedness, approximating journal impact factor) to the output.
+# 09d_enrich_metrics.R - add citation counts and a measure of journal impact
 #
-# Writes: data/processed/publication_metrics.csv
-# Merges into: output/abstracts_with_matches.csv
+# For every matched DOI, OpenAlex gives `cited_by_count` and the journal's
+# two-year mean citedness, which stands in for the impact factor.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv
+# Writes: data/processed/publication_metrics.csv,
+#         output/abstracts_with_matches.csv
+# Needs:  network access to OpenAlex. PIPELINE_EMAIL is sent when it is set
+# Run:    Rscript R/09d_enrich_metrics.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)
@@ -14,6 +18,9 @@ cfg <- config::get(file = here("config.yml"))
 ua_email <- Sys.getenv("PIPELINE_EMAIL", cfg$contact_email %||% "abstract.lifetime@example.com")
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

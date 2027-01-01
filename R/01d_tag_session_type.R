@@ -1,8 +1,17 @@
-# 01d_tag_session_type.R — Assign AAGL session type (Oral vs Video) to each
-# abstract by walking the JMIG supplement TOC HTML in DOM order and pairing
-# every <li.js-article-list-item> with the most recent preceding section-title
-# heading. Merges the result into abstracts_parsed_web.csv, abstracts_cleaned.csv,
-# and abstracts_with_matches.csv so downstream analysis can stratify by session.
+# 01d_tag_session_type.R - tell oral presentations from videos
+#
+# Walks through the supplement's table of contents from top to bottom and
+# gives each item the last section heading above it: Oral, Video or Poster.
+# Step 2 uses this to leave out the videos.
+#
+# Reads:  config.yml, data/processed/abstracts_parsed_web.csv
+# Writes: the column `session_type` in
+#         data/processed/abstracts_parsed_web.csv,
+#         data/processed/abstracts_parsed.csv,
+#         data/processed/abstracts_cleaned.csv and
+#         output/abstracts_with_matches.csv
+# Needs:  network access to sciencedirect.com
+# Run:    Rscript R/01d_tag_session_type.R
 
 suppressPackageStartupMessages({
   library(here)
@@ -19,6 +28,9 @@ suppressPackageStartupMessages({
 
 cfg <- config::get(file = here("config.yml"))
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 

@@ -1,18 +1,14 @@
 # pipeline_manifest.yml — machine-readable description of the pipeline as it
 # actually exists in this repository. Prose form: docs/PIPELINE.md.
 #
-# Verified against the working tree on 2026-09-03 at commit 665c551.
-# tests/testthat/test-docs_drift.R asserts that every `script` and every
-# `inputs`/`outputs` path marked authoritative resolves on disk.
-#
-# `in_run_all` records whether 00_run_all.R sources the script. Ten pipeline
-# scripts are not reachable from it; see PIPELINE.md.
+# tests/testthat/test-script_docs.R compares every stage with the code: its
+# script, functions, tests, input and output files, and whether 00_run_all.R
+# runs it ("conditional" means only when a file is missing or present).
+# Checkpoints and download caches are listed under `cache`.
 
 meta:
   repository: abstract_lifetime
-  commit: 665c551b74f4c6b2796de03b23596f27e6f7ac9d
-  branch: fix/denominator-excluded-abstracts
-  verified: 2026-09-03          # stages; the counts below: 2026-12-26
+  verified: 2027-01-01
   cohort_n: 1106
   denominator_n: 1051
   published_n: 170
@@ -29,6 +25,7 @@ stages:
                 fetch_sd_html_cached, fetch_article_abstract]
     inputs:
       - "config.yml#congresses[*].sciencedirect_url"
+      - data/processed/abstracts_parsed_web.csv
     outputs:
       - data/processed/abstracts_parsed_web.csv
       - data/processed/abstracts_parsed.csv
@@ -51,8 +48,12 @@ stages:
     script: R/01_parse_pdf.R
     in_run_all: conditional
     functions: []
-    inputs: [data/raw/ (does not exist)]
-    outputs: [data/processed/abstracts_parsed_pdf.csv]
+    inputs:
+      - data/raw/ (does not exist)
+      - config.yml
+    outputs:
+      - data/processed/abstracts_parsed_pdf.csv
+      - data/processed/abstracts_parsed.csv
     external_sources: [AAGL supplement PDF]
     grain_in: one PDF page
     grain_out: one congress presentation
@@ -68,8 +69,11 @@ stages:
     script: R/01c_compare_sources.R
     in_run_all: conditional
     functions: []
-    inputs: [data/processed/abstracts_parsed_web.csv, data/processed/abstracts_parsed_pdf.csv]
-    outputs: []
+    inputs:
+      - data/processed/abstracts_parsed_web.csv
+      - data/processed/abstracts_parsed_pdf.csv
+    outputs:
+      - data/processed/source_comparison.csv
     external_sources: []
     grain_in: one congress presentation
     grain_out: comparison report
@@ -111,8 +115,11 @@ stages:
     in_run_all: true
     functions: [normalize_title, normalize_author, normalize_authors,
                 extract_keywords, classify_result_positivity]
-    inputs: [data/processed/abstracts_parsed.csv]
-    outputs: [data/processed/abstracts_cleaned.csv]
+    inputs:
+      - data/processed/abstracts_parsed.csv
+      - config.yml
+    outputs:
+      - data/processed/abstracts_cleaned.csv
     external_sources: []
     grain_in: one congress presentation (1154)
     grain_out: one eligible oral presentation (1106)
@@ -126,17 +133,24 @@ stages:
       - tests/testthat/test-utils_classify.R
       - tests/testthat/test-utils_positivity.R
     notes: >
-      Applies the only cohort exclusion (48 videos). Derives ~20 predictors by
-      regex over search_text, which is title-only for 2012-2018 because the
-      text backfill runs afterwards. See FAILURE_MODES.md F3.
+      Applies the only cohort exclusion (48 videos). Derives the covariates from
+      search_text, which is the title alone for 2012-2018 because the text arrives
+      in 02b and 02c; 02d derives them again afterwards (F3, fixed).
 
   - id: "02b"
     name: Backfill abstract text from PubMed XML
     script: R/02b_backfill_abstract_text.R
     in_run_all: true
-    functions: [fetch_pubmed_by_doi, parse_abstract_from_xml]
-    inputs: [data/processed/abstracts_cleaned.csv]
-    outputs: [data/processed/abstracts_cleaned.csv]
+    functions:
+      - fetch_pubmed_by_doi
+      - parse_abstract_from_xml
+      - write_backfill_coverage
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - config.yml
+    outputs:
+      - data/processed/abstracts_cleaned.csv
+      - output/backfill_coverage.csv
     external_sources: [NCBI E-utilities]
     grain_in: one abstract with a DOI and no text
     grain_out: one abstract with abstract_text patched
@@ -151,9 +165,15 @@ stages:
     name: Backfill abstract text from cached ScienceDirect snippets
     script: scripts/backfill_sciencedirect_snippets.R
     in_run_all: true
-    functions: []
-    inputs: [data/processed/abstracts_cleaned.csv, data/cache/sd_html/]
-    outputs: [data/processed/abstracts_cleaned.csv]
+    functions:
+      - get_pii_from_crossref
+      - fetch_snippets
+      - parse_snippets
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/cache/sd_html/
+    outputs:
+      - data/processed/abstracts_cleaned.csv
     external_sources: ["ScienceDirect #preview-section-snippets"]
     grain_in: one abstract with no text
     grain_out: one abstract with abstract_text patched
@@ -169,8 +189,11 @@ stages:
     script: R/02d_rederive_predictors.R
     in_run_all: true
     functions: [classify_result_positivity]
-    inputs: [data/processed/abstracts_cleaned.csv]
-    outputs: [data/processed/abstracts_cleaned.csv]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/abstract_affiliations.csv
+    outputs:
+      - data/processed/abstracts_cleaned.csv
     external_sources: []
     grain_in: one eligible oral presentation
     grain_out: one eligible oral presentation
@@ -194,7 +217,9 @@ stages:
     functions: [build_search_strategies, build_date_filter, rate_limited_search,
                 search_abstract, fetch_pubmed_details, parse_pubmed_xml,
                 is_supplement_article]
-    inputs: [data/processed/abstracts_cleaned.csv]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - config.yml
     outputs:
       - data/processed/pubmed_candidates.csv
       - data/processed/pubmed_strategy_results.csv
@@ -223,6 +248,7 @@ stages:
       - data/processed/abstracts_cleaned.csv
       - data/processed/pubmed_candidates.csv
       - data/processed/doi_chain_candidates.csv
+      - config.yml
     outputs:
       - data/processed/crossref_candidates.csv
       - data/processed/europmc_candidates.csv
@@ -253,9 +279,17 @@ stages:
     name: DOI-chain reverse-citation search
     script: R/03c_doi_chain_search.R
     in_run_all: true
-    functions: []
-    inputs: [data/processed/abstracts_cleaned.csv]
-    outputs: [data/processed/doi_chain_candidates.csv]
+    functions:
+      - oa_get
+      - find_citing_papers
+      - doi_to_pmid
+      - dois_to_pmids_batch
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - config.yml
+      - data/processed/pubmed_candidates.csv
+    outputs:
+      - data/processed/doi_chain_candidates.csv
     external_sources: [OpenAlex cited-by]
     grain_in: one abstract DOI
     grain_out: one citing work
@@ -275,6 +309,7 @@ stages:
     inputs:
       - data/processed/abstracts_cleaned.csv
       - data/processed/pubmed_candidates.csv
+      - config.yml
     outputs:
       - data/processed/match_scores.csv
       - data/processed/match_scores_detailed.rds
@@ -302,6 +337,8 @@ stages:
       - data/processed/abstracts_cleaned.csv
       - data/processed/match_scores.csv
       - data/processed/pubmed_candidates.csv
+      - config.yml
+      - output/abstracts_with_matches.csv
     outputs:
       - output/abstracts_with_matches.csv
       - output/manual_review_queue.csv
@@ -314,21 +351,37 @@ stages:
     reproducible: true
     tests: [tests/testthat/test-pipeline_semantics.R]
     notes: >
-      Creates output/abstracts_with_matches.csv from scratch with 45 columns;
-      re-running it alone destroys every enrichment column (F10). 283 of 1102
-      best_pmid values do not resolve against the stale candidate file (F2).
+      Builds output/abstracts_with_matches.csv again and carries over the columns
+      that later stages added to the previous version, so running it alone keeps
+      them (F10, fixed).
 
   - id: adjudication
     name: Human adjudication (Shiny + Google Sheets)
     script: shiny/adjudication_app/app.R
-    in_run_all: deploy only
-    functions: [gs_read_decisions, gs_append_decision, gs_dedup_sheet, dedup_decisions]
+    in_run_all: false
+    functions:
+      - gs_read_decisions
+      - gs_append_decision
+      - gs_dedup_sheet
+      - dedup_decisions
+      - app_path
+      - get_sheet_id
+      - gs_auth_init
+      - gs_available
+      - empty_decisions
+      - gs_ensure_headers
+      - gs_all_decisions
+      - load_data
+      - help_icon
+      - server
     inputs:
-      - output/manual_review_queue.csv
       - output/abstracts_with_matches.csv
       - data/processed/abstracts_cleaned.csv
       - data/processed/match_scores_detailed.rds
       - data/processed/pubmed_candidates.csv
+      - config.yml
+      - output/manual_review_decisions.csv
+      - shiny/adjudication_app/google_credentials.json
     outputs:
       - output/manual_review_decisions.csv
     external_sources:
@@ -336,7 +389,7 @@ stages:
     grain_in: one abstract in the review queue
     grain_out: one decision by one reviewer at one time
     primary_key: [abstract_id, reviewer, review_timestamp]
-    cache: shiny/adjudication_app/bundle/ (135 days stale)
+    cache: shiny/adjudication_app/bundle/
     manual_step: true
     reproducible: false
     tests:
@@ -351,9 +404,16 @@ stages:
     name: Publication-type enrichment
     script: R/09b_enrich_pub_types.R
     in_run_all: true
-    functions: [canonical_pub_type]
-    inputs: [output/abstracts_with_matches.csv, output/manual_review_decisions.csv]
-    outputs: [data/processed/matched_pub_types.csv, output/abstracts_with_matches.csv]
+    functions:
+      - canonical_pub_type
+      - extract_types
+    inputs:
+      - output/abstracts_with_matches.csv
+      - output/manual_review_decisions.csv
+      - config.yml
+    outputs:
+      - data/processed/matched_pub_types.csv
+      - output/abstracts_with_matches.csv
     external_sources: [NCBI E-utilities]
     grain_in: one abstract with a matched PMID
     grain_out: one abstract with pub_types and pub_type_canonical
@@ -368,9 +428,16 @@ stages:
     name: Author names and affiliations from PubMed XML
     script: R/09_enrich_authors.R
     in_run_all: true
-    functions: [fetch_pubmed_xml]
-    inputs: [output/abstracts_with_matches.csv, output/manual_review_decisions.csv]
-    outputs: [data/processed/authors_pubmed.csv]
+    functions:
+      - fetch_pubmed_xml
+      - parse_affiliation
+      - parse_authors
+    inputs:
+      - output/abstracts_with_matches.csv
+      - output/manual_review_decisions.csv
+      - config.yml
+    outputs:
+      - data/processed/authors_pubmed.csv
     external_sources: [NCBI E-utilities]
     grain_in: one matched publication
     grain_out: one author of one matched publication
@@ -385,15 +452,21 @@ stages:
     name: First-author characteristics and SSA/genderize gender
     script: R/09c_author_characteristics.R
     in_run_all: true
-    functions: [parse_us_state, parse_country, acog_district_for_state,
-                classify_practice_type, classify_subspecialty, classify_career_stage]
+    functions:
+      - parse_us_state
+      - parse_country
+      - acog_district_for_state
+      - classify_practice_type
+      - classify_subspecialty
+      - classify_career_stage
+      - clean_first_name
     inputs:
       - data/processed/authors_pubmed.csv
       - output/abstracts_with_matches.csv
       - data/processed/abstracts_cleaned.csv
       - data/validation/international_gender_lookup.csv
-      - data/validation/teaching_hospital_names.txt
-    outputs: [data/processed/author_characteristics.csv]
+    outputs:
+      - data/processed/author_characteristics.csv
     external_sources: [SSA name data via the gender package, genderize.io]
     grain_in: one author of one matched publication
     grain_out: one abstract, first-author characteristics
@@ -414,8 +487,12 @@ stages:
     script: R/09d_enrich_metrics.R
     in_run_all: true
     functions: [oa_get]
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/publication_metrics.csv, output/abstracts_with_matches.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - config.yml
+    outputs:
+      - data/processed/publication_metrics.csv
+      - output/abstracts_with_matches.csv
     external_sources: [OpenAlex works and sources endpoints]
     grain_in: one matched DOI
     grain_out: one abstract with cited_by_count and journal_impact_proxy
@@ -426,13 +503,57 @@ stages:
     tests: [tests/testthat/test-pipeline_semantics.R]
     notes: null
 
+  - id: "05f"
+    name: Affiliations from cached ScienceDirect pages
+    script: scripts/backfill_affiliations_from_cache.R
+    in_run_all: true
+    functions:
+      - parse_affiliations
+      - parse_affiliations_union
+      - parse_authors_json
+      - null_or_na
+      - pii_from_doi
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/cache/sd_html/
+    outputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/abstract_author_affiliations.csv
+      - data/processed/abstract_affiliations.csv
+    external_sources: []
+    grain_in: one cached article page
+    grain_out: one abstract with affiliation_raw / one author of one abstract
+    primary_key: abstract_id
+    cache: data/cache/sd_html/
+    manual_step: false
+    reproducible: false
+    tests: []
+    notes: >
+      02d reads abstract_affiliations.csv, which this writes later in the run, so
+      a new affiliation reaches the covariates only on the next run.
+
   - id: 09e_orcid
     name: ORCID profile enrichment
     script: R/09e_enrich_orcid.R
     in_run_all: true
-    functions: [classify_career_stage, classify_subspecialty]
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/orcid_enrichment.csv, output/abstracts_with_matches.csv]
+    functions:
+      - classify_career_stage
+      - classify_subspecialty
+      - parse_abstract_author
+      - is_non_medical
+      - infer_career_stage
+      - infer_subspecialty_orcid
+      - search_orcid
+      - .orcid_get
+      - fetch_orcid_person
+      - fetch_orcid_employments
+      - fetch_orcid_works
+    inputs:
+      - output/abstracts_with_matches.csv
+      - data/processed/abstracts_cleaned.csv
+    outputs:
+      - data/processed/orcid_enrichment.csv
+      - output/abstracts_with_matches.csv
     external_sources: [ORCID public API]
     grain_in: one first author
     grain_out: one abstract with orcid_* columns
@@ -448,8 +569,12 @@ stages:
     script: R/09e_fidelity_checks.R
     in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/fidelity_checks.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/authors_pubmed.csv
+    outputs:
+      - data/processed/fidelity_checks.csv
     external_sources: []
     grain_in: one matched pair
     grain_out: one comparison
@@ -461,12 +586,18 @@ stages:
     notes: Descriptive only; nothing in the outcome definition consults it.
 
   - id: "09f"
-    name: Gender from PubMed author search (waterfall tier 3)
+    name: Gender from PubMed author search (waterfall tier 4)
     script: R/09f_enrich_gender_from_pubmed.R
     in_run_all: true
-    functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/gender_from_pubmed.csv]
+    functions:
+      - parse_name
+      - extract_institution
+      - fetch_full_name
+      - clean_first
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+    outputs:
+      - data/processed/gender_from_pubmed.csv
     external_sources: [NCBI E-utilities]
     grain_in: one first author
     grain_out: one abstract with a recovered given name
@@ -478,12 +609,15 @@ stages:
     notes: null
 
   - id: "09g"
-    name: Gender from ORCID person records (waterfall tier 6)
+    name: Gender from ORCID person records (waterfall tier 7)
     script: R/09g_gender_from_orcid.R
     in_run_all: true
-    functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/gender_from_orcid.csv]
+    functions:
+      - extract_first_name
+    inputs:
+      - data/processed/orcid_enrichment.csv
+    outputs:
+      - data/processed/gender_from_orcid.csv
     external_sources: [ORCID public API]
     grain_in: one first author
     grain_out: one abstract with a recovered given name
@@ -495,12 +629,17 @@ stages:
     notes: null
 
   - id: "09h"
-    name: Gender from OB/GYN journal author search (waterfall tier 4)
+    name: Gender from OB/GYN journal author search (waterfall tier 5)
     script: R/09h_gender_from_obgyn_pubs.R
     in_run_all: true
-    functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/gender_from_obgyn_pubs.csv]
+    functions:
+      - parse_name
+      - fetch_obgyn_first_name
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/gender_from_obgyn_pubs.csv
+    outputs:
+      - data/processed/gender_from_obgyn_pubs.csv
     external_sources: [NCBI E-utilities]
     grain_in: one first author
     grain_out: one abstract with a recovered given name
@@ -512,12 +651,18 @@ stages:
     notes: null
 
   - id: "09i"
-    name: Gender from OpenAlex works search (waterfall tier 5)
+    name: Gender from OpenAlex works search (waterfall tier 6)
     script: R/09i_gender_from_openalex.R
     in_run_all: true
-    functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/gender_from_openalex.csv]
+    functions:
+      - parse_name
+      - display_to_first_init
+      - fetch_openalex_first_name
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/gender_from_openalex.csv
+    outputs:
+      - data/processed/gender_from_openalex.csv
     external_sources: [OpenAlex]
     grain_in: one first author
     grain_out: one abstract with a recovered given name
@@ -529,12 +674,15 @@ stages:
     notes: null
 
   - id: "09j"
-    name: Gender from CMS Open Payments (waterfall tier 7)
+    name: Gender from CMS Open Payments (waterfall tier 8)
     script: R/09j_gender_from_open_payments.R
     in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/gender_from_open_payments.csv]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/gender_from_open_payments.csv
+    outputs:
+      - data/processed/gender_from_open_payments.csv
     external_sources: [CMS Open Payments API]
     grain_in: one first author
     grain_out: one abstract with a recovered given name
@@ -549,8 +697,11 @@ stages:
     name: Gender from the NPPES registry (waterfall tier 1)
     script: R/09k_gender_from_nppes.R
     in_run_all: true
-    functions: [mysterycall::mysterycall_nppes_gender]
-    inputs: [data/processed/npi_matches.csv]
+    functions:
+      - "mysterycall::mysterycall_nppes_gender"
+      - empty_out
+    inputs:
+      - data/processed/npi_matches.csv
     outputs:
       - data/processed/gender_from_nppes.csv
       - data/processed/gender_nppes_abog_conflicts.csv
@@ -571,12 +722,15 @@ stages:
       Requires the mysterycall package, pinned in docs/REPRODUCIBILITY.md.
 
   - id: "10b"
-    name: Full-name resolution via OpenAlex DOI lookup (waterfall tier 2)
+    name: Full-name resolution via OpenAlex DOI lookup (waterfall tier 3)
     script: R/10b_resolve_names_openalex.R
-    in_run_all: false
+    in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/openalex_author_names.csv]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/npi_matches.csv
+    outputs:
+      - data/processed/openalex_author_names.csv
     external_sources: [OpenAlex]
     grain_in: one abstract DOI
     grain_out: one abstract with a resolved first-author name
@@ -585,18 +739,33 @@ stages:
     manual_step: false
     reproducible: true
     tests: []
-    notes: Run by R/run_demographics.R only.
+    notes: >
+      Step 5h8 of 00_run_all.R. R/run_demographics.R runs it too.
 
   - id: "10"
-    name: NPI identity resolution (waterfall tier 1)
+    name: NPI identity resolution (waterfall tier 2)
     script: R/10_npi_matching.R
     in_run_all: true
-    functions: [acog_district_for_state]
+    functions:
+      - acog_district_for_state
+      - normalize_dashes
     inputs:
       - output/abstracts_with_matches.csv
-      - config.yml#external_data.abog_npi_path (env ABOG_NPI_PATH)
-      - config.yml#external_data.nppes_duckdb_path (env NPPES_DUCKDB_PATH)
-    outputs: [data/processed/npi_matches.csv]
+      - "config.yml#external_data.abog_npi_path (env ABOG_NPI_PATH)"
+      - "config.yml#external_data.nppes_duckdb_path (env NPPES_DUCKDB_PATH)"
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/author_characteristics.csv
+      - data/processed/authors_pubmed.csv
+      - data/processed/openalex_author_names.csv
+      - data/processed/gender_from_pubmed.csv
+      - data/processed/gender_from_obgyn_pubs.csv
+      - data/processed/gender_from_openalex.csv
+      - data/processed/gender_from_open_payments.csv
+      - data/processed/gender_from_orcid.csv
+      - data/processed/npi_matches.csv
+    outputs:
+      - data/processed/npi_matches.csv
+      - data/processed/npi_matches_nogender.csv
     external_sources: [ABOG NPI file, NPPES DuckDB mirror, Physician Compare]
     grain_in: one US first author
     grain_out: one abstract with its best NPI candidate
@@ -619,8 +788,12 @@ stages:
     script: R/10c_coauthor_triangulation.R
     in_run_all: false
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: []
+    inputs:
+      - data/processed/npi_matches.csv
+      - data/processed/abstracts_cleaned.csv
+    outputs:
+      - data/processed/npi_matches.csv
+      - data/processed/coauthor_triangulation.csv
     external_sources: [NCBI E-utilities]
     grain_in: one first author
     grain_out: one abstract with a resolved name
@@ -634,10 +807,13 @@ stages:
   - id: "10d"
     name: ORCID demographics
     script: R/10d_orcid_demographics.R
-    in_run_all: false
+    in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/orcid_demographics.csv]
+    inputs:
+      - data/processed/npi_matches.csv
+      - data/processed/openalex_author_names.csv
+    outputs:
+      - data/processed/orcid_demographics.csv
     external_sources: [ORCID public API]
     grain_in: one first author
     grain_out: one abstract with ORCID country and institution
@@ -646,15 +822,20 @@ stages:
     manual_step: false
     reproducible: true
     tests: []
-    notes: Run by R/run_demographics.R only.
+    notes: >
+      Step 5h8 of 00_run_all.R. R/run_demographics.R runs it too.
 
   - id: "10f"
-    name: Senior-coauthor triangulation (waterfall tier 8)
+    name: Senior-coauthor triangulation (waterfall tier 9)
     script: R/10f_senior_author_triangulation.R
-    in_run_all: false
+    in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/senior_triangulation.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - data/processed/abstracts_cleaned.csv
+      - data/validation/international_gender_lookup.csv
+    outputs:
+      - data/processed/senior_triangulation.csv
     external_sources: [NCBI E-utilities]
     grain_in: one first author
     grain_out: one abstract with a resolved name
@@ -663,15 +844,20 @@ stages:
     manual_step: false
     reproducible: true
     tests: []
-    notes: 2 rows.
+    notes: >
+      Step 5h8 of 00_run_all.R. Found 2 names.
 
   - id: "10g"
-    name: Second-coauthor triangulation (waterfall tier 9)
+    name: Second-coauthor triangulation (waterfall tier 10)
     script: R/10g_second_author_triangulation.R
-    in_run_all: false
+    in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv]
-    outputs: [data/processed/second_author_triangulation.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - data/processed/abstracts_cleaned.csv
+      - data/validation/international_gender_lookup.csv
+    outputs:
+      - data/processed/second_author_triangulation.csv
     external_sources: [NCBI E-utilities]
     grain_in: one first author
     grain_out: one abstract with a resolved name
@@ -680,22 +866,28 @@ stages:
     manual_step: false
     reproducible: true
     tests: []
-    notes: 0 rows. Contributes nothing.
+    notes: >
+      Step 5h8 of 00_run_all.R. Found none, so its tier of the gender waterfall is
+      empty.
 
   - id: "10e"
-    name: Demographics merge and ten-tier gender waterfall
+    name: Demographics merge and eleven-tier gender waterfall
     script: R/10e_merge_demographics.R
-    in_run_all: false
-    functions: [assert_rows, assert_unique_keys]
+    in_run_all: true
+    functions:
+      - assert_rows
+      - assert_unique_keys
+      - read_sidecar
+      - safe_join
+      - clean_first_name
+      - extract_gender
+      - harmonise_subspecialty
     inputs:
       - output/abstracts_with_matches.csv
       - data/processed/author_characteristics.csv
       - data/processed/npi_matches.csv
       - data/processed/openalex_author_names.csv
       - data/processed/orcid_demographics.csv
-      - data/processed/orcid_enrichment.csv
-      - data/processed/publication_metrics.csv
-      - data/processed/matched_pub_types.csv
       - data/processed/gender_from_pubmed.csv
       - data/processed/gender_from_orcid.csv
       - data/processed/gender_from_obgyn_pubs.csv
@@ -703,6 +895,8 @@ stages:
       - data/processed/gender_from_open_payments.csv
       - data/processed/senior_triangulation.csv
       - data/processed/second_author_triangulation.csv
+      - data/validation/international_gender_lookup.csv
+      - data/processed/gender_from_nppes.csv
     outputs:
       - output/abstracts_with_matches.csv
       - data/processed/gender_resolution_policy.csv
@@ -716,9 +910,8 @@ stages:
     reproducible: true
     tests: []
     notes: >
-      NOT CALLED BY 00_run_all.R. Without it the analytical dataset has no
-      gender_unified, npi_*, state_unified or subspecialty_unified, and
-      06_analyze_results.R silently drops those model terms. See F8.
+      Step 5h8 of 00_run_all.R since 2026-09-03 (F8). Before that a full run
+      lacked gender_unified, npi_*, state_unified and subspecialty_unified.
 
   - id: demographics_runner
     name: Demographics orchestrator
@@ -736,22 +929,32 @@ stages:
     reproducible: true
     tests: []
     notes: >
-      Sources 09c, 10b, 10, 10d, 10f, 10g, 09f-09j, 10e in dependency order.
-      Wraps each step in tryCatch and only warns on failure, so a partial merge
-      is silent.
+      Sources 09c, 10b, 10, 10d, 10f, 10g, 09f-09k and 10e, in that order. A step
+      that fails is reported and skipped, so a partial merge is easy to miss.
 
   - id: "06"
     name: Decisions, outcome assignment and all five aims
     script: R/06_analyze_results.R
     in_run_all: true
-    functions: [dedup_decisions_for_analysis, assign_final_published,
-                publication_rate_summary, conference_date_for]
+    functions:
+      - dedup_decisions_for_analysis
+      - assign_final_published
+      - publication_rate_summary
+      - conference_date_for
+      - subgroup_rate
+      - is_near_zero_var
+      - screen_model_vars
     inputs:
       - output/abstracts_with_matches.csv
       - output/manual_review_decisions.csv
       - data/processed/pubmed_strategy_results.csv
       - data/processed/pubmed_candidates.csv
       - "data/processed/{crossref,europmc,openalex,semantic_scholar}_candidates.csv"
+      - config.yml
+      - data/processed/crossref_candidates.csv
+      - data/processed/europmc_candidates.csv
+      - data/processed/openalex_candidates.csv
+      - data/processed/semantic_scholar_candidates.csv
     outputs:
       - output/final_analytical_dataset.csv
       - output/aim1_publication_rate.csv
@@ -775,6 +978,12 @@ stages:
       - data/processed/cox_model_timevarying.rds
       - data/processed/cox_model_stratified.rds
       - data/processed/logistic_model.rds
+      - output/shared_publication_matches.csv
+      - output/aim1_by_category.csv
+      - output/cox_ph_remediation.csv
+      - output/cox_ph_model_comparison.csv
+      - output/aim5_publication_bias.csv
+      - data/processed/cox_model_production.rds
     external_sources: []
     grain_in: one abstract
     grain_out: one abstract (dataset) / one metric or model term (aims)
@@ -788,9 +997,10 @@ stages:
       - tests/testthat/test-cycle01_thresholds_contracts.R
       - tests/testthat/test-pipeline_semantics.R
     notes: >
-      Model terms are selected at run time by a missingness and level screen,
-      so the specification is data-dependent. Aim 5 no longer runs because
-      result_positivity is not carried into abstracts_with_matches.csv.
+      Model terms are chosen at run time by a screen for missingness and
+      variation, recorded in output/model_variable_screen.csv.
+      aim1_by_category.csv is written only when the table has a category column.
+      Needs pubmed_candidates.csv to reproduce the committed 170 of 1,051 (F18).
 
   - id: "06d"
     name: Model stability - bootstrap retention and leave-one-congress-out
@@ -802,6 +1012,7 @@ stages:
     inputs:
       - output/final_analytical_dataset.csv
       - output/model_variable_screen.csv
+      - config.yml
     outputs:
       - output/model_predictor_stability.csv
       - output/model_leave_one_congress_out.csv
@@ -814,19 +1025,18 @@ stages:
     reproducible: true
     tests: [tests/testthat/test-model_stability.R]
     notes: >
-      Reads the specification back from model_variable_screen.csv so it cannot
-      drift from the model it describes. 500 bootstrap refits find only
-      n_authors (97.2%) and is_rct (93.6%) robust; is_academic survives 67.4%.
-      84 leave-one-congress-out refits all converge and no term changes
-      direction, which matters because 2017 and 2018 have no abstract text.
-      Seeded from config.yml pipeline$seed. No-op without mysterycall.
+      Reads the specification from model_variable_screen.csv, so it cannot drift
+      from the model it describes. In 500 bootstrap refits is_rct is kept in 93.2%
+      and n_authors in 88.6%; is_academic in 5.6%. Seeded from config.yml
+      pipeline$seed. Does nothing without mysterycall.
 
   - id: "06b"
     name: Missing-data analysis and the MAR assumption for the unresolved
     script: R/06b_missingness.R
     in_run_all: true
     functions: [mysterycall::build_missingness_mcar_table]
-    inputs: [output/final_analytical_dataset.csv]
+    inputs:
+      - output/final_analytical_dataset.csv
     outputs:
       - output/missingness_by_variable.csv
       - output/missingness_mcar.csv
@@ -855,8 +1065,10 @@ stages:
     script: R/06c_session_snapshot.R
     in_run_all: true
     functions: [mysterycall::mysterycall_session_snapshot]
-    inputs: [config.yml]
-    outputs: [output/session_snapshot.txt]
+    inputs:
+      - config.yml
+    outputs:
+      - output/session_snapshot.txt
     external_sources: []
     grain_in: n/a
     grain_out: free text
@@ -874,9 +1086,12 @@ stages:
     name: Cohort completeness against the Crossref deposit
     script: scripts/audit_cohort_completeness.R
     in_run_all: false
-    functions: []
-    inputs: [data/processed/abstracts_parsed_web.csv]
-    outputs: [output/cohort_completeness_audit.csv]
+    functions:
+      - fetch_year
+    inputs:
+      - data/processed/abstracts_parsed_web.csv
+    outputs:
+      - output/cohort_completeness_audit.csv
     external_sources: [Crossref REST API]
     grain_in: one parsed presentation
     grain_out: one congress year
@@ -895,11 +1110,17 @@ stages:
     name: Regenerate the machine-readable documentation
     script: scripts/build_docs_metadata.R
     in_run_all: false
-    functions: []
+    functions:
+      - inventory_paths
+      - measure_file
     inputs:
       - docs/_meta/data_inventory_meta.csv
       - docs/_meta/data_dictionary_meta.csv
       - output/final_analytical_dataset.csv
+      - docs/_meta/data_dictionary_warnings.md
+      - data/Published_only.rds
+      - data/cache/jmig_2017_abstracts.json
+      - shiny/adjudication_app/bundle_manifest.csv
     outputs:
       - docs/data_inventory.csv
       - docs/data_dictionary.csv
@@ -923,8 +1144,14 @@ stages:
     script: R/validation_gold_standard.R
     in_run_all: true
     functions: []
-    inputs: [data/validation/gold_standard.csv, data/processed/match_scores.csv]
-    outputs: [data/validation/gold_standard_results.csv, output/validation_metrics.csv]
+    inputs:
+      - data/validation/gold_standard.csv
+      - data/processed/match_scores.csv
+      - config.yml
+    outputs:
+      - data/validation/gold_standard_results.csv
+      - output/validation_metrics.csv
+      - output/validation_threshold_tuning.csv
     external_sources: []
     grain_in: one manually verified abstract
     grain_out: one performance metric
@@ -940,8 +1167,10 @@ stages:
     script: R/10_interrater.R
     in_run_all: true
     functions: []
-    inputs: [output/manual_review_decisions.csv]
-    outputs: [output/interrater_agreement.csv]
+    inputs:
+      - output/manual_review_decisions.csv
+    outputs:
+      - output/interrater_agreement.csv
     external_sources: []
     grain_in: one decision
     grain_out: one agreement metric
@@ -950,15 +1179,21 @@ stages:
     manual_step: false
     reproducible: partly
     tests: []
-    notes: cohens_kappa is NA because the irr package is not installed.
+    notes: >
+      Uses the irr package for kappa; without it cohens_kappa is NA. The committed
+      file reports 519 abstracts, 98.1% agreement and kappa 0.994.
 
   - id: "07"
     name: Manuscript tables
     script: R/07_make_tables.R
     in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv, output/manual_review_decisions.csv,
-             output/aim3_logistic_regression.csv, output/aim4_strategy_performance.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - output/manual_review_decisions.csv
+      - output/aim3_logistic_regression.csv
+      - output/aim4_strategy_performance.csv
+      - config.yml
     outputs:
       - output/tables/table1_characteristics.csv
       - output/tables/table1_column_ns.csv
@@ -985,9 +1220,14 @@ stages:
     script: R/08_make_figures.R
     in_run_all: true
     functions: []
-    inputs: [output/abstracts_with_matches.csv, output/manual_review_decisions.csv,
-             data/processed/km_fit.rds, data/processed/cox_model.rds,
-             output/aim2b_cox_regression.csv, output/aim4_strategy_performance.csv]
+    inputs:
+      - output/abstracts_with_matches.csv
+      - output/manual_review_decisions.csv
+      - output/aim2b_cox_regression.csv
+      - output/aim4_strategy_performance.csv
+      - config.yml
+      - output/model_predictor_stability.csv
+      - output/cox_time_varying_hr.csv
     outputs:
       - output/figures/classification_tiers.png
       - output/figures/classification_tiers.csv
@@ -1000,6 +1240,8 @@ stages:
       - "output/figures/figureS2_strategy_perf.{png,pdf}"
       - "output/figures/figureS3_score_dist.{png,pdf}"
       - "output/figures/figureS4_class_by_year.{png,pdf}"
+      - "output/figures/figure7_predictor_stability.{png,pdf}"
+      - "output/figures/figure8_timevarying_*.{png,pdf}"
     external_sources: []
     grain_in: one abstract
     grain_out: one figure
@@ -1009,13 +1251,14 @@ stages:
     reproducible: true
     tests: []
     notes: >
-      Re-derives final_published with its own inline case_when (F9).
-      figure4 includes two outcome-conditional subgroup panels (F4).
+      Uses the outcome that 06 settled, through adopt_analysis_outcome() (F9,
+      fixed). figure4 includes two subgroup panels that depend on the outcome
+      (F4). 08_make_figures.R also saves PDF versions, which are not in git.
 
   - id: strobe
     name: STROBE cohort flow chart
     script: R/strobe_flowchart.R
-    in_run_all: false
+    in_run_all: true
     functions: []
     inputs:
       - data/processed/abstracts_parsed.csv
@@ -1041,8 +1284,20 @@ stages:
     script: shiny/adjudication_app/deploy.R
     in_run_all: true
     functions: []
-    inputs: [data/processed/*, output/*]
-    outputs: [shiny/adjudication_app/bundle/]
+    inputs:
+      - "data/processed/*"
+      - "output/*"
+      - config.yml
+      - output/abstracts_with_matches.csv
+      - output/manual_review_decisions.csv
+      - output/manual_review_queue.csv
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/match_scores.csv
+      - data/processed/match_scores_detailed.rds
+      - data/processed/pubmed_candidates.csv
+    outputs:
+      - shiny/adjudication_app/bundle/
+      - shiny/adjudication_app/bundle_manifest.csv
     external_sources: [shinyapps.io]
     grain_in: n/a
     grain_out: deployed application
@@ -1051,4 +1306,7 @@ stages:
     manual_step: true
     reproducible: false
     tests: [tests/testthat/test-shiny_app.R]
-    notes: Bundle is currently 135 days stale; test-shiny_app.R:458 fails on it.
+    notes: >
+      Refreshes and checks the bundle on every run, and deploys only when
+      SHINY_DEPLOY is true. bundle_manifest.csv records what the bundle was built
+      from.

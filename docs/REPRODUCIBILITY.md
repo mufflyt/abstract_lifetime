@@ -43,8 +43,8 @@ manuscript Methods.
 | Requirement | Value |
 |---|---|
 | R | ≥ 4.4 (developed and verified on 4.4.2) |
-| Seed | `set.seed(cfg$pipeline$seed)` = 42, in `00_run_all.R`. No analysis step is stochastic; the seed matters only to `scripts/build_gold_standard.R`, which samples the validation set. |
-| Dependency manager | **None.** There is no `renv.lock`, no `DESCRIPTION` and no package-version pinning. `.gitignore` reserves `renv/` paths but no `renv` project exists. Package versions are whatever the machine has. |
+| Seed | `set.seed(cfg$pipeline$seed)` = 42. Two things are random: the 500 bootstrap refits in `R/06d_model_stability.R`, and the sample that `scripts/build_gold_standard.R` draws. |
+| Dependency manager | `renv.lock` records every package version. renv itself is not activated, and there is no `DESCRIPTION`. See [Package versions](#package-versions). |
 | Working-directory resolution | `here::here()` throughout; run from the project root. |
 
 **Packages** (from `library()` calls across `R/`, `scripts/` and `shiny/`):
@@ -61,6 +61,8 @@ manuscript Methods.
 - Shiny: `shiny`, `bslib`, `DT`, `shinyjs`, `googlesheets4`, `rsconnect`
 - Tests: `testthat`, `shinytest2` (optional), `irr` (optional)
 - Gender tier 1: `mysterycall` and `npi`
+- Author search in OpenAlex: `openalexR`
+- Data contract: `pointblank`
 
 ### The one pinned external package
 
@@ -79,10 +81,9 @@ with a clear message rather than failing if the package is absent, and will not
 overwrite an existing sidecar in that case — every other gender tier is
 unaffected.
 
-`irr` is **not installed** on the machine that produced the current outputs,
-which is why `output/interrater_agreement.csv` reports `cohens_kappa = NA`
-rather than failing. `shinytest2` is likewise absent, which is why the browser
-end-to-end suite skips.
+`irr` is optional. Without it `output/interrater_agreement.csv` reports
+`cohens_kappa = NA` instead of failing. `shinytest2` is optional too, and without
+it the browser tests are skipped.
 
 ---
 
@@ -94,12 +95,16 @@ end-to-end suite skips.
 | `CROSSREF_EMAIL` | CrossRef polite pool | No | Requests leave the polite pool; CrossRef may throttle. |
 | `PIPELINE_EMAIL` | OpenAlex and CrossRef `mailto` | No | Same. |
 | `openalexR.apikey` | `search_openalex_by_author()`, through `openalexR` | No | Requests share OpenAlex's anonymous daily allowance. If it runs out, the search stops for that abstract and is retried on the next run. |
-| `GENDERIZE_API_KEY` | `R/09c_author_characteristics.R` | No | genderize.io free tier is 100 names/day; beyond that the fallback silently returns nothing and gender tier 10 loses coverage. |
+| `GENDERIZE_API_KEY` | `R/09c_author_characteristics.R`, `09f` to `09j` | No | genderize.io answers 100 names a day without a key; beyond that the fallback returns nothing and the last gender tier loses coverage. |
+| `OPENALEX_MAILTO` | `R/09i_gender_from_openalex.R` | No | Requests share the ordinary pool, which is slower. |
+| `ABOG_NPI_PATH`, `NPPES_DUCKDB_PATH` | `R/10_npi_matching.R`, `R/10c_coauthor_triangulation.R`, `R/09j_gender_from_open_payments.R` | No | Those steps are skipped and the committed tables stay. |
+| `ELSEVIER_API_KEY`, `ELSEVIER_INSTTOKEN` | `scripts/elsevier_api_probe.R` | For that script | The script cannot run. |
+| `SHINY_DEPLOY` | `shiny/adjudication_app/deploy.R` | No | The bundle is refreshed but nothing is deployed. |
 | `GOOGLE_SHEETS_ID` | Shiny app | No | Falls back to `config.yml: google_sheet_id`. |
-| `shiny/adjudication_app/google_credentials.json` | `googlesheets4` service-account auth | **Yes, for the app** | `gs4_deauth()` — the app runs read-only from the bundled CSVs and cannot record decisions. |
+| `shiny/adjudication_app/google_credentials.json` | `googlesheets4` service-account auth | **Yes, for the shared log** | The app then works from the local files. Decisions are saved only to `output/manual_review_decisions.csv`, which on shinyapps.io is lost when the app restarts. |
 
-`.Renviron.example` documents only `ENTREZ_KEY` and `CROSSREF_EMAIL`; `PIPELINE_EMAIL`,
-`GENDERIZE_API_KEY` and `GOOGLE_SHEETS_ID` are documented in the README but not in the example file.
+Copy `.Renviron.example` to `.Renviron` and fill in what you have. `.Renviron` is
+in `.gitignore`, so a key stays out of the repository.
 
 ---
 
@@ -141,10 +146,10 @@ Using the five categories from the specification.
   `scripts/backfill_sciencedirect_snippets.R` can run, and the cohort cannot be
   rebuilt at all. The directory is **gitignored**, so it exists on exactly one
   machine and in whatever backups of that machine exist.
-- `data/cache/checkpoints/pubmed_search_checkpoint.rds` (35 MB) holds the only
-  complete record of the search results that produced `match_scores.csv`; the
-  CSV rendering of it has been overwritten (see
-  [FAILURE_MODES.md](FAILURE_MODES.md) F2). Also gitignored.
+- `data/cache/checkpoints/pubmed_search_checkpoint.rds` (35 MB) holds the search
+  results as they arrived, also outside git. A damaged pool can be repaired
+  without it: `scripts/rebuild_candidate_pool.R` compares the pool with
+  `data/processed/match_scores_detailed.rds`, which is in git.
 
 ### Category 4 — requires private or manual data
 
@@ -243,19 +248,19 @@ site guards it with `skip_if_not_installed()`, so it is optional by design.
 |---|---|
 | A rebuilt cohort | `01b` short-circuits; and if you delete the CSV, ScienceDirect returns 403. |
 | A rebuilt candidate pool | `pubmed_candidates.csv` is **gitignored**. A fresh clone has none, so `04_score_matches.R` fails at `read_csv()`. **The pipeline cannot run end to end from a clean clone.** |
-| The demographics block | `00_run_all.R` never calls `10e_merge_demographics.R`. See [FAILURE_MODES.md](FAILURE_MODES.md) F8. |
+| Fresh demographics | `10b` to `10g` run as step 5h8, but the NPI step needs files outside the repository. The committed tables are used for it. |
 | NPI columns | Category 5. |
-| `output/tables/` and most of `output/figures/` | Gitignored except the six README figures. |
+| Most PDF versions of the figures | Not in git. `R/08_make_figures.R` and `R/strobe_flowchart.R` draw them again. |
 | A Shiny deployment | Needs `google_credentials.json` and an `rsconnect` account. |
 | Cohen's kappa | Needs `irr`. |
 | The browser end-to-end tests | Need `shinytest2`. |
 
-**The critical gap**: `data/processed/pubmed_candidates.csv` is 98 MB and
-gitignored (`.gitignore`, last line). It is an input to `04_score_matches.R`,
-`05_adjudicate.R` and `06_analyze_results.R`. A clean clone therefore stops at
-step 4 unless the full search is re-run — which takes hours and, per
-[FAILURE_MODES.md](FAILURE_MODES.md) F2, will produce a *different* pool from
-the one the shipped scores were computed against.
+**The critical gap**: `data/processed/pubmed_candidates.csv` (about 130 MB) is too
+large for git. `04_score_matches.R`, `05_adjudicate.R` and
+`06_analyze_results.R` read it. `scripts/rebuild_candidate_pool.R` adds the pairs
+that an existing file is missing, by fetching each paper's details from PubMed. It
+stops when there is no file at all, so it does not help a fresh clone. Searching
+again takes hours and gives a different pool, because PubMed has grown.
 
 ---
 
@@ -268,8 +273,8 @@ need `data/processed/pubmed_candidates.csv` in place:
 # 06 reads publication dates from data/processed/pubmed_candidates.csv.
 source("R/06_analyze_results.R")   # aims 1-5, models, final_analytical_dataset
 source("R/07_make_tables.R")       # tables 1-4
-source("R/08_make_figures.R")      # figures 1-6, S1-S4
-source("R/strobe_flowchart.R")     # cohort figure, with assertions
+source("R/08_make_figures.R")      # figures 2-8, S1-S4
+source("R/strobe_flowchart.R")     # figure 1, with its arithmetic checked
 testthat::test_dir("tests/testthat")
 ```
 
@@ -281,8 +286,7 @@ pre-congress papers have no date and are counted. Nothing in the console calls
 that an error. See appendix A29.
 
 To reproduce **from the cohort forward** you additionally need
-`pubmed_candidates.csv`, which means either a copy of the 98 MB file or a
-multi-hour re-run of `03`, `03b` and `03c` with `ENTREZ_KEY` set.
+a copy of `pubmed_candidates.csv`.
 
 To reproduce **from the source documents** you need institutional
 ScienceDirect access, and even then the listing-truncation problem
@@ -292,6 +296,17 @@ current cohort — you should build a larger one.
 ---
 
 ## 5b. Regenerating the documentation itself
+
+Six documents are generated, and editing them by hand is undone by the next run:
+
+| Document | Written by | Made from |
+|---|---|---|
+| `FUNCTION_REFERENCE.md` | `scripts/build_function_reference.R` | the comments above each function |
+| `SCRIPT_REFERENCE.md` | `scripts/build_script_reference.R` | the header of each script |
+| `DECISIONS_PENDING.md` | `R/generate_decisions_pending.R` | `tests/expected_failures.yaml` |
+| `data_inventory.csv`, `data_dictionary.csv`, `DATA_DICTIONARY.md` | `scripts/build_docs_metadata.R` | `docs/_meta/` and the data |
+
+The first three are checked by the tests on every push.
 
 `docs/data_inventory.csv`, `docs/data_dictionary.csv` and
 `docs/DATA_DICTIONARY.md` are produced by `scripts/build_docs_metadata.R`. They
@@ -313,11 +328,13 @@ one JSON per congress under `data/cache/crossref_supplements/`.
 
 ## 6. Recommendations, in order of cost
 
-1. Commit an `renv.lock`. Nothing else in this list is verifiable without one.
-2. Move `data/cache/sd_html/` off the single machine — it is unreplaceable and
-   currently unbacked in version control.
-3. Move the two NPI paths into `config.yml` and fail loudly when absent.
-4. Either commit `pubmed_candidates.csv` (compressed, ~10 MB) or ship a
-   reconstruction script that rebuilds it from
-   `pubmed_search_checkpoint.rds` plus the four supplementary candidate CSVs.
-5. Add `run_demographics.R` to `00_run_all.R`.
+1. Copy `data/cache/sd_html/` off the single machine that holds it. It cannot be
+   downloaded again, and the cohort cannot be rebuilt without it.
+2. Put `pubmed_candidates.csv` where others can download it, compressed, so that
+   a fresh clone can give 170 of 1,051. Or let
+   `scripts/rebuild_candidate_pool.R` start without an existing file.
+3. Add a retrieval script for the list of teaching hospitals.
+
+Done since this list was first written: `renv.lock`, the NPI paths in
+`config.yml`, the script that repairs the candidate pool, and the demographics
+merge as part of `00_run_all.R`.

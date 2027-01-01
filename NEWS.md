@@ -1,5 +1,23 @@
 # NEWS
 
+## 2027-01-01 - documentation for somebody who has never seen this project
+
+The README used to assume that you knew the study. It now starts with the
+question and the answer, shows how the study works in seven steps, and sorts the
+documents by the question they answer. The results and the limitations have their
+own pages, and there is a glossary, a guide for reviewers and one for
+contributors.
+
+Every function now explains each argument and what it returns, the small helpers
+included. Every script says at the top what it reads, writes and needs. Tests
+compare both with the code, because that is where the old documents had gone
+wrong: the pipeline guide said that a step was missing which has been there since
+September, and the list of inputs and outputs had about 90 errors.
+
+One gap remains. A fresh copy of the repository gives 16.4% instead of 16.2%,
+because a file that holds two publication dates is too large for git. The README
+now says so where you would run into it. No reported number changed.
+
 ## 2027-01-01 - every function explained, and two faults found by doing it
 
 A third of the functions in this repository had no description, and nothing

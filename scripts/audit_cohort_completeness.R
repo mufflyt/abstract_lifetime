@@ -1,5 +1,6 @@
 #!/usr/bin/env Rscript
-# audit_cohort_completeness.R — Independently verify how much of each AAGL
+# audit_cohort_completeness.R - count how much of each supplement was read
+#
 # congress supplement the pipeline actually ingested.
 #
 # Why this exists
@@ -21,9 +22,12 @@
 # expand the cohort by several hundred abstracts per congress and require the
 # whole search and human adjudication to be redone.
 #
-# Usage:  Rscript scripts/audit_cohort_completeness.R
-# Output: output/cohort_completeness_audit.csv
 # Cache:  data/cache/crossref_supplements/<year>.json  (one file per congress)
+#
+# Reads:  data/processed/abstracts_parsed_web.csv
+# Writes: output/cohort_completeness_audit.csv
+# Needs:  network access to CrossRef. PIPELINE_EMAIL is sent when it is set
+# Run:    Rscript scripts/audit_cohort_completeness.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(purrr)

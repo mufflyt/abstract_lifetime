@@ -44,7 +44,7 @@ test_that("the hall of shame is caught, defect by defect", {
                  "function_docs_hall_of_shame.R"),
             file.path(fixture_root, "R", "utils_hall_of_shame.R"))
   shame <- read_function_docs(fixture_root, verbose = FALSE)
-  expect_equal(nrow(shame), 4L)
+  expect_equal(nrow(shame), 5L)
 
   problems <- find_doc_problems(shame)
   reported <- function(name) problems$problem[problems$function_name == name]
@@ -62,6 +62,10 @@ test_that("the hall of shame is caught, defect by defect", {
   expect_true("has example lines over 80 characters: 1" %in%
                 reported("long_example"))
   expect_true("example 2 shows no output" %in% reported("long_example"))
+  # Until 2027-01-01 a helper passed with a title alone.
+  expect_setequal(reported("half_described_helper"),
+                  c("has undocumented arguments: path, verbose",
+                    "has no @return"))
   # The block that only lies about its output passes every other check.
   expect_length(reported("wrong_output"), 0L)
 

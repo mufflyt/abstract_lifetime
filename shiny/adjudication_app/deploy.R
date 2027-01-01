@@ -1,14 +1,22 @@
 #!/usr/bin/env Rscript
-# deploy.R — Prepare bundle and deploy adjudication app to shinyapps.io
+# deploy.R - build the review app's data bundle, check it, and deploy it
 #
-# Usage: Rscript shiny/adjudication_app/deploy.R
+#   1. copies the current data into bundle/, with a smaller candidate table
+#   2. checks that the bundle is the same as the files the analysis uses
+#   3. stops when it is not
+#   4. deploys to shinyapps.io, only when SHINY_DEPLOY is true.
 #
-# Steps:
-#   1. Copy latest data files into bundle/
-#   2. Verify the bundle is byte-identical to the analysis inputs
-#   3. Refuse to deploy if it is not
-#   2. Slim pubmed_candidates.csv (truncate abstracts, drop unneeded columns)
-#   3. Deploy to shinyapps.io via rsconnect
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv, output/manual_review_queue.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/processed/match_scores.csv,
+#         data/processed/match_scores_detailed.rds,
+#         data/processed/pubmed_candidates.csv
+# Writes: shiny/adjudication_app/bundle/,
+#         shiny/adjudication_app/bundle_manifest.csv, and the app on
+#         shinyapps.io
+# Needs:  pubmed_candidates.csv, and a shinyapps.io account to deploy
+# Run:    SHINY_DEPLOY=true Rscript shiny/adjudication_app/deploy.R
 
 suppressPackageStartupMessages({
   library(purrr)

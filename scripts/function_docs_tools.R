@@ -1,4 +1,4 @@
-# function_docs_tools.R - read, check and run the documentation of every function.
+# function_docs_tools.R - read, check and run the function documentation
 #
 # The repository is a set of sourced scripts, not a package, so nothing ever
 # parsed its roxygen comments. They drifted: an example claimed 0.44 where the
@@ -12,9 +12,12 @@
 #     without @noRd. It has a title, every argument, @return, @importFrom for
 #     every outside function it calls, and at least three numbered examples.
 #     Each example uses every argument and shows its true output.
-#   * every other function is a HELPER: a title and @noRd.
+#   * every other function is a HELPER: a title, every argument, @return and
+#     @noRd, kept short.
 
 #' Files whose top-level functions must be documented
+#' @param root Path of the repository.
+#' @return Character vector of full paths.
 #' @noRd
 documented_files <- function(root = here::here()) {
   patterns <- c("R/*.R", "scripts/*.R", "deploy_shiny.R",
@@ -24,6 +27,9 @@ documented_files <- function(root = here::here()) {
 }
 
 #' Split a roxygen block into its tags
+#' @param roxygen_lines The comment lines above one function.
+#' @return A list with one entry per tag: its name, `tag`, and its `lines`.
+#'   Text above the first tag is named "intro".
 #' @noRd
 split_roxygen_tags <- function(roxygen_lines) {
   roxygen_text <- stringr::str_remove(roxygen_lines, "^#' ?")
@@ -39,12 +45,18 @@ split_roxygen_tags <- function(roxygen_lines) {
 }
 
 #' All tags of one kind
+#' @param roxygen_tags Result of `split_roxygen_tags()`.
+#' @param tag_name Name of the tag, without `@`.
+#' @return The matching entries, possibly none.
 #' @noRd
 pick_tags <- function(roxygen_tags, tag_name) {
   purrr::keep(roxygen_tags, \(one_tag) one_tag$tag == tag_name)
 }
 
 #' One tag as a single squished string, or NA
+#' @param roxygen_tags Result of `split_roxygen_tags()`.
+#' @param tag_name Name of the tag, without `@`.
+#' @return One string. The first tag counts when there are several.
 #' @noRd
 tag_text <- function(roxygen_tags, tag_name) {
   found_tags <- pick_tags(roxygen_tags, tag_name)
@@ -53,6 +65,8 @@ tag_text <- function(roxygen_tags, tag_name) {
 }
 
 #' The title: @title, or the first paragraph of an untagged block
+#' @param roxygen_tags Result of `split_roxygen_tags()`.
+#' @return One string, "" when there is no title.
 #' @noRd
 title_text <- function(roxygen_tags) {
   explicit_title <- tag_text(roxygen_tags, "title")
@@ -67,6 +81,8 @@ title_text <- function(roxygen_tags) {
 }
 
 #' Argument names a block documents
+#' @param roxygen_tags Result of `split_roxygen_tags()`.
+#' @return Character vector. "a,b" counts as two names.
 #' @noRd
 documented_arguments <- function(roxygen_tags) {
   pick_tags(roxygen_tags, "param") |>
@@ -77,6 +93,8 @@ documented_arguments <- function(roxygen_tags) {
 }
 
 #' Outside functions a block imports, as "package::function"
+#' @param roxygen_tags Result of `split_roxygen_tags()`.
+#' @return Character vector.
 #' @noRd
 documented_imports <- function(roxygen_tags) {
   pick_tags(roxygen_tags, "importFrom") |>
@@ -90,6 +108,8 @@ documented_imports <- function(roxygen_tags) {
 }
 
 #' Is this expression `name <- function(...)`?
+#' @param expression One parsed expression.
+#' @return TRUE or FALSE.
 #' @noRd
 is_function_definition <- function(expression) {
   is.call(expression) && length(expression) == 3 &&
@@ -102,6 +122,8 @@ is_function_definition <- function(expression) {
 #'
 #' @return A tibble, one row per function: where it is, its arguments, and what
 #'   its comment block says.
+#' @param path Full path of the file.
+#' @param root Path of the repository, removed from the paths in the result.
 #' @noRd
 read_file_docs <- function(path, root = here::here()) {
   source_lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
@@ -146,6 +168,9 @@ read_file_docs <- function(path, root = here::here()) {
 }
 
 #' Read the documentation of every function in the repository
+#' @param root Path of the repository.
+#' @param verbose TRUE to print how many functions were read.
+#' @return A tibble, one row per function, as `read_file_docs()` returns it.
 #' @noRd
 read_function_docs <- function(root = here::here(), verbose = TRUE) {
   paths <- documented_files(root)
@@ -160,6 +185,8 @@ read_function_docs <- function(root = here::here(), verbose = TRUE) {
 }
 
 #' Split examples at their numbered comments, "# 1. What it shows"
+#' @param example_lines Lines of an `@examples` tag.
+#' @return A list of character vectors, one per example.
 #' @noRd
 split_examples <- function(example_lines) {
   code_lines <- example_lines
@@ -175,12 +202,18 @@ split_examples <- function(example_lines) {
 }
 
 #' Were these examples marked as not to be run?
+#' @param example_lines Lines of an `@examples` tag.
+#' @return TRUE or FALSE.
 #' @noRd
 examples_need_network <- function(example_lines) {
   any(stringr::str_starts(example_lines, stringr::fixed("\\dontrun{")))
 }
 
 #' Arguments one example never passes to the function
+#' @param example_lines Lines of one example.
+#' @param function_name Name of the function.
+#' @param function_body Its definition, as an expression.
+#' @return Character vector of argument names.
 #' @noRd
 unused_arguments <- function(example_lines, function_name, function_body) {
   definition <- eval(function_body, envir = baseenv())
@@ -203,6 +236,9 @@ unused_arguments <- function(example_lines, function_name, function_body) {
 #'
 #' Calls written with `::` are read off directly. Unqualified calls are looked
 #' up among the packages the pipeline attaches with library().
+#' @param function_body Definition of the function, as an expression.
+#' @param own_names Names of the repository's own functions.
+#' @return Sorted character vector.
 #' @noRd
 called_imports <- function(function_body, own_names) {
   attached_packages <- c("stringr", "dplyr", "tibble", "xml2", "httr", "cli")
@@ -242,7 +278,64 @@ called_imports <- function(function_body, own_names) {
                 unqualified)))
 }
 
+#' Files that use each function
+#'
+#' Looks for the name anywhere in the code, so a function that is passed to
+#' another one counts. A helper counts only inside its own file, because several
+#' files can hold a helper of the same name. A function that calls itself does
+#' not count as a user.
+#' @param function_docs Result of `read_function_docs()`.
+#' @param root Path of the repository.
+#' @return A list with one character vector of paths per row, in the same order.
+#'   Tests and the technical appendix are included.
+#' @noRd
+find_users <- function(function_docs, root = here::here()) {
+  code_paths <- c(documented_files(root), file.path(root, "00_run_all.R"),
+                  Sys.glob(file.path(root, "docs", "*.Rmd")),
+                  Sys.glob(file.path(root, "tests", "testthat", "*.R")))
+  code_paths <- code_paths[file.exists(code_paths)]
+  relative_paths <- stringr::str_remove(code_paths,
+                                        stringr::fixed(paste0(root, "/")))
+  names_in <- function(path) {
+    if (stringr::str_ends(path, "\\.Rmd")) {
+      document <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"),
+                        collapse = "\n")
+      # Code chunks only: the text around them mentions functions too.
+      chunks <- stringr::str_extract_all(
+        document, stringr::regex("^```\\{r.*?^```", multiline = TRUE,
+                                 dotall = TRUE))[[1]]
+      return(unlist(stringr::str_extract_all(chunks,
+                                             "[A-Za-z_.][A-Za-z0-9_.]*")))
+    }
+    purrr::map(as.list(parse(path, encoding = "UTF-8")), \(expression) {
+      if (!is_function_definition(expression)) return(all.names(expression))
+      # all.names() passes over the defaults of the arguments.
+      defaults <- purrr::map(as.list(expression[[3]][[2]]), all.names)
+      setdiff(c(all.names(expression), unlist(defaults)),
+              as.character(expression[[2]]))
+    }) |>
+      purrr::list_c(ptype = character())
+  }
+  names_used <- purrr::map(code_paths, \(path) unique(names_in(path)))
+  is_helper_of_one_file <- !function_docs$is_main &
+    !stringr::str_detect(function_docs$path, "^R/utils_|_tools\\.R$")
+  purrr::map(seq_len(nrow(function_docs)), \(row_number) {
+    uses_name <- purrr::map_lgl(names_used, \(names) {
+      function_docs$function_name[row_number] %in% names
+    })
+    users <- relative_paths[uses_name]
+    if (is_helper_of_one_file[row_number]) {
+      tests <- users[stringr::str_starts(users, "tests/")]
+      users <- c(intersect(users, function_docs$path[row_number]), tests)
+    }
+    users
+  })
+}
+
 #' Everything wrong with one function's comment block
+#' @param one_function One row of `read_function_docs()`.
+#' @param own_names Names of the repository's own functions.
+#' @return Character vector of problems. Empty when there are none.
 #' @noRd
 describe_doc_problems <- function(one_function, own_names) {
   arguments <- one_function$arguments[[1]]
@@ -258,16 +351,16 @@ describe_doc_problems <- function(one_function, own_names) {
   note(length(stale) > 0,
        paste("documents an argument that is gone:",
              paste(stale, collapse = ", ")))
-  if (!one_function$is_main) {
-    note(!one_function$has_nord, "is a helper without @noRd")
-    return(problems)
-  }
-
   undocumented <- setdiff(arguments, documented)
   note(length(undocumented) > 0,
        paste("has undocumented arguments:",
              paste(undocumented, collapse = ", ")))
   note(is.na(one_function$returns), "has no @return")
+  if (!one_function$is_main) {
+    note(!one_function$has_nord, "is a helper without @noRd")
+    return(problems)
+  }
+
   missing_imports <- setdiff(
     called_imports(one_function$body[[1]], own_names),
     one_function$imports[[1]])
@@ -296,6 +389,7 @@ describe_doc_problems <- function(one_function, own_names) {
 #' Check every function against the documentation standard
 #' @return A tibble with `path`, `function_name` and `problem`. Zero rows means
 #'   the standard holds.
+#' @param function_docs Result of `read_function_docs()`.
 #' @noRd
 find_doc_problems <- function(function_docs) {
   own_names <- unique(function_docs$function_name)
@@ -312,6 +406,12 @@ find_doc_problems <- function(function_docs) {
 #'
 #' Skipping library() lets the examples run where a package only the network
 #' functions need, such as rentrez, is not installed.
+#' @param root Path of the repository.
+#' @param last_file File to load last, whose functions win over others of the
+#'   same name.
+#' @param parent_env Environment in which the functions look for everything
+#'   else.
+#' @return An environment that holds the functions.
 #' @noRd
 load_shared_functions <- function(root = here::here(), last_file = NULL,
                                   parent_env = globalenv()) {
@@ -335,6 +435,9 @@ load_shared_functions <- function(root = here::here(), last_file = NULL,
 
 #' Run example code and write each result under the call that made it
 #' @return The code, with `#>` lines holding what R printed.
+#' @param example_lines Lines of an `@examples` tag. Old `#>` lines are
+#'   dropped.
+#' @param shared_functions Result of `load_shared_functions()`.
 #' @noRd
 run_example_code <- function(example_lines, shared_functions) {
   code_lines <- example_lines[!stringr::str_starts(example_lines, "#>")]
@@ -380,6 +483,12 @@ run_example_code <- function(example_lines, shared_functions) {
 #' Spacing is ignored, because column widths depend on the package versions.
 #' Examples in `\dontrun{}` call a public service and are not run. An example
 #' that needs a package this machine lacks is reported like any other error.
+#' @param function_docs Result of `read_function_docs()`.
+#' @param root Path of the repository.
+#' @param parent_env Environment in which the examples look for everything
+#'   else.
+#' @return A tibble, one row per function whose examples are wrong: the first
+#'   line that differs, as `shown` and as `actual`.
 #' @noRd
 find_wrong_outputs <- function(function_docs, root = here::here(),
                                parent_env = globalenv()) {

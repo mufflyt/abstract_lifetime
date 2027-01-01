@@ -1,14 +1,19 @@
-# 10b_resolve_names_openalex.R — Resolve initials to full names via OpenAlex
+# 10b_resolve_names_openalex.R - turn initials into full names, through OpenAlex
 #
 # Every AAGL abstract has a ScienceDirect DOI. OpenAlex indexes these and
 # returns full author names (not just initials). This script queries OpenAlex
-# for each abstract's DOI, extracts the first author's full name, and feeds
-# it back into the NPI matching pipeline.
+# for each abstract's DOI and extracts the first author's full name.
+# 10_npi_matching.R uses the names the next time it runs.
 #
 # This is the key unlock: "R.S. Guido" → "Richard S. Guido" → exact NPI match.
 #
-# Writes: data/processed/openalex_author_names.csv
-# Then re-runs 10_npi_matching.R with upgraded names.
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         data/processed/npi_matches.csv,
+#         data/cache/openalex_names_checkpoint.rds
+# Writes: data/processed/openalex_author_names.csv,
+#         data/cache/openalex_names_checkpoint.rds
+# Needs:  network access to OpenAlex. PIPELINE_EMAIL is sent when it is set
+# Run:    Rscript R/10b_resolve_names_openalex.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)
@@ -96,6 +101,9 @@ for (i in seq_len(nrow(remaining))) {
 saveRDS(list(completed = completed, results = results), checkpoint_path)
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

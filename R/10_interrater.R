@@ -1,8 +1,12 @@
-# 10_interrater.R — Compute interrater agreement for abstracts reviewed by
-# 2+ reviewers. Reports Cohen's kappa and percentage agreement.
+# 10_interrater.R - measure how often two reviewers agree
 #
-# Reads from Google Sheets (or local CSV fallback).
+# Uses abstracts that at least two people decided, with the latest decision
+# of each. Reports the share on which they agree, and Cohen's kappa.
+#
+# Reads:  output/manual_review_decisions.csv
 # Writes: output/interrater_agreement.csv
+# Needs:  the irr package for kappa. Without it kappa is NA
+# Run:    Rscript R/10_interrater.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)

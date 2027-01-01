@@ -1,34 +1,47 @@
 # Pipeline
 
-Every stage, with its real inputs, transformation and outputs. Stage order is
-the order in `00_run_all.R`. The machine-readable form of this document is
-[`pipeline_manifest.yml`](pipeline_manifest.yml); the two are checked against
-each other by `tests/testthat/test-docs_drift.R`.
+What happens to the data, step by step, in the order of `00_run_all.R`.
 
-`00_run_all.R` sources 30 script paths (28 distinct files; `01_parse_pdf.R` and
-`01c_compare_sources.R` are conditional and never fire in the current tree).
+- For the files each script reads and writes, and how to run it alone, see
+  [SCRIPT_REFERENCE.md](SCRIPT_REFERENCE.md), which is generated from the code.
+- For a machine-readable version, see
+  [`pipeline_manifest.yml`](pipeline_manifest.yml).
+  `tests/testthat/test-script_docs.R` checks it against the code.
 
-**Ten pipeline scripts are not reachable from `00_run_all.R` at all**:
-`10b_resolve_names_openalex.R`, `10c_coauthor_triangulation.R`,
-`10d_orcid_demographics.R`, `10e_merge_demographics.R`,
-`10f_senior_author_triangulation.R`, `10g_second_author_triangulation.R`,
-`run_demographics.R`, `strobe_flowchart.R` and every
-script in `scripts/` except the three backfills that are sourced explicitly.
+## The steps at a glance
 
-This matters: **`R/10e_merge_demographics.R` is what puts the demographics block into
-`output/abstracts_with_matches.csv` — `gender_unified`, `gender_source`,
-`gender_n_sources`, `gender_conflict`, the nine `npi_*` columns,
-`orcid_country`, `orcid_institution`, `state_unified` and
-`subspecialty_unified` — and `00_run_all.R` never calls it.** A fresh `Rscript 00_run_all.R` produces an
-`abstracts_with_matches.csv` without `gender_unified`, `npi_*`,
-`state_unified` or `subspecialty_unified`, and `06_analyze_results.R` then
-silently drops those terms from the Cox and logistic models because it selects
-predictors with `intersect(..., names(km_data))`. The demographics block must be
-run separately with `Rscript R/run_demographics.R`, which sources `09c`, `10b`,
-`10`, `10d`, `10f`, `10g`, `09f`–`09j` and finally `10e`. `run_demographics.R`
-wraps each step in `tryCatch()` and only warns on failure, so a partial
-demographics merge is silent as well. See
-[FAILURE_MODES.md](FAILURE_MODES.md) F8.
+| Step | What it does | What comes out |
+|---|---|---|
+| 1, 1d | Read the supplements and tell orals from videos | 1,154 presentations |
+| 2 to 2d | Leave out 48 videos, clean titles and authors, recover missing text | 1,106 abstracts, the cohort |
+| 3, 3b, 3c | Search five indexes for papers | 65,697 pairs of abstract and paper |
+| 4 | Score every candidate and pick the best | one class per abstract |
+| 5 | Attach the chosen paper, list what people must review | 285 abstracts to review |
+| review | People decide in the app. This is not part of the run | the decision log |
+| 5b to 5h8 | Add publication types, citations and author demographics | 88 columns per abstract |
+| 5i | Compare each abstract with its paper | a description, used by nothing else |
+| 6 to 6c | Decide what was published, run the models and checks | 170 of 1,051 published |
+| 7, 8, 8b | Make the tables, the figures and the flow chart | `output/tables/`, `output/figures/` |
+| 9, 10 | Refresh the review app's data, record the R version | |
+
+## What a run does and does not repeat
+
+- **Reading the supplements is skipped** when the parsed table covers every
+  congress, as it does here. ScienceDirect no longer answers, so it could not be
+  repeated ([FAILURE_MODES.md](FAILURE_MODES.md) F1).
+- **Searches continue from their checkpoints.** A finished abstract is not
+  searched again, even after a query has changed (F6).
+- **Human decisions are read, never made.** They come from
+  `output/manual_review_decisions.csv`.
+- **`R/01_parse_pdf.R` and `R/01c_compare_sources.R` run only if** the web pages
+  could not be read, which has not happened.
+- **The author demographics** run as part of the pipeline, as steps 5d to 5h8.
+  `R/run_demographics.R` runs the same scripts alone. Until 2026-09-03 the last
+  of them was missing from the pipeline (F8).
+
+`output/abstracts_with_matches.csv` grows along the way. Step 5 creates it and
+five later steps add columns in place, so the order matters. The list is in
+[SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md#writers-of-outputabstracts_with_matchescsv).
 
 ---
 
@@ -54,7 +67,7 @@ flowchart TD
   P1 --> APW[("abstracts_parsed_web.csv<br/>1154 x 20")]
   P1D --> APW
   APW --> P2["02_clean_abstracts.R<br/>drops 48 videos"]
-  P2 --> ACL[("abstracts_cleaned.csv<br/>1106 x 49")]
+  P2 --> ACL[("abstracts_cleaned.csv<br/>1106 x 50")]
   PM --> P2B["02b_backfill_abstract_text.R"]
   SD --> P2C["backfill_sciencedirect_snippets.R"]
   P2B --> ACL
@@ -62,7 +75,7 @@ flowchart TD
 
   ACL --> S3["03_search_pubmed.R<br/>6 strategies"]
   PM --> S3
-  S3 --> PC[("pubmed_candidates.csv<br/>STALE")]
+  S3 --> PC[("pubmed_candidates.csv<br/>65697 pairs, not in git")]
   S3 --> PSR[("pubmed_strategy_results.csv")]
   ACL --> S3B["03b_search_crossref.R"]
   CR --> S3B
@@ -82,26 +95,26 @@ flowchart TD
   MS --> S5["05_adjudicate.R"]
   ACL --> S5
   PC --> S5
-  S5 --> AWM[("abstracts_with_matches.csv<br/>1106 x 86")]
+  S5 --> AWM[("abstracts_with_matches.csv<br/>1106 x 88")]
   S5 --> MRQ[("manual_review_queue.csv<br/>285")]
 
   MRQ --> SHINY["Shiny adjudication app"]
   GS <--> SHINY
   SHINY --> MRD[("manual_review_decisions.csv<br/>2372 x 56")]
 
-  AWM --> ENR["09b, 09_enrich_authors, 09c,<br/>09d, 09e, 09f-09j, 10_npi"]
+  AWM --> ENR["09b, 09_enrich_authors, 09c,<br/>09d, 09e, 09f-09k, 10, 10b, 10d,<br/>10f, 10g"]
   PM --> ENR
   OA --> ENR
   OR --> ENR
   OP --> ENR
   NP --> ENR
-  ENR --> SIDE[("13 sidecar CSVs<br/>gender_from_*, npi_matches,<br/>orcid_*, publication_metrics")]
-  SIDE --> M10E["10e_merge_demographics.R<br/>10-tier gender waterfall"]
+  ENR --> SIDE[("sidecar CSVs<br/>gender_from_*, npi_matches,<br/>orcid_*, publication_metrics")]
+  SIDE --> M10E["10e_merge_demographics.R<br/>11-tier gender waterfall"]
   M10E --> AWM
 
   AWM --> S6["06_analyze_results.R"]
   MRD --> S6
-  S6 --> FAD[("final_analytical_dataset.csv<br/>1106 x 90")]
+  S6 --> FAD[("final_analytical_dataset.csv<br/>1106 x 93")]
   S6 --> AIMS[("aim1-aim5, sensitivity,<br/>cox_ph_assumption")]
   S6 --> MODELS[("km_fit.rds, cox_model.rds,<br/>logistic_model.rds")]
 
@@ -109,7 +122,7 @@ flowchart TD
   FAD --> S8["08_make_figures.R"]
   FAD --> SFC["strobe_flowchart.R"]
   S7 --> TABLES[("tables/table1-4")]
-  S8 --> FIGS[("figures/figure1-6, S1-S4")]
+  S8 --> FIGS[("figures/figure2-8, S1-S4")]
   SFC --> STROBE[("figure1_strobe_flowchart")]
 
   MS --> VAL["validation_gold_standard.R"]
@@ -139,7 +152,7 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `abstracts_parsed.csv`. Grain: one presentation. 1,154 × 20.
 - **Short-circuit**: if the CSV already has ≥ 80 × *n*<sub>congresses</sub> rows
   covering every configured year, the scrape is skipped entirely
-  (`R/01b_parse_web.R:338-348`). In practice **the scrape never re-runs.**
+  (`R/01b_parse_web.R:376-386`). In practice **the scrape never re-runs.**
 - **Caveat**: truncated at ~100 items per congress. See
   [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §5.
 
@@ -165,10 +178,9 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `abstract_full_text`; extract 10 TF keywords; derive ~20 predictor variables
   by regex over `search_text = coalesce(abstract_full_text, abstract_text, title)`;
   classify `result_positivity`; compute an MD5 `abstract_hash`.
-- **Out**: `data/processed/abstracts_cleaned.csv`, 1,106 × 49.
-- **Caveat**: the predictors are derived here, **before** the text backfills in
-  stages 2b/2c, and are never recomputed. See
-  [FAILURE_MODES.md](FAILURE_MODES.md) F3.
+- **Out**: `data/processed/abstracts_cleaned.csv`, 1,106 × 50.
+- **Caveat**: for 2012 to 2018 only the title is available here. Stage 2d works
+  the predictors out again once the text has arrived.
 
 ### 2b. `R/02b_backfill_abstract_text.R`
 
@@ -182,7 +194,18 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
 
 - Same target column, from the cached ScienceDirect `#preview-section-snippets`
   panel. Together 2b and 2c raise `abstract_text` coverage for 2012–2018 from
-  ~0% to 59–100%, except 2017 which remains at 1/97.
+  ~0% to 59–100%, except 2017 and 2018, which remain at 1/97 and 0/95.
+
+### 2d. `R/02d_rederive_predictors.R` — predictors again, from the full text
+
+- **In**: `abstracts_cleaned.csv`, `abstract_affiliations.csv`.
+- **Transformation**: applies the rules of stage 2 to the recovered text, takes
+  `is_academic` and `is_us_based` from the affiliations instead of the text, and
+  clears 96 texts that held only a page footnote. Changes covariates only, never
+  a title, an author or a keyword, because the search and the scores rest on
+  those.
+- **Caveat**: 14 abstracts from US hospitals count as foreign
+  ([FAILURE_MODES.md](FAILURE_MODES.md) F22).
 
 ### 3. `R/03_search_pubmed.R` — six-strategy PubMed search
 
@@ -226,11 +249,12 @@ Output merged into the pool by stage 3b on the next run.
 - **Out**: `output/abstracts_with_matches.csv`,
   `output/manual_review_queue.csv` (285 rows: `probable`, `possible` or any tie).
 
-### 5b–5i. Enrichment (`09*`, `10_npi_matching.R`, `run_demographics.R`)
+### 5b–5i. Enrichment (`09*` and `10*`)
 
 See [AUTHOR_ENRICHMENT.md](AUTHOR_ENRICHMENT.md). Each script writes a sidecar
 CSV; `10e_merge_demographics.R` joins them onto
-`output/abstracts_with_matches.csv` and resolves the ten-tier gender waterfall.
+`output/abstracts_with_matches.csv` and resolves the eleven-tier gender
+waterfall.
 
 ### 6. `R/06_analyze_results.R` — decisions, outcome, and all five aims
 
@@ -238,17 +262,16 @@ CSV; `10e_merge_demographics.R` joins them onto
   `output/manual_review_decisions.csv`.
 - **Functions**: `dedup_decisions_for_analysis()`, `assign_final_published()`
   (both in `R/utils_decisions.R`).
-- **Out**: `output/final_analytical_dataset.csv` (1,106 × 90) plus the aim CSVs
-  and three model RDS files. See
+- **Out**: `output/final_analytical_dataset.csv` (1,106 × 93) plus the aim CSVs
+  and six model RDS files. See
   [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
 ### 7/8. Tables and figures
 
-`R/07_make_tables.R` and `R/08_make_figures.R` each re-derive `final_published`
-with their own inline `case_when`, reading `abstracts_with_matches.csv` rather
-than `final_analytical_dataset.csv`. Their dedup omits the human-over-AUTO
-precedence rule. The two currently agree with stage 6 on all 1,106 rows —
-verified — but the duplication is a live drift hazard
+`R/07_make_tables.R` and `R/08_make_figures.R` take the decision rules from
+`R/utils_decisions.R` and then adopt the outcome that stage 6 settled, so a table
+or figure cannot disagree with the analysis about which abstracts were
+published. Until 2026-09-03 each had its own copy of the rules
 ([FAILURE_MODES.md](FAILURE_MODES.md) F9).
 
 `R/strobe_flowchart.R` produces the cohort figure with `stopifnot()` assertions,
@@ -259,24 +282,14 @@ diagram that nothing read.
 
 ---
 
-## Functions
+## Functions and scripts
 
-Every function is described in [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md),
-and in full above its definition. `Rscript scripts/build_function_reference.R`
-rebuilds the guide after a comment changes.
+Every function is described in [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md) and
+above its definition. Every script is described in
+[SCRIPT_REFERENCE.md](SCRIPT_REFERENCE.md) and in its header. Both guides are
+generated, and the tests fail when one is out of date:
 
-## Scripts in `R/` and `scripts/` not shown above
-
-| Script | Status |
-|---|---|
-| `R/01_parse_pdf.R` | PDF fallback; only sourced if web parsing produced nothing. Never exercised. |
-| `R/01c_compare_sources.R` | Conditional on an `abstracts_parsed_pdf.csv` that does not exist. |
-| `R/09e_fidelity_checks.R` | Compares abstract to matched paper; writes `fidelity_checks.csv`. |
-| `R/10_interrater.R` | Cohen's kappa; currently returns `NA` because `irr` is not installed. |
-| `R/validation_gold_standard.R` | Scores the algorithm against 50 manually labelled abstracts. |
-| `scripts/rescue_2016.R` | One-off recovery for a rate-limited congress year. |
-| `scripts/jmig_2017_scraper.js`, `scripts/ingest_jmig_2017_json.R` | Failed 2017 text recovery (CORS). Retained as a record. |
-| `scripts/prefill_algorithm_decisions.R` | Writes the `AUTO` rows into the Google Sheet. |
-| `scripts/backfill_*.R` | Add newly introduced columns to an existing sheet or CSV. |
-| `scripts/cleanup_no_match_rows.R` | Blanks matched-publication fields on `no_match` decisions. |
-| `scripts/warm_sd_cache.R` | Pre-populates `data/cache/sd_html/`. |
+```bash
+Rscript scripts/build_function_reference.R
+Rscript scripts/build_script_reference.R
+```
