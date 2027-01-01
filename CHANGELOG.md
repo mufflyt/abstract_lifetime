@@ -12,6 +12,23 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 **The headline is 162 of 933 (17.4%).** It was 170 of 1,051 (16.2%) until 2027-01-01, with
 149 videos in the study. The papers that the later searches found still wait for rulings.
 
+### Added: the manuscript has an abstract, a discussion, a conclusion and references
+
+- `docs/abstract_results_section.Rmd` is now a complete draft. Its references are in
+  `docs/references.bib`, made from the PubMed records, in the AMA style
+  (`docs/american-medical-association.csl`, from the Citation Style Language project,
+  CC BY-SA 3.0).
+- Claims that did not hold are corrected. An earlier study had counted AAGL's 2018 talks
+  (72 of 205, 35.1%), so "no prior study" is gone. The test against the 50-abstract list is
+  replaced by what the reviewers accepted (F26). The data are no longer called deidentified,
+  because they hold the names of the abstracts' authors.
+- The rate is also given for 2012 to 2017 (11.5%) and 2018 to 2023 (25.7%), because
+  reviewers looked at 9 of 572 abstracts of the first period and 370 of 385 of the second.
+- The main text went from about 5,000 to 2,800 words. Detail on the searches, the scores and
+  the model checks stays in the technical appendix, and nine limitations became five.
+- `tests/testthat/test-manuscript_sections.R` checks the sections, the references and that
+  the corrected claims stay out.
+
 ### Changed: the videos are left out
 
 - **149 abstracts that two reviewers marked as videos are out of the cohort**, on the
@@ -41,7 +58,7 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
   572 abstracts, and the title of AAGL2012_063 suggests a video (F27).
 - **The gold standard was made by a computer search, and it misses papers.** 10 of its 12
   "false" matches have a credited paper. The sensitivity, specificity and predictive
-  values should not be quoted. The manuscript still calls it "manually verified" (F26).
+  values should not be quoted. The manuscript called it "manually verified" (F26).
 - None of the 24 abstracts without an outcome has been seen by any person.
 
 ### Documentation

@@ -1,5 +1,17 @@
 # NEWS
 
+## 2027-01-01 - the manuscript is a whole paper now
+
+It has an abstract, a discussion, a conclusion and a list of references. Writing the
+discussion meant reading what others had found, and that changed what we can claim. We had
+written that nobody had counted AAGL's talks before. Somebody had, for 2018, and found
+papers for 35 of every 100. We find 27 of every 100 for the same congress.
+
+It also made one pattern hard to miss. We find papers for 12 of every 100 older talks and
+26 of every 100 newer ones, although the older ones had more time. Reviewers checked nearly
+all the newer talks and almost none of the older ones. So the newer figure is probably the
+better one.
+
 ## 2027-01-01 - the videos are out, and the rate is 17.4%
 
 This study is about talks, and 149 of the abstracts in it were videos. The journal prints
