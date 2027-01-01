@@ -112,8 +112,8 @@ read_as_text <- function(file_path) {
 #'   compare, relative to both folders.
 #' @param saved_folder Character scalar. Folder with the saved results.
 #' @param rebuilt_folder Character scalar. Folder with the results of the rerun.
-#' @param tolerance Numeric scalar. See \code{compare_saved_table()}. Defaults
-#'   to \code{1e-6}.
+#' @param tolerance Numeric vector, one value for all files or one per file. See
+#'   \code{compare_saved_table()}. Defaults to \code{1e-6}.
 #' @param verbose Logical scalar. Print each verdict to the console. Defaults to
 #'   \code{TRUE}.
 #'
@@ -123,7 +123,7 @@ read_as_text <- function(file_path) {
 #'
 #' @importFrom assertthat assert_that is.flag is.string
 #' @importFrom dplyr bind_cols bind_rows
-#' @importFrom purrr map
+#' @importFrom purrr map2
 #' @importFrom readr col_character cols read_csv
 #' @importFrom tibble tibble
 #'
@@ -165,8 +165,11 @@ compare_result_folders <- function(file_names, saved_folder, rebuilt_folder,
   assertthat::assert_that(is.character(file_names), length(file_names) > 0)
   assertthat::assert_that(assertthat::is.string(saved_folder))
   assertthat::assert_that(assertthat::is.string(rebuilt_folder))
+  assertthat::assert_that(is.numeric(tolerance),
+                          length(tolerance) %in% c(1L, length(file_names)))
   assertthat::assert_that(assertthat::is.flag(verbose))
-  dplyr::bind_rows(purrr::map(file_names, function(one_file) {
+  dplyr::bind_rows(purrr::map2(file_names, tolerance, function(one_file,
+                                                              one_tolerance) {
     both_paths <- file.path(c(saved_folder, rebuilt_folder), one_file)
     comparison <- if (!all(file.exists(both_paths))) {
       tibble::tibble(verdict = "missing", n_cells_different = NA_integer_,
@@ -175,7 +178,7 @@ compare_result_folders <- function(file_names, saved_folder, rebuilt_folder,
                          !file.exists(both_paths)], collapse = " and ")))
     } else {
       compare_saved_table(read_as_text(both_paths[1]),
-                          read_as_text(both_paths[2]), tolerance)
+                          read_as_text(both_paths[2]), one_tolerance)
     }
     if (verbose) {
       message(sprintf("[reproduction] %-9s %s%s", comparison$verdict, one_file,

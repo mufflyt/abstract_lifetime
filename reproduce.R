@@ -16,7 +16,8 @@
 # Reads:  docs/pipeline_manifest.yml for the list of results, and a copy of the
 #         whole project, from which the steps read. Two tables are rebuilt from
 #         an earlier version of themselves: data/processed/abstracts_cleaned.csv
-#         and output/abstracts_with_matches.csv
+#         and output/abstracts_with_matches.csv. One is compared less strictly:
+#         output/congress_year_model.csv
 # Writes: reproduction/ (not in git) and, with --accept, data/processed/,
 #         data/validation/ and output/
 # Needs:  the packages in renv.lock. No network access
@@ -96,7 +97,12 @@ for (step in steps) {
 setwd(started_from)
 
 cli_h1("Comparing {length(result_files)} tables with the saved ones")
-comparison <- compare_result_folders(result_files, here(), rebuilt_folder)
+# The model with a level per congress is found by trial and error, and versions of
+# lme4 stop at slightly different points: 2.7727 in one, 2.7730 in the next.
+largest_difference <- ifelse(result_files == "output/congress_year_model.csv",
+                             1e-3, 1e-6)
+comparison <- compare_result_folders(result_files, here(), rebuilt_folder,
+                                     tolerance = largest_difference)
 n_same <- sum(comparison$verdict == "same")
 cli_alert_info("{n_same} of {nrow(comparison)} tables are the same")
 if (length(failed_steps) > 0) {

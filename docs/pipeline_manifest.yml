@@ -1190,6 +1190,7 @@ stages:
       - docs/pipeline_manifest.yml
       - data/processed/abstracts_cleaned.csv
       - output/abstracts_with_matches.csv
+      - output/congress_year_model.csv
     outputs: []
     external_sources: []
     grain_in: one result table

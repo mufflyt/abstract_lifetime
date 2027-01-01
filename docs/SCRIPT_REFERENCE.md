@@ -499,7 +499,7 @@ Some of these change the sheet in which reviewers record their decisions.
 
 **`reproduce.R`**: rebuild every result and compare it with the saved one
 
-- **Reads:** `docs/pipeline_manifest.yml` for the list of results, and a copy of the whole project, from which the steps read. Two tables are rebuilt from an earlier version of themselves: `data/processed/abstracts_cleaned.csv` and `output/abstracts_with_matches.csv`
+- **Reads:** `docs/pipeline_manifest.yml` for the list of results, and a copy of the whole project, from which the steps read. Two tables are rebuilt from an earlier version of themselves: `data/processed/abstracts_cleaned.csv` and `output/abstracts_with_matches.csv`. One is compared less strictly: `output/congress_year_model.csv`
 - **Writes:** reproduction/ (not in git) and, with --accept, `data/processed/`, `data/validation/` and output/
 - **Needs:** the packages in `renv.lock`. No network access
 - **Run:** `Rscript reproduce.R`

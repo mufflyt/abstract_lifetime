@@ -249,7 +249,9 @@ site guards it with `skip_if_not_installed()`, so it is optional by design.
 | Validation and agreement | `validation_gold_standard`, `10_interrater` | every table |
 | Tables and figures | `07`, `08`, `strobe_flowchart` | the tables. Figures are drawn, not compared |
 
-Numbers may differ by one part in a million, because computers round differently.
+Numbers may differ by one part in a million, because computers round differently. The
+model with a level per congress may differ by one in a thousand, because it is found by
+trial and error and versions of `lme4` stop at slightly different points.
 Text has to be identical.
 
 **Read from saved files**, because asking again gives something else:

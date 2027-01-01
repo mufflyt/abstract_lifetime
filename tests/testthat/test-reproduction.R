@@ -47,6 +47,26 @@ test_that("a file that the rerun did not write is not called the same", {
   unlink(folders, recursive = TRUE)
 })
 
+test_that("a wider tolerance applies to its own file only", {
+  folders <- file.path(tempdir(), c("saved_models", "rebuilt_models"))
+  purrr::walk(folders, dir.create, showWarnings = FALSE)
+  for (file_name in c("iterative.csv", "exact.csv")) {
+    writeLines("odds_ratio\n2.77267", file.path(folders[1], file_name))
+    writeLines("odds_ratio\n2.77295", file.path(folders[2], file_name))
+  }
+  comparison <- compare_result_folders(
+    c("iterative.csv", "exact.csv"), folders[1], folders[2],
+    tolerance = c(1e-3, 1e-6), verbose = FALSE)
+  expect_identical(comparison$verdict, c("same", "different"))
+  # A change that matters is still caught in the iterative model.
+  writeLines("odds_ratio\n2.78", file.path(folders[2], "iterative.csv"))
+  expect_identical(
+    compare_result_folders("iterative.csv", folders[1], folders[2],
+                           tolerance = 1e-3, verbose = FALSE)$verdict,
+    "different")
+  unlink(folders, recursive = TRUE)
+})
+
 test_that("reproduce.R compares every table that it rebuilds", {
   reproduce_code <- readLines(here::here("reproduce.R"), warn = FALSE)
   manifest <- yaml::yaml.load_file(here::here("docs", "pipeline_manifest.yml"))
