@@ -10,20 +10,23 @@ disagree, the file named here wins.
 | Entity | Authoritative file | If two files disagree, THIS is authoritative because… |
 |---|---|---|
 | **Parsed presentations** | `data/processed/abstracts_parsed_web.csv` | It is what `R/01b_parse_web.R` writes first; `abstracts_parsed.csv` is a byte-identical copy made only so `02` can read a source-agnostic name. Where they differ, one of the in-place patchers (`01d`) has run on one and not the other. |
-| **The cohort** | `data/processed/abstracts_cleaned.csv` | It is the only file where the video exclusion is applied, and every downstream row count is a function of its 1,106 `abstract_id` values. Its `abstract_id` set is a hard invariant asserted by `tests/testthat/test-pipeline_semantics.R:276`. |
+| **The cohort** | `data/processed/abstracts_cleaned.csv` | It is the only file where the video exclusion is applied, and every downstream row count is a function of its 1,106 `abstract_id` values. `tests/testthat/test-pipeline_semantics.R` fails when its set of `abstract_id` values changes. |
 | **Publication candidates** | `data/processed/match_scores_detailed.rds` for what was scored; `data/processed/pubmed_candidates.csv` for each paper's details | The RDS holds the 64,718 pairs of abstract and candidate that were scored. The CSV adds title, journal and date, and the papers reviewers entered by hand. It was rebuilt on 2026-09-03 and now covers every scored pair (FAILURE_MODES F2). It is not in git; `output/candidate_pool_index.csv` lists its 65,697 pairs. |
+| **What the sources answered** | `data/saved_inputs/linked_papers.csv` for the details of a credited paper, `fetched_abstract_fields.csv` for abstract texts and affiliations, `pubmed_search_hits.csv` for which search found which paper | The services change their answers. These files hold the ones the results rest on. `scripts/update_saved_inputs.R` adds rows and never changes one. |
+| **Number of authors** | `n_authors` in the final dataset, from `data/processed/openalex_author_counts.csv` where the listing was cut | `author_count` and `n_authors_aagl` stop at five. |
 | **Scored candidates and classification** | `data/processed/match_scores.csv` | `04_score_matches.R` is the only writer. `classification`, `best_pmid`, `best_score`, `has_tie` and `n_candidates` originate here and are copied — never recomputed — downstream. |
-| **Human adjudication** | The **Google Sheet** `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`, worksheet `decisions` | It is where the Shiny app appends. `output/manual_review_decisions.csv` is a manual export; `app.R:1835` also writes it, but on shinyapps.io that write lands in an ephemeral container. For any *offline* analysis the CSV in the tree is authoritative, because it is what `06_analyze_results.R` reads. |
+| **Human adjudication** | The **Google Sheet** `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`, worksheet `decisions` | It is where the Shiny app appends. `output/manual_review_decisions.csv` is a manual export. The app also writes it, but on shinyapps.io that write lands in an ephemeral container. For any *offline* analysis the CSV in the tree is authoritative, because it is what `06_analyze_results.R` reads. |
 | **Deduplicated decisions** | `dedup_decisions_for_analysis()` in `R/utils_decisions.R` | The raw log has 1–10 rows per abstract. Stages 06, 07 and 08 all call this function, which puts a human decision before an AUTO one. `dedup_decisions()` in the Shiny app is for display and keeps one row per reviewer. |
 | **Final publication classification** | `final_published` in `output/final_analytical_dataset.csv` | Produced by `assign_final_published()` and then corrected for papers older than their congress. `07` and `08` adopt it through `adopt_analysis_outcome()`. |
 | **Author demographics** | `output/abstracts_with_matches.csv` after `10e_merge_demographics.R` has run | `10e` is the only script that resolves the eleven-tier gender waterfall and joins the NPI and ORCID sidecars. The sidecar CSVs in `data/processed/` are inputs, not answers. |
 | **Final analytical dataset** | `output/final_analytical_dataset.csv` | Written once, by `R/06_analyze_results.R`, before any analysis. It is `abstracts_with_matches.csv` plus `manual_decision`, `manual_pmid`, `final_published`, `final_pmid` and `final_pmid_shared`. |
-| **Model outputs** | `data/processed/{km_fit,cox_model,logistic_model}.rds` | The `.rds` objects carry the formula and the fitted data; the `aim*.csv` files are `broom::tidy()` renderings and can be regenerated from them. Where a CSV and an RDS disagree, refit from the RDS. |
+| **Model outputs** | The `aim*.csv` files for the numbers, `data/processed/{km_fit,cox_model,logistic_model}.rds` for the fitted models | One run writes both. The `.rds` files show the formula and the data that were really used. |
+| **Sentences and chances for the Results** | `output/results_sentences.csv` and `output/publication_chances.csv` | Written together by `R/06e_publication_models.R`. |
 | **Manuscript tables** | `output/tables/table1`–`table4` | Generated by `07_make_tables.R` and kept in git. |
 | **Cohort figure** | `output/figures/figure1_strobe_flowchart.{png,pdf}` | `R/strobe_flowchart.R` derives every count from the pipeline files and asserts the arithmetic with `stopifnot()` before drawing. It is the only `figure1_*` artifact; `test-figure1_flow_contract.R` re-derives every box in CI. `classification_tiers.{png,csv}` (from `08_make_figures.R`) is a different cut of the cohort, not a rival Figure 1, and carries no figure number. |
 | **Documentation metadata** | `docs/_meta/data_inventory_meta.csv` and `docs/_meta/data_dictionary_meta.csv` | The hand-authored half. `docs/data_inventory.csv` and `docs/data_dictionary.csv` are **generated** by `scripts/build_docs_metadata.R` and must never be edited directly — an edit there is overwritten on the next run, and the script fails if the metadata and the tree disagree. |
 | **Pipeline parameters** | `config.yml` | Single source for congress dates, search windows, scoring thresholds, the Google Sheet ID and the checkpoint directory. `cfg$conference` is a back-compat block for legacy scripts and duplicates the 2023 entry. |
-| **Congress dates** | `conference_date_for()` in `R/utils_congresses.R`, reading `config.yml` | No date is hard-coded anywhere else. `tests/testthat/test-cycle01_thresholds_contracts.R:175` asserts every congress year in the cohort has a config date. |
+| **Congress dates** | `conference_date_for()` in `R/utils_congresses.R`, reading `config.yml` | No date is hard-coded anywhere else. A test checks that every congress year has one. |
 
 ---
 
@@ -77,8 +80,8 @@ author.
 **Safe to archive — no code reads them**
 
 - `data/Published_only.rds` — 98 × 53, a 2023-only artefact, referenced nowhere.
-- `docs/abstract_results_section.html` — rendered 2026-12-26 from the `.Rmd`. No
-  script regenerates it, so it goes stale with the next change.
+- `docs/abstract_results_section.html` — rendered by hand from the `.Rmd`, so it goes
+  stale with the next change.
 - `deploy_shiny.R` — duplicate of `shiny/adjudication_app/deploy.R`.
 
 **Delete only after a decision**

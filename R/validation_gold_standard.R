@@ -1,8 +1,8 @@
-# validation_gold_standard.R - test the matching against hand-checked abstracts
+# validation_gold_standard.R - compare the matching with a second search
 #
 # Compares the class from 04_score_matches.R with 50 abstracts whose papers
-# were looked up separately, and reports sensitivity, specificity and
-# predictive values. When sensitivity misses the target in config.yml, it
+# were looked up by another search, and reports sensitivity, specificity and
+# predictive values. That search misses papers (docs/FAILURE_MODES.md F26). When sensitivity misses the target in config.yml, it
 # also tries other thresholds.
 #
 # Reads:  config.yml, data/validation/gold_standard.csv,

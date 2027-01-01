@@ -6,11 +6,23 @@ behind each number, see [RESULTS_PROVENANCE.md](RESULTS_PROVENANCE.md).
 
 All of it describes the committed data: 170 of 1,051 abstracts published, 16.2%.
 
-> **16.2% is not the final rate.** Two corrections are not in it yet. The principal
+**On this page:** [who was counted](#how-1154-presentations-became-1051) ·
+[two kinds of congress](#the-cohort-is-two-sampling-frames) ·
+[how long it takes](#cumulative-publication-over-time) ·
+[by congress year](#publication-trajectory-by-congress-year) ·
+[which abstracts became papers](#which-abstracts-became-papers) ·
+[the survival model](#predictors-of-time-to-publication) ·
+[how stable it is](#how-much-do-those-estimates-depend-on-the-sample) ·
+[where the papers were found](#where-the-papers-were-found) ·
+[the matching scores](#the-matching-scores)
+
+> **16.2% is not the final rate.** Three things are not in it yet. The principal
 > investigator has ruled on 17 more matches, which would make it 187 of 1,051
 > (17.8%, 95% CI 15.6–20.2). And a repaired search found more likely matches that
-> nobody has reviewed yet, so it may rise further. Every number on this page will
-> be run again once both are in.
+> nobody has reviewed yet, so it may rise further. And two reviewers marked 149 of the
+> abstracts as videos, which the study means to leave out: without them it would be 17.4%
+> ([F27](FAILURE_MODES.md)). Every number on this page will
+> be run again once these are settled.
 
 ## How 1,154 presentations became 1,051
 
@@ -90,8 +102,8 @@ predicts:
 ![Bar chart of publication rate by congress year from 2012 to 2023, with a low of 5.6 percent in 2017 and a peak of 31.1 percent in 2022, followed by 30.0 percent in 2023.](../output/figures/figureS1_pub_rate_by_year.png)
 
 Two congresses drive much of that shape. 2017 and 2018 have no recoverable
-abstract text (1 of 97 and 0 of 95), so every text-derived covariate is near
-zero for them — see [Known limitations](LIMITATIONS.md).
+abstract text, so every variable that is read from the text is near zero for them. See
+[Known limitations](LIMITATIONS.md).
 
 ## Which abstracts became papers
 
@@ -208,18 +220,23 @@ committed conflict log lists 231 of them, a gap registered in
 
 ![Histogram of months from conference to publication.](../output/figures/figure6_time_to_pub.png)
 
-Search-strategy yield, which is the evidence behind one of the open decisions in
-[DECISIONS_PENDING.md](DECISIONS_PENDING.md): the `title` strategy is a
-pre-correction measurement, and a sixth strategy, `author_keywords`, never ran at
-all because the cohort carries no keywords column.
+## Where the papers were found
 
-![Yield per PubMed search strategy.](../output/figures/figureS2_strategy_perf.png)
-
-Where the papers were found. PubMed returned 129 of the 170, and no single source
-returned them all. The sources were not used on the same abstracts, so the rows say
-where each was used.
+PubMed returned 129 of the 170, and no single source returned them all. The sources were
+not used on the same abstracts, so the rows say where each was used.
 
 ![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+
+The same papers by single search. `first_author`, `author_broad`, `last_author`, `title`
+and `title_fragment` are ways of searching PubMed
+([what each one asks](PUBLICATION_SEARCH.md#1-pubmed--the-six-strategies-in-executable-order)).
+The `title` search was broken in the recorded run, and a sixth one, by author and
+keywords, never ran because the abstracts carry no keywords. Whether to run both is an
+[open decision](DECISIONS_PENDING.md).
+
+![Bar chart of how many of the 170 published papers each search found: Europe PMC 109, Semantic Scholar 104, first_author 100, author_broad 95, OpenAlex 58, last_author 41, title_fragment 7, CrossRef 5, title 0.](../output/figures/figureS2_strategy_perf.png)
+
+## The matching scores
 
 The composite match-score distribution, which is what the adjudication
 thresholds cut across. The mid-score band is the one escalated to human review.
@@ -236,5 +253,5 @@ The `excluded` band is abstracts whose only candidate publication predates the
 congress. They leave the numerator, not the denominator — see
 [docs/OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md).
 
-One further supplementary figure is generated into `output/figures/` but not
-tracked.
+Each figure is also drawn as a PDF, and the newest three as TIFF, in the same folder.
+Those files are not in git. `Rscript reproduce.R` draws them in `reproduction/`.

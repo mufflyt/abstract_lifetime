@@ -1,13 +1,22 @@
 # Test governance
 
-How this repository decides what "green" means, and why a passing suite here is
-a stronger claim than it was.
+When are the checks green, and what does green mean?
 
-`docs/VALIDATION.md` is the inventory of what each test file covers. This
-document is about the machinery around them: the gate, the two manifests, and
-the rules that stop a guard quietly ceasing to guard anything.
+- **A run is green when exactly the listed tests fail** and nothing is skipped without a
+  listed reason. Any other failure turns it red, and so does a listed test that starts
+  to pass.
+- **Tests that fail on purpose** are in `tests/expected_failures.yaml`. Each marks a
+  decision that a person has to make. [DECISIONS_PENDING.md](DECISIONS_PENDING.md) shows
+  them as questions.
+- **Tests that may be skipped** are in `tests/expected_skips.yaml`, each with what it
+  would need to run.
+- **Never** skip, weaken or delete a test to get to green. Settle the decision, then take
+  the entry off the list.
 
-## The problem this exists to solve
+What each test file covers is in [VALIDATION.md](VALIDATION.md). The rest of this page
+explains the rules and why they exist.
+
+## Why skipped tests are watched
 
 A test suite reports three outcomes, and only two of them are usually watched.
 A test can pass, it can fail, or it can **not run at all**. The third is the
@@ -62,7 +71,8 @@ code cannot answer: resolving it would change the estimand, the cohort, or an
 adjudication a human already recorded. Weakening the assertion would hide the
 question, so the assertion stays and the failure is registered.
 
-Every entry carries `file`, `test`, `reason` and `decision_needed`. A bare test
+Every entry carries `file`, `test`, `question`, `waits_on`, `reason` and
+`decision_needed`. `waits_on` is `a ruling`, `a new search` or `a repair`. A bare test
 name is rejected, because a manifest without reasons decays into a list of
 excuses.
 
@@ -83,15 +93,10 @@ test fails if the document and the manifest disagree.
 
 ### The ceiling
 
-`manifest.max_entries` is a ratchet, not a quota. It was raised from 20 to 24
-during cycles 17-24 of the test-generation loop, deliberately and with the
-reason recorded in the contract: every entry added in those cycles names a
-specific artefact, a specific count and a decision that belongs to the author.
-The loop surfaced decisions faster than they were answered. Refusing to register
-a real finding in order to stay under a ceiling would be the ceiling defeating
-its own purpose.
-
-**It should come back down as decisions close.** It is not a new normal.
+`manifest.max_entries` in `config/ci_contract.yml` is the most entries the list may hold,
+20 today. It was raised once, when new tests brought up decisions faster than they were
+settled, and lowered again in January 2027. It should come down further as decisions
+close.
 
 ## Manifest 2: tests that are approved to skip
 

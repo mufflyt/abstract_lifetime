@@ -3,9 +3,9 @@
 Complete specification of the composite match score and the classification
 rules. Detailed enough to reimplement independently.
 
-- Scoring: `score_match()`, `R/utils_scoring.R:115-296`
-- Selection: `score_abstract_candidates()`, `R/utils_scoring.R:545-607`
-- Classification: `classify_match()`, `R/utils_scoring.R:452-462`
+- Scoring: `score_match()` in `R/utils_scoring.R`
+- Selection: `score_abstract_candidates()` in the same file
+- Classification: `classify_match()` in the same file
 - Driver: `R/04_score_matches.R`
 - Thresholds: `config.yml`, `scoring:` block
 
@@ -21,12 +21,12 @@ maximum 866). Only the top-scoring pair per abstract survives into
 | # | Component | Field | Definition | Range | Missing-data behaviour |
 |---|---|---|---|---|---|
 | 1 | Title similarity | `title_points` | Jaccard similarity of word tokens between the AAGL title and `pub_title`, after `normalize_title()` (lowercase, punctuation stripped, whitespace collapsed). 3 if ≥ `title_jaccard_high` (0.75); 2 if ≥ `title_jaccard_mid` (0.55); 1 if ≥ `title_jaccard_low` (0.35); else 0. | 0–3 | `jaccard_similarity()` returns 0 on `NA`, so the component is 0. |
-| 2 | Abstract semantic similarity | `abstract_points` | TF-weighted cosine similarity between `abstract_text` and `pub_abstract` over the union vocabulary, after `normalize_title()`, dropping tokens < 3 characters and a fixed 60-word stoplist. No IDF. 2 if ≥ `abstract_semantic_high` (0.70); 1 if ≥ `abstract_semantic_mid` (0.50); else 0. | 0–2 | Gated on **both** texts being non-`NA` and > 20 characters. 0 whenever either side lacks text — which is every 2017 abstract and, in the current data, every 2017 and 2018 abstract. |
+| 2 | Abstract semantic similarity | `abstract_points` | TF-weighted cosine similarity between `abstract_text` and `pub_abstract` over the union vocabulary, after `normalize_title()`, dropping tokens < 3 characters and a fixed 60-word stoplist. No IDF. 2 if ≥ `abstract_semantic_high` (0.70); 1 if ≥ `abstract_semantic_mid` (0.50); else 0. | 0–2 | Gated on **both** texts being non-`NA` and > 20 characters. 0 whenever either side lacks text, which is every 2017 and 2018 abstract. |
 | 3 | First author | `first_author_points` | 2 if `tolower(first_author_normalized) == tolower(normalize_author(pub_first_author))`; else 1 if Jaro-Winkler similarity ≥ `author_fuzzy_threshold` (0.95); else 0. | 0–2 | 0 when either name is `NA`. |
 | 4 | Last author | `last_author_points` | Same rule against `pub_last_author`. | 0–2 | 0 when either is `NA` — including the 336 truncated AAGL author lists. |
 | 5 | Coauthor overlap | `coauthor_points` | 1 when ≥ 2 names appear in both the semicolon-split `all_authors_str` and `normalize_authors(pub_all_authors)`, case-insensitively. | 0–1 | 0 when either list is empty. |
 | 6 | Author-team bonus | `author_team_bonus` | 1 when `coauthor_points == 1` **and** `first_author_points ≥ 1`. Effectively upgrades a first-author match backed by a matching team. | 0–1 | 0. |
-| 7 | Journal relevance | `journal_points` | `max` Jaro-Winkler similarity between `tolower(pub_journal)` and each of 12 hard-coded OB/GYN journal names (`R/utils_scoring.R:221-229`), rounded to 2 dp. | 0–1, continuous | 0 when `pub_journal` is `NA`. |
+| 7 | Journal relevance | `journal_points` | `max` Jaro-Winkler similarity between `tolower(pub_journal)` and each of 12 hard-coded OB/GYN journal names, rounded to 2 dp. | 0–1, continuous | 0 when `pub_journal` is `NA`. |
 | 8 | Keyword overlap | `keyword_points` | 1 when ≥ 3 elements of the abstract's TF keyword vector intersect the semicolon-split `pub_keywords`. | 0–1 | 0 when either is `NA`. |
 | 9 | Publication timing | `date_points` | `months_diff = (pub_date − congress_date)/30.44`, where `pub_date` is assembled from `pub_year`/`pub_month`/`pub_day` with missing month → January and missing day → the 1st. If `months_diff < 0`: `pre_conference_penalty` = **−3**. Else if ≤ `pub_date_early_months` (18): **+1**. Else if ≤ `pub_date_late_months` (30): **+0.5**. Else 0. | −3 to +1 | 0 when the date cannot be assembled. |
 | 10 | No-text-evidence penalty | `no_text_penalty` | **−2** when `title_points == 0` **and** `title_sim < 0.20` **and** `abstract_points == 0`. Prevents a coincidental surname from producing a match. | −2 or 0 | Applied whenever the text evidence is absent, including when it is absent because the abstract has no text. |
@@ -97,7 +97,7 @@ this order:
 5. otherwise                                        -> "no_match"
 ```
 
-`no_candidates` is assigned upstream in `R/04_score_matches.R:54-64` when the
+`no_candidates` is assigned upstream in `R/04_score_matches.R` when the
 abstract has zero candidates and never reaches `classify_match()`.
 
 `auto_reject_below: 3` in `config.yml` is **not read by any code**; the effective
@@ -126,9 +126,9 @@ A pre-conference best candidate produces two effects, and they are independent:
    consulted, so a pre-conference candidate scoring 13 is still `excluded`.
 
 `"excluded"` is a statement about the **candidate**, not the abstract. The
-abstract stays in the cohort and is counted unpublished
-(`R/05_adjudicate.R:71-101`). A reviewer can still override it: 4 of the 39
-carry `manual_decision == "match"` and are counted as published.
+abstract stays in the cohort and is counted unpublished. Since 2026-09-05 a reviewer
+cannot override that: 4 of the 39 carry a `match`, and none counts as published
+([OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md)).
 
 The technical appendix (A13.6) audits these 39 and finds 10 misclassified: six
 matched the AAGL supplement itself (2015, JMIG 22(6S)), two were published
@@ -142,7 +142,7 @@ acted on.
 
 **The date used is the first day of the PubMed `JournalIssue/PubDate` month.**
 
-`parse_pubmed_xml()` (`R/utils_pubmed.R:279-281`) reads
+`parse_pubmed_xml()` in `R/utils_pubmed.R` reads
 `.//JournalIssue/PubDate/Year`, `/Month` and `/Day`, defaulting month and day to
 `"01"` when absent. `score_match()` and `publication_date()` then assemble
 `as.Date(sprintf("%s-%02d-%s", year, month, day))`.
@@ -164,7 +164,8 @@ Consequences:
   genuine post-congress publications misdated into the pre-congress window
   (appendix A13.6).
 
-Preferring `ArticleDate` when present would fix both. It has not been changed.
+Using `ArticleDate` where there is one would change both. The principal investigator
+decided on 2026-09-05 to keep the print date.
 
 ---
 
@@ -180,8 +181,8 @@ In the committed dataset 269 of 1,106 rows carry publication metadata, including
 all 170 published abstracts. Until 2026-09-03 the candidate file was stale: 283
 of the 1,102 winning PMIDs were missing from it, and only 104 of the 178 abstracts
 then counted as published had a `months_to_pub`. See
-[FAILURE_MODES.md](FAILURE_MODES.md) F2, and F18 for what still happens where the
-file is absent.
+[FAILURE_MODES.md](FAILURE_MODES.md) F2. The details now come from
+`data/saved_inputs/linked_papers.csv`, so the big candidate file is not needed (F18).
 
 ---
 

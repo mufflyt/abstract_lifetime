@@ -7,7 +7,7 @@ primary outcome.
 
 ## 1. What requires human review
 
-`R/05_adjudicate.R:133-145` writes `output/manual_review_queue.csv` containing
+`R/05_adjudicate.R` writes `output/manual_review_queue.csv` containing
 every abstract where
 
 ```r
@@ -21,26 +21,24 @@ current.
 
 Accepted without human review: `definite` (131) and `no_match` /
 `no_candidates` / `excluded` (752). The Shiny app nevertheless presents all
-1,106 abstracts so reviewers can spot-check auto-accepts and auto-rejects
-(`shiny/adjudication_app/app.R:251-257`), and in practice they did.
+1,106 abstracts so reviewers can spot-check auto-accepts and auto-rejects,
+and in practice they did.
 
 ---
 
 ## 2. The decision vocabulary
 
-Reviewers choose exactly one of three values
-(`shiny/adjudication_app/app.R:736-739`):
+Reviewers choose exactly one of three values:
 
 | Stored value | UI label | Meaning |
 |---|---|---|
-| `match` | "Confirmed match" | This publication is the full-text version of this abstract. Requires a PMID (`app.R:1703`). |
+| `match` | "Confirmed match" | This publication is the full-text version of this abstract. The app warns when there is no PMID. |
 | `no_match` | "No match found" | No candidate shown is the publication of this abstract. |
-| `skip` | "Skip / Unsure" | Reviewer declined to rule. The default selection. |
+| `skip` | "Skip / Unsure" | The reviewer could not tell, or AUTO left it open. Selected when nothing was chosen. |
 
 There is **no** `excluded`, `definite`, `probable` or `possible` in the reviewer
 vocabulary. Those words are algorithm classifications and appear in the app only
-as filters (`app.R:593`). Historical labels: none — the vocabulary has been
-`match`/`no_match`/`skip` since the app was written.
+as filters. The three words have not changed since the app was written.
 
 The `skip` default matters: a reviewer who advances without choosing records
 `skip`, which is indistinguishable from a deliberate "unsure".
@@ -54,8 +52,8 @@ Sheet ID `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`
 name `decisions`. Service-account credentials at
 `shiny/adjudication_app/google_credentials.json` (gitignored).
 
-Schema — `DECISION_COLS`, `shiny/adjudication_app/app.R:106-117`. Order is
-canonical; new columns are appended on the right so older rows stay valid:
+The columns are listed as `DECISION_COLS` in `shiny/adjudication_app/app.R`. Their
+order is fixed; new columns are appended on the right so older rows stay valid:
 
 ```
 abstract_id, reviewer, manual_decision, manual_pmid, reviewer_notes,
@@ -68,21 +66,21 @@ first_author_acog_district, first_author_gender
 ```
 
 The exported CSV, `output/manual_review_decisions.csv`, has **56** columns —
-`gs_append_decision()` reorders to the sheet's *actual* header
-(`app.R:196-209`), and `scripts/backfill_*.R` have added further context columns
+`gs_append_decision()` follows the header that the sheet really has, and `scripts/backfill_*.R` have added further context columns
 over time. The four fields that matter downstream are `abstract_id`,
 `reviewer`, `manual_decision` and `review_timestamp`, plus `manual_pmid` for
 confirmed matches.
 
-Writes go to the sheet with `sheet_append()`. `gs_dedup_sheet()`
-(`app.R:229-240`) can clear `A2:Z` and rewrite the deduplicated set.
+Writes go to the sheet with `sheet_append()`. `gs_dedup_sheet()` was written to remove
+repeats from it. Nothing calls it, and it should not be used
+([FAILURE_MODES.md](FAILURE_MODES.md) F23).
 `gs_read_decisions()` normalises `reviewer` to upper case and maps a missing
 reviewer to the literal `"AUTO"`.
 
-`app.R:1835` also writes `output/manual_review_decisions.csv` locally. On
+The app also writes `output/manual_review_decisions.csv` locally. On
 shinyapps.io that write lands in an ephemeral container, so **the Google Sheet
 is the live store and the repository CSV is a manual export.** There is no
-scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
+scripted sync. The CSV in git is a snapshot taken on 2026-09-01.
 
 ---
 
@@ -101,15 +99,13 @@ scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
 `AUTO` is not a person. `scripts/prefill_algorithm_decisions.R` writes the
 algorithm's own classification into the sheet as a reviewer row, mapping
 `definite → match`, `no_match`/`no_candidates`/`excluded` → `no_match`, and
-everything else → `skip` (`app.R:1133-1140` implements the same map for the
-UI's pre-selected radio button).
+everything else → `skip` (the app uses the same map for the button it selects beforehand).
 
 **Blinding.** Review is *not* blinded to the algorithm: the app shows the
 classification tier, the composite score and every score component
 (`CHIP_TIPS`), and pre-selects the radio button to the algorithm's answer. It
 *is* side-by-side — abstract text against candidate title, journal, year and
-authors. Reviewer identity is self-entered initials validated against a regex
-(`app.R:491`); there is no authentication.
+authors. Reviewers type their own initials, two to four letters. There is no sign-in.
 
 ---
 
@@ -129,14 +125,17 @@ Interrater agreement (`R/10_interrater.R`, `output/interrater_agreement.csv`):
 κ = 0.994**.
 
 κ was `NA` until 2026-09-03 because the `irr` package was not installed on the
-machine producing the file; `R/10_interrater.R:71` degrades silently rather than
-failing, so the gap was invisible in the output. It matters: with 1,491 of 2,372
+machine producing the file. `R/10_interrater.R` carries on without it, so the gap was
+invisible in the output. It matters: with 1,491 of 2,372
 decisions being `no_match`, raw agreement is inflated by the base rate and κ is
-the number that should be reported. κ = 0.994 is near-perfect, which is
-consistent with 29 disagreements over 519 abstracts, but note that reviewers
-were **not** blinded to the algorithm's answer — the app pre-selects it — so
-agreement partly measures agreement with the algorithm rather than independent
-concordance.
+the number that should be reported. Three things to know about it:
+
+- The reviewers saw the algorithm's answer, which the app selects beforehand. So the
+  agreement is partly agreement with the algorithm.
+- The two figures count differently. Raw agreement asks whether *all* reviewers of an
+  abstract agreed, and 10 of 519 times they did not. κ compares only the first two.
+- It rests on one pair. R01 and R02 shared 480 abstracts and differed on 2. R03 shared 22
+  with R01 (κ 0.35) and 41 with R02 (κ 0.62).
 
 Reviewers per abstract among the human-reviewed set: 14 abstracts have one
 reviewer, 507 have two, 12 have three.
@@ -145,7 +144,7 @@ reviewer, 507 have two, 12 have three.
 
 ## 6. From the sheet to the analysis
 
-`R/06_analyze_results.R:85-87` calls two pure functions in
+`R/06_analyze_results.R` calls two functions in
 `R/utils_decisions.R`:
 
 ### `dedup_decisions_for_analysis(decisions)`
@@ -162,24 +161,28 @@ reviewer, 507 have two, 12 have three.
 
 ### `assign_final_published(results, decisions_deduped)`
 
-```r
-final_published = case_when(
-  classification == "definite"                                 ~ TRUE,
-  manual_decision == "match"                                   ~ TRUE,
-  manual_decision == "no_match"                                ~ FALSE,
-  classification %in% c("no_match","no_candidates","excluded")  ~ FALSE,
-  TRUE                                                         ~ NA
-)
-final_pmid = coalesce(manual_pmid, best_pmid)
-```
+The first rule that applies decides:
 
-Branch order is a **methodological decision, deliberately documented rather than
-defended** (`R/utils_decisions.R:89-91`). Branch 1 precedes every reviewer
-branch, so a `definite` classification is recorded as published even where a
-reviewer said `no_match` (4 abstracts) or `skip` (44 abstracts). Reordering
-would move 48 abstracts and is a scientific call, not a bug fix.
-`tests/testthat/test-decision_precedence_bva.R` asserts the current order so any
-change is visible.
+| Order | When | Published? |
+|---:|---|---|
+| 1 | the credited paper appeared before the congress | no |
+| 2 | a **person** recorded `no_match` | no |
+| 3 | the class is `definite` | yes |
+| 4 | the decision is `match` | yes |
+| 5 | the decision is `no_match`, from AUTO | no |
+| 6 | the class is `no_match`, `no_candidates` or `excluded` | no |
+| 7 | anything else | not settled (`NA`) |
+
+The credited paper, `final_pmid`, is the one the reviewer named, or else the best
+candidate.
+
+Rules 1 and 2 are decisions of the principal investigator, both of 2026-09-05. Before
+them a `definite` class came first. Rule 2 changed one abstract, AAGL2021_030. Three
+`definite` abstracts still count as published beside a `no_match`, because that one came
+from AUTO and no person has looked at them. Another 44 `definite` abstracts carry a
+`skip` and count as published too: 36 from AUTO, and 8 from reviewers who marked them as
+videos (F27). Whether they should is still open. [OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md) gives the reasons, and
+`tests/testthat/test-decision_precedence_bva.R` fails when the order changes.
 
 ---
 
@@ -220,7 +223,7 @@ has exactly one decision.** No cohort abstract is undecided.
 | no_candidates | 0 | 4 | 0 | 4 |
 | **total** | **130** | **764** | **212** | **1,106** |
 
-### Final outcome, in the vocabulary Phase 7 asks for
+### Final outcome
 
 | Decision | n |
 |---|---:|
@@ -265,15 +268,19 @@ A27.
 | probable | skip | 31 |
 | possible | skip | 24 |
 
+**Nobody has looked at 24 of them.** Their `skip` comes from AUTO, 21 on `probable` and
+3 on `possible` matches. **The other 31 are videos, say two reviewers,** who wrote that in
+the notes and chose `skip`. They did the same for 148 abstracts in all
+([FAILURE_MODES.md](FAILURE_MODES.md) F27).
+
 This is the **only** route to `NA`, and
-`tests/testthat/test-decision_precedence_bva.R:142` asserts it.
+`tests/testthat/test-decision_precedence_bva.R` checks it.
 
 ---
 
 ## 8. What happens when no human decision exists
 
-`R/06_analyze_results.R:88-95`: if `output/manual_review_decisions.csv` is
-absent, the script warns and sets `final_published = (classification ==
+If `output/manual_review_decisions.csv` is absent, `R/06_analyze_results.R` warns and sets `final_published = (classification ==
 "definite")`. Every `probable`, `possible`, `no_match`, `excluded` and
 `no_candidates` abstract becomes `FALSE`, no row is `NA`, and the reported rate
 becomes 131/1,106 = 11.8% with a denominator of 1,106. A fresh checkout without
@@ -284,6 +291,4 @@ fires if it is deleted.
 If a decision exists for an abstract that is not in the cohort, the
 `left_join` simply drops it — the 47 video orphans.
 
-If an abstract has no decision at all, `manual_decision` is `NA`, both reviewer
-branches fail, and the abstract falls through to branch 4 or to `NA` on its
-classification alone.
+If an abstract has no decision at all, its class alone settles it (rules 3, 6 and 7).

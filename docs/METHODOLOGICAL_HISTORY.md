@@ -4,7 +4,7 @@ Chronological record of the corrections that changed the reported numbers, so
 that the Methods documentation does not have to carry a changelog.
 
 Sources: git history (`git log --date=short`), `CHANGELOG.md`, `NEWS.md`,
-technical appendix sections A12 and A13, and the diffs themselves. Where a
+technical appendix sections A12 to A32, and the diffs themselves. Where a
 quantitative impact was never measured, this document says so rather than
 estimating one.
 
@@ -33,6 +33,11 @@ estimating one.
 | 2026-09-09 | see CHANGELOG | Proportional-hazards remediation for any set of violators; manuscript reads the remediated model |
 | 2026-12-25 | pending | PI rules on 29 abstracts, 17 of them matches. Not in the decision log yet |
 | 2026-12-26 | see CHANGELOG | The 172-against-170 discrepancy explained; the 2022 congress date found to be 25 days early |
+| 2026-12-31 | PR 55 | Two filters found that had dropped papers between the searches and the scoring. Repaired, and all abstracts searched again by author in OpenAlex. What it found waits for rulings (F20) |
+| 2027-01-01 | PR 56 | The PubMed filter for letters corrected. It had not touched the committed results (F21) |
+| 2027-01-01 | PR 58 | All authors counted. Team size is no longer a clear predictor (A30). Results given as chances, with a model that allows for the congress year (A31) |
+| 2027-01-01 | PR 59 | Every result rebuilt from a fresh copy and compared on each change (A32). The interval of one odds ratio moved from 1.69–4.56 to 1.68–4.57 |
+| 2027-01-01 | see CHANGELOG | Found while reading everything: the gold standard is a computer's list (F26), and two reviewers had marked 149 cohort abstracts as videos (F27). No number changed yet |
 
 ---
 
@@ -78,7 +83,7 @@ recovery from the external drive.
 - **Problem.** The 2013, 2017, 2018 and 2021 congress programmes prefix titles
   with a session number (`"12 - Laparoscopic …"`). The prefix entered the PubMed
   `[TI]` phrase and matched nothing.
-- **Affected files.** `R/02_clean_abstracts.R:63`, `R/utils_text.R`.
+- **Affected files.** `R/02_clean_abstracts.R`, `R/utils_text.R`.
 - **Direction.** Downward, and **differentially by year** — four congresses out
   of twelve, so it confounded the reported time trend.
 - **Correction.** `str_remove(title, "^[0-9]+\\s+[-–]\\s*")`.
@@ -91,7 +96,7 @@ recovery from the external drive.
 - **Problem.** Letters, comments, editorials, errata and retractions were
   eligible candidates. They carry the title and authors of the paper they
   discuss, so they can outrank the genuine publication.
-- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R:440-449`.
+- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R`.
 - **Direction.** Downward.
 - **Correction.** `NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT] OR
   "Published Erratum"[PT] OR "Retraction of Publication"[PT])`.
@@ -109,7 +114,7 @@ recovery from the external drive.
   which excluded **every regular JMIG article sharing a volume with a congress
   supplement** — precisely the journal where AAGL abstracts are most likely to
   publish.
-- **Affected file.** `R/utils_pubmed.R:507-527`; `pub_issue` added to
+- **Affected file.** `R/utils_pubmed.R`; `pub_issue` added to
   `parse_pubmed_xml()` to support the fix.
 - **Direction.** Downward, and concentrated on the single most likely
   destination journal.
@@ -128,7 +133,7 @@ recovery from the external drive.
   `[TI]` phrase was built. Dropping words from a phrase does not shorten it — it
   produces a word sequence that appears in no title, disabling the
   highest-precision strategy entirely.
-- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R:605-623`.
+- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R`.
 - **Direction.** Downward.
 - **Correction.** Strategy 1 now takes a **consecutive** 8-word window starting
   at the first word of ≥ 3 characters, preserving stopwords.
@@ -144,8 +149,9 @@ their individual contributions are not separately identifiable. The combined
 before/after is also not cleanly measurable, because the cohort changed from 11
 to 12 congresses in the same period.
 
-Testing status: **none of the four corrections has a direct regression test.**
-Four documented GAPs in [VALIDATION.md](VALIDATION.md) §2.
+Testing status: the supplement rule and the publication types are now tested
+(`test-candidate_merge.R`, `test-cycle17_search_layer.R`). The title prefix and the
+stopwords are not.
 
 ---
 
@@ -161,7 +167,7 @@ Four documented GAPs in [VALIDATION.md](VALIDATION.md) §2.
 - **Affected files.** `R/05_adjudicate.R`; everything downstream of
   `output/abstracts_with_matches.csv`.
 - **Correction** (`1781d59`). The `filter()` was removed and replaced with the
-  explanatory comment now at `R/05_adjudicate.R:71-101`. No downstream change was
+  explanatory comment now in `R/05_adjudicate.R`. No downstream change was
   needed: `06`, `07`, `08` and the Shiny app already map `excluded` to
   `published = FALSE`.
 - **Searches re-run?** No — the search results were unaffected.
@@ -206,7 +212,7 @@ No numbers changed. Three structural corrections:
 2. **`n_evaluated` added to `aim1_publication_rate.csv`.** The file reported
    `total_abstracts` = 1,106 alongside `publication_rate` = 16.9 with no row
    stating the 1,051 denominator, so a reader dividing 178 by the stated total
-   obtained 16.1%. `test-decision_precedence_bva.R:223` now asserts
+   obtained 16.1%. `test-decision_precedence_bva.R` now asserts
    reconstructibility.
 3. **Mutation testing wired into CI** (`test-decision_mutation.R`). Ten planted
    defects in the decision logic must each be killed by a named invariant, so
@@ -248,7 +254,7 @@ in the decision log (appendix A27). Nothing about the method changed.
 | 17.2% | rate with the denominator defect live | **16.2%** |
 | 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **16.2%** |
 | 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 16.2% against 1,051 |
-| 55 "skipped" records | correct as the count of **unresolved** abstracts; **212** abstracts carry a reviewer `skip`, of which 157 are resolved by the cascade | both, distinguished |
+| 55 "skipped" records | correct as the count of **unresolved** abstracts. **212** carry a `skip`, and other rules settle 157 of them. Of the 55, two reviewers marked 31 as videos, and no person saw the other 24 (F27) | both, distinguished |
 | 277, 228 or 231 gender conflicts | earlier runs; the committed log still lists 231 | **282** flagged in the dataset |
 | OR 1.262 and HR 1.218 per author; 88.6% retention | author lists cut at five names, until 2027-01-01 | 1.056, 1.044 and 33.4% with full counts (A30) |
 | HR 1.991, OR 2.441 for randomized design | the same models | **2.090**, **2.532** |
@@ -266,13 +272,13 @@ should be stated explicitly in the manuscript.
    Bounds: 15.4% if all unpublished, 20.3% if all published.
 2. **Branch order in `assign_final_published()`.** Settled for `no_match` on
    2026-09-05: a human `no_match` outranks `definite`. Still open for the 44
-   `definite` abstracts whose reviewer recorded `skip`, which count as published.
-3. **The pre-congress boundary.** Currently the congress start date. Appendix
-   A13.6 argues for the abstract submission deadline (roughly six months
-   earlier), which is not recorded in `config.yml` and has not been verified.
-4. **Which publication date.** Currently the print/issue date. `ArticleDate`
-   would be earlier and would resolve the year-only misdating in
-   [FAILURE_MODES.md](FAILURE_MODES.md) F14.
+   `definite` abstracts with a `skip` (8 from a person, 36 from AUTO), which count as
+   published.
+3. **The pre-congress boundary.** Settled on 2026-09-05: the start date of the congress,
+   without exception. Appendix A13.6 had argued for the deadline for abstracts.
+4. **Which publication date.** Settled on 2026-09-05: the printed issue. The
+   consequence for papers dated by year alone is F14 in
+   [FAILURE_MODES.md](FAILURE_MODES.md).
 5. **The A13.6 audit of the 39 `excluded` abstracts** found 10 misclassified
    (6 self-matches to the AAGL supplement, 2 genuinely post-congress, 2 scoring
    false positives). This has not been acted on.

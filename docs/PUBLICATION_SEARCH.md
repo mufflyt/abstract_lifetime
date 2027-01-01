@@ -1,9 +1,40 @@
 # Publication Search
 
-How candidate publications are found for each AAGL abstract. Every query below
-is transcribed from executable code, not from comments.
+How candidate publications are found for each AAGL abstract. Every query below is
+taken from the code.
 
-Five external sources are active today, plus one derived source:
+## In short
+
+Each abstract was looked up in five indexes, in April 2026. Everything that came back
+was pooled, scored and, where unclear, reviewed. No single index found all the papers:
+
+![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+
+| Source | Found, of the 170 papers |
+|---|---|
+| PubMed | 129 |
+| Europe PMC | 109 |
+| Semantic Scholar | 104 |
+| OpenAlex | 58 |
+| CrossRef | 5 |
+| a reviewer, by hand | 4, and only one of them was in no search |
+
+A paper can be in several rows. The sources cannot be ranked by these numbers:
+CrossRef was asked only where PubMed had found little, and OpenAlex answered nothing
+for 2016, 2020 and most of 2019 ([FAILURE_MODES.md](FAILURE_MODES.md) F24). One row per
+paper is in `output/publication_sources.csv`.
+
+**Three things to know before trusting the search:**
+
+- The step that pools the results dropped some papers it had found. The code is
+  repaired, the committed results are not ([F20](FAILURE_MODES.md)).
+- A search that failed was recorded as one that found nothing (see
+  [below](#failed-search-vs-genuine-zero-result--you-cannot-tell-them-apart)).
+- The record of which PubMed search found which paper was lost. The searches were
+  repeated for the published papers on 2027-01-01, and the counts per strategy come
+  from that (`data/saved_inputs/pubmed_search_hits.csv`).
+
+## The sources
 
 | Source | Script | Scope | Active |
 |---|---|---|---|
@@ -13,9 +44,9 @@ Five external sources are active today, plus one derived source:
 | OpenAlex | `R/03b_search_crossref.R` | all abstracts | yes |
 | OpenAlex, author field | `R/03b_search_crossref.R` | all abstracts, first and last author | yes |
 | Semantic Scholar | `R/03b_search_crossref.R` | all abstracts, 2 strategies | yes |
-| DOI-chain (reverse citation, via OpenAlex) | `R/03c_doi_chain_search.R` | all abstracts | yes |
+| Papers that cite the abstract (via OpenAlex) | `R/03c_doi_chain_search.R` | all abstracts | yes |
 
-All seven write into a single pooled candidate table,
+All seven searches feed one pooled table,
 `data/processed/pubmed_candidates.csv`, keyed on (`abstract_id`, `pmid`).
 Only PubMed-resolvable records enter the pool: CrossRef, Europe PMC, OpenAlex,
 Semantic Scholar and the DOI chain all contribute by handing a PMID to
@@ -25,12 +56,12 @@ Semantic Scholar and the DOI chain all contribute by handing a PMID to
 
 ## 1. PubMed — the six strategies, in executable order
 
-Built by `build_search_strategies()` in `R/utils_pubmed.R:593-670` and executed
-by `search_abstract()` (`R/utils_pubmed.R:746-784`) with
+Built by `build_search_strategies()` and run by `search_abstract()`, both in
+`R/utils_pubmed.R`, with
 `retmax = 100` (`config.yml: pubmed.max_results_per_query`).
 
 Every strategy is `AND`-ed with the shared date filter from
-`build_date_filter()` (`R/utils_pubmed.R:440-449`):
+`build_date_filter()`:
 
 ```
 2012/11/01:2026/04/01[PDAT]
@@ -48,7 +79,7 @@ scoring time, not here.
 
 | # | Strategy | Query components | Purpose | Failure mode |
 |---|---|---|---|---|
-| 1 | `title` | `"<8 consecutive normalised title words, starting at the first word of ≥3 characters>"[TI] AND <date filter>` | Highest-precision hit: an exact title phrase. | Any wording change between abstract and paper (added subtitle, reordered clause, British/US spelling) returns zero. Emitted 0 hits for 1,739 of 1,742 abstract-queries in the last recorded run. |
+| 1 | `title` | `"<8 consecutive normalised title words, starting at the first word of ≥3 characters>"[TI] AND <date filter>` | Highest-precision hit: an exact title phrase. | Any wording change between abstract and paper (added subtitle, reordered clause, British/US spelling) returns zero. It found something for 3 of 1,742 abstracts in the recorded run, which was made before the phrase was repaired (§8). |
 | 2 | `first_author` | `"<first_author_normalized>"[1AU] AND <date filter>` | Papers where the presenter stayed first author. | Fails on name change, on transliteration differences, and whenever the ScienceDirect author string was unparseable (4 abstracts). |
 | 3 | `last_author` | `"<last_author_normalized>"[LASTAU] AND <date filter>` | Papers where the senior author is unchanged. | Skipped for the 340 abstracts with no `last_author_normalized` — 336 because ScienceDirect truncated the author list with an ellipsis (`authors_truncated`), where the last visible name is deliberately set to `NA` rather than credited as senior author. |
 | 4 | `author_keywords` | `"<first_author_normalized>"[AU] AND (<up to 4 TF keywords joined by OR>)[TIAB] AND <date filter>` | Author moved position but topic is stable. | Requires ≥ 2 keywords, so it is skipped for the 667 abstracts with an empty `keywords_str` — keywords are extracted from `abstract_text`, which `02_clean_abstracts.R` sees as empty for 2012–2018 because the text backfill runs afterwards. |
@@ -59,13 +90,12 @@ Strategies 1, 2, 3 and 6 need only a title or an author, so they run for every
 abstract. Strategies 4 and 5 need extracted keywords.
 
 Per-PMID provenance is preserved: `search_abstract()` groups by PMID and stores
-a semicolon-separated `strategies` string plus `n_strategies`. Aim 4 attributes
-each confirmed match back to the strategies that found it.
+a semicolon-separated `strategies` string plus `n_strategies`. Those of the April run
+were lost when the pool was overwritten (F2). Aim 4 uses the repeated searches instead.
 
 ### Self-match filtering
 
-After details are fetched, `is_supplement_article()`
-(`R/utils_pubmed.R:507-527`) drops candidates that are the AAGL supplement
+After details are fetched, `is_supplement_article()` drops candidates that are the AAGL supplement
 itself. The current rule requires **all four** of:
 
 - journal abbreviation matches `j minim invasive gynecol`,
@@ -98,8 +128,8 @@ scores predate the fix.**
 
 ### Failed search vs genuine zero result — you cannot tell them apart
 
-`rate_limited_search()` catches every error, emits a `cli` warning and returns
-`NULL` (`R/utils_pubmed.R:98-102`). `search_abstract()` treats `NULL` exactly like
+`rate_limited_search()` catches every error, prints a warning and returns
+`NULL`. `search_abstract()` treats `NULL` exactly like
 an empty result set. `03_search_pubmed.R` then records `n_results = 0` for that
 strategy and marks the abstract **complete** in the checkpoint.
 
@@ -113,9 +143,8 @@ weakness in the search layer.
 
 ## 2. CrossRef
 
-`search_crossref()` (`R/utils_crossref.R:81`). Called only for abstracts with
-zero PubMed candidates **or** ≤ 2 candidates (`R/03b_search_crossref.R:59-66`) —
-12 abstracts in the last recorded 2023-only run. Title-based query against
+`search_crossref()` in `R/utils_crossref.R`. Called only for abstracts with at most two
+PubMed candidates. CrossRef returned something for 72 abstracts. Title-based query against
 `api.crossref.org/works` with `from-pub-date`/`until-pub-date` from
 `config.yml: pubmed.date_start/date_end`, `rows = crossref.max_results` (20),
 polite pool via `mailto`. No API key. `Sys.sleep(0.5)` between calls.
@@ -152,6 +181,11 @@ key, `Sys.sleep(0.3)` between abstracts. Checkpoint:
 `openalex.max_results` (20), polite pool via `mailto` = `PIPELINE_EMAIL` or
 `config.yml: contact_email`. OpenAlex exposes `ids.pmid`, which is parsed to a
 bare PMID. No key. Checkpoint: `openalex_search_checkpoint.rds`.
+
+**It is silent for two congresses.** The committed results have no OpenAlex paper for
+any abstract of 2016 or 2020, and only for 31 of the 96 of 2019. Refused requests were
+taken for empty answers (F24). The author-field search below has covered all 1,106
+abstracts since, and what it found waits for rulings.
 
 Its second strategy adds the surname to the text search, and OpenAlex does not
 search author names there. Checked on 2026-12-31 against the 202 abstracts whose
@@ -233,7 +267,7 @@ is:
 
 | Defect | Original behaviour | Why it biased | Correction | Data regenerated? | Test |
 |---|---|---|---|---|---|
-| Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R:63` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
+| Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
 | Non-article publication types | Letters, comments, editorials, errata and retractions were eligible candidates | They carry the title and authors of the paper they discuss and can outrank it | `NOT ("Letter"[PT] OR …)` added to `build_date_filter()`, joined with `AND NOT` until 2027-01-01 (F21) | No run with the corrected clause yet | `test-cycle17_search_layer.R` |
 | Over-broad JMIG supplement exclusion | Journal + volume + year matched every regular JMIG article in a congress volume | Removed candidates from the single most likely destination journal. The most consequential of the four. | `is_supplement_article()` now also requires `pub_issue` to name a supplement. The copies elsewhere were removed on 2026-12-31 (F20). | April correction yes, December removal **no** | `test-candidate_merge.R` |
 | Stopword removal broke `[TI]` phrase search | Tokens under 3 characters were dropped from the title phrase | A phrase with holes matches no title, disabling the highest-precision strategy | Strategy 1 now takes a **consecutive** 8-word window starting at the first word of ≥ 3 characters | Yes | None. **GAP.** |

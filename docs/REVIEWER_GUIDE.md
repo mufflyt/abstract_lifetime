@@ -43,6 +43,9 @@ Open <https://mufflyt.shinyapps.io/aagl-adjudication/>. The first start takes 10
      of the publication rate.
 5. Add a note when the reason is not obvious, and press **Save Decision**.
 
+**If the abstract is a video,** write "video" in the note, choose Skip / Unsure, and tell
+whoever runs the study. The analysis does not read the notes.
+
 **Skip / Unsure is selected when no choice was made**, so check the choice before
 you save.
 

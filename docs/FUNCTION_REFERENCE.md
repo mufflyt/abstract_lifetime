@@ -4,7 +4,7 @@
 
 # Function reference
 
-297 functions: 93 shared ones, listed first, and 204 helpers that serve a single step.
+298 functions: 93 shared ones, listed first, and 205 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -988,6 +988,7 @@ many of them, returns its right side when its left side is empty.
 | Function | What it does | Returns |
 |---|---|---|
 | `unwrap(x)` | Put a wrapped YAML text on one line | One string, with every run of spaces and line breaks as one space |
+| `heading_link(heading)` | Link that GitHub gives to a heading | The link, without the leading number sign |
 | `build_decisions_markdown(manifest_path)` | Lines of docs/DECISIONS_PENDING.md, built from the failure manifest | The whole page as one string that ends in a line break |
 
 ### `R/utils_affiliation.R`

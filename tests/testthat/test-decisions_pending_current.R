@@ -8,6 +8,8 @@
 
 library(testthat)
 
+`%||%` <- function(a, b) if (is.null(a)) b else a
+
 GEN <- here::here("R", "generate_decisions_pending.R")
 DOC <- here::here("docs", "DECISIONS_PENDING.md")
 
@@ -51,4 +53,31 @@ test_that("every open decision reaches the document", {
   # disagrees the document is describing a different list than it contains.
   expect_true(grepl(sprintf("keeps %d tests failing", length(m$expected_failures)), txt),
               label = "the stated count does not match the number of manifest entries")
+})
+
+test_that("every open decision asks a question that can be read on its own", {
+  # Until 2027-01-01 the page named the failing tests and opened with no list of
+  # what had to be decided. One reason still said that the model left out 2017
+  # and 2018, which it does not.
+  m <- yaml::yaml.load_file(here::here("tests", "expected_failures.yaml"))
+  questions <- vapply(m$expected_failures, \(e) e$question %||% "", character(1))
+  waits_on <- vapply(m$expected_failures, \(e) e$waits_on %||% "", character(1))
+  tests <- vapply(m$expected_failures, \(e) e$test, character(1))
+
+  expect_equal(tests[!grepl("\\?\\s*$", questions)], character(0))
+  expect_equal(tests[nchar(questions) > 120], character(0))
+  expect_equal(anyDuplicated(questions), 0L)
+  expect_setequal(unique(waits_on), c("a ruling", "a new search", "a repair"))
+
+  # Questions for a person come first, and each leads to its entry.
+  page <- readLines(DOC, warn = FALSE)
+  rows <- grep("^\\| \\[\\d+\\]\\(#", page, value = TRUE, perl = TRUE)
+  expect_length(rows, length(questions))
+  order_on_page <- vapply(trimws(questions), \(q) {
+    hit <- grep(q, rows, fixed = TRUE)
+    if (length(hit) == 1) hit else NA_integer_
+  }, integer(1))
+  expect_false(anyNA(order_on_page))
+  expect_lt(max(order_on_page[waits_on == "a ruling"]),
+            min(order_on_page[waits_on != "a ruling"]))
 })

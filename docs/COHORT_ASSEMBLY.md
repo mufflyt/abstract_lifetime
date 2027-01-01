@@ -3,8 +3,8 @@
 **What is the denominator of this study, and what happened to every abstract
 that was parsed from the congress programs?**
 
-Every count in this document was recomputed from the files in the working tree
-on 2026-09-03 at commit `665c551`. Nothing is copied from prose.
+Every count was worked out from the data files, and the main ones are checked by the
+tests on each change.
 
 ---
 
@@ -31,8 +31,6 @@ labels the cohort `total_abstracts` and never labels 1,051 — see
 ---
 
 ## 2. Per-congress reconciliation
-
-VERIFIED — recomputed by `scripts`-free R over the current files.
 
 | Year | Parsed | Oral | Video excluded | Other excluded | Search cohort | Final cohort | Unresolved | Evaluated | Published | Rate |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -95,10 +93,10 @@ in the cohort and counted as unpublished. See
 
 | Reduction | n | Code |
 |---|---:|---|
-| Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R:424-430` |
-| Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R:429-430` |
-| Video presentations dropped | 48 | `R/02_clean_abstracts.R:51-56` |
-| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R:399` (`n_evaluated <- n_total - n_pending`) |
+| Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R` |
+| Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R` |
+| Video presentations dropped | 48 | `R/02_clean_abstracts.R` |
+| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R` (`n_evaluated <- n_total - n_pending`) |
 
 `R/strobe_flowchart.R` renders this chain and asserts the arithmetic with
 `stopifnot()` before drawing, so the diagram cannot drift from the data.
@@ -111,9 +109,8 @@ in the cohort and counted as unpublished. See
 
 `R/01b_parse_web.R` fetches one ScienceDirect issue-listing page per congress
 and parses the `li.js-article-list-item` elements it returns. Offset pagination
-is attempted only when the first page returns exactly 100 items
-(`R/01b_parse_web.R:398`), and when it is attempted, ScienceDirect returns the
-same first page again, so the loop breaks (`R/01b_parse_web.R:406`). The
+is attempted only when the first page returns exactly 100 items, and when it is
+attempted, ScienceDirect returns the same first page again, so the loop stops. The
 practical effect is a hard ceiling of roughly 100 items per congress.
 
 Crossref holds the complete deposit for each supplement. Querying
@@ -172,18 +169,20 @@ of all supplement items (18% and 15%) as a guide, puts the true oral count for
 ~95–100 presentations listed in each JMIG AAGL congress supplement, of which the
 oral ones were retained"* rather than *"all oral presentations at the AAGL
 Global Congress"*. Because the truncation point is a fixed listing position
-rather than a scientific criterion, whether it induces bias depends on whether
-supplement ordering within the oral block correlates with publication
-propensity, which has not been tested.
+rather than a scientific criterion, whether it induces bias depends on whether the
+order within the oral block goes with the chance of publication. It does, weakly: the
+rate falls towards the end of the captured pages (odds ratio 0.607, p = 0.080,
+adjusted for year). A complete program would probably give a lower rate.
 
-This has **not** been fixed as part of this documentation pass. See
-[FAILURE_MODES.md](FAILURE_MODES.md) F1 for the detection and remediation path.
+This is **not** repaired. What it does to the rate was examined later:
+`output/cohort_truncation_bias.csv`, and appendix A23 and A25. See
+[FAILURE_MODES.md](FAILURE_MODES.md) F1 for how it could be repaired.
 
 ---
 
 ## 6. Duplicate handling inside the parser
 
-`R/01b_parse_web.R:423-434` applies, in order:
+`R/01b_parse_web.R` applies, in order:
 
 1. `str_detect(tolower(subtype), "abstract|conference") | is.na(subtype)` —
    keeps only items ScienceDirect types as a conference abstract. Every one of
@@ -213,33 +212,39 @@ the join to `output/manual_review_decisions.csv`.
 `R/01d_tag_session_type.R` walks the supplement table of contents in DOM order,
 pairing every `li.js-article-list-item` with the nearest preceding
 `h3.section-title`, and collapses the heading text to `Oral` / `Video` /
-`Poster` by substring match (`R/01d_tag_session_type.R:86-94`). The result is
+`Poster` by substring match. The result is
 joined back onto the pipeline CSVs by ScienceDirect PII.
 
-`R/02_clean_abstracts.R:51-56` then imputes `NA` session types to `Oral` before
+`R/02_clean_abstracts.R` then imputes `NA` session types to `Oral` before
 filtering out `Video`. In the current data no row is `NA`, so the imputation is
 inert, but it would silently admit an untagged video if the TOC scrape were to
-fail for a congress. No `Poster` row exists in the parsed data — consistent with
+fail for a congress. **Two reviewers disagree with the headings.** They marked 149 abstracts of 2018 to 2021,
+all under an oral heading, as videos. They are still in the cohort
+([FAILURE_MODES.md](FAILURE_MODES.md) F27).
+
+No `Poster` row exists in the parsed data — consistent with
 §5, the listing never reaches the poster sections.
 
 ---
 
 ## 8. The 55 unresolved abstracts
 
-Every unresolved abstract is the same combination: the algorithm returned
-`probable` or `possible`, and the reviewer recorded `skip`.
+The algorithm was not sure of any of them, and the log holds no decision:
 
-| Algorithm classification | Reviewer decision | n |
-|---|---|---:|
-| probable | skip | 31 |
-| possible | skip | 24 |
+| Algorithm classification | Two reviewers noted "video" | No person has looked |
+|---|---:|---:|
+| probable | 10 | 21 |
+| possible | 21 | 3 |
+| **together** | **31** | **24** |
 
 They are spread across nine congress years (2012–2021; none in 2018, 2022 or
-2023). They are not unreviewable records — they require adjudication, not a
-methodological ruling. Treated as unpublished they would give 170/1,106 =
+2023). The 24 need a
+reviewer. The 31 need a ruling on whether they belong in the study
+([FAILURE_MODES.md](FAILURE_MODES.md) F27). Treated as unpublished they would give 170/1,106 =
 15.4%; treated as published, 225/1,106 = 20.3%. The reported figure removes
 them from the denominator, which is the standard available-case treatment and
-assumes they are missing at random with respect to publication status. That
-assumption has not been tested.
+assumes they are missing at random with respect to publication status. They are not
+quite: they differ from the rest in study design (p = 0.0004) and number of authors
+(p = 0.020). See [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md#missing-data).
 
 See [ADJUDICATION.md](ADJUDICATION.md) for the full decision accounting.

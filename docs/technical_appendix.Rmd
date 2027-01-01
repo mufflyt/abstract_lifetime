@@ -47,12 +47,20 @@ html_cache <- fmt_cache(html_cache_n, "ScienceDirect HTML")
 
 ## A0. Relationship to the `docs/` reference set
 
-This appendix is a **narrative supplement**, not the primary reference. Since
-2026-09-03 the authoritative, continuously verified description of the pipeline
-lives in `docs/`, and a lightweight test
-(`tests/testthat/test-docs_drift.R`) fails when those documents disagree with
-the data. Where this appendix and a `docs/` file differ, **the `docs/` file is
-current.**
+This appendix tells how the study came to be as it is: what was tried, what was found
+wrong, and what was decided. It is **not** the place to look up how things are now. That
+is in the documents below, which are checked against the data. Where the two differ,
+**the document in `docs/` is right.** Sections A13 to A32 were written one after the
+other, so a later one can overrule an earlier one.
+
+| To read about | Sections |
+|---|---|
+| The pipeline, the sources and the matching, as built in April 2026 | A1 to A12 |
+| Who is counted, and why | A13, A14, A18 to A20, A23, A25, A27 to A29 |
+| The covariates | A15, A21, A22, A30 |
+| The models | A16, A26, A30, A31 |
+| Using the pipeline for other societies | A11 |
+| Running it again | A9, A29, A32 |
 
 | Topic | Authoritative document |
 |---|---|
@@ -62,7 +70,7 @@ current.**
 | Score components, thresholds, tie-breaking, publication dating | `docs/MATCHING_ALGORITHM.md` |
 | Operational definition of the outcome | `docs/OUTCOME_DEFINITION.md` |
 | Adjudication schema, precedence, decision accounting | `docs/ADJUDICATION.md` |
-| All 90 analytical variables | `docs/DATA_DICTIONARY.md` |
+| All 93 analytical variables | `docs/DATA_DICTIONARY.md` |
 | Identity resolution and the gender waterfall | `docs/AUTHOR_ENRICHMENT.md` |
 | Models as fitted, with diagnostics | `docs/STATISTICAL_ANALYSIS.md` |
 | Every reported number and its provenance | `docs/RESULTS_PROVENANCE.md` |
@@ -70,6 +78,8 @@ current.**
 | Known ways the pipeline can be plausibly wrong | `docs/FAILURE_MODES.md` |
 | Test inventory and untested invariants | `docs/VALIDATION.md` |
 | Corrections and their quantified effects | `docs/METHODOLOGICAL_HISTORY.md` |
+| What is still to be decided | `docs/DECISIONS_PENDING.md` |
+| What to know before using a number | `docs/LIMITATIONS.md` |
 
 Sections A8 (abstract-text recovery for 2012-2018), A10 (NPI identity
 resolution), A11 (extending the pipeline to other societies) and A13 (the
@@ -80,17 +90,19 @@ the primary record for those topics.
 
 ## A1. Pipeline Architecture
 
-The abstract-to-publication matching pipeline is implemented as a modular, fully reproducible R codebase comprising 20 R scripts, `r length(list.files(here("tests","testthat"), pattern = "^test-"))` test files (see `docs/VALIDATION.md` for the current pass/fail status), and a Shiny web application for human adjudication. The pipeline executes in 10 sequential steps, with checkpoint-based resume support for API-dependent stages. All source code and deidentified output data are available at https://github.com/mufflyt/abstract_lifetime.
+The abstract-to-publication matching pipeline is an R codebase with `r length(unique(grep("^ +script:", readLines(here("docs", "pipeline_manifest.yml"), warn = FALSE), value = TRUE)))` documented scripts, `r length(list.files(here("tests","testthat"), pattern = "^test-"))` test files (see `docs/VALIDATION.md` for the current pass/fail status), and a Shiny web application for human adjudication. The pipeline runs in 10 steps, and searches carry on where they stopped. The saved searches give the same results again (A32); new searches do not. All source code and deidentified output data are available at https://github.com/mufflyt/abstract_lifetime.
 
 ### A1.1 System Requirements
 
 - R version `r sub(".*R version ([0-9.]+).*", "\\1", grep("^R Version:", readLines(here("output", "session_snapshot.txt"), warn = FALSE), value = TRUE))` for the committed outputs
-- 22 R packages (tidyverse core, rentrez, xml2, httr, jsonlite, survival, gender, shiny, bslib, googlesheets4)
+- The R packages in `renv.lock`
 - Disk cache: `r xml_cache`; `r html_cache`
 - External APIs: NCBI E-Utilities (PubMed), CrossRef, Europe PMC, OpenAlex, Semantic Scholar, genderize.io
 - Runtime: approximately 3-4 hours for a full pipeline execution on `r n_total` abstracts
 
 ### A1.2 Pipeline Steps
+
+The main steps. `docs/PIPELINE.md` lists them all.
 
 | Step | Script | Description | Checkpoint |
 |------|--------|-------------|------------|
@@ -104,7 +116,7 @@ The abstract-to-publication matching pipeline is implemented as a modular, fully
 | 5 | `05_adjudicate.R` | Apply Cochrane-aligned classification thresholds | - |
 | 5b-e | `09b-d_enrich_*.R` | Publication type, author demographics, citation metrics | XML cache |
 | 6 | `06_analyze_results.R` | KM, Cox PH, logistic regression, publication bias, sensitivity | - |
-| 7-8 | `07/08_make_*.R` | Generate 4 tables + 9 figures | - |
+| 7-8 | `07/08_make_*.R` | Generate the tables and figures | - |
 
 ## A2. Data Sources and API Usage
 
@@ -171,7 +183,7 @@ Tied scores at the definite threshold were automatically downgraded to probable,
 
 ### A3.3 Human Adjudication
 
-A Shiny web application (https://mufflyt.shinyapps.io/aagl-adjudication/) was developed for blinded manual review of probable and possible matches. The application displays the abstract title, authors, and text alongside ranked candidate publications with per-component score breakdowns. Reviewers (identified by 2-4 letter initials) record match, no-match, or skip decisions with optional free-text notes. All decisions are persisted to Google Sheets in real time, enabling multi-reviewer conflict detection. Keyboard shortcuts (m/n/s/Enter/arrow keys) accelerate the review workflow.
+A Shiny web application (https://mufflyt.shinyapps.io/aagl-adjudication/) was developed for manual review of probable and possible matches. The review is not blinded: the app shows the class and the score, and selects the algorithm's answer beforehand. The application displays the abstract title, authors, and text alongside ranked candidate publications with per-component score breakdowns. Reviewers (identified by 2-4 letter initials) record match, no-match, or skip decisions with optional free-text notes. All decisions are persisted to Google Sheets in real time, enabling multi-reviewer conflict detection. Keyboard shortcuts (m/n/s/Enter/arrow keys) accelerate the review workflow.
 
 ## A4. Variable Extraction Methods
 
@@ -206,6 +218,8 @@ For each matched publication, author metadata was extracted from PubMed XML reco
 ## A5. Algorithm Validation
 
 ### A5.1 Gold Standard Construction
+
+*Added 2027-01-01: the search described here was made by a script, and nothing in the repository shows that a person checked its result. It misses papers, so the measures in A5.2 should not be quoted. See `docs/FAILURE_MODES.md` F26.*
 
 A gold standard of `r val$value[val$metric == "n"]` abstracts was constructed by stratified sampling (25 from definite matches, 25 from no-match classifications). For each sampled abstract, an intensive manual search was performed using 5 PubMed query strategies with relaxed matching thresholds (Jaccard >= 0.5 for positive verification).
 
@@ -273,7 +287,7 @@ This created a two-tier data problem: 667 of 1,106 abstracts (60%) had no recove
 
 The `/science/article/abs/pii/{PII}` endpoint exposes a public "Section snippets" container for many Elsevier articles. A secondary scraper (`scripts/backfill_sciencedirect_snippets.R`) resolved each abstract's DOI to a PII identifier via the CrossRef API, fetched the ScienceDirect `/abs/pii/` page, and parsed heading-sibling text pairs from the snippet container using XPath (`following-sibling::*[not(self::h2|h3|h4)][position()<=3]`). A disk cache under `data/cache/sd_html/` eliminated redundant network requests on re-runs.
 
-This approach recovered text for 483 of 667 abstracts (72% of the missing set; 44% of all 2012–2018 abstracts). The remaining 184 had empty snippet containers — the `#preview-section-snippets` div was present but contained no content, indicating these articles were fully paywalled with no public-facing preview.
+This approach recovered text for 483 of 667 abstracts (72% of the missing set; 44% of all 2012–2018 abstracts). The remaining 184 had empty snippet containers — the `#preview-section-snippets` div was present but contained no content, indicating these articles were fully paywalled with no public-facing preview. Another 96 texts turned out to be a page footnote and were cleared later (A15), so 280 abstracts have no text today.
 
 **Approach 2: Browser-based JavaScript scraping of jmig.org (failed)**
 
@@ -317,7 +331,7 @@ if (file.exists(abs_path)) {
 
 ### A8.4 Impact on Matching Algorithm
 
-For abstracts lacking text, the matching algorithm operated in title-and-author–only mode: the abstract semantic similarity component contributed 0 points, and the no-text penalty (−2 points) was applied when neither title nor abstract similarity exceeded threshold. This reduced the maximum achievable composite score from 14 to 10 points for 2012–2018 abstracts and required lower effective thresholds for definite and probable classification. The 2017 year (1 of 97 abstracts with text) is therefore expected to show lower classification confidence and a higher proportion of probable/possible classifications relative to other years; it has the lowest mean composite score (2.62) and the lowest publication rate (5.6%) of any congress.
+For abstracts lacking text, the matching algorithm operated in title-and-author–only mode: the abstract semantic similarity component contributed 0 points, and the no-text penalty (−2 points) was applied when neither title nor abstract similarity exceeded threshold. This reduced the maximum achievable composite score from 14 to 10 points for 2012–2018 abstracts and required lower effective thresholds for definite and probable classification. The 2017 year (no abstract with text) is therefore expected to show lower classification confidence and a higher proportion of probable/possible classifications relative to other years; it has the lowest mean composite score (2.62) and the lowest publication rate (5.6%) of any congress.
 
 A second consequence was not recognised at the time and is more serious. `R/02_clean_abstracts.R` derives every text-based predictor *before* the recovery steps in A8.2 run, and never recomputes them, so the recovered text improved matching but not variable extraction. The resulting step change at 2018/2019 in `is_us_based`, `is_academic`, `sample_size`, `study_design` and `has_numeric_results` is documented as F3 in `docs/FAILURE_MODES.md` and affects every coefficient in the Cox and logistic models.
 
@@ -329,7 +343,7 @@ The most efficient recovery path for 2017 abstract text is downloading the JMIG 
 
 ## A9. Reproducibility
 
-The complete pipeline can be reproduced by executing `Rscript 00_run_all.R` from the repository root. The pipeline uses seed-based randomization (set.seed(`r cfg$default$pipeline$seed`)) for reproducible sampling operations. All API responses are cached to disk; a full re-run with populated caches completes in approximately 30 minutes (compared to 3-4 hours for a cold run).
+`Rscript reproduce.R` rebuilds every result from the saved searches and compares it with the saved one (A32). `00_run_all.R` searches again, takes 3 to 4 hours and gives other results, because the sources change. Random steps use the seed `r cfg$default$pipeline$seed`. `docs/REPRODUCIBILITY.md` says what can and cannot be made again.
 
 ### A9.1 Testing
 
@@ -1248,6 +1262,14 @@ Abstracts whose best candidate is pre-conference are counted as unpublished with
 
 ## A13. The Denominator Chain
 
+> **Written on 2026-09-03, before two rulings of 2026-09-05.** Since then a paper older
+> than its congress never counts (A19) and a person's `no_match` goes before the
+> algorithm (A20), so the rules shown in A13.2 and A13.4 are the old ones.
+> `docs/ADJUDICATION.md` has the current ones. The counts are computed when this document
+> is rendered and are current. Also settled since: the file named in A13.5 states the
+> denominator, and the questions in A13.6 and A13.7 on papers older than their congress
+> were decided in A18 and A19.
+
 Section A12.7 corrected a defect that removed 39 abstracts from the cohort. Reconciling the numbers afterward showed that the reported publication rate still cannot be reconstructed from the figures the pipeline exports. This section documents the full chain from parsed abstracts to the denominator, identifies where each reduction occurs in code, and separates the reductions that are methodological decisions from those that are defects.
 
 ```{r a13-setup, include=FALSE}
@@ -1277,7 +1299,7 @@ n_skip_definite <- skip_by_class$n[skip_by_class$classification == "definite"]
 
 ```
 `r format(n_parsed_a13, big.mark = ",")`   parsed from the congress supplements
-  -`r n_video_a13`   video presentations, dropped at R/02_clean_abstracts.R:54
+  -`r n_video_a13`   video presentations, dropped in R/02_clean_abstracts.R
 `r format(n_cohort_a13, big.mark = ",")`   cleaned cohort, all oral            <- the COHORT
   -`r n_pending_a13`   final_published = NA
 `r format(n_eval_a13, big.mark = ",")`   evaluated                           <- the DENOMINATOR
@@ -1289,7 +1311,7 @@ Two reductions occur, and they are different in kind. The video exclusion is a p
 
 ### A13.2 Where the `r n_pending_a13` unresolved abstracts come from
 
-`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:94`:
+`final_published` was assigned by a single `case_when`:
 
 ```r
 final_published = case_when(
@@ -1311,7 +1333,7 @@ final_a13 |>
   kable(col.names = c("Algorithm classification", "Reviewer decision", "n"))
 ```
 
-These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:399` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
+These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and nobody settled it: two reviewers marked 31 as videos (`docs/FAILURE_MODES.md` F27), and for 24 the `skip` is the algorithm's own entry and no person has looked. They require adjudication, not a methodological ruling. `R/06_analyze_results.R` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
 
 ### A13.3 Reviewer skips are not the same population as unresolved abstracts
 
@@ -1549,7 +1571,7 @@ for every derived covariate. Clearing them is score-neutral: all 96 already
 carried `abstract_pts == 0`, verified before the change.
 
 The residual year gradient is now confined to 2017 and 2018, which have no
-recoverable abstract text at all (1 of 97 and 0 of 95) — a true absence of
+recoverable abstract text at all — a true absence of
 evidence rather than a derivation-ordering artefact.
 
 **This changed the models.** `is_academic` moved from HR 0.87 (p = 0.62) to
@@ -1712,9 +1734,8 @@ They are labelled definitional and excluded from the verdict.
 **The 55 are not missing completely at random.** They differ on `study_design`
 and on `n_authors`, and `n_authors` is a significant predictor in both models.
 Dropping them from the denominator assumes missing-at-random *given the observed
-data*, which is weaker and untestable. The bounds in A13 — 16.1% if all were
-unpublished, 21.1% if all were published — are the honest envelope, and this
-result is the reason to quote them.
+data*, which is weaker and untestable. Quote the bounds with the rate: 15.4% if all
+were unpublished, 20.3% if all were published (16.1% and 21.1% when this was written).
 
 ### A15.7 Structural fixes with no effect on the numbers
 

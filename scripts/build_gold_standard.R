@@ -3,12 +3,12 @@
 #
 # For each sampled abstract, searches PubMed by full title, then by first and
 # last author. A paper whose title similarity is at least 0.5 counts as its
-# publication. This is more thorough than the pipeline's own search, and the
-# result was checked by hand afterwards.
+# publication. It misses papers that changed their title, and nothing in the
+# repository shows that a person checked the list (docs/FAILURE_MODES.md F26).
 #
 # Reads:  config.yml, output/abstracts_with_matches.csv
-# Writes: data/validation/gold_standard.csv. This replaces the hand-checked
-#         file, so do not run it again without a copy
+# Writes: data/validation/gold_standard.csv. This replaces the list
+#         that the measures of the matching rest on
 # Needs:  network access to PubMed. ENTREZ_KEY makes it faster
 # Run:    Rscript scripts/build_gold_standard.R
 

@@ -10,9 +10,17 @@ matters for how the results should be read.
   project the only demographic actually used in a model is **gender**, and it is
   *inferred from a given name*, never self-reported.
 
-Everything below is traced from executable code. The manuscript-era narrative in
-technical appendix A10 covers NPI matching in more detail; where the two differ,
-this document is the current one.
+**Before you use any of it:**
+
+- Gender is known for 1,082 of 1,106 abstracts. A registry gave it for 267, the rest is a
+  guess from a name, and 179 of those guesses rest on one initial.
+- Practice type, subspecialty, state and country come mostly from the *paper*, so they
+  are missing for abstracts without one. Don't compare publication rates by them.
+- The other details have gaps of 65% or more. See [the table at the
+  end](#6-coverage-summary).
+
+Technical appendix A10 tells how the NPI matching was built. Where it differs from this
+page, this page is current.
 
 ---
 
@@ -22,10 +30,10 @@ this document is the current one.
 |---|---|---|---|
 | Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 336 of 1,106 abstracts. |
 | Full author count | `n_authors` (from `06` on) | `use_full_author_counts()`, `R/utils_author_counts.R` | Taken from OpenAlex, by the abstract's DOI, for the cut lists only. `R/02e_full_author_counts.R` saves the counts. |
-| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:78-91` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
-| Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()`, `R/utils_text.R:111` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
+| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
+| Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()` in `R/utils_text.R` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
 | Publication author names | `pub_first_author`, `pub_last_author`, `pub_all_authors` | `parse_pubmed_xml()` | `"LastName Initials"` from PubMed `<Author>`. |
-| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:171-190` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
+| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R`, step 5h7 | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
 
 The congress programme gives **initials only**. Every full given name in this
 project was recovered from an external source, which is why so much machinery
@@ -46,17 +54,15 @@ is an NPPES mirror in DuckDB
 taxonomy filter (`taxonomy_1/2/3 LIKE '207V%'`), with Physician Compare as a
 second fallback.
 
-**Both paths are currently unavailable on this machine** — neither absolute path
-resolves (verified 2026-09-03). `data/processed/npi_matches.csv` can only be
-taken as given.
+**Neither is part of the repository**, and the ABOG file that gave these results no
+longer exists in that form. `data/processed/npi_matches.csv` has to be taken as it is.
 
 **Candidate generation and scoring.** Surname exact match, then a composite
 score built from: given-name agreement (full name > middle initial > initial
 only), practice city, OB/GYN taxonomy (+10), and temporal plausibility of the
 certification/enumeration date against the congress year.
 
-**Confidence tiers** (`R/10_npi_matching.R:366-384`, and the same rule again at
-`:551-553` for the NPPES fallback):
+**Confidence tiers**, the same for both pools:
 
 ```
 total_score >= 50 AND (best − runner_up) >= 10   -> "high"
@@ -67,20 +73,15 @@ otherwise                                        -> "low"
 
 **One-to-one enforcement.** If two abstracts resolve to the same NPI at `high`
 confidence, only the higher-scoring one keeps `high`; the others are demoted to
-`ambiguous` (`:393-406`).
+`ambiguous`.
 
 **Rejection criteria.** Anything below 30, and any `high` match that loses the
 one-to-one contest.
 
 **Manual verification.** None. No human has adjudicated NPI matches.
 
-**Current yield** (`data/processed/npi_matches.csv`, 689 rows):
-
-| `npi_match_confidence` | n |
-|---|---:|
-| high / ambiguous / low across 689 scored abstracts | 689 total |
-
-with 265 abstracts carrying an `npi_number`, 272 an `npi_state`, 253 an
+**What it gave.** 689 abstracts were scored (`data/processed/npi_matches.csv`). In the
+final dataset, 265 have an `npi_number`, 272 an `npi_state`, 253 an
 `npi_subspecialty` and 256 an `npi_gender` in the final dataset.
 `npi_match_strategy` records which pool won: `exact`, `initial`, or
 `fallback_nppes_taxonomy`.
@@ -108,10 +109,9 @@ no information.
 
 ## 4. Demographic inference — gender
 
-**The resolution hierarchy is defined in code, not in prose.**
-`R/10e_merge_demographics.R:289-312` builds `GENDER_PRIORITY` and writes it to
-`data/processed/gender_resolution_policy.csv`; lines 361-380 apply it with a
-single `coalesce()` and a parallel `case_when()` that records `gender_source`.
+The first source in this order that knows the author wins. The order is `GENDER_PRIORITY`
+in `R/10e_merge_demographics.R`, and it is saved in
+`data/processed/gender_resolution_policy.csv`. `gender_source` says which one was used.
 
 | Tier | Source | Column | Resolution | Rationale |
 |---:|---|---|---|---|
@@ -125,7 +125,7 @@ single `coalesce()` and a parallel `case_when()` that records `gender_source`.
 | 8 | `open_payments` | `gender_opm` | full name | Given name from CMS Open Payments |
 | 9 | `senior_triangulation` | `gender_tri_sr` | full name | Given name via a senior-coauthor co-publication |
 | 10 | `second_triangulation` | `gender_tri_2nd` | full name | Never fires |
-| 11 | `ssa` | `first_author_gender` | **initial only** | SSA baby-name data via the `gender` package, then genderize.io for names SSA misses (`R/09c_author_characteristics.R:75-138`), plus a hand-curated 300-name international lookup (`data/validation/international_gender_lookup.csv`) |
+| 11 | `ssa` | `first_author_gender` | **initial only** | SSA baby-name data via the `gender` package, then genderize.io for names SSA misses (`R/09c_author_characteristics.R`), plus a hand-curated 300-name international lookup (`data/validation/international_gender_lookup.csv`) |
 
 **Tiers 1–2 are registry lookups; tiers 3–10 infer from a full given name; tier
 11 infers from a single initial.** That three-way distinction, not the tier
@@ -167,7 +167,7 @@ had rested on a single first initial. The fourth is the only NPPES/ABOG
 disagreement and is logged to
 `data/processed/gender_nppes_abog_conflicts.csv`.
 
-**Disagreement handling.** `R/10e_merge_demographics.R:318-342` computes, per
+**Disagreement handling.** `R/10e_merge_demographics.R` computes, per
 abstract, the set of distinct non-`NA` values across all eleven columns. An
 abstract with more than one distinct value is written to
 `data/processed/gender_conflicts.csv` (231 abstracts in the committed copy, which
@@ -226,16 +226,16 @@ That has **not** been done.
 
 | Variable | Function | File | Coverage |
 |---|---|---|---:|
-| `first_author_state` | `parse_us_state()` | `R/utils_states.R:174` | 108 |
-| `first_author_country` | `parse_country()` | `R/utils_states.R:328` | 208 |
-| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R:85` | 197 |
-| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R:156` | 193 |
-| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R:264` | 179 |
-| `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R:334` | 3 |
+| `first_author_state` | `parse_us_state()` | `R/utils_states.R` | 108 |
+| `first_author_country` | `parse_country()` | `R/utils_states.R` | 197 |
+| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R` | 197 |
+| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R` | 193 |
+| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R` | 179 |
+| `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R` | 3 |
 
 All six are parsed from the **matched publication's** PubMed affiliation string,
-so they exist only where a publication was matched — which is why coverage is
-17–19% rather than a data-quality failure. `classify_practice_type()` also
+so they exist only where a publication was matched. That is why they are known for 10%
+to 18% of the abstracts (`career_stage` for 3 abstracts only). `classify_practice_type()` also
 consults `data/validation/teaching_hospital_names.txt` (2,754 ACGME names) via
 `is_teaching_hospital()`.
 
@@ -243,29 +243,17 @@ consults `data/validation/teaching_hospital_names.txt` (2,754 ACGME names) via
 confirmed match. It replaced an earlier destructive blanking of these columns,
 so the values are recoverable rather than overwritten.
 
-### Unified columns mix two vocabularies
+### Columns that combine two sources
 
 ```r
 state_unified        = coalesce(npi_state, first_author_state)
 subspecialty_unified = coalesce(npi_subspecialty, subspecialty)
 ```
 
-`state_unified` is fine: both `npi_state` and `first_author_state` use
-two-letter USPS codes, and its 40 levels are simply the union of the two
-sources' coverage.
-
-`subspecialty_unified` was **not** fine. `npi_subspecialty` carries ABOG's
-spelled-out certification names and `subspecialty` carries
-`classify_subspecialty()`'s short codes, so a plain `coalesce()` produced 13
-levels for about 8 concepts: `MIG`/`MIGS`, `FPMRS`/`Female Pelvic Medicine &
-Reconstructive Surgery`, `general_OBGYN`/`Generalist`, `GYN_ONC`/`Gynecologic
-Oncology`, `REI`/`Reproductive Endocrinology and Infertility`. Any subgroup
-analysis on that column split real categories in two.
-
-**Fixed.** `harmonise_subspecialty()` in `R/10e_merge_demographics.R` now maps
-every known spelling onto the short-code vocabulary before the coalesce, and
-returns unrecognised values unchanged so a new upstream label stays visible
-rather than being silently dropped.
+Both pairs use one vocabulary. The two sources spell subspecialties differently (`FPMRS`
+against "Female Pelvic Medicine & Reconstructive Surgery"), so
+`harmonise_subspecialty()` in `R/10e_merge_demographics.R` translates them first. A label
+it does not know is passed on unchanged, so that it is noticed.
 
 ---
 

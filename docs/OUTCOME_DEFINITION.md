@@ -9,20 +9,21 @@ from what a reader would assume.
 ## The definition as implemented
 
 > An AAGL oral presentation was counted as **subsequently published** when
-> either (a) the automated matching algorithm assigned its best candidate a
-> composite score of at least 7 with supporting title or abstract text
-> similarity and no scoring tie (`classification == "definite"`), or (b) a human
-> reviewer, presented with the abstract alongside its ranked candidate
-> publications, recorded a confirmed match and supplied the corresponding PMID.
-> Presentations were counted as **not published** when the reviewer recorded no
-> match, or when — absent a reviewer ruling — the algorithm found no candidate,
-> found only candidates scoring below 3, or found that the best-scoring
-> candidate had been published before the congress. Presentations for which the
-> algorithm returned an intermediate classification (`probable` or `possible`)
-> and the reviewer declined to rule were treated as unresolved and excluded from
-> the denominator (n = 55 of 1,106).
+> either (a) the matching algorithm gave its best candidate a composite score of at
+> least 7, with similar title or abstract text and no tie
+> (`classification == "definite"`), or (b) a human reviewer, shown the abstract beside
+> its ranked candidates, confirmed a match and supplied its PMID. The paper had to
+> appear after the congress, and a reviewer's rejection outranked the algorithm.
+> Presentations were counted as **not published** when a reviewer recorded no match,
+> when the credited paper appeared before the congress, or when, without a reviewer's
+> ruling, the algorithm found no candidate or only candidates scoring below 3.
+> Presentations with an intermediate class (`probable` or `possible`) that no reviewer
+> had settled were treated as unresolved and left out of the denominator (n = 55 of
+> 1,106: 24 had not been reviewed, and two reviewers had marked 31 as videos).
 
-Code: `assign_final_published()`, `R/utils_decisions.R:155-178`.
+Code: `assign_final_published()` in `R/utils_decisions.R`.
+[ADJUDICATION.md](ADJUDICATION.md#6-from-the-sheet-to-the-analysis) gives the rules in
+the order in which they apply.
 
 ---
 
@@ -85,16 +86,11 @@ these abstracts had negative intervals and were already outside the
 time-to-event analysis; the Cox model gains seven observations as they become
 censored.
 
-The comparison date is the congress start date from `config.yml`, not the
-abstract submission deadline, which is not recorded anywhere in the repository.
-The technical appendix (A13.6) argues that a paper appearing within about six
-months of the meeting was plausibly still in press at submission and belongs in
-the numerator; that argument has not been adopted, and the six-month boundary is
-an assumption, not a validated cutpoint. It also plays no part in the current
-behaviour: the four abstracts that survive the exclusion are separated from the
-other 35 purely by reviewer verdict, and their intervals overlap the excluded
-ones, so no cutpoint reproduces the split. Whether a reviewer `match` should
-override a pre-congress exclusion remains an open decision.
+The comparison date is the congress start date from `config.yml`, not the deadline for
+submitting abstracts, which is not recorded anywhere in the repository. Appendix A13.6
+argues that a paper appearing within about six months before the meeting was probably
+still in press when the abstract was submitted and could be counted. That argument was
+not adopted.
 
 **Does online-ahead-of-print count?**
 Yes, but it is dated to the print issue. **PI decision, 2026-09-05: the print
@@ -105,13 +101,11 @@ month resolve to the first of that month. An OAP paper's `months_to_pub` is
 therefore measured to its later print month, which lengthens time to
 publication.
 
-The same date decides whether a publication preceded its congress. That was
-previously ambiguous in a way that mattered: `output/excluded_pre_congress_publications.csv`
-was built from `ArticleDate` while the analysis measured from
-`JournalIssue/PubDate`, so the two disagreed by 1.5 to 4.9 months on the four
-contested abstracts. Under the decided rule the analysis is already correct and
-**that file is on the wrong basis and needs regenerating**; it is evidence, not
-an input to any number, so nothing downstream is wrong today. See appendix A18.
+The same date decides whether a publication preceded its congress. The 42 papers that
+did are listed in `output/excluded_pre_congress_publications.csv`, which
+`scripts/pre_congress_exclusions.R` makes from the analytical dataset. Until 2026-09-05
+that file was made by hand from the electronic dates and named a different set. See
+appendix A18.
 
 `tests/testthat/test-publication_date_basis.R` pins the decision: it fails if
 the parser starts preferring `ArticleDate`, and it fails if any interval in the

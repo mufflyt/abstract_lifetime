@@ -307,3 +307,152 @@ test_that("PINNED DEFECT F1: per-congress capture is still ceilinged near 100", 
                             "listing has been re-ingested, update",
                             "docs/COHORT_ASSEMBLY.md and docs/FAILURE_MODES.md F1."))
 })
+
+# --- The documents agree with each other --------------------------------------
+#
+# Added 2027-01-01. Reading every document in one go found the README naming
+# sections A1 to A31 when there were 32, a table still calling the dataset 90
+# columns wide, and line numbers that pointed at blank lines.
+
+doc_files <- list.files(docs_dir, pattern = "\\.md$", full.names = TRUE)
+read_lines_of <- function(path) readLines(path, warn = FALSE, encoding = "UTF-8")
+text_of <- function(path) paste(read_lines_of(path), collapse = "\n")
+without_code <- function(text) gsub("(?s)```.*?```", "", text, perl = TRUE)
+
+# GitHub's rule for the link of a heading.
+heading_link <- function(heading) {
+  heading |>
+    stringr::str_remove_all("<!--.*?-->") |>
+    stringr::str_replace_all("\\[([^\\]]*)\\]\\([^)]*\\)", "\\1") |>
+    stringr::str_trim() |>
+    stringr::str_to_lower() |>
+    stringr::str_remove_all("[^\\p{L}\\p{N} _-]") |>
+    stringr::str_replace_all(" ", "-")
+}
+
+test_that("the ranges of appendix sections and failure modes are complete", {
+  last_section <- max(as.integer(stringr::str_match(
+    read_lines_of(file.path(docs_dir, "technical_appendix.Rmd")),
+    "^## A(\\d+)\\.")[, 2]), na.rm = TRUE)
+  last_failure <- max(as.integer(stringr::str_match(
+    read_lines_of(file.path(docs_dir, "FAILURE_MODES.md")),
+    "^## F(\\d+) ")[, 2]), na.rm = TRUE)
+
+  for (doc in c(here::here("README.md"), file.path(docs_dir, "LIMITATIONS.md"))) {
+    ranges <- stringr::str_match_all(text_of(doc), "([AF])\\d+\\s+to\\s+\\1(\\d+)")[[1]]
+    expect_setequal(ranges[, 2], c("A", "F"))
+    for (i in seq_len(nrow(ranges))) {
+      expect_equal(as.integer(ranges[i, 3]),
+                   if (ranges[i, 2] == "A") last_section else last_failure,
+                   info = paste(basename(doc), ranges[i, 1]))
+    }
+  }
+})
+
+test_that("the README leads to every document", {
+  readme <- text_of(here::here("README.md"))
+  listed <- vapply(basename(doc_files), \(name) grepl(
+    paste0("docs/", name), readme, fixed = TRUE), logical(1))
+  expect_equal(names(listed)[!listed], character(0),
+               info = "add these documents to the tables in README.md")
+})
+
+test_that("every link between documents leads somewhere", {
+  sources <- c(here::here("README.md"), here::here("CONTRIBUTING.md"), doc_files)
+  broken <- character(0)
+  for (doc in sources) {
+    links <- stringr::str_match_all(
+      without_code(text_of(doc)), "\\]\\(([^)\\s]+)\\)")[[1]][, 2]
+    for (link in grep("^(https?:|mailto:)", links, value = TRUE, invert = TRUE)) {
+      path <- sub("#.*$", "", link)
+      target <- if (nzchar(path)) file.path(dirname(doc), path) else doc
+      if (!file.exists(target)) {
+        broken <- c(broken, paste(basename(doc), link))
+      } else if (grepl("#", link) && grepl("\\.md$", target)) {
+        headings <- stringr::str_match(
+          strsplit(without_code(text_of(target)), "\n")[[1]], "^#{1,6}\\s+(.*)$")[, 2]
+        if (!sub("^.*#", "", link) %in% heading_link(na.omit(headings))) {
+          broken <- c(broken, paste(basename(doc), link))
+        }
+      }
+    }
+  }
+  expect_equal(unique(broken), character(0))
+})
+
+test_that("no document points at a line number", {
+  # The code moves and the number does not. Name the function or the test.
+  found <- unlist(lapply(c(here::here("README.md"), doc_files), \(doc) {
+    hits <- stringr::str_extract_all(
+      text_of(doc), "[\\w./-]+\\.(?:R|yml|yaml|Rmd):\\d+")[[1]]
+    if (length(hits)) paste(basename(doc), hits)
+  }))
+  expect_equal(as.character(found), character(0))
+})
+
+test_that("the size of the two main tables is the same in every document", {
+  sizes <- c("final_analytical_dataset.csv", "abstracts_with_matches.csv")
+  for (table_name in sizes) {
+    path <- here::here("output", table_name)
+    skip_if_no_file(path)
+    n_columns <- ncol(read_csv(path, show_col_types = FALSE, n_max = 1))
+    for (doc in c("PIPELINE.md", "DATA_INVENTORY.md")) {
+      stated <- stringr::str_match_all(
+        text_of(file.path(docs_dir, doc)),
+        paste0(stringr::str_replace_all(table_name, "\\.", "\\\\."),
+               "[^\\n]{0,70}?1,?106 [x\u00d7] (\\d+)"))[[1]][, 2]
+      expect_gt(length(stated), 0)
+      expect_equal(unique(as.integer(stated)), n_columns,
+                   info = paste(doc, table_name))
+    }
+  }
+})
+
+test_that("RESULTS.md shows every figure that git holds", {
+  shown <- text_of(file.path(docs_dir, "RESULTS.md"))
+  figures <- system2("git", c("-C", shQuote(here::here()), "ls-files",
+                              "output/figures"), stdout = TRUE)
+  figures <- basename(grep("\\.png$", figures, value = TRUE))
+  skip_if(length(figures) == 0, "not a git checkout")
+  missing <- figures[!vapply(figures, grepl, logical(1), x = shown, fixed = TRUE)]
+  expect_equal(missing, character(0))
+})
+
+test_that("every pipeline step is in the diagram or the steps of PIPELINE.md", {
+  manifest <- yaml::yaml.load_file(file.path(docs_dir, "pipeline_manifest.yml"))
+  scripts <- basename(vapply(manifest$stages, \(stage) stage$script, character(1)))
+  pipeline <- text_of(file.path(docs_dir, "PIPELINE.md"))
+  missing <- scripts[!vapply(scripts, grepl, logical(1), x = pipeline, fixed = TRUE)]
+  expect_equal(unique(missing), character(0))
+})
+
+test_that("the numbers of two open findings are still what the documents say", {
+  # F26: papers the gold standard misses. F27: abstracts two reviewers marked as
+  # videos. Both wait for a person. When one is settled, this fails and the
+  # documents have to follow.
+  decisions <- read_csv(here::here("output", "manual_review_decisions.csv"),
+                        show_col_types = FALSE)
+  fad <- read_csv(fad_path, show_col_types = FALSE)
+  marked_video <- decisions |>
+    filter(reviewer != "AUTO",
+           grepl("vi?deo", tolower(reviewer_notes))) |>
+    distinct(abstract_id, reviewer) |>
+    count(abstract_id) |>
+    filter(n == 2)
+  rest <- anti_join(fad, marked_video, by = "abstract_id")
+  expect_equal(nrow(fad) - nrow(rest), 149L)
+  expect_equal(sum(is.na(fad$final_published)) - sum(is.na(rest$final_published)), 31L)
+  expect_equal(c(sum(rest$final_published, na.rm = TRUE),
+                 sum(!is.na(rest$final_published))), c(162L, 933L))
+
+  missed <- read_csv(here::here("data", "validation", "gold_standard.csv"),
+                     show_col_types = FALSE) |>
+    filter(!verified_published) |>
+    inner_join(filter(fad, classification == "definite", final_published),
+               by = "abstract_id")
+  expect_equal(nrow(missed), 11L)
+
+  failures <- text_of(file.path(docs_dir, "FAILURE_MODES.md"))
+  expect_match(failures, "162 of 933", fixed = TRUE)
+  expect_match(text_of(here::here("README.md")), "162 of 933", fixed = TRUE)
+})
