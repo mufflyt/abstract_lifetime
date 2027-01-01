@@ -61,6 +61,7 @@ cli_h2("data_inventory.csv")
 inventory_paths <- function() {
   c(
     list.files(here("data", "processed"), full.names = TRUE),
+    list.files(here("data", "saved_inputs"), full.names = TRUE),
     list.files(here("data", "validation"), full.names = TRUE),
     here("data", "Published_only.rds"),
     here("data", "cache", "jmig_2017_abstracts.json"),

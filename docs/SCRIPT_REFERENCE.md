@@ -4,8 +4,8 @@
 
 # Script reference
 
-80 scripts: 44 that `00_run_all.R` runs, in the order below, and 36 for other work.
-Another 29 files only define functions.
+84 scripts: 47 that `00_run_all.R` runs, in the order below, and 37 for other work.
+Another 32 files only define functions.
 
 The file names come from the scripts' headers, and
 `tests/testthat/test-script_docs.R` checks each header against the code. Run
@@ -17,12 +17,12 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 ## The pipeline
 
-**`00_run_all.R`**: run every step of the pipeline, in order
+**`00_run_all.R`**: search again and run every step of the pipeline, in order
 
 - **Reads:** `config.yml`, then what each step reads. Step 5h7 is written out below and reads `output/abstracts_with_matches.csv`, `data/processed/author_characteristics.csv` and `data/processed/gender_from_pubmed.csv`. Step 1 checks for `data/processed/abstracts_parsed.csv`, `data/processed/abstracts_parsed_web.csv` and `data/processed/abstracts_parsed_pdf.csv`
 - **Writes:** `output/abstracts_with_matches.csv` (step 5h7), and what each step writes
 - **Needs:** network access to PubMed, CrossRef, Europe PMC, OpenAlex, Semantic Scholar, ORCID and genderize.io. ENTREZ_KEY in ~/.Renviron makes the PubMed steps faster
-- **Run:** `Rscript 00_run_all.R`
+- **Run:** `AAGL_REFRESH=true Rscript 00_run_all.R`
 
 ### Step 1: Data Ingestion
 
@@ -81,6 +81,21 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Needs:** network access to CrossRef and sciencedirect.com for pages not in the cache
 - **Run:** `Rscript scripts/backfill_sciencedirect_snippets.R`
 
+### Step 2f: Saved Abstract Texts and Affiliations
+
+**`scripts/update_saved_inputs.R`**: save what a new ruling or a new search needs
+
+- **Reads:** `config.yml`, `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/fetched_abstract_fields.csv`, `data/processed/abstracts_cleaned.csv`, `data/processed/match_scores.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/processed/pubmed_strategy_results.csv`, `output/manual_review_decisions.csv`
+- **Writes:** `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/saved_inputs/fetched_abstract_fields.csv`
+- **Needs:** network access to PubMed when a paper is missing. ENTREZ_KEY makes it faster
+- **Run:** `Rscript scripts/update_saved_inputs.R`
+
+**`R/02f_restore_fetched_fields.R`**: put the saved abstract texts and affiliations back
+
+- **Reads:** `data/processed/abstracts_cleaned.csv`, `data/saved_inputs/fetched_abstract_fields.csv`
+- **Writes:** `data/processed/abstracts_cleaned.csv` (`abstract_text` and `affiliation_raw` only)
+- **Run:** `Rscript R/02f_restore_fetched_fields.R`
+
 ### Step 2d: Re-derive Study Characteristics
 
 **`R/02d_rederive_predictors.R`**: work out the study characteristics again, from the full text
@@ -134,13 +149,22 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Needs:** `pubmed_candidates.csv`, which is too large for git. Restore it with `scripts/rebuild_candidate_pool.R`
 - **Run:** `Rscript R/04_score_matches.R`
 
+### Step 4b: Saved Details of the Linked Papers
+
+**`scripts/update_saved_inputs.R`**: save what a new ruling or a new search needs
+
+- **Reads:** `config.yml`, `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/fetched_abstract_fields.csv`, `data/processed/abstracts_cleaned.csv`, `data/processed/match_scores.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/processed/pubmed_strategy_results.csv`, `output/manual_review_decisions.csv`
+- **Writes:** `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/saved_inputs/fetched_abstract_fields.csv`
+- **Needs:** network access to PubMed when a paper is missing. ENTREZ_KEY makes it faster
+- **Run:** `Rscript scripts/update_saved_inputs.R`
+
 ### Step 5: Adjudication
 
 **`R/05_adjudicate.R`**: attach the chosen paper and list what to review
 
-- **Reads:** `config.yml`, `data/processed/abstracts_cleaned.csv`, `data/processed/match_scores.csv`, `data/processed/pubmed_candidates.csv`, `output/abstracts_with_matches.csv` (from an earlier run, when there is one)
+- **Reads:** `config.yml`, `data/processed/abstracts_cleaned.csv`, `data/processed/match_scores.csv`, `data/saved_inputs/linked_papers.csv`, `output/abstracts_with_matches.csv` (from an earlier run, when there is one)
 - **Writes:** `output/abstracts_with_matches.csv`, `output/manual_review_queue.csv`
-- **Needs:** `pubmed_candidates.csv`, which is too large for git
+- **Needs:** a row in `linked_papers.csv` for every best candidate. `scripts/update_saved_inputs.R` adds the missing ones
 - **Run:** `Rscript R/05_adjudicate.R`
 
 ### Step 5b: Publication Type Enrichment
@@ -309,9 +333,9 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/06_analyze_results.R`**: decide what was published and run the analysis
 
-- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `data/processed/openalex_author_counts.csv`, `data/processed/pubmed_candidates.csv`, `data/processed/pubmed_strategy_results.csv`, `data/processed/crossref_candidates.csv`, `data/processed/europmc_candidates.csv`, `data/processed/openalex_candidates.csv`, `data/processed/semantic_scholar_candidates.csv`
+- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `data/processed/openalex_author_counts.csv`, `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/processed/pubmed_strategy_results.csv`, `data/processed/crossref_candidates.csv`, `data/processed/europmc_candidates.csv`, `data/processed/openalex_candidates.csv`, `data/processed/semantic_scholar_candidates.csv`
 - **Writes:** `output/final_analytical_dataset.csv`, `output/shared_publication_matches.csv`, `output/model_variable_screen.csv`, `output/sensitivity_analyses.csv`; aim 1: `output/aim1_publication_rate.csv`, `output/aim1_by_congress_year.csv`, `output/aim1_by_pub_type.csv`, `output/aim1_by_practice_type.csv`, `output/aim1_by_subspecialty.csv`, `output/aim1_by_category.csv` (only with a category column); aim 2: `output/aim2_time_to_pub.csv`, `output/aim2b_cox_regression.csv`, `output/aim2b_cox_regression_stratified.csv`, `output/aim2b_cox_regression_timevarying.csv`, `output/cox_ph_terms.csv`, `output/cox_ph_assumption.csv`, `output/cox_ph_remediation.csv`, `output/cox_ph_model_comparison.csv`, `output/cox_time_varying_hr.csv`; aims 3 to 5: `output/aim3_logistic_regression.csv`, `output/aim4_strategy_performance.csv`, `output/aim5_publication_bias.csv`; models in `data/processed/`: `km_fit.rds`, `cox_model.rds`, `cox_model_stratified.rds`, `cox_model_production.rds`, `cox_model_timevarying.rds`, `logistic_model.rds`
-- **Needs:** `pubmed_candidates.csv`, which is too large for git, to reproduce the committed numbers. The mysterycall package is optional
+- **Needs:** a row in `linked_papers.csv` for every paper counted as published. `scripts/update_saved_inputs.R` adds the missing ones. The mysterycall package is optional
 - **Run:** `Rscript R/06_analyze_results.R`
 
 ### Step 6a2: Model Stability
@@ -331,6 +355,15 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Writes:** `output/publication_chances.csv`, `output/congress_year_model.csv`, `output/author_count_curve.csv`, `output/results_sentences.csv`, `output/figures/chances_by_group.{png,pdf,tiff}`, `output/figures/chances_by_team_size.{png,pdf,tiff}`
 - **Needs:** the packages marginaleffects, lme4 and rms. Stops without them
 - **Run:** `Rscript R/06e_publication_models.R`
+
+### Step 6a4: Where the Papers Were Found
+
+**`R/06f_publication_sources.R`**: where the published papers were found
+
+- **Reads:** `output/final_analytical_dataset.csv`, `data/saved_inputs/linked_papers.csv`, `data/saved_inputs/pubmed_search_hits.csv`, `data/processed/europmc_candidates.csv`, `data/processed/semantic_scholar_candidates.csv`, `data/processed/openalex_candidates.csv`, `data/processed/crossref_candidates.csv`, `data/processed/match_scores_detailed.rds`
+- **Writes:** `output/publication_sources.csv`, `output/publication_source_combinations.csv`, `output/figures/publication_sources.{png,pdf,tiff}`
+- **Needs:** a row in `pubmed_search_hits.csv` for every paper counted as published. `scripts/update_saved_inputs.R` adds the missing ones
+- **Run:** `Rscript R/06f_publication_sources.R`
 
 ### Step 6b0: Missing-Data Analysis
 
@@ -464,6 +497,13 @@ Some of these change the sheet in which reviewers record their decisions.
 
 ## Checks, reports and repairs
 
+**`reproduce.R`**: rebuild every result and compare it with the saved one
+
+- **Reads:** `docs/pipeline_manifest.yml` for the list of results, and a copy of the whole project, from which the steps read. Two tables are rebuilt from an earlier version of themselves: `data/processed/abstracts_cleaned.csv` and `output/abstracts_with_matches.csv`. One is compared less strictly: `output/congress_year_model.csv`
+- **Writes:** reproduction/ (not in git) and, with --accept, `data/processed/`, `data/validation/` and output/
+- **Needs:** the packages in `renv.lock`. No network access
+- **Run:** `Rscript reproduce.R`
+
 **`R/10c_coauthor_triangulation.R`**: settle unclear NPI matches through coauthors
 
 - **Reads:** `data/processed/npi_matches.csv`, `data/processed/abstracts_cleaned.csv`
@@ -566,7 +606,7 @@ Some of these change the sheet in which reviewers record their decisions.
 
 **`scripts/completion_report.R`**: print the state of the repository, from its files
 
-- **Reads:** `README.md`, `output/final_analytical_dataset.csv`, `output/cox_ph_assumption.csv`, `output/cox_ph_remediation.csv`, `output/cox_ph_model_comparison.csv`, `output/supplement_session_boundaries.csv`, `data/raw/acquisition_manifest.csv`, `data/processed/pubmed_candidates.csv`. Missing files are reported
+- **Reads:** `README.md`, `output/final_analytical_dataset.csv`, `output/cox_ph_assumption.csv`, `output/cox_ph_remediation.csv`, `output/cox_ph_model_comparison.csv`, `output/supplement_session_boundaries.csv`, `data/raw/acquisition_manifest.csv`. Missing files are reported
 - **Writes:** nothing. It prints
 - **Needs:** git
 - **Run:** `Rscript scripts/completion_report.R`
@@ -618,7 +658,7 @@ Some of these change the sheet in which reviewers record their decisions.
 
 **`scripts/rebuild_candidate_pool.R`**: restore the candidate pool that was scored
 
-- **Reads:** `config.yml`, `data/processed/match_scores_detailed.rds`, `data/processed/match_scores.csv`, `data/processed/abstracts_parsed_web.csv`, `output/manual_review_decisions.csv`, `data/processed/pubmed_candidates.csv`, `data/cache/checkpoints/candidate_pool_rebuild.rds`
+- **Reads:** `config.yml`, `data/processed/match_scores_detailed.rds`, `data/processed/match_scores.csv`, `data/processed/abstracts_parsed_web.csv`, `output/manual_review_decisions.csv`, `output/candidate_pool_index.csv`, `data/processed/pubmed_candidates.csv` (when there is one), `data/cache/checkpoints/candidate_pool_rebuild.rds`
 - **Writes:** `data/processed/pubmed_candidates.csv`, `data/cache/checkpoints/candidate_pool_rebuild.rds`
 - **Needs:** network access to PubMed. ENTREZ_KEY makes it faster
 - **Run:** `Rscript scripts/rebuild_candidate_pool.R`
@@ -669,8 +709,11 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_pub_types.R` | one label for PubMed's publication types |
 | `R/utils_publication_models.R` | three more views of the logistic model |
 | `R/utils_pubmed.R` | build and run the PubMed searches |
+| `R/utils_reproduction.R` | does a rerun give the saved results? |
 | `R/utils_reviewer_ids.R` | pseudonyms for the reviewers |
+| `R/utils_saved_inputs.R` | what came from outside, saved so that a rerun agrees |
 | `R/utils_scoring.R` | score a candidate paper against an abstract |
+| `R/utils_source_chart.R` | an UpSet chart of the searches that found the papers |
 | `R/utils_states.R` | state and country from an affiliation |
 | `R/utils_text.R` | clean titles and author names, and compare them |
 | `R/utils_toc.R` | find where the oral block ends in a congress supplement |

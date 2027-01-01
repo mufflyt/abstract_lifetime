@@ -85,7 +85,7 @@ test_that("the lockfile does not carry packages the project no longer uses", {
       paste(stale, collapse = ", ")))
 })
 
-test_that("the mysterycall pin agrees across the lockfile and both workflows", {
+test_that("the mysterycall pin agrees across the lockfile and the workflows", {
   lock <- jsonlite::fromJSON(lock_path, simplifyVector = FALSE)
   rec <- lock$Packages$mysterycall
   skip_if(is.null(rec), "mysterycall not locked")
@@ -96,7 +96,8 @@ test_that("the mysterycall pin agrees across the lockfile and both workflows", {
   expect_identical(rec$Source, "GitHub")
   expect_true(nzchar(rec$RemoteSha %||% ""))
 
-  wf <- c(".github/workflows/tests.yaml", ".github/workflows/R-CMD-check.yaml")
+  wf <- c(".github/workflows/tests.yaml", ".github/workflows/R-CMD-check.yaml",
+          ".github/workflows/manuscript.yaml", ".github/workflows/reproduce.yaml")
   for (f in wf) {
     p <- file.path(repo_root, f)
     if (!file.exists(p)) next

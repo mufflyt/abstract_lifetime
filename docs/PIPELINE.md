@@ -1,6 +1,8 @@
 # Pipeline
 
-What happens to the data, step by step, in the order of `00_run_all.R`.
+What happens to the data, step by step, in the order of `00_run_all.R`. To rebuild the
+saved results without searching again, run `reproduce.R`
+([REPRODUCIBILITY.md](REPRODUCIBILITY.md)).
 
 - For the files each script reads and writes, and how to run it alone, see
   [SCRIPT_REFERENCE.md](SCRIPT_REFERENCE.md), which is generated from the code.
@@ -240,7 +242,8 @@ Output merged into the pool by stage 3b on the next run.
 
 ### 5. `R/05_adjudicate.R` — join publication metadata, build the review queue
 
-- **In**: `abstracts_cleaned.csv`, `match_scores.csv`, `pubmed_candidates.csv`.
+- **In**: `abstracts_cleaned.csv`, `match_scores.csv`,
+  `data/saved_inputs/linked_papers.csv`.
 - **Transformation**: join the best PMID's publication fields; compute
   `pub_date` as the first day of the PubMed issue month and
   `months_to_pub = (pub_date − congress_date)/30.44`; blank the publication

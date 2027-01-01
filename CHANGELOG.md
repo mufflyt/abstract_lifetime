@@ -13,32 +13,20 @@ The headline stays 170 of 1,051 (16.2%) until the search merge, scoring and
 analysis are re-run. The models changed on 2027-01-01, because the number of authors
 is now counted in full.
 
-### Changed
-
-- **`n_authors` counts all authors.** ScienceDirect cuts a list at five names, so 336
-  lists were incomplete. `R/02e_full_author_counts.R` takes the full counts from
-  OpenAlex, and `06` and `07` use them for the cut lists. Every model, Table 1, Table
-  3, figures 5, 7 and 8 and the diagnostics figure are re-run. See appendix A30.
-- **The team-size finding does not hold.** OR per author 1.262 (p = 0.003) becomes
-  1.056 (p = 0.121), HR 1.218 (p = 0.006) becomes 1.044 (p = 0.155), and bootstrap
-  retention falls from 88.6% to 33.4%. Randomized design stays: HR 1.991 becomes
-  2.090, OR 2.441 becomes 2.532.
-- "Randomized trials were published sooner" is corrected to "more often". Among
-  published abstracts the median time is 13.8 months for trials and 13.6 for others.
-- `docs/RESULTS.md` opens with the statement that 16.2% is not the final rate.
-- The diagnostics figure no longer shows an AIC difference for the stratified model,
-  which cannot be compared with the others.
-- Two expected test failures are settled. 20 remain.
-
-### Added
-
-- `report_publication_chances()` writes the sentences and figures for the Results
-  section from the logistic model, as chances in percent. Both manuscripts read them.
-- `R/06e_publication_models.R`: chances (`marginaleffects`), a model with a level for
-  each congress (`lme4`) and a curve for the number of authors (`rms`). See A31.
-
 ### Fixed
 
+- **A fresh copy gives 170 of 1,051.** It gave 172, because the dates of the papers were
+  in a file that is not in git. They are now in `data/saved_inputs/linked_papers.csv`,
+  and `06` stops when a credited paper has no date (F18).
+- `02` no longer loses the 387 abstract texts that were fetched once (`02f`).
+- A missing year in the first row no longer stops `05` and `06` (F25).
+- `aim4_strategy_performance.csv`, Table 4 and figure S2 count the published papers of
+  each search again. The record they used was lost in April. First author: 84 becomes
+  100 of 170. Author anywhere: 59 becomes 95. Last author: 31 becomes 41. CrossRef and
+  OpenAlex now also count papers by DOI.
+- `fidelity_checks.csv` has all 212 matched pairs. It had 210.
+  The share of titles that changed becomes 65.6%, from 65.2%.
+- `scripts/rebuild_candidate_pool.R` works in a fresh copy.
 - `build_date_filter()` joined its exclusions with `AND NOT`. PubMed ignores that
   `NOT`, so a new search would have returned only letters, comments, editorials
   and errata. It now uses `NOT`, and a test checks every query. The committed
@@ -54,6 +42,52 @@ is now counted in full.
   longer drop JMIG papers by year.
 - `is_supplement_article()` recognises the 2015 supplement, which PubMed records
   as issue `6S`.
+
+- The model with a level per congress now runs to its end. Older versions of `lme4`
+  stopped slightly early: the interval for randomized design becomes 1.68 to 4.57, from
+  1.69 to 4.56. The likelihood worked out by hand gives the same.
+
+### Added
+
+- **`reproduce.R`** rebuilds every result in a copy and compares it with the saved one.
+  The workflow `reproduce` runs it on every push. See appendix A32.
+- `scripts/update_saved_inputs.R` fetches what new rulings need and never changes a
+  saved row.
+- `R/06f_publication_sources.R` and `draw_source_chart()`: an UpSet chart of where the
+  published papers were found.
+- `report_publication_chances()` writes the sentences and figures for the Results
+  section from the logistic model, as chances in percent. Both manuscripts read them.
+- `R/06e_publication_models.R`: chances (`marginaleffects`), a model with a level for
+  each congress (`lme4`) and a curve for the number of authors (`rms`). See A31.
+- `search_openalex_by_author()` and `run_openalex_author_search()` in
+  `R/utils_openalex_author.R`, called by `03b`. They search OpenAlex's author
+  field through `openalexR`, which the old text search never reached. On the 202
+  abstracts with a known paper the first-author search found 187, against 45. A
+  request that OpenAlex refuses is retried on the next run and is never recorded
+  as "nothing found". Results are in
+  `data/processed/openalex_author_candidates.csv`.
+- `openalexR` 3.1.2 in `renv.lock`.
+- `tests/testthat/test-candidate_merge.R` and
+  `tests/testthat/fixtures/dropped_publications_hall_of_shame.csv`, which holds
+  the 27 lost pairs and three supplement records that must stay out.
+
+### Changed
+
+- `00_run_all.R` searches again only with `AAGL_REFRESH=true`.
+- **`n_authors` counts all authors.** ScienceDirect cuts a list at five names, so 336
+  lists were incomplete. `R/02e_full_author_counts.R` takes the full counts from
+  OpenAlex, and `06` and `07` use them for the cut lists. Every model, Table 1, Table
+  3, figures 5, 7 and 8 and the diagnostics figure are re-run. See appendix A30.
+- **The team-size finding does not hold.** OR per author 1.262 (p = 0.003) becomes
+  1.056 (p = 0.121), HR 1.218 (p = 0.006) becomes 1.044 (p = 0.155), and bootstrap
+  retention falls from 88.6% to 33.4%. Randomized design stays: HR 1.991 becomes
+  2.090, OR 2.441 becomes 2.532.
+- "Randomized trials were published sooner" is corrected to "more often". Among
+  published abstracts the median time is 13.8 months for trials and 13.6 for others.
+- `docs/RESULTS.md` opens with the statement that 16.2% is not the final rate.
+- The diagnostics figure no longer shows an AIC difference for the stratified model,
+  which cannot be compared with the others.
+- Two expected test failures are settled. 20 remain.
 
 ### Documentation
 
@@ -101,20 +135,6 @@ is now counted in full.
   `assign_final_published()`, where a person's `no_match` outranks `definite`.
 - `docs/FAILURE_MODES.md` F22: 14 abstracts from US hospitals such as Beth Israel
   are coded as foreign. Not fixed here.
-
-### Added
-
-- `search_openalex_by_author()` and `run_openalex_author_search()` in
-  `R/utils_openalex_author.R`, called by `03b`. They search OpenAlex's author
-  field through `openalexR`, which the old text search never reached. On the 202
-  abstracts with a known paper the first-author search found 187, against 45. A
-  request that OpenAlex refuses is retried on the next run and is never recorded
-  as "nothing found". Results are in
-  `data/processed/openalex_author_candidates.csv`.
-- `openalexR` 3.1.2 in `renv.lock`.
-- `tests/testthat/test-candidate_merge.R` and
-  `tests/testthat/fixtures/dropped_publications_hall_of_shame.csv`, which holds
-  the 27 lost pairs and three supplement records that must stay out.
 
 ## [2026-12-26] - December rulings, congress dates, and why a clean clone says 172
 

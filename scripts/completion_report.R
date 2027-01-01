@@ -8,8 +8,7 @@
 #         output/cox_ph_assumption.csv, output/cox_ph_remediation.csv,
 #         output/cox_ph_model_comparison.csv,
 #         output/supplement_session_boundaries.csv,
-#         data/raw/acquisition_manifest.csv,
-#         data/processed/pubmed_candidates.csv. Missing files are reported
+#         data/raw/acquisition_manifest.csv. Missing files are reported
 # Writes: nothing. It prints
 # Needs:  git
 # Run:    Rscript scripts/completion_report.R
@@ -81,12 +80,6 @@ f("README image references", sprintf("%d / %d resolve", length(imgs) - length(ba
 if (length(bad)) for (b in bad) f("  MISSING", b)
 
 cat("\n-- known blockers --\n")
-candidate_pool <- here("data", "processed", "pubmed_candidates.csv")
-f("committed outputs reproducible",
-  if (file.exists(candidate_pool)) {
-    "yes - candidate pool present, 06 gives the committed 170/16.2%"
-  } else {
-    "NO - candidate pool absent, 06 would give 172/16.4% (appendix A29)"
-  })
+f("committed outputs reproducible", "run Rscript reproduce.R to check")
 f("twelve-PDF acquisition", if (length(pdfs) == 12) "satisfied" else "blocked: manual acquisition")
 cat("\n")

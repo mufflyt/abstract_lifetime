@@ -29,8 +29,10 @@
 # Rows keyed to abstract_ids outside the 1,154 parsed presentations are dropped.
 # Those are residue from the superseded 686-row 2023 scrape.
 #
-# It needs an existing pubmed_candidates.csv to start from and stops without
-# one, so it cannot make the file in a fresh clone.
+# In a fresh clone there is no pubmed_candidates.csv. Then the list of pairs comes
+# from output/candidate_pool_index.csv, and the script makes the whole file: about
+# 500 requests and 130 MB. On 2027-01-01 PubMed still had 49,675 of the 49,707
+# papers. The results do not need the file, only a new search or scoring does.
 #
 # Resumable: refetched metadata is checkpointed after every batch.
 #
@@ -38,7 +40,8 @@
 #         data/processed/match_scores.csv,
 #         data/processed/abstracts_parsed_web.csv,
 #         output/manual_review_decisions.csv,
-#         data/processed/pubmed_candidates.csv,
+#         output/candidate_pool_index.csv,
+#         data/processed/pubmed_candidates.csv (when there is one),
 #         data/cache/checkpoints/candidate_pool_rebuild.rds
 # Writes: data/processed/pubmed_candidates.csv,
 #         data/cache/checkpoints/candidate_pool_rebuild.rds
@@ -72,8 +75,15 @@ scored_pairs <- detailed |>
   transmute(abstract_id, pmid = as.character(pmid)) |>
   distinct()
 
-pool_old <- read_csv(pool_path, show_col_types = FALSE,
-                     col_types = cols(.default = col_character()))
+as_text <- cols(.default = col_character())
+index_pairs <- read_csv(here("output", "candidate_pool_index.csv"),
+                        col_types = as_text)
+pool_old <- if (file.exists(pool_path)) {
+  read_csv(pool_path, col_types = as_text)
+} else {
+  cli_alert_info("No pool here: making it from output/candidate_pool_index.csv")
+  tibble(abstract_id = character(), pmid = character())
+}
 
 # Reviewer-supplied PMIDs are a second source of pairs the pool must carry. A
 # reviewer who found the publication independently entered a manual_pmid the
@@ -93,7 +103,7 @@ reviewer_pairs <- if (file.exists(decisions_path)) {
 }
 cli_alert_info("Reviewer-supplied PMIDs: {nrow(reviewer_pairs)}")
 
-wanted <- bind_rows(scored_pairs, reviewer_pairs) |> distinct()
+wanted <- bind_rows(scored_pairs, reviewer_pairs, index_pairs) |> distinct()
 
 missing_pairs <- wanted |>
   anti_join(transmute(pool_old, abstract_id, pmid = as.character(pmid)) |> distinct(),
@@ -159,8 +169,8 @@ recovered_rows <- missing_pairs |>
 
 pool_new <- bind_rows(pool_old, recovered_rows) |>
   filter(abstract_id %in% parsed$abstract_id) |>
-  distinct(abstract_id, pmid, .keep_all = TRUE) |>
-  select(any_of(names(pool_old)))
+  distinct(abstract_id, pmid, .keep_all = TRUE)
+if (nrow(pool_old) > 0) pool_new <- select(pool_new, any_of(names(pool_old)))
 
 cli_h2("Verification")
 scores <- read_csv(here("data", "processed", "match_scores.csv"),

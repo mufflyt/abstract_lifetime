@@ -98,7 +98,7 @@ in the cohort and counted as unpublished. See
 | Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R:424-430` |
 | Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R:429-430` |
 | Video presentations dropped | 48 | `R/02_clean_abstracts.R:51-56` |
-| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R:109` (`n_evaluated <- n_total - n_pending`) |
+| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R:399` (`n_evaluated <- n_total - n_pending`) |
 
 `R/strobe_flowchart.R` renders this chain and asserts the arithmetic with
 `stopifnot()` before drawing, so the diagram cannot drift from the data.

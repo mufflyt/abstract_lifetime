@@ -9,11 +9,12 @@
 #
 # Reads:  config.yml, data/processed/abstracts_cleaned.csv,
 #         data/processed/match_scores.csv,
-#         data/processed/pubmed_candidates.csv,
+#         data/saved_inputs/linked_papers.csv,
 #         output/abstracts_with_matches.csv (from an earlier run, when there
 #         is one)
 # Writes: output/abstracts_with_matches.csv, output/manual_review_queue.csv
-# Needs:  pubmed_candidates.csv, which is too large for git
+# Needs:  a row in linked_papers.csv for every best candidate.
+#         scripts/update_saved_inputs.R adds the missing ones
 # Run:    Rscript R/05_adjudicate.R
 
 library(here)
@@ -22,6 +23,7 @@ library(dplyr)
 library(cli)
 library(config)
 source(here("R", "utils_congresses.R"))
+source(here("R", "utils_saved_inputs.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -30,33 +32,28 @@ cli_h2("Adjudicating Matches")
 # Load data
 abstracts <- read_csv(here("data", "processed", "abstracts_cleaned.csv"), show_col_types = FALSE)
 scores <- read_csv(here("data", "processed", "match_scores.csv"), show_col_types = FALSE)
-candidates <- read_csv(here("data", "processed", "pubmed_candidates.csv"), show_col_types = FALSE)
+# The details of the best candidate of each abstract. Saved, because the full pool
+# is too large for git and PubMed corrects its records.
+linked_papers <- check_linked_papers(
+  scores$best_pmid,
+  read_csv(here("data", "saved_inputs", "linked_papers.csv"),
+           show_col_types = FALSE),
+  need_date = FALSE)
 
 # Join abstracts with their best matches
 results <- abstracts |>
   left_join(scores |> mutate(best_pmid = as.character(best_pmid)), by = "abstract_id") |>
   left_join(
-    candidates |>
-      mutate(pmid = as.character(pmid)) |>
+    linked_papers |>
       select(pmid, pub_title, pub_journal, pub_year, pub_month, pub_doi,
-             pub_first_author, pub_last_author) |>
-      distinct(pmid, .keep_all = TRUE),
+             pub_first_author, pub_last_author),
     by = c("best_pmid" = "pmid")
   )
 
 # Compute time to publication for accepted matches
 results <- results |>
   mutate(
-    pub_month_num = case_when(
-      !is.na(suppressWarnings(as.integer(pub_month))) ~ as.integer(pub_month),
-      pub_month %in% month.abb ~ match(pub_month, month.abb),
-      TRUE ~ 1L
-    ),
-    pub_date = if_else(
-      !is.na(pub_year),
-      as.Date(sprintf("%s-%02d-01", pub_year, pub_month_num)),
-      as.Date(NA)
-    ),
+    pub_date = publication_date(pub_year, pub_month),
     conference_date = conference_date_for(congress_year, cfg),
     months_to_pub = as.numeric(difftime(pub_date, conference_date, units = "days")) / 30.44
   )

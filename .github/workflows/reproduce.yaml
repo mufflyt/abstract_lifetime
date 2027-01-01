@@ -1,0 +1,80 @@
+# Rebuild every result from a clean checkout and compare it with the saved one.
+#
+# The test suite reads the saved results. It cannot notice that the code no
+# longer produces them, which is how a fresh copy came to give 172 published
+# abstracts where the repository said 170. This job runs reproduce.R, which fails
+# when any table differs. It needs no network access once the packages are there.
+
+name: reproduce
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: reproduce-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rebuild-and-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      # Same list and same mysterycall pin as tests.yaml, plus what the figures
+      # need. tests/testthat/test-dependency_lockfile.R checks that the pins agree.
+      # Comments must NOT appear inside the block literal: pak reads every line of
+      # it as a package reference.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::here
+            any::assertthat
+            any::broom
+            any::config
+            any::digest
+            any::dplyr
+            any::tibble
+            any::tidyr
+            any::readr
+            any::purrr
+            any::stringr
+            any::stringi
+            any::stringdist
+            any::cli
+            any::yaml
+            any::ggplot2
+            any::scales
+            any::flowchart
+            any::irr
+            any::lme4
+            any::lubridate
+            any::marginaleffects
+            any::rms
+            any::survival
+            mufflyt/mysterycall@42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e
+
+      - name: Rebuild every result and compare it
+        run: Rscript reproduce.R
+
+      - name: Keep the rebuilt tables when they differ
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rebuilt-results
+          path: |
+            reproduction/output/**/*.csv
+            reproduction/output/*.txt
+            reproduction/data/processed/abstracts_cleaned.csv
+          if-no-files-found: warn
+          retention-days: 7

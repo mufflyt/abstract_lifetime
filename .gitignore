@@ -50,6 +50,7 @@ output/figures/*
 !output/figures/figure8_timevarying_n_authors.png
 !output/figures/chances_by_group.png
 !output/figures/chances_by_team_size.png
+!output/figures/publication_sources.png
 !output/figures/figureS1_pub_rate_by_year.png
 !output/figures/figureS2_strategy_perf.png
 !output/figures/figureS3_score_dist.png
@@ -70,3 +71,4 @@ shiny/adjudication_app/rsconnect/
 tests/testthat/_problems/
 .claude/
 data/processed/pubmed_candidates.csv
+reproduction/

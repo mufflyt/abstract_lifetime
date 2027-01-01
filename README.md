@@ -68,7 +68,8 @@ of the twelve congresses only the first part of the program could be read.
 | **7. Report** | `R/07_make_tables.R`, `R/08_make_figures.R` | tables and figures |
 
 Between steps 5 and 6, further scripts add the authors' gender, affiliation,
-subspecialty and country. `00_run_all.R` runs everything in order.
+subspecialty and country. `reproduce.R` rebuilds steps 2, 5, 6 and 7 from the saved
+searches, and `00_run_all.R` also searches again.
 [docs/PIPELINE.md](docs/PIPELINE.md) describes each step.
 
 ---
@@ -92,25 +93,31 @@ renv::restore()
 **To see the reported numbers**, open the files in `output/`. They are in git, and
 they are what every document here quotes.
 
-**To run the analysis yourself**, which takes about a minute and needs no network:
+**To check that the code gives those numbers**, which takes about a minute and needs
+no network:
 
 ```bash
-Rscript R/06_analyze_results.R       # the rate, the times and the models
-Rscript R/07_make_tables.R
-Rscript R/08_make_figures.R
-Rscript R/strobe_flowchart.R         # Figure 1
+Rscript reproduce.R
 ```
 
-> **A fresh copy gives 172 and 16.4%, not 170 and 16.2%.** One file,
-> `data/processed/pubmed_candidates.csv`, is too large for git. Without it two
-> papers that appeared before their congress have no date and are counted. The
-> committed numbers are the right ones. To get them yourself, ask the author for
-> the file first. The run also overwrites `output/`, and `git restore output data`
-> brings the committed files back.
-> [More on this](docs/LIMITATIONS.md#reproducing-the-numbers)
+It copies the project, rebuilds every table and figure there, and compares each table
+with the one in `output/`. It ends with an error when one differs. Your copy is not
+touched. The same check runs on GitHub after every change.
 
-**To run everything**, searches included, use `Rscript 00_run_all.R`. It takes 3 to
-4 hours the first time. Read
+It does not search again. PubMed and the other sources give other answers every month,
+so what they answered is kept in the repository.
+[More on what can be repeated](docs/REPRODUCIBILITY.md)
+
+**After new rulings**, when the results are meant to change, run these two. The first
+asks PubMed for the details of papers that are new, the second saves the new results:
+
+```bash
+Rscript scripts/update_saved_inputs.R
+Rscript reproduce.R --accept
+```
+
+**To search for the papers again**, use `AAGL_REFRESH=true Rscript 00_run_all.R`. It
+takes 3 to 4 hours, overwrites the saved files and gives other results. Read
 [docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md) first: some sources can't be
 fetched again, and a few steps need a key (see `.Renviron.example`).
 
@@ -124,7 +131,8 @@ explains its 93 columns.
 
 | Folder or file | Holds |
 |---|---|
-| `00_run_all.R` | runs the whole study in order |
+| `reproduce.R` | rebuilds every result and compares it with the saved one |
+| `00_run_all.R` | searches again and runs the whole study in order |
 | `config.yml` | congress dates, search settings and score thresholds |
 | `R/` | the numbered steps, and shared functions in `utils_*.R` |
 | `scripts/` | tools that are run by hand, such as repairs, checks and document builders |

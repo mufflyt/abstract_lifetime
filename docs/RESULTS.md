@@ -117,7 +117,7 @@ that a straight line did not fit, so it needs another sample to confirm it.
 
 **The congress year matters, and it does not explain the trial result.** The rate
 differs between the twelve congresses more than chance allows (p < 0.001). With each
-congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.69–4.56),
+congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.68–4.57),
 against 2.53 without.
 
 The sentences for the manuscript come from `output/results_sentences.csv`, written by
@@ -214,6 +214,12 @@ pre-correction measurement, and a sixth strategy, `author_keywords`, never ran a
 all because the cohort carries no keywords column.
 
 ![Yield per PubMed search strategy.](../output/figures/figureS2_strategy_perf.png)
+
+Where the papers were found. PubMed returned 129 of the 170, and no single source
+returned them all. The sources were not used on the same abstracts, so the rows say
+where each was used.
+
+![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
 
 The composite match-score distribution, which is what the adjudication
 thresholds cut across. The mid-score band is the one escalated to human review.

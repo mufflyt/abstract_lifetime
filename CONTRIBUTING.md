@@ -66,7 +66,8 @@ A script opens with a header that
 
 Name every file the code opens or writes. Under "Needs", give network services,
 keys and packages from outside CRAN. A new pipeline step also goes in
-`00_run_all.R` and `docs/pipeline_manifest.yml`.
+`00_run_all.R` and `docs/pipeline_manifest.yml`, and in `reproduce.R` when it needs no
+network.
 
 ## Documents that are generated
 

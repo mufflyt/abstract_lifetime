@@ -32,7 +32,7 @@ described in aggregate below rather than enumerated row by row.
 | `data/processed/abstracts_cleaned.csv` | one eligible oral presentation | 1,106 × 50 | **The cohort.** Every downstream row count traces here. |
 | `data/processed/match_scores.csv` | one abstract, best candidate | 1,106 × 17 | **Authoritative for `classification` and `best_pmid`.** |
 | `data/processed/match_scores_detailed.rds` | one abstract; list-column of all candidates | 1,106 × 7 | Holds all 64,718 scored pairs — the only surviving record of the full candidate pool. |
-| `data/processed/pubmed_candidates.csv` | one (abstract × PMID) pair | 65,697 × 19 | Each paper's details. Too large for git, so a fresh copy has none. `scripts/rebuild_candidate_pool.R` repairs a damaged one. Without the file the rate comes out as 16.4%. See [LIMITATIONS.md](LIMITATIONS.md). |
+| `data/processed/pubmed_candidates.csv` | one (abstract × PMID) pair | 65,697 × 19 | Each paper's details. Too large for git. Only a new scoring needs it. `scripts/rebuild_candidate_pool.R` makes it from `output/candidate_pool_index.csv` and PubMed. See [LIMITATIONS.md](LIMITATIONS.md). |
 | `output/manual_review_decisions.csv` | one decision by one reviewer at one time | 2,372 × 56 | **The adjudication record.** Manual; a snapshot of the Google Sheet. |
 | `output/abstracts_with_matches.csv` | one eligible oral presentation | 1,106 × 88 | The enrichment accumulator. **Seven pieces of code write it.** |
 | `output/final_analytical_dataset.csv` | one eligible oral presentation | 1,106 × 90 | **The analytical dataset.** |
@@ -107,7 +107,7 @@ reason.
 |---|---|---|
 | `$NPPES_DUCKDB_PATH` | `config.yml: external_data$nppes_duckdb_path` | **Path wrong, file present.** The 84 GB mirror is at `$NPPES_DUCKDB_PATH`; the volume suffix depends on how many copies of the drive macOS has mounted. The taxonomy fallback is skipped with a warning. |
 | `~/isochrones/data/canonical_abog/canonical_abog_npi_LATEST.csv` | `config.yml: external_data$abog_npi_path` | **Present, but schema-drifted.** The `LATEST` symlink now points at an ABOG *workforce* export (79,400 rows, `first`/`last`/`middle`/`subspecialty_name`, no gender column, NPI on only 411 rows). `R/10_npi_matching.R` maps the renamed columns and completes, but yields 1 NPI and no gender, so it refuses to overwrite the shipped sidecar. |
-| `data/processed/abstracts_parsed_pdf.csv` | `00_run_all.R:45`, `R/01c_compare_sources.R` | Never produced; the comparison step never fires. |
+| `data/processed/abstracts_parsed_pdf.csv` | `00_run_all.R:55`, `R/01c_compare_sources.R` | Never produced; the comparison step never fires. |
 | `data/raw/` | `.gitignore` | Directory does not exist. The PDF fallback has no input. |
 
 Both NPI inputs live outside the repository. They are now declared in

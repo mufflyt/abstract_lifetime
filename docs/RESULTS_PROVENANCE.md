@@ -20,7 +20,7 @@ misread · ❌ stale or wrong.
 | Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:51-56` | ✅ |
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
 | Unresolved adjudication | 55 | same | `R/utils_decisions.R:164-170` | ✅ `sum(is.na(final_published))` |
-| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:109` | ✅ 1,106 − 55 |
+| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:399` | ✅ 1,106 − 55 |
 | **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
 | Not published | 881 | same | | ✅ 1,051 − 170 |
 | **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
@@ -113,7 +113,8 @@ stale *sentences*:
 | `output/aim1_by_subspecialty.csv` | 2026-09-03 | ⚠️ same (77.5% vs 1.9%) |
 | `output/aim5_publication_bias.csv` | 2026-09-03 | ✅ regenerated; `result_positivity` restored to `05`'s select |
 | `output/search_strategy_efficacy.csv` | 2026-04-19 | ❌ **still stale** — a pre-correction measurement. Regenerating it requires re-running the search layer. |
-| `output/aim4_strategy_performance.csv` / `table4` | 2026-09-03 | ⚠️ the pool is repaired, but rows recovered by the rebuild carry `strategies = "unrecovered"`, so attribution covers only the pairs whose provenance survived |
+| `output/aim4_strategy_performance.csv` / `table4` | 2027-01-01 | ✅ the saved searches were repeated for the 170 published papers, because the original record was lost |
+| `output/publication_sources.csv` | 2027-01-01 | ✅ one row per published abstract, one column per source |
 | `output/figures/strobe_flow.{png,pdf,svg}` | removed 2026-09-05 | ❌ deleted with `R/strobe_flow_diagram.R`; superseded by `figure1_strobe_flowchart` |
 
 ---

@@ -1,6 +1,12 @@
 # Reproducibility
 
-What a fresh clone gets by running `Rscript 00_run_all.R`, and what it does not.
+```bash
+Rscript reproduce.R
+```
+
+rebuilds every result from a fresh copy and compares it with the saved one. This page
+says what that covers, what it takes from saved files and why, and what can no longer
+be obtained at all.
 
 ---
 
@@ -231,67 +237,64 @@ site guards it with `skip_if_not_installed()`, so it is optional by design.
 
 ---
 
-## 4. What `Rscript 00_run_all.R` actually gives a fresh clone
+## 4. What `reproduce.R` rebuilds, and what it reads
 
-**You get**, because the inputs are tracked in git:
+**Rebuilt and compared** on every push, in the workflow `reproduce`:
 
-- The parsed cohort (`abstracts_parsed_web.csv`, `abstracts_cleaned.csv`) —
-  reused, not rebuilt: `01b` short-circuits on the existing CSV.
-- Scores, classification, adjudication join, all five aims, the three model
-  objects, tables and figures.
-- A headline, but not the published one: 172/1,051 = 16.4%. The committed
-  170/1,051 = 16.2% also needs `pubmed_candidates.csv` (below, and appendix A29).
+| Step | Script | What is compared |
+|---|---|---|
+| The cohort | `02`, `02f`, `02d` | 1,106 abstracts with 50 columns |
+| The best candidate and the review list | `05`, `09e_fidelity_checks` | 1,106 and 285 rows |
+| The outcome, all aims, all models | `06`, `06b`, `06d`, `06e`, `06f` | every table in `output/` |
+| Validation and agreement | `validation_gold_standard`, `10_interrater` | every table |
+| Tables and figures | `07`, `08`, `strobe_flowchart` | the tables. Figures are drawn, not compared |
 
-**You do not get**:
+Numbers may differ by one part in a million, because computers round differently. The
+model with a level per congress may differ by one in ten thousand, because it is found
+by trial and error.
+Text has to be identical.
 
-| Missing | Why |
-|---|---|
-| A rebuilt cohort | `01b` short-circuits; and if you delete the CSV, ScienceDirect returns 403. |
-| A rebuilt candidate pool | `pubmed_candidates.csv` is **gitignored**. A fresh clone has none, so `04_score_matches.R` fails at `read_csv()`. **The pipeline cannot run end to end from a clean clone.** |
-| Fresh demographics | `10b` to `10g` run as step 5h8, but the NPI step needs files outside the repository. The committed tables are used for it. |
-| NPI columns | Category 5. |
-| Most PDF versions of the figures | Not in git. `R/08_make_figures.R` and `R/strobe_flowchart.R` draw them again. |
-| A Shiny deployment | Needs `google_credentials.json` and an `rsconnect` account. |
-| Cohen's kappa | Needs `irr`. |
-| The browser end-to-end tests | Need `shinytest2`. |
+**Read from saved files**, because asking again gives something else:
 
-**The critical gap**: `data/processed/pubmed_candidates.csv` (about 130 MB) is too
-large for git. `04_score_matches.R`, `05_adjudicate.R` and
-`06_analyze_results.R` read it. `scripts/rebuild_candidate_pool.R` adds the pairs
-that an existing file is missing, by fetching each paper's details from PubMed. It
-stops when there is no file at all, so it does not help a fresh clone. Searching
-again takes hours and gives a different pool, because PubMed has grown.
+| Saved file | Came from | Why it is not fetched again |
+|---|---|---|
+| `data/processed/abstracts_parsed.csv` | ScienceDirect | It refuses the scraper (HTTP 403) |
+| `data/saved_inputs/fetched_abstract_fields.csv` | PubMed and ScienceDirect | Same. 387 abstract texts are not in the parsed file |
+| `data/processed/match_scores.csv`, `match_scores_detailed.rds` | The searches and the scoring | The papers' details are 130 MB, and PubMed corrects them |
+| `data/saved_inputs/linked_papers.csv` | PubMed | PubMed corrects its records. One credited paper has since changed its first author and its date |
+| `data/saved_inputs/pubmed_search_hits.csv` | PubMed, repeated on 2027-01-01 | The original record was lost (F2) |
+| `data/processed/openalex_author_counts.csv` | OpenAlex | It adds authors over time |
+| `output/manual_review_decisions.csv` | Three reviewers | People decided them |
+| The author columns of `output/abstracts_with_matches.csv` | ORCID, NPPES, genderize.io and others | Some need files outside this repository (category 5) |
+
+`scripts/update_saved_inputs.R` adds rows to `data/saved_inputs/` and never changes
+one.
+
+**Scoring** can be repeated. `scripts/rebuild_candidate_pool.R` makes the candidate
+pool from `output/candidate_pool_index.csv` and PubMed, in a fresh copy too. Done on
+2027-01-01, with 49,675 of the 49,707 papers still in PubMed, `04` gave the same best
+score for 1,092 of 1,106 abstracts. Another paper came first for nine, the class
+changed for two, and no outcome changed (appendix A32).
 
 ---
 
-## 5. Minimum viable reproduction
+## 5. Results that are meant to change
 
-To reproduce the **reported numbers** without re-running the search layer you
-need `data/processed/pubmed_candidates.csv` in place:
+After new rulings in `output/manual_review_decisions.csv`:
 
-```r
-# 06 reads publication dates from data/processed/pubmed_candidates.csv.
-source("R/06_analyze_results.R")   # aims 1-5, models, final_analytical_dataset
-source("R/07_make_tables.R")       # tables 1-4
-source("R/08_make_figures.R")      # figures 2-8, S1-S4
-source("R/strobe_flowchart.R")     # figure 1, with its arithmetic checked
-testthat::test_dir("tests/testthat")
+```bash
+Rscript scripts/update_saved_inputs.R   # details of papers that are new, from PubMed
+Rscript reproduce.R --accept            # rebuild, show what changed, save it
+Rscript tests/run_suite_gate.R
 ```
 
-`output/abstracts_with_matches.csv` and `output/manual_review_decisions.csv` are
-both tracked, but the candidate pool is not. With it, this path reproduces
-170/1,051 = 16.2% and every tracked output exactly, checked on 2026-12-26.
-Without it, `06` still runs to the end and reports 172/1,051 = 16.4%, because two
-pre-congress papers have no date and are counted. Nothing in the console calls
-that an error. See appendix A29.
+To search again, use `AAGL_REFRESH=true Rscript 00_run_all.R`. It refuses to start
+without that setting, because it overwrites the saved files with what the sources
+answer today. Commit first.
 
-To reproduce **from the cohort forward** you additionally need
-a copy of `pubmed_candidates.csv`.
-
-To reproduce **from the source documents** you need institutional
-ScienceDirect access, and even then the listing-truncation problem
-([FAILURE_MODES.md](FAILURE_MODES.md) F1) means you should not reproduce the
-current cohort — you should build a larger one.
+To reproduce **from the source documents** you need institutional ScienceDirect
+access. Even then the listing was cut short ([FAILURE_MODES.md](FAILURE_MODES.md) F1),
+so build a larger cohort instead of this one.
 
 ---
 
@@ -330,11 +333,8 @@ one JSON per congress under `data/cache/crossref_supplements/`.
 
 1. Copy `data/cache/sd_html/` off the single machine that holds it. It cannot be
    downloaded again, and the cohort cannot be rebuilt without it.
-2. Put `pubmed_candidates.csv` where others can download it, compressed, so that
-   a fresh clone can give 170 of 1,051. Or let
-   `scripts/rebuild_candidate_pool.R` start without an existing file.
-3. Add a retrieval script for the list of teaching hospitals.
+2. Add a retrieval script for the list of teaching hospitals.
 
 Done since this list was first written: `renv.lock`, the NPI paths in
-`config.yml`, the script that repairs the candidate pool, and the demographics
-merge as part of `00_run_all.R`.
+`config.yml`, the script that makes the candidate pool, the demographics merge as part
+of `00_run_all.R`, and a fresh copy that gives 170 of 1,051.

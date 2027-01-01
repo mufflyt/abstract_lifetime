@@ -22,7 +22,7 @@
 #' @return Character vector of full paths.
 #' @noRd
 script_files <- function(root = here::here()) {
-  patterns <- c("00_run_all.R", "R/*.R", "scripts/*.R", "deploy_shiny.R",
+  patterns <- c("00_run_all.R", "reproduce.R", "R/*.R", "scripts/*.R", "deploy_shiny.R",
                 "shiny/adjudication_app/*.R")
   purrr::map(patterns, \(pattern) Sys.glob(file.path(root, pattern))) |>
     purrr::list_c()

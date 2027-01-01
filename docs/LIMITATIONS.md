@@ -102,10 +102,14 @@ consequence named in point 7.
 
 ## Reproducing the numbers
 
-**16. A fresh copy of the repository gives 172 and 16.4%, not 170 and 16.2%.** The
-committed figures are right. Two papers that a reviewer entered appeared before
-their congress, and their dates are in `data/processed/pubmed_candidates.csv`,
-which is too large for git. Without it 18 published abstracts lose their dates
-and those two are counted. With it, the same code gives every committed output
-exactly (A29). `scripts/rebuild_candidate_pool.R` repairs a damaged copy of that
-file but needs one to start from, so it cannot make the file in a fresh copy.
+**16. The results can be rebuilt, the searches cannot.** `Rscript reproduce.R`
+rebuilds every table from a fresh copy and compares it with the saved one, and GitHub
+does so after every change. What the sources answered in April 2026 is saved and not
+asked again, because they change. Scoring the same candidates with today's PubMed
+records gives another best score for 14 of the 1,106 abstracts and another class for
+two, and no other published abstract (A32).
+
+**17. OpenAlex answered nothing for two congresses.** In April 2026 it returned no
+paper for any abstract of 2016 and 2020, and for only 31 of the 96 of 2019. All
+abstracts were searched there again on 2026-12-31 with another search, and what it
+found waits for a ruling ([FAILURE_MODES.md](FAILURE_MODES.md) F24).

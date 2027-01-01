@@ -7,7 +7,7 @@ text, so what is written here is what actually ran.
 All models are fitted on `output/abstracts_with_matches.csv` joined to
 `output/manual_review_decisions.csv`; the joined frame is exported unchanged as
 `output/final_analytical_dataset.csv` **before** any analysis
-(`R/06_analyze_results.R:96`).
+(`R/06_analyze_results.R:98`).
 
 ---
 
@@ -22,7 +22,7 @@ All models are fitted on `output/abstracts_with_matches.csv` joined to
 | **Administrative censoring date** | `cfg$pubmed$date_end` = **2026-04-01**, the end of the PubMed search window |
 | **Time scale** | months, days ÷ 30.44 |
 | **Missing-data handling** | complete-case throughout. No imputation anywhere in the pipeline. Missingness is now *reported* rather than only stated — see the section below. |
-| **Seed** | `set.seed(42)` in `00_run_all.R`; no analysis step is stochastic. |
+| **Seed** | 42, set inside the one analysis step that draws at random, the bootstrap of `R/06d_model_stability.R`. |
 
 ---
 
@@ -143,7 +143,7 @@ pre-congress papers are no longer counted as published.
 ### Cox proportional hazards
 
 Variables are selected **automatically at run time**
-(`R/06_analyze_results.R:259-273`) from the candidate set
+(`R/06_analyze_results.R:236-250`) from the candidate set
 
 ```
 is_rct, log_sample_size, is_academic, is_us_based, session_type,
@@ -399,7 +399,7 @@ Added in January 2027 by `R/06e_publication_models.R`, with the same predictors.
    is, and the predicted chances are averaged. The intervals use the delta method.
 2. **Congress year** (`output/congress_year_model.csv`, package `lme4`). A random
    intercept per congress. Its standard deviation is 0.48 on the log-odds scale
-   (likelihood-ratio p < 0.001). `is_rctTRUE` has OR 2.77 (1.69–4.56) and
+   (likelihood-ratio p < 0.001). `is_rctTRUE` has OR 2.77 (1.68–4.57) and
    `n_authors` OR 1.03 (0.96–1.11).
 3. **Team size as a curve** (`output/author_count_curve.csv`, package `rms`). A
    restricted cubic spline with four knots at the default quantiles. Any
@@ -426,14 +426,20 @@ intervals. It did not fail here.
 ## Aim 4 — Search-strategy performance
 
 For each PubMed strategy: `n_searched`, `n_with_hits`, `yield_pct` from
-`pubmed_strategy_results.csv`; and `n_found_correct` from an `inner_join` of the
-confirmed `final_pmid` values against `pubmed_candidates.csv`, unnested on the
-semicolon-separated `strategies` column. The four supplementary sources get a
-coarser treatment: `n_with_hits` is the count of distinct abstracts with any
-candidate.
+`pubmed_strategy_results.csv`; and `n_found_correct` from
+`data/saved_inputs/pubmed_search_hits.csv`. The original record of which search found
+which paper was lost (F2), so each saved search was repeated on 2027-01-01 and the
+paper looked for among the first 100 results, as many as the pipeline kept. For the
+four supplementary sources `n_with_hits` is the number of abstracts with any
+candidate, and a paper counts as found by its PubMed number or its DOI.
 
-**Both inputs are stale**, so this table understates attribution and should not
-be quoted. See [FAILURE_MODES.md](FAILURE_MODES.md) F2.
+`n_searched` and `n_with_hits` for PubMed include abstracts that were searched and
+later left out, so they exceed the cohort. CrossRef was asked only about abstracts with
+few PubMed results, and OpenAlex failed for 2016, 2020 and most of 2019 (F24), so their
+percentages cannot be compared with the others.
+
+`R/06f_publication_sources.R` shows the overlap between the sources as an UpSet chart:
+PubMed returned the paper of 129 of the 170, and 41 came from the other sources.
 
 ---
 

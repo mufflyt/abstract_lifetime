@@ -210,7 +210,10 @@ fit_congress_year_model <- function(abstract_table, predictors,
     stats::as.formula(paste("final_published ~", prepared$right_side,
                             "+ (1 | congress_year)")),
     data = prepared$rows, family = stats::binomial(),
-    control = lme4::glmerControl(optimizer = "bobyqa"))
+    # Older versions of lme4 stop too early with their own settings: 2.7727
+    # where newer ones, and the likelihood worked out by hand, give 2.7730.
+    control = lme4::glmerControl(optimizer = "bobyqa", tolPwrss = 1e-12,
+                                 optCtrl = list(rhoend = 1e-8)))
 
   log_odds <- lme4::fixef(with_year)
   standard_errors <- sqrt(diag(as.matrix(stats::vcov(with_year))))
