@@ -97,10 +97,10 @@ for (step in steps) {
 setwd(started_from)
 
 cli_h1("Comparing {length(result_files)} tables with the saved ones")
-# The model with a level per congress is found by trial and error, and versions of
-# lme4 stop at slightly different points: 2.7727 in one, 2.7730 in the next.
+# The model with a level per congress is found by trial and error, so versions of
+# lme4 can differ in the fifth digit.
 largest_difference <- ifelse(result_files == "output/congress_year_model.csv",
-                             1e-3, 1e-6)
+                             1e-4, 1e-6)
 comparison <- compare_result_folders(result_files, here(), rebuilt_folder,
                                      tolerance = largest_difference)
 n_same <- sum(comparison$verdict == "same")

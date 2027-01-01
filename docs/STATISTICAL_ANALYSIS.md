@@ -399,7 +399,7 @@ Added in January 2027 by `R/06e_publication_models.R`, with the same predictors.
    is, and the predicted chances are averaged. The intervals use the delta method.
 2. **Congress year** (`output/congress_year_model.csv`, package `lme4`). A random
    intercept per congress. Its standard deviation is 0.48 on the log-odds scale
-   (likelihood-ratio p < 0.001). `is_rctTRUE` has OR 2.77 (1.69–4.56) and
+   (likelihood-ratio p < 0.001). `is_rctTRUE` has OR 2.77 (1.68–4.57) and
    `n_authors` OR 1.03 (0.96–1.11).
 3. **Team size as a curve** (`output/author_count_curve.csv`, package `rms`). A
    restricted cubic spline with four knots at the default quantiles. Any

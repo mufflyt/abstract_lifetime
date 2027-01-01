@@ -43,6 +43,10 @@ is now counted in full.
 - `is_supplement_article()` recognises the 2015 supplement, which PubMed records
   as issue `6S`.
 
+- The model with a level per congress now runs to its end. Older versions of `lme4`
+  stopped slightly early: the interval for randomized design becomes 1.68 to 4.57, from
+  1.69 to 4.56. The likelihood worked out by hand gives the same.
+
 ### Added
 
 - **`reproduce.R`** rebuilds every result in a copy and compares it with the saved one.

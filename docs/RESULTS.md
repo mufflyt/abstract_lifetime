@@ -117,7 +117,7 @@ that a straight line did not fit, so it needs another sample to confirm it.
 
 **The congress year matters, and it does not explain the trial result.** The rate
 differs between the twelve congresses more than chance allows (p < 0.001). With each
-congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.69–4.56),
+congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.68–4.57),
 against 2.53 without.
 
 The sentences for the manuscript come from `output/results_sentences.csv`, written by

@@ -3146,6 +3146,8 @@ reviewer, so the rate is the same.
 - `data/processed/fidelity_checks.csv` lacked two abstracts, because it was older than
   the scores.
 - OpenAlex had answered nothing for 2016, 2020 and most of 2019 (F24).
+- The model with a level per congress stopped slightly early in older versions of `lme4`.
+  It now runs to its end, and agrees with the likelihood worked out by hand.
 
 ### A32.3 What changed
 
