@@ -25,23 +25,22 @@ Semantic Scholar and the DOI chain all contribute by handing a PMID to
 
 ## 1. PubMed — the six strategies, in executable order
 
-Built by `build_search_strategies()` in `R/utils_pubmed.R:591-668` and executed
-by `search_abstract()` (`R/utils_pubmed.R:744-782`) with
+Built by `build_search_strategies()` in `R/utils_pubmed.R:590-667` and executed
+by `search_abstract()` (`R/utils_pubmed.R:743-781`) with
 `retmax = 100` (`config.yml: pubmed.max_results_per_query`).
 
 Every strategy is `AND`-ed with the shared date filter from
-`build_date_filter()` (`R/utils_pubmed.R:438-447`):
+`build_date_filter()` (`R/utils_pubmed.R:437-446`):
 
 ```
 2012/11/01:2026/04/01[PDAT]
-AND NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT]
-         OR "Published Erratum"[PT] OR "Retraction of Publication"[PT])
+NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT]
+     OR "Published Erratum"[PT] OR "Retraction of Publication"[PT])
 ```
 
-**This clause does the opposite of what it says.** PubMed ignores `NOT` after
-`AND`, so a search with it returns only letters, comments, editorials and errata.
-The committed pool was not searched this way, but the clause must be corrected to
-`NOT` before the next search. See [FAILURE_MODES.md](FAILURE_MODES.md) F21.
+Until 2027-01-01 the clause read `AND NOT`, which PubMed takes as a request for
+the letters alone. The committed pool was not searched that way. See
+[FAILURE_MODES.md](FAILURE_MODES.md) F21.
 
 Note that the date window is **global**, not per-congress: a 2023 abstract can
 match a 2012 paper and vice versa. Pre-congress candidates are handled later, at
@@ -66,7 +65,7 @@ each confirmed match back to the strategies that found it.
 ### Self-match filtering
 
 After details are fetched, `is_supplement_article()`
-(`R/utils_pubmed.R:505-525`) drops candidates that are the AAGL supplement
+(`R/utils_pubmed.R:504-524`) drops candidates that are the AAGL supplement
 itself. The current rule requires **all four** of:
 
 - journal abbreviation matches `j minim invasive gynecol`,
@@ -235,7 +234,7 @@ is:
 | Defect | Original behaviour | Why it biased | Correction | Data regenerated? | Test |
 |---|---|---|---|---|---|
 | Session-number title prefixes | 2013/2017/2018/2021 titles begin `"12 - "`; the prefix entered the `[TI]` phrase | Affected years are a non-random subset, so it confounded the reported time trend | `str_remove(title, "^[0-9]+\\s+[-–]\\s*")` in `R/02_clean_abstracts.R:45` | Yes — the whole pipeline was re-run 2026-04-19 | None directly. `test-utils_text.R` covers normalisation, not the prefix strip. **GAP.** |
-| Non-article publication types | Letters, comments, editorials, errata and retractions were eligible candidates | They carry the title and authors of the paper they discuss and can outrank it | `NOT ("Letter"[PT] OR …)` added to `build_date_filter()`, wrongly joined with `AND` (F21) | Yes, before the faulty clause | None. **GAP.** |
+| Non-article publication types | Letters, comments, editorials, errata and retractions were eligible candidates | They carry the title and authors of the paper they discuss and can outrank it | `NOT ("Letter"[PT] OR …)` added to `build_date_filter()`, joined with `AND NOT` until 2027-01-01 (F21) | No run with the corrected clause yet | `test-cycle17_search_layer.R` |
 | Over-broad JMIG supplement exclusion | Journal + volume + year matched every regular JMIG article in a congress volume | Removed candidates from the single most likely destination journal. The most consequential of the four. | `is_supplement_article()` now also requires `pub_issue` to name a supplement. The copies elsewhere were removed on 2026-12-31 (F20). | April correction yes, December removal **no** | `test-candidate_merge.R` |
 | Stopword removal broke `[TI]` phrase search | Tokens under 3 characters were dropped from the title phrase | A phrase with holes matches no title, disabling the highest-precision strategy | Strategy 1 now takes a **consecutive** 8-word window starting at the first word of ≥ 3 characters | Yes | None. **GAP.** |
 

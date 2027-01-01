@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![R >= 4.4](https://img.shields.io/badge/R-%3E%3D%204.4-blue.svg)](https://www.r-project.org/)
-[![Tests](https://img.shields.io/badge/tests-2%2C064%20passing%2C%2022%20registered-brightgreen.svg)](docs/VALIDATION.md)
+[![Tests](https://img.shields.io/badge/tests-2%2C078%20passing%2C%2022%20registered-brightgreen.svg)](docs/VALIDATION.md)
 [![Shiny App](https://img.shields.io/badge/Shiny-Live%20App-orange.svg)](https://mufflyt.shinyapps.io/aagl-adjudication/)
 
 **Publication Rate, Time to Publication, and Predictors of Full Publication
@@ -360,8 +360,8 @@ Rscript scripts/rebuild_candidate_pool.R
 
 ## Test status
 
-70 test files. As of 2026-12-31, measured in CI:
-**2,064 passing, <!--manifest-count-->22<!--/manifest-count--> failing on purpose,
+70 test files. As of 2027-01-01, measured in CI:
+**2,078 passing, <!--manifest-count-->22<!--/manifest-count--> failing on purpose,
 13 skipped.**
 
 The failing count is written as a marker and checked against

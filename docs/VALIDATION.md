@@ -3,11 +3,11 @@
 Inventory of the test suite, plus an audit of which scientific claims are and
 are not protected by a test.
 
-**Current status** (`Rscript tests/run_suite_gate.R` in CI, 2026-12-31, 70 test
+**Current status** (`Rscript tests/run_suite_gate.R` in CI, 2027-01-01, 70 test
 files):
 
 ```
-passed: 2064  failed: 22  errors: 0  skipped: 13
+passed: 2078  failed: 22  errors: 0  skipped: 13
 ```
 
 All remaining failures are **deliberately left red**: each marks a decision that

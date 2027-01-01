@@ -91,7 +91,7 @@ recovery from the external drive.
 - **Problem.** Letters, comments, editorials, errata and retractions were
   eligible candidates. They carry the title and authors of the paper they
   discuss, so they can outrank the genuine publication.
-- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R:438-447`.
+- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R:437-446`.
 - **Direction.** Downward.
 - **Correction.** `NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT] OR
   "Published Erratum"[PT] OR "Retraction of Publication"[PT])`.
@@ -99,8 +99,8 @@ recovery from the external drive.
   contains an `Editorial/Letter` level because the four supplementary sources do
   not apply it.
 - **Found on 2026-12-31.** The clause was joined with `AND NOT`, and PubMed
-  ignores `NOT` after `AND`. It would keep only the letters. The committed pool
-  was not searched this way. [FAILURE_MODES.md](FAILURE_MODES.md) F21.
+  ignores `NOT` after `AND`. It would keep only the letters. Corrected on
+  2027-01-01. The committed pool was not searched this way. [FAILURE_MODES.md](FAILURE_MODES.md) F21.
 - **Effect.** Not separately identifiable.
 
 ### A12.3 Over-broad JMIG supplement exclusion — the most consequential
@@ -109,7 +109,7 @@ recovery from the external drive.
   which excluded **every regular JMIG article sharing a volume with a congress
   supplement** — precisely the journal where AAGL abstracts are most likely to
   publish.
-- **Affected file.** `R/utils_pubmed.R:505-525`; `pub_issue` added to
+- **Affected file.** `R/utils_pubmed.R:504-524`; `pub_issue` added to
   `parse_pubmed_xml()` to support the fix.
 - **Direction.** Downward, and concentrated on the single most likely
   destination journal.
@@ -128,7 +128,7 @@ recovery from the external drive.
   `[TI]` phrase was built. Dropping words from a phrase does not shorten it — it
   produces a word sequence that appears in no title, disabling the
   highest-precision strategy entirely.
-- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R:603-621`.
+- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R:602-620`.
 - **Direction.** Downward.
 - **Correction.** Strategy 1 now takes a **consecutive** 8-word window starting
   at the first word of ≥ 3 characters, preserving stopwords.

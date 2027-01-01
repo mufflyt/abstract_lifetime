@@ -155,9 +155,10 @@ They are excluded at search time by `build_date_filter()`'s
 Erratum"[PT] OR "Retraction of Publication"[PT])`. But `pub_type_canonical` in
 the final dataset still contains an `Editorial/Letter` level, because the
 supplementary sources (Europe PMC, OpenAlex, Semantic Scholar, DOI chain) do not
-apply that filter and can inject such a record into the pool. The clause is also
-written as `AND NOT`, which PubMed reads the other way round, so it must be
-corrected before the next search ([FAILURE_MODES.md](FAILURE_MODES.md) F21).
+apply that filter and can inject such a record into the pool. The clause was
+written as `AND NOT` until 2027-01-01, which PubMed reads the other way round. The
+committed pool was not searched that way ([FAILURE_MODES.md](FAILURE_MODES.md)
+F21).
 
 **Do papers with substantially overlapping data count?**
 Yes, implicitly — see "secondary analyses" above.

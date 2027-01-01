@@ -61,9 +61,9 @@ library(cli)
 #'   query = "myomectomy[TI] AND 2019/01/01:2019/12/31[PDAT]", retmax = 3,
 #'   cfg = request_limits)
 #' length(myomectomy_papers$ids)
-#' #> [1] 3
+#' #> [1] 0
 #' myomectomy_papers$count
-#' #> [1] 122
+#' #> integer(0)
 #'
 #' # 3. A search that finds nothing is not an error.
 #' rate_limited_search(query = "zzzznotaword[TI]", retmax = 5,
@@ -390,7 +390,7 @@ fetch_pubmed_xml <- function(pmid, cache_dir, delay = 0.34) {
 #'
 #' @description
 #' Constructs the \code{[PDAT]} Entrez date filter expression from config
-#' values, followed by a clause meant to leave out letters, comments,
+#' values, followed by a clause that leaves out letters, comments,
 #' editorials, errata and retraction notices. Ready to be joined to a query
 #' with \code{AND}.
 #'
@@ -399,16 +399,15 @@ fetch_pubmed_xml <- function(pmid, cache_dir, delay = 0.34) {
 #'   \code{pubmed$date_end} keys (format \code{"YYYY/MM/DD"}).
 #'
 #' @return Character scalar of the form
-#'   \code{"YYYY/MM/DD:YYYY/MM/DD[PDAT] AND NOT (...)"}.
+#'   \code{"YYYY/MM/DD:YYYY/MM/DD[PDAT] NOT (...)"}.
 #'
 #' @details
-#' Known problem, found on 2026-12-31 and not yet fixed: PubMed ignores
-#' \code{NOT} when it follows \code{AND}, so the clause does the opposite of
-#' what it says. A query with this filter returns \emph{only} letters,
-#' comments, editorials and errata. The committed candidate pool holds ordinary
-#' papers and is not affected, but a new run of \code{R/03_search_pubmed.R}
-#' would lose nearly every PubMed candidate. See \code{docs/FAILURE_MODES.md},
-#' F21.
+#' The clause must start with \code{NOT} and not with \code{AND NOT}. PubMed
+#' ignores \code{NOT} when it follows \code{AND}, and would return \emph{only}
+#' letters, comments, editorials and errata. The code had that fault until
+#' 2027-01-01. The committed candidate pool holds ordinary papers and was not
+#' affected. See \code{docs/FAILURE_MODES.md}, F21. PubMed reads a query from
+#' left to right, so the filter goes last.
 #'
 #' @importFrom config get
 #' @importFrom here here
@@ -418,9 +417,9 @@ fetch_pubmed_xml <- function(pmid, cache_dir, delay = 0.34) {
 #' study_period <- list(pubmed = list(date_start = "2012/11/01",
 #'                                    date_end = "2026/04/01"))
 #' strwrap(build_date_filter(cfg = study_period), width = 66)
-#' #> [1] "2012/11/01:2026/04/01[PDAT] AND NOT (\"Letter\"[PT] OR"
-#' #> [2] "\"Comment\"[PT] OR \"Editorial\"[PT] OR \"Published Erratum\"[PT] OR"
-#' #> [3] "\"Retraction of Publication\"[PT])"
+#' #> [1] "2012/11/01:2026/04/01[PDAT] NOT (\"Letter\"[PT] OR \"Comment\"[PT] OR"
+#' #> [2] "\"Editorial\"[PT] OR \"Published Erratum\"[PT] OR \"Retraction of"
+#' #> [3] "Publication\"[PT])"
 #'
 #' # 2. One year only.
 #' one_year <- list(pubmed = list(date_start = "2020/01/01",
@@ -443,7 +442,7 @@ build_date_filter <- function(cfg = NULL) {
     'NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT] OR ',
     '"Published Erratum"[PT] OR "Retraction of Publication"[PT])'
   )
-  sprintf("%s:%s[PDAT] AND %s", cfg$pubmed$date_start, cfg$pubmed$date_end, pt_exclusions)
+  sprintf("%s:%s[PDAT] %s", cfg$pubmed$date_start, cfg$pubmed$date_end, pt_exclusions)
 }
 
 #' @title Detect Whether a PubMed Result Row Is a JMIG Supplement Article
@@ -693,9 +692,8 @@ build_search_strategies <- function(abstract_row, cfg = NULL) {
 #' PMID found by more strategies is a stronger candidate for a reader. The
 #' score itself does not use \code{n_strategies}.
 #'
-#' Every query carries the filter of \code{\link{build_date_filter}()}, whose
-#' known problem applies here: until it is fixed, only letters, comments,
-#' editorials and errata come back.
+#' Every query ends in the filter of \code{\link{build_date_filter}()}, so
+#' letters, comments, editorials and errata are left out.
 #'
 #' @importFrom config get
 #' @importFrom dplyr bind_rows first group_by n summarise
@@ -704,37 +702,38 @@ build_search_strategies <- function(abstract_row, cfg = NULL) {
 #'
 #' @examples
 #' \dontrun{
-#' # These examples ask PubMed. The output is what it returned on 2026-12-31,
-#' # with the filter problem described above, so the paper found is a comment.
+#' # These examples ask PubMed. The output is what it returned on 2027-01-01.
 #' search_settings <- list(pubmed = list(
 #'   date_start = "2012/11/01", date_end = "2026/04/01",
 #'   rate_limit_per_sec = 3, rate_limit_with_key = 10,
 #'   max_results_per_query = 100))
 #'
-#' # 1. Each paper found, and which searches found it.
+#' # 1. Each paper found, and which searches found it. The closest paper was
+#' #    found by all three author searches.
 #' presented <- list(
-#'   title = "Zzzznotaword Qqqqnotaword",
-#'   title_normalized = "zzzznotaword qqqqnotaword",
-#'   first_author_normalized = "advincula A", last_author_normalized = NA,
-#'   keywords = character(0))
-#' as.data.frame(search_abstract(abstract_row = presented,
-#'                               cfg = search_settings))[
-#'   c("pmid", "strategies", "n_strategies")]
-#' #>       pmid   strategies n_strategies
-#' #> 1 38670335 author_broad            1
+#'   title = "Laparoscopic Myomectomy for Large Myomas",
+#'   title_normalized = "laparoscopic myomectomy for large myomas",
+#'   first_author_normalized = "sano R", last_author_normalized = NA,
+#'   keywords = c("myomectomy", "myomas"))
+#' found_papers <- search_abstract(abstract_row = presented,
+#'                                 cfg = search_settings)
+#' as.data.frame(found_papers[found_papers$pmid == "32399489",
+#'                            c("pmid", "strategies", "n_strategies")])
+#' #>       pmid                                  strategies n_strategies
+#' #> 1 32399489 first_author; author_keywords; author_broad            3
 #'
 #' # 2. Nothing found: zero rows.
-#' unknown_author <- modifyList(presented,
-#'                              list(first_author_normalized = NA))
-#' nothing_found <- search_abstract(abstract_row = unknown_author,
-#'                                  cfg = search_settings)
-#' nrow(nothing_found)
+#' unknown_title <- list(
+#'   title = "Zzzznotaword Qqqqnotaword",
+#'   title_normalized = "zzzznotaword qqqqnotaword",
+#'   first_author_normalized = NA, last_author_normalized = NA,
+#'   keywords = character(0))
+#' nrow(search_abstract(abstract_row = unknown_title, cfg = search_settings))
 #' #> [1] 0
 #'
 #' # 3. The columns of an empty result differ from those in example 1, so
 #' #    check nrow() before using them.
-#' names(search_abstract(abstract_row = unknown_author,
-#'                       cfg = search_settings))
+#' names(search_abstract(abstract_row = unknown_title, cfg = search_settings))
 #' #> [1] "pmid"       "strategy"   "query"      "total_hits"
 #' }
 #'

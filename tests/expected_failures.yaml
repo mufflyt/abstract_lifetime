@@ -236,7 +236,7 @@ expected_failures:
   - file: test-cycle17_search_layer.R
     test: every search strategy the builder defines can actually be built
     reason: >
-      build_search_strategies() at R/utils_pubmed.R:591 defines six strategies.
+      build_search_strategies() at R/utils_pubmed.R:590 defines six strategies.
       Only five ever ran. author_keywords is built only when
       abstract_row$keywords is non-empty, and abstracts_cleaned.csv has no
       keywords column at all, so the branch is unreachable for every abstract in

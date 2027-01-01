@@ -106,9 +106,9 @@ Retrieves the PubMed XML record for a single PMID, using a local disk cache to a
 
 **`build_date_filter(cfg)`**
 
-Constructs the `[PDAT]` Entrez date filter expression from config values, followed by a clause meant to leave out letters, comments, editorials, errata and retraction notices.
+Constructs the `[PDAT]` Entrez date filter expression from config values, followed by a clause that leaves out letters, comments, editorials, errata and retraction notices.
 
-- **Returns:** Character scalar of the form `"YYYY/MM/DD:YYYY/MM/DD[PDAT] AND NOT (...)"`.
+- **Returns:** Character scalar of the form `"YYYY/MM/DD:YYYY/MM/DD[PDAT] NOT (...)"`.
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`is_supplement_article(details_row, cfg)`**

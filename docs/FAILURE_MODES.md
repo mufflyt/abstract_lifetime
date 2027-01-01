@@ -13,8 +13,7 @@ without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
 F11, F13, F14 and F17 are unfixed and each says why.
 F18 and F19 were added on 2026-12-26 and are unfixed. F20
 was added on 2026-12-31: its code is fixed and its re-run is outstanding. F21 and
-F22 were added the same day and are unfixed. F21 must be fixed before any new
-PubMed search.
+F22 were added the same day. F21 was fixed on 2027-01-01, and F22 is unfixed.
 
 ---
 
@@ -616,28 +615,34 @@ reviewed. Until then the committed figures carry the loss.
 
 ---
 
-## F21 🔴 The PubMed date filter keeps the letters and drops the papers — **code unfixed, committed results unaffected**
+## F21 🔴 ~~The PubMed date filter keeps the letters and drops the papers~~ — **FIXED 2027-01-01, committed results unaffected**
 
-**Failure.** `build_date_filter()` ends in `AND NOT ("Letter"[PT] OR ...)`.
+**Failure.** `build_date_filter()` ended in `AND NOT ("Letter"[PT] OR ...)`.
 PubMed's operator is `NOT`. When it follows `AND`, PubMed ignores it and reports
-`NOT` among the ignored words, so the query asks for letters, comments, editorials
-and errata only. All six strategies carry the filter.
+`NOT` among the ignored words, so the query asked for letters, comments,
+editorials and errata only. All six strategies carry the filter.
 
 **Size.** On 2026-12-31, `myomectomy[TI] AND 2019[PDAT]` returned 122 records.
 With `NOT "Letter"[PT]` it returned 112, and with `AND NOT "Letter"[PT]` the 10
-letters. A new run of `R/03_search_pubmed.R` would lose nearly every PubMed
+letters. A new run of `R/03_search_pubmed.R` would have lost nearly every PubMed
 candidate.
 
 **Committed results.** The committed pool was not searched this way. In a sample
 of 14 abstracts, the pool holds ordinary papers by the first author for 13, and
-the last has none in PubMed.
+the last has none in PubMed. The search has not been re-run.
 
-**Detection.** None. `test-cycle17_search_layer.R` checks that each publication
-type is named in the source, which is true of the faulty clause as well. The
-fault was found by running the documentation examples.
+**Correction.** The clause is now joined with `NOT`. Checked against PubMed on
+2027-01-01: for one author search, 187 records without the clause, 183 with it,
+and the 4 left out are the letters, comments, editorials and errata.
 
-**Prevention.** Replace `AND NOT` with `NOT`, assert the exact clause, and check
-one query against PubMed before the next full search.
+**Detection.** `test-cycle17_search_layer.R` now asserts the exact clause, and
+that all six queries end in it. The older check only looked for the names of the
+publication types, which the faulty clause also had. The fault was found by
+running the documentation examples.
+
+**Left as it is.** `"Retraction of Publication"[PT]` matches nothing in PubMed
+today. The type is now called `Retraction Notice`, so retraction notices are not
+left out.
 
 ---
 
