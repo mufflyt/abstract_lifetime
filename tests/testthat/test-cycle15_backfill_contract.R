@@ -20,7 +20,7 @@ P_FINAL <- here::here("output", "final_analytical_dataset.csv")
 CACHE   <- here::here("data", "cache", "pubmed_xml")
 need <- function(...) if (!all(file.exists(c(...)))) skip("inputs not present")
 
-# Mirrors fetch_pubmed_by_doi() at R/02b_backfill_abstract_text.R:45-47.
+# Mirrors fetch_pubmed_by_doi() at R/02b_backfill_abstract_text.R:50-52.
 cache_key_of <- function(doi_raw) {
   bare <- str_replace(doi_raw, "^https?://doi\\.org/", "")
   str_replace_all(bare, "[/:]", "_")

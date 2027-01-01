@@ -17,9 +17,9 @@ misread · ❌ stale or wrong.
 | Claim | Current value | Source dataset | Code | Verification |
 |---|---:|---|---|---|
 | Total presentations parsed | 1,154 | `data/processed/abstracts_parsed_web.csv` | `R/01b_parse_web.R` | ✅ `nrow()` |
-| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:31-36` | ✅ |
+| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:33-38` | ✅ |
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
-| Unresolved adjudication | 55 | same | `R/utils_decisions.R:79-85` | ✅ `sum(is.na(final_published))` |
+| Unresolved adjudication | 55 | same | `R/utils_decisions.R:164-170` | ✅ `sum(is.na(final_published))` |
 | **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:56` | ✅ 1,106 − 55 |
 | **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
 | Not published | 881 | same | | ✅ 1,051 − 170 |
@@ -103,7 +103,7 @@ stale *sentences*:
 | Location | Problem | Status |
 |---|---|---|
 | `aagl_abstract_programmatic.Rmd`, Results | "Multicenter studies were **also significantly more likely** to reach full publication (OR `r multi_or` …)" — the inline values it prints are OR 1.88, CI 0.86–3.88, p = 0.096 | ❌ the prose asserts significance that the numbers it prints contradict |
-| `aagl_abstract_programmatic.Rmd`, Interventions | "All probable algorithmic matches were confirmed via **blinded** human adjudication" | ❌ review is not blinded: the app displays the classification tier and every score component and pre-selects the algorithm's answer (`shiny/adjudication_app/app.R:1058-1065`) |
+| `aagl_abstract_programmatic.Rmd`, Interventions | "All probable algorithmic matches were confirmed via **blinded** human adjudication" | ❌ review is not blinded: the app displays the classification tier and every score component and pre-selects the algorithm's answer (`shiny/adjudication_app/app.R:1083-1090`) |
 | `aagl_abstract_programmatic.Rmd`, Results | "RCTs … more likely to be published than **observational studies**" | ❌ the reference category is `is_rct == FALSE`, i.e. every non-RCT design |
 | `aagl_abstract_programmatic.Rmd`, Interventions | "6-strategy search across … (PubMed, CrossRef, Europe PMC, OpenAlex)" | ⚠️ omits Semantic Scholar and the DOI chain; "6-strategy" describes PubMed alone |
 | `abstract_results_section.Rmd:46-47` | `n_community <- prac$n[prac$practice_type == "community"]` | ❌ **renders empty.** `classify_practice_type()` no longer emits a `community` level; `aim1_by_practice_type.csv` has `academic`, `military_va`, `private_practice`, `research_institute`. The inline `r n_community` on line 184 produces `numeric(0)`. |

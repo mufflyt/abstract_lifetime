@@ -20,7 +20,7 @@ P_CLEAN  <- here::here("data", "processed", "abstracts_cleaned.csv")
 P_MATCH  <- here::here("output", "abstracts_with_matches.csv")
 need <- function(...) if (!all(file.exists(c(...)))) skip("inputs not present")
 
-# Mirrors the case_when at R/01d_tag_session_type.R:72.
+# Mirrors the case_when at R/01d_tag_session_type.R:74.
 canonicalise <- function(x) {
   dplyr::case_when(
     grepl("oral",   tolower(x)) ~ "Oral",
@@ -54,7 +54,7 @@ test_that("every parsed abstract has a canonical session type", {
   skip_if(!"session_type" %in% names(p), "session_type absent")
   # current_section starts as NA, so any item appearing before the first
   # h3.section-title in the TOC is tagged NA and silently escapes the video
-  # filter at 02_clean_abstracts.R:34.
+  # filter at 02_clean_abstracts.R:36.
   bad <- p$session_type[is.na(p$session_type) |
                         !p$session_type %in% c("Oral", "Video", "Poster")]
   expect_true(length(bad) == 0,
@@ -142,7 +142,7 @@ test_that("no Poster rows appear, consistent with where ingestion stops", {
   # of each supplement and stops between S26 and S60, while the supplements run
   # to S141-S286. The poster sections sit past the cutoff and were never seen.
   # If posters ever DO appear, the cohort definition changes and the video-only
-  # exclusion at 02_clean_abstracts.R:34 is no longer sufficient.
+  # exclusion at 02_clean_abstracts.R:36 is no longer sufficient.
   expect_equal(n_poster, 0L,
                label = paste(n_poster, "Poster rows have appeared; the cohort is",
                              "defined as Oral only and the exclusion filter drops",

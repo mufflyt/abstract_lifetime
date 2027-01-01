@@ -29,6 +29,8 @@ suppressPackageStartupMessages({
   library(purrr); library(cli); library(httr)
 })
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 cache_dir <- here("data", "cache", "orcid")
@@ -47,7 +49,7 @@ matches   <- read_csv(matches_path,   show_col_types = FALSE)
 #' @param x Character scalar. Author name (e.g., "R.S. Guido").
 #' @return Named list with \code{last} and \code{initial} (full initials
 #'   like "R.S.", not just the first, to narrow ORCID candidates).
-#' @keywords internal
+#' @noRd
 parse_abstract_author <- function(x) {
   if (is.na(x) || nchar(x) < 2) return(list(last = NA_character_, initial = NA_character_))
   x     <- str_squish(x)
@@ -88,7 +90,7 @@ NON_MEDICAL_TERMS <- c(
 #' Check if an ORCID role indicates a non-medical profession
 #' @param role Character scalar. ORCID role/title string.
 #' @return Logical. TRUE if non-medical keywords detected.
-#' @keywords internal
+#' @noRd
 is_non_medical <- function(role) {
   if (is.na(role) || nchar(role) == 0) return(FALSE)
   any(str_detect(tolower(role), fixed(NON_MEDICAL_TERMS)))
@@ -99,7 +101,7 @@ is_non_medical <- function(role) {
 #' @param dept Character. ORCID department name.
 #' @return Character scalar. One of "student", "resident", "fellow",
 #'   "early_faculty", "senior_faculty", "faculty", or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 infer_career_stage <- function(role, dept) {
   txt <- tolower(paste(role %||% "", dept %||% ""))
   if (str_detect(txt, "student|medical student|ms[0-9]|ms \\d")) return("student")
@@ -116,7 +118,7 @@ infer_career_stage <- function(role, dept) {
 #' @param role Character. ORCID employment role/title.
 #' @param dept Character. ORCID department name.
 #' @return Character scalar. Subspecialty code (e.g., "MIGS", "REI") or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 infer_subspecialty_orcid <- function(role, dept) {
   txt <- tolower(paste(role %||% "", dept %||% ""))
   if (str_detect(txt, "minimally invasive|migs|laparoscop|robotic gyn")) return("MIGS")
@@ -140,7 +142,7 @@ infer_subspecialty_orcid <- function(role, dept) {
 #' @param first_word Character. First word of given names.
 #' @param aff Character. Optional affiliation for disambiguation.
 #' @return Character scalar. ORCID ID (e.g., "0000-0002-1097-0356") or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 search_orcid <- function(last, first_word, aff = NA_character_) {
   q <- paste0("family-name:", URLencode(last, repeated = TRUE),
               "+AND+given-names:", URLencode(first_word, repeated = TRUE))
@@ -184,7 +186,7 @@ search_orcid <- function(last, first_word, aff = NA_character_) {
 #' @param orcid Character. ORCID ID.
 #' @param endpoint Character. API endpoint ("person", "employments", "works").
 #' @return Parsed JSON list, or NULL on failure. Cached to RDS.
-#' @keywords internal
+#' @noRd
 .orcid_get <- function(orcid, endpoint) {
   cache_file <- file.path(cache_dir, paste0(orcid, "_", endpoint, ".rds"))
   if (file.exists(cache_file)) return(readRDS(cache_file))
@@ -200,8 +202,14 @@ search_orcid <- function(last, first_word, aff = NA_character_) {
   result
 }
 
+#' Name and biography section of an ORCID record, or NULL
+#' @noRd
 fetch_orcid_person      <- function(oid) .orcid_get(oid, "person")
+#' Employment section of an ORCID record, or NULL
+#' @noRd
 fetch_orcid_employments <- function(oid) .orcid_get(oid, "employments")
+#' Publications section of an ORCID record, or NULL
+#' @noRd
 fetch_orcid_works       <- function(oid) .orcid_get(oid, "works")
 
 # ── Main loop ─────────────────────────────────────────────────────────────────

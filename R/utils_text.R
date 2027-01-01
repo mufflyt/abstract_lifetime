@@ -17,11 +17,20 @@ library(dplyr)
 #' @return Character scalar. Lowercase, punctuation-free, whitespace-normalized
 #'   title string.
 #'
+#' @importFrom stringr str_remove str_replace_all str_squish
+#'
 #' @examples
-#' \dontrun{
-#' normalize_title("Robot-Assisted Hysterectomy: A Retrospective Review")
-#' # "robot assisted hysterectomy a retrospective review"
-#' }
+#' # 1. Punctuation and case are removed.
+#' normalize_title(title = "Robot-Assisted Hysterectomy: A Review")
+#' #> [1] "robot assisted hysterectomy a review"
+#'
+#' # 2. A session number printed before the title is dropped.
+#' normalize_title(title = "12 - Outcomes of Myomectomy")
+#' #> [1] "outcomes of myomectomy"
+#'
+#' # 3. A number that belongs to the title is kept.
+#' normalize_title(title = "5-Year Follow-Up After Sacrocolpopexy")
+#' #> [1] "5 year follow up after sacrocolpopexy"
 #'
 #' @seealso \code{\link{jaccard_similarity}}, \code{\link{compute_text_similarity}},
 #'   \code{\link{normalize_author}}
@@ -70,13 +79,31 @@ normalize_title <- function(title) {
 #' Diacritics are transliterated using \code{stringi::stri_trans_general(,
 #' "Latin-ASCII")} before parsing.
 #'
+#' @importFrom stringi stri_trans_general
+#' @importFrom stringr str_detect str_split str_squish
+#'
 #' @examples
-#' \dontrun{
-#' normalize_author("Smith JA")         # "smith J"
-#' normalize_author("van der Berg, AB") # "van der berg A"
-#' normalize_author("Müller, Hans")     # "muller H"
-#' normalize_author(NA_character_)      # NA_character_
-#' }
+#' # 1. The common ways a name is printed all give the same key.
+#' normalize_author(name = "Smith JA")
+#' #> [1] "smith J"
+#' normalize_author(name = "Smith, Jane A.")
+#' #> [1] "smith J"
+#' normalize_author(name = "J Smith")
+#' #> [1] "smith J"
+#'
+#' # 2. Accents are removed, and particles stay with the surname.
+#' normalize_author(name = "M\u00fcller, Hans")
+#' #> [1] "muller H"
+#' normalize_author(name = "van der Berg AB")
+#' #> [1] "van der berg A"
+#'
+#' # 3. A single word has no initial to keep.
+#' normalize_author(name = "Cochrane")
+#' #> [1] "cochrane"
+#'
+#' # 4. No name.
+#' normalize_author(name = NA_character_)
+#' #> [1] NA
 #'
 #' @seealso \code{\link{normalize_authors}}, \code{\link{normalize_title}},
 #'   \code{\link{abstract_hash}}
@@ -145,10 +172,17 @@ normalize_author <- function(name) {
 #'   for missing/empty elements).
 #'
 #' @examples
-#' \dontrun{
-#' normalize_authors(c("Smith JA", "Jones B", "van der Berg M"))
-#' # c("smith J", "jones B", "van der berg M")
-#' }
+#' # 1. An author list.
+#' normalize_authors(names_vec = c("Smith JA", "Jones B", "van der Berg M"))
+#' #> [1] "smith J"        "jones B"        "van der berg M"
+#'
+#' # 2. A missing name stays missing, in its own place.
+#' normalize_authors(names_vec = c("Smith JA", NA, ""))
+#' #> [1] "smith J" NA        NA
+#'
+#' # 3. Split a stored author string first.
+#' normalize_authors(names_vec = strsplit("Lee K; Chen, Mei", "; ")[[1]])
+#' #> [1] "lee K"  "chen M"
 #'
 #' @seealso \code{\link{normalize_author}}
 #' @export
@@ -181,14 +215,34 @@ normalize_authors <- function(names_vec) {
 #' too small for stable document-frequency estimates. For cross-source keyword
 #' overlap in scoring, use the returned vectors directly.
 #'
+#' @importFrom stringr str_replace_all str_split str_squish
+#'
 #' @examples
-#' \dontrun{
-#' texts <- list(
-#'   "Laparoscopic hysterectomy was associated with reduced blood loss.",
-#'   "Robot-assisted myomectomy for symptomatic fibroids: a multicenter study."
-#' )
-#' extract_keywords(texts, top_n = 5)
-#' }
+#' # 1. The most frequent words first. Ties are in alphabetical order.
+#' extract_keywords(
+#'   texts = "Myomectomy and fertility after myomectomy for fibroids",
+#'   top_n = 3)
+#' #> [[1]]
+#' #> [1] "myomectomy" "fertility"  "fibroids"
+#' #>
+#'
+#' # 2. One element per abstract. Words every abstract uses are left out.
+#' extract_keywords(
+#'   texts = list("Patients had reduced blood loss",
+#'                "Methods and results of cerclage"),
+#'   top_n = 2)
+#' #> [[1]]
+#' #> [1] "blood" "loss"
+#' #>
+#' #> [[2]]
+#' #> [1] "cerclage"
+#' #>
+#'
+#' # 3. No text gives no keywords.
+#' extract_keywords(texts = list(NA_character_), top_n = 5)
+#' #> [[1]]
+#' #> character(0)
+#' #>
 #'
 #' @seealso \code{\link{normalize_title}}, \code{\link{distinctive_phrase}}
 #' @export
@@ -246,14 +300,25 @@ extract_keywords <- function(texts, top_n = 10) {
 #' for scoring points (\code{title_jaccard_high}, \code{title_jaccard_mid},
 #' \code{title_jaccard_low}) are defined in \code{config.yml}.
 #'
+#' @importFrom stringr str_split
+#'
 #' @examples
-#' \dontrun{
+#' # 1. Four shared words out of eight different ones.
 #' jaccard_similarity(
-#'   "Laparoscopic hysterectomy blood loss outcomes",
-#'   "Blood loss in laparoscopic hysterectomy: a review"
-#' )
-#' # ~0.44 (4 shared tokens / 9 union tokens)
-#' }
+#'   a = "Laparoscopic hysterectomy blood loss outcomes",
+#'   b = "Blood loss in laparoscopic hysterectomy: a review")
+#' #> [1] 0.5
+#'
+#' # 2. Word order, case and repeats do not count.
+#' jaccard_similarity(a = "Fibroids and fertility",
+#'                    b = "FERTILITY and fibroids, fibroids")
+#' #> [1] 1
+#'
+#' # 3. Nothing shared, or a missing title.
+#' jaccard_similarity(a = "Cerclage outcomes", b = "Robotic myomectomy")
+#' #> [1] 0
+#' jaccard_similarity(a = "Cerclage outcomes", b = NA_character_)
+#' #> [1] 0
 #'
 #' @seealso \code{\link{compute_text_similarity}}, \code{\link{normalize_title}},
 #'   \code{\link{score_match}}
@@ -294,14 +359,24 @@ jaccard_similarity <- function(a, b) {
 #' favors middle/end portions of the title which typically carry more specific
 #' procedural or anatomical terms.
 #'
-#' @examples
-#' \dontrun{
-#' distinctive_phrase("Outcomes of Robotic Sacrocolpopexy in Obese Patients")
-#' # "robotic sacrocolpopexy obese patients"  (skips generic "outcomes")
+#' @importFrom stringr str_split
 #'
-#' distinctive_phrase("Prospective Cohort Study of Laparoscopic Myomectomy")
-#' # "cohort study laparoscopic myomectomy"
-#' }
+#' @examples
+#' # 1. A general first word such as "outcomes" is skipped.
+#' distinctive_phrase(
+#'   title = "Outcomes of Robotic Sacrocolpopexy in Obese Patients",
+#'   n_words = 4)
+#' #> [1] "robotic sacrocolpopexy obese patients"
+#'
+#' # 2. A shorter phrase searches more widely.
+#' distinctive_phrase(
+#'   title = "Prospective Cohort Study of Laparoscopic Myomectomy",
+#'   n_words = 2)
+#' #> [1] "cohort study"
+#'
+#' # 3. A short title is used whole.
+#' distinctive_phrase(title = "Cerclage in Twins", n_words = 4)
+#' #> [1] "cerclage twins"
 #'
 #' @seealso \code{\link{build_search_strategies}}, \code{\link{normalize_title}}
 #' @export
@@ -348,14 +423,27 @@ distinctive_phrase <- function(title, n_words = 4) {
 #' (capitalization, punctuation, diacritics) between data sources do not
 #' produce spurious non-duplicates.
 #'
+#' @importFrom digest digest
+#'
 #' @examples
-#' \dontrun{
-#' abstract_hash(
-#'   "Robot-Assisted Sacrocolpopexy: 5-Year Follow-Up",
-#'   "Smith JA"
-#' )
-#' # "d41d8cd98f00b204e9800998ecf8427e"  (example only)
-#' }
+#' # 1. A fingerprint of the title and first author.
+#' abstract_hash(title = "Robot-Assisted Sacrocolpopexy: 5-Year Follow-Up",
+#'               first_author = "Smith JA")
+#' #> [1] "c698cd6a29ffb3ec507ccf4c39518553"
+#'
+#' # 2. Another print style of the same abstract gives the same fingerprint.
+#' abstract_hash(title = "ROBOT ASSISTED SACROCOLPOPEXY, 5 YEAR FOLLOW UP",
+#'               first_author = "Smith, Jane") ==
+#'   abstract_hash(title = "Robot-Assisted Sacrocolpopexy: 5-Year Follow-Up",
+#'                 first_author = "Smith JA")
+#' #> [1] TRUE
+#'
+#' # 3. Another first author gives a different one.
+#' abstract_hash(title = "Robot-Assisted Sacrocolpopexy: 5-Year Follow-Up",
+#'               first_author = "Jones B") ==
+#'   abstract_hash(title = "Robot-Assisted Sacrocolpopexy: 5-Year Follow-Up",
+#'                 first_author = "Smith JA")
+#' #> [1] FALSE
 #'
 #' @seealso \code{\link{normalize_title}}, \code{\link{normalize_author}}
 #' @export

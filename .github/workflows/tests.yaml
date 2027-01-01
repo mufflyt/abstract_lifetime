@@ -70,6 +70,10 @@ jobs:
             any::cli
             any::yaml
             any::irr
+            any::lubridate
+            any::pdftools
+            any::survival
+            any::xml2
             mufflyt/mysterycall@42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e
 
       # Gate 1. The decision-logic contracts. These encode defects that reached

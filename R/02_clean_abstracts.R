@@ -11,6 +11,8 @@ library(digest)
 source(here("R", "utils_text.R"))
 
 cfg <- config::get(file = here("config.yml"))
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
 cli_h2("Cleaning Abstracts")

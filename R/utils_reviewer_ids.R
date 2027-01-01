@@ -21,6 +21,20 @@
 #' @details Unrecognised human identifiers are hashed to a stable `R##` rather
 #'   than passed through, so a new reviewer joining the study cannot leak an
 #'   identity by simply not being on the list.
+#'
+#' @examples
+#' # 1. The algorithm's marker and existing pseudonyms are kept.
+#' pseudonymise_reviewer(reviewer = c("AUTO", "R01", "R03"))
+#' #> [1] "AUTO" "R01"  "R03"
+#'
+#' # 2. An identifier that is not on the list still never passes through.
+#' pseudonymise_reviewer(reviewer = "someone_new")
+#' #> [1] "R30"
+#'
+#' # 3. The result is stable, so counts per reviewer do not change.
+#' pseudonymise_reviewer(reviewer = c("someone_new", NA, "someone_new"))
+#' #> [1] "R30" NA    "R30"
+#'
 #' @export
 pseudonymise_reviewer <- function(reviewer) {
   out <- as.character(reviewer)
@@ -40,6 +54,27 @@ pseudonymise_reviewer <- function(reviewer) {
 }
 
 #' Identifiers that must never appear in a tracked file
+#'
+#' `tests/testthat/test-deidentification_guard.R` searches the committed files
+#' for them.
+#'
+#' @return Character vector of regular expressions, one per identifier.
+#'
+#' @examples
+#' # 1. How many patterns are guarded.
+#' length(reviewer_identity_patterns())
+#' #> [1] 10
+#'
+#' # 2. Search one line of a file. A pseudonym is not a hit.
+#' any(vapply(reviewer_identity_patterns(), grepl, logical(1),
+#'            x = "reviewer,R01,match"))
+#' #> [1] FALSE
+#'
+#' # 3. Join the patterns into one, to search a whole file at once.
+#' decision_lines <- c("AAGL2019_004,R02,match", "AAGL2019_005,AUTO,no_match")
+#' grepl(paste(reviewer_identity_patterns(), collapse = "|"), decision_lines)
+#' #> [1] FALSE FALSE
+#'
 #' @export
 reviewer_identity_patterns <- function() {
   c("\\bGW\\b", "\\bJM\\b", "\\bTMM\\b",

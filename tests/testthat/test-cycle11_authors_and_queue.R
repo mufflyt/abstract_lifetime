@@ -98,7 +98,7 @@ test_that("the authors_truncated flag survives adjudication", {
   m  <- readr::read_csv(awm, n_max = 1, show_col_types = FALSE)
   skip_if(!"authors_truncated" %in% names(cl),
           "authors_truncated not computed at cleaning")
-  # 02_clean_abstracts.R:54 computes this flag and uses it to suppress
+  # 02_clean_abstracts.R:56 computes this flag and uses it to suppress
   # last-author credit, then R/05_adjudicate.R's explicit select dropped it.
   # With it gone nothing downstream could tell a censored author list from a
   # genuinely short one. Asserted at the stage that owns the carry-forward;

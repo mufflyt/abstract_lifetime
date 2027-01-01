@@ -143,7 +143,7 @@ pre-congress papers are no longer counted as published.
 ### Cox proportional hazards
 
 Variables are selected **automatically at run time**
-(`R/06_analyze_results.R:195-209`) from the candidate set
+(`R/06_analyze_results.R:203-217`) from the candidate set
 
 ```
 is_rct, log_sample_size, is_academic, is_us_based, session_type,

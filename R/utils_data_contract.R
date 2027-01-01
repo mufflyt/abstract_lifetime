@@ -24,14 +24,60 @@ suppressPackageStartupMessages({
   library(dplyr); library(tibble)
 })
 
+#' Use `b` when `a` is NULL
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
 #' Build a pointblank agent from config/data_contract.yml
 #'
-#' @param df The table to validate.
-#' @param ds One `datasets:` entry from the contract.
-#' @param label Agent label shown in the report.
-#' @return A pointblank agent, not yet interrogated.
+#' Turns one table's rules into the steps of a pointblank agent. A column that
+#' is absent and not required adds no step. Rules written with `holds_when`
+#' describe the whole table and are left to [validate_data_contract()].
+#'
+#' @param df Data frame. The table to validate.
+#' @param ds List. One `datasets:` entry of the contract: `path`, `columns`
+#'   and, if there are any, `rules`.
+#' @param label Character scalar. Name shown in the report. Defaults to the
+#'   path of the table.
+#' @return A list of two: `agent`, a pointblank agent that has not been run,
+#'   and `ids`, the name of the rule behind each step, in order.
+#'
+#' @importFrom dplyr all_of
+#' @importFrom pointblank action_levels col_exists col_is_character
+#' @importFrom pointblank col_is_logical col_is_numeric col_vals_expr
+#' @importFrom pointblank col_vals_gte col_vals_in_set col_vals_lte
+#' @importFrom pointblank col_vals_not_null col_vals_regex create_agent
+#' @importFrom pointblank rows_distinct
+#' @importFrom rlang expr parse_expr sym
+#'
+#' @examples
+#' # 1. Each rule on a column becomes one step. ids names them in order.
+#' cohort_rows <- data.frame(abstract_id = c("A1", "A2"), n_authors = c(3, 9))
+#' contract_entry <- list(
+#'   path = "cohort.csv",
+#'   columns = list(
+#'     abstract_id = list(required = TRUE, unique = TRUE),
+#'     n_authors = list(type = "numeric", min = 1, max = 5)))
+#' build_contract_agent(df = cohort_rows, ds = contract_entry,
+#'                      label = "cohort")$ids
+#' #> [1] "column_present" "required"       "unique"         "column_present"
+#' #> [5] "type"           "min"            "max"
+#'
+#' # 2. A required column that is missing leaves one step, which will fail.
+#' build_contract_agent(df = cohort_rows["n_authors"],
+#'                      ds = list(path = "cohort.csv", columns = list(
+#'                        abstract_id = list(required = TRUE, unique = TRUE))),
+#'                      label = "cohort")$ids
+#' #> [1] "column_present"
+#'
+#' # 3. A rule across columns is added under its own id.
+#' build_contract_agent(
+#'   df = cohort_rows,
+#'   ds = list(path = "cohort.csv", columns = list(),
+#'             rules = list(list(id = "has_an_author",
+#'                               expr = "n_authors > 0"))),
+#'   label = "cohort")$ids
+#' #> [1] "has_an_author"
 build_contract_agent <- function(df, ds, label = ds$path) {
   stopifnot(requireNamespace("pointblank", quietly = TRUE))
   a <- pointblank::create_agent(tbl = df, label = label,
@@ -115,8 +161,57 @@ build_contract_agent <- function(df, ds, label = ds$path) {
 
 #' Validate every dataset named in the contract.
 #'
-#' @return A tibble of failures, one row per failing validation step. Zero rows
-#'   means the contract holds. Row-level detail is in the written report.
+#' Reads each table and checks it row by row against its rules. A table that is
+#' missing, and a rule that could not be evaluated, are both reported as
+#' failures and never as passes.
+#'
+#' @param contract_path Character scalar. Path of the contract, such as
+#'   `config/data_contract.yml`.
+#' @param root Character scalar. Folder that the table paths in the contract
+#'   start from. Defaults to the repository.
+#' @param report_dir Character scalar or `NULL`. Folder for one HTML report per
+#'   table, created if needed. `NULL`, the default, writes no report.
+#' @return A tibble of failures, one row per failing validation step, with
+#'   `dataset`, `check`, `column`, `n_failed` and `detail`. Zero rows means the
+#'   contract holds. Row-level detail is in the written report.
+#'
+#' @importFrom dplyr bind_rows tibble
+#' @importFrom pointblank export_report get_agent_x_list interrogate
+#' @importFrom readr read_csv
+#' @importFrom yaml yaml.load_file
+#'
+#' @examples
+#' # 1. A small contract for one table, which has not been written yet.
+#' project_folder <- tempfile("project")
+#' dir.create(project_folder)
+#' contract_file <- file.path(project_folder, "contract.yml")
+#' yaml::write_yaml(
+#'   list(datasets = list(list(
+#'     path = "cohort.csv",
+#'     columns = list(abstract_id = list(required = TRUE, unique = TRUE),
+#'                    n_authors = list(type = "numeric", max = 5L))))),
+#'   contract_file)
+#' as.data.frame(validate_data_contract(
+#'   contract_path = contract_file, root = project_folder,
+#'   report_dir = NULL)[c("dataset", "check", "detail")])
+#' #>      dataset           check         detail
+#' #> 1 cohort.csv dataset_present file is absent
+#'
+#' # 2. A table that keeps every rule gives zero rows.
+#' write.csv(data.frame(abstract_id = c("A1", "A2"), n_authors = c(3, 5)),
+#'           file.path(project_folder, "cohort.csv"), row.names = FALSE)
+#' nrow(validate_data_contract(contract_path = contract_file,
+#'                             root = project_folder, report_dir = NULL))
+#' #> [1] 0
+#'
+#' # 3. One row with nine authors breaks the maximum of five.
+#' write.csv(data.frame(abstract_id = c("A1", "A2"), n_authors = c(3, 9)),
+#'           file.path(project_folder, "cohort.csv"), row.names = FALSE)
+#' as.data.frame(validate_data_contract(
+#'   contract_path = contract_file, root = project_folder,
+#'   report_dir = NULL)[c("check", "column", "n_failed")])
+#' #>   check    column n_failed
+#' #> 1   max n_authors        1
 validate_data_contract <- function(contract_path, root = here::here(),
                                    report_dir = NULL) {
   ct <- yaml::yaml.load_file(contract_path)

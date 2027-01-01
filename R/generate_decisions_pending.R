@@ -21,11 +21,18 @@ suppressPackageStartupMessages({
 # Folded YAML scalars arrive with hard newlines from the source wrapping. Those
 # are an artifact of how the file is typed, not of the sentence, so reflow to
 # single-spaced prose and let Markdown wrap it.
+#' Put a wrapped YAML text on one line. NULL and NA become ""
+#' @noRd
 unwrap <- function(x) {
   if (is.null(x) || is.na(x)) return("")
   trimws(gsub("\\s+", " ", x))
 }
 
+#' Lines of docs/DECISIONS_PENDING.md, built from the failure manifest
+#'
+#' Kept apart from writing the file, so a test can compare the two.
+#' @param manifest_path Path of `tests/expected_failures.yaml`.
+#' @noRd
 build_decisions_markdown <- function(manifest_path = here::here("tests", "expected_failures.yaml")) {
   m <- yaml::yaml.load_file(manifest_path)
   entries <- m$expected_failures

@@ -21,11 +21,29 @@ library(stringr)
 #' parsing with \code{\link{parse_pdf_abstracts}} to correctly interleave
 #' columns.
 #'
+#' @importFrom pdftools pdf_text
+#'
 #' @examples
-#' \dontrun{
-#' pages <- extract_pdf_text(here::here("data", "raw", "JMIG_2023_supplement.pdf"))
-#' length(pages)  # number of pages
+#' # 1. One element per page.
+#' sample_pdf <- file.path(tempdir(), "sample.pdf")
+#' grDevices::pdf(sample_pdf)
+#' for (page_text in c("First page", "Second page")) {
+#'   graphics::plot.new()
+#'   graphics::text(0.5, 0.5, page_text)
 #' }
+#' invisible(grDevices::dev.off())
+#' sample_pages <- extract_pdf_text(pdf_path = sample_pdf)
+#' length(sample_pages)
+#' #> [1] 2
+#'
+#' # 2. Tidy the text of one page.
+#' trimws(extract_pdf_text(pdf_path = sample_pdf)[2])
+#' #> [1] "Second page"
+#'
+#' # 3. A file that is not there stops with its name.
+#' tryCatch(extract_pdf_text(pdf_path = "no_such_file.pdf"),
+#'          error = function(condition) conditionMessage(condition))
+#' #> [1] "PDF not found: no_such_file.pdf"
 #'
 #' @seealso \code{\link{parse_pdf_abstracts}}, \code{\link{abstracts_to_df}}
 #' @export
@@ -57,12 +75,23 @@ extract_pdf_text <- function(pdf_path) {
 #'   \item Has more than 60\% uppercase characters (all-caps or near-caps style).
 #' }
 #'
+#' @importFrom stringr str_detect str_squish
+#'
 #' @examples
-#' \dontrun{
-#' is_title_line("LAPAROSCOPIC HYSTERECTOMY: OUTCOMES IN 500 PATIENTS")  # TRUE
-#' is_title_line("The patient underwent laparoscopic surgery.")            # FALSE
-#' is_title_line("O-042")                                                  # TRUE
-#' }
+#' # 1. Titles are printed in capitals.
+#' is_title_line(line = "LAPAROSCOPIC HYSTERECTOMY IN 500 PATIENTS")
+#' #> [1] TRUE
+#'
+#' # 2. A sentence of the abstract is not a title.
+#' is_title_line(line = "The patient underwent laparoscopic surgery.")
+#' #> [1] FALSE
+#'
+#' # 3. An oral presentation number marks a title in any case, but only when the
+#' #    title follows on the same line. Lines under 10 characters never count.
+#' is_title_line(line = "O-042 Laparoscopic cerclage before pregnancy")
+#' #> [1] TRUE
+#' is_title_line(line = "O-042")
+#' #> [1] FALSE
 #'
 #' @seealso \code{\link{parse_pdf_abstracts}}, \code{\link{is_author_line}}
 #' @export
@@ -95,11 +124,20 @@ is_title_line <- function(line) {
 #' Institute, Department) AND starts with an initial-capped word (typical of
 #' author last names). Both conditions must be met.
 #'
+#' @importFrom stringr str_detect str_squish
+#'
 #' @examples
-#' \dontrun{
-#' is_author_line("Smith JA, MD, Department of OB/GYN")     # TRUE
-#' is_author_line("LAPAROSCOPIC MYOMECTOMY BLOOD LOSS")      # FALSE
-#' }
+#' # 1. A name with a degree and a department.
+#' is_author_line(line = "Smith JA, MD, Department of OB/GYN")
+#' #> [1] TRUE
+#'
+#' # 2. A title in capitals.
+#' is_author_line(line = "LAPAROSCOPIC MYOMECTOMY AND BLOOD LOSS")
+#' #> [1] FALSE
+#'
+#' # 3. A name alone is not enough. A degree or an institution must follow.
+#' is_author_line(line = "Smith JA, Jones B")
+#' #> [1] FALSE
 #'
 #' @seealso \code{\link{is_title_line}}, \code{\link{parse_pdf_abstracts}}
 #' @export
@@ -131,12 +169,20 @@ is_author_line <- function(line) {
 #' Conclusions. Matching is anchored to the start of the line and allows an
 #' optional trailing colon or period.
 #'
+#' @importFrom stringr regex str_detect str_squish
+#'
 #' @examples
-#' \dontrun{
-#' detect_section_header("Objective: To compare...")  # "Objective"
-#' detect_section_header("Results")                   # "Results"
-#' detect_section_header("The patient had...")        # NA_character_
-#' }
+#' # 1. A heading with its text on the same line.
+#' detect_section_header(line = "Objective: To compare two techniques.")
+#' #> [1] "Objective"
+#'
+#' # 2. The full heading is preferred to its first word.
+#' detect_section_header(line = "Measurements and Main Results: Blood loss.")
+#' #> [1] "Measurements and Main Results"
+#'
+#' # 3. A line of text.
+#' detect_section_header(line = "The patient had no complications.")
+#' #> [1] NA
 #'
 #' @seealso \code{\link{parse_pdf_abstracts}}
 #' @export
@@ -186,12 +232,31 @@ detect_section_header <- function(line) {
 #' }
 #' The final abstract is saved after the loop ends. Blank lines are skipped.
 #'
+#' @importFrom stringr regex str_detect str_remove str_split str_squish
+#'
 #' @examples
-#' \dontrun{
-#' pages <- extract_pdf_text(here::here("data", "raw", "JMIG_2023_supplement.pdf"))
-#' abstracts_list <- parse_pdf_abstracts(pages)
-#' length(abstracts_list)  # number of abstracts detected
-#' }
+#' # 1. One abstract: title, authors, and text by section.
+#' one_page <- paste(
+#'   "LAPAROSCOPIC MYOMECTOMY AND FERTILITY",
+#'   "Smith JA, MD, University Hospital",
+#'   "Objective: To measure pregnancy after surgery.",
+#'   "Results: 40 of 100 women",
+#'   "conceived within a year.", sep = "\n")
+#' parsed_abstracts <- parse_pdf_abstracts(pages_text = one_page)
+#' parsed_abstracts[[1]]$authors
+#' #> [1] "Smith JA, MD, University Hospital"
+#' parsed_abstracts[[1]]$sections$Results
+#' #> [1] "40 of 100 women conceived within a year."
+#'
+#' # 2. A second title starts a second abstract, also on a later page.
+#' two_pages <- c(one_page, "ROBOTIC SACROCOLPOPEXY OUTCOMES\nJones B, MD")
+#' vapply(parse_pdf_abstracts(pages_text = two_pages),
+#'        function(abstract) abstract$page, integer(1))
+#' #> [1] 1 2
+#'
+#' # 3. A page with no title gives an empty list.
+#' length(parse_pdf_abstracts(pages_text = "Continued from page S4."))
+#' #> [1] 0
 #'
 #' @seealso \code{\link{extract_pdf_text}}, \code{\link{abstracts_to_df}},
 #'   \code{\link{is_title_line}}, \code{\link{is_author_line}},
@@ -326,13 +391,35 @@ parse_pdf_abstracts <- function(pages_text) {
 #' \code{"Measurements and Main Results"} before \code{"Measurements"} before
 #' \code{"Results"}).
 #'
+#' @importFrom purrr list_rbind map
+#' @importFrom stringr str_squish
+#' @importFrom tibble tibble
+#'
 #' @examples
-#' \dontrun{
-#' pages <- extract_pdf_text(here::here("data", "raw", "JMIG_2023_supplement.pdf"))
-#' abstracts_list <- parse_pdf_abstracts(pages)
-#' df <- abstracts_to_df(abstracts_list)
-#' nrow(df)
-#' }
+#' # 1. One row per abstract, with one column per section.
+#' parsed_abstracts <- list(list(
+#'   title = "MYOMECTOMY AND FERTILITY", authors = "Smith JA, MD",
+#'   affiliation = "", page = 4L,
+#'   sections = list(Objective = "To measure pregnancy.",
+#'                   Results = "40 of 100 conceived.")))
+#' abstract_table <- abstracts_to_df(abstracts_list = parsed_abstracts)
+#' abstract_table$abstract_id
+#' #> [1] "AAGL2023_001"
+#' abstract_table$abstract_objective
+#' #> [1] "To measure pregnancy."
+#'
+#' # 2. "Results" fills the measurements column when no longer heading exists.
+#' abstracts_to_df(abstracts_list = parsed_abstracts)$abstract_measurements
+#' #> [1] "40 of 100 conceived."
+#'
+#' # 3. A section the abstract lacks is NA. The ID prefix is always AAGL2023.
+#' abstracts_to_df(
+#'   abstracts_list = c(parsed_abstracts, parsed_abstracts))[
+#'     c("abstract_id", "abstract_conclusion")] |>
+#'   as.data.frame()
+#' #>    abstract_id abstract_conclusion
+#' #> 1 AAGL2023_001                <NA>
+#' #> 2 AAGL2023_002                <NA>
 #'
 #' @seealso \code{\link{parse_pdf_abstracts}}, \code{\link{extract_pdf_text}}
 #' @export

@@ -67,6 +67,11 @@ wilson_percent <- function(n_published, n_evaluated) {
 #' @return `rulings` with one added column, `observed_status`: `recorded` or
 #'   `pending`.
 #'
+#' @importFrom assertthat assert_that has_name is.flag
+#' @importFrom dplyr arrange case_when desc filter left_join mutate select
+#' @importFrom dplyr slice_head
+#' @importFrom purrr walk
+#'
 #' @examples
 #' log_rows <- tibble::tibble(
 #'   abstract_id = c("A1", "A2"), reviewer = c("R01", "AUTO"),
@@ -76,30 +81,28 @@ wilson_percent <- function(n_published, n_evaluated) {
 #'   abstract_id = c("A1", "A2"), ruling = "match",
 #'   ruled_pmid = c(111, 222), record_status = "pending")
 #'
-#' # A human match is recorded; an AUTO prefill is not.
+#' # 1. A human match is recorded; an AUTO prefill is not.
 #' compare_rulings_to_log(
 #'   rulings = ruled, decision_log = log_rows, verbose = FALSE
 #' )$observed_status
 #' #> [1] "recorded" "pending"
 #'
-#' # The same comparison with console logging.
+#' # 2. The same comparison with console logging.
 #' compare_rulings_to_log(
-#'   rulings = ruled[1, ], decision_log = log_rows, verbose = TRUE)
+#'   rulings = ruled[1, ], decision_log = log_rows, verbose = TRUE) |>
+#'   as.data.frame()
 #' #> [pending] Comparing 1 rulings with 2 decision-log rows
 #' #> [pending] Recorded: 1. Pending: 0
+#' #>   abstract_id ruling ruled_pmid record_status observed_status
+#' #> 1          A1  match        111       pending        recorded
 #'
-#' # A different PMID in the log leaves the ruling pending.
+#' # 3. A different PMID in the log leaves the ruling pending.
 #' other_paper <- dplyr::mutate(log_rows, manual_pmid = 999)
 #' compare_rulings_to_log(
 #'   rulings = ruled[1, ], decision_log = other_paper, verbose = FALSE
 #' )$observed_status
 #' #> [1] "pending"
 #'
-#' @importFrom assertthat assert_that has_name is.flag
-#' @importFrom dplyr arrange case_when desc filter left_join mutate select
-#'   slice_head
-#' @importFrom purrr walk
-#' @importFrom rlang .data
 #' @export
 compare_rulings_to_log <- function(rulings, decision_log, verbose = TRUE) {
   assertthat::assert_that(is.data.frame(rulings), is.data.frame(decision_log),
@@ -159,6 +162,10 @@ compare_rulings_to_log <- function(rulings, decision_log, verbose = TRUE) {
 #'   `rate_projected`, `ci_lower_projected`, `ci_upper_projected`. Rates and
 #'   limits are percentages.
 #'
+#' @importFrom assertthat assert_that is.flag
+#' @importFrom dplyr filter pull
+#' @importFrom tibble tibble
+#'
 #' @examples
 #' cohort_rows <- tibble::tibble(
 #'   abstract_id = paste0("A", 1:10),
@@ -167,20 +174,20 @@ compare_rulings_to_log <- function(rulings, decision_log, verbose = TRUE) {
 #'   abstract_id = "A2", ruling = "match", ruled_pmid = 111,
 #'   record_status = "pending")
 #'
-#' # One pending match moves 1 of 9 to 2 of 9.
+#' # 1. One pending match moves 1 of 9 to 2 of 9.
 #' project_pending_adjudications(
 #'   rulings = ruled, cohort = cohort_rows, verbose = FALSE
 #' )$rate_projected
 #' #> [1] 22.22222
 #'
-#' # A recorded ruling is already in the committed count, so nothing moves.
+#' # 2. A recorded ruling is already in the committed count, so nothing moves.
 #' project_pending_adjudications(
 #'   rulings = dplyr::mutate(ruled, record_status = "recorded"),
 #'   cohort = cohort_rows, verbose = FALSE
 #' )$n_published_projected
 #' #> [1] 1
 #'
-#' # An unresolved abstract joins the denominator as well, with logging on.
+#' # 3. An unresolved abstract joins the denominator as well, with logging on.
 #' project_pending_adjudications(
 #'   rulings = dplyr::mutate(ruled, abstract_id = "A10"),
 #'   cohort = cohort_rows, verbose = TRUE
@@ -190,11 +197,6 @@ compare_rulings_to_log <- function(rulings, decision_log, verbose = TRUE) {
 #' #> [pending] Projected: 2 of 10 (20.0%, 95% CI 5.7-51.0)
 #' #> [1] 10
 #'
-#' @importFrom assertthat assert_that has_name is.flag
-#' @importFrom dplyr filter pull
-#' @importFrom rlang .data
-#' @importFrom tibble tibble
-#' @importFrom stats qnorm
 #' @export
 project_pending_adjudications <- function(rulings, cohort, verbose = TRUE) {
   assertthat::assert_that(assertthat::is.flag(verbose))

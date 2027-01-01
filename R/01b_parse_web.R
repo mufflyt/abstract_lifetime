@@ -14,10 +14,13 @@ library(cli)
 
 cfg <- config::get(file = here("config.yml"))
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
 #' Scrape one page of the supplement listing
 #' Returns a list: items (XML nodesets), has_next (logical), next_url (character)
+#' @noRd
 scrape_listing_page <- function(url) {
   cli_alert_info("Fetching: {url}")
   resp <- httr::GET(url, httr::timeout(30),
@@ -45,6 +48,7 @@ scrape_listing_page <- function(url) {
 }
 
 #' Parse a single article list item from ScienceDirect
+#' @noRd
 parse_sd_item <- function(element) {
   # Subtype (Conference abstract, Contents list, etc.)
   subtype <- element |>
@@ -102,6 +106,7 @@ parse_sd_item <- function(element) {
 }
 
 #' Extract ScienceDirect PII from article URL for cache keying
+#' @noRd
 sd_pii_from_url <- function(article_url) {
   if (is.na(article_url)) return(NA_character_)
   m <- stringr::str_match(article_url, "/pii/([A-Za-z0-9]+)")
@@ -110,6 +115,7 @@ sd_pii_from_url <- function(article_url) {
 }
 
 #' Fetch HTML with disk caching + retry/backoff. Returns HTML text or NA.
+#' @noRd
 fetch_sd_html_cached <- function(article_url, cache_dir, polite_sleep = 2,
                                  max_retries = 3) {
   pii <- sd_pii_from_url(article_url)
@@ -166,6 +172,7 @@ fetch_sd_html_cached <- function(article_url, cache_dir, polite_sleep = 2,
 }
 
 #' Fetch structured abstract text from an individual article page
+#' @noRd
 fetch_article_abstract <- function(article_url, cache_dir = here::here("data", "cache", "sd_html")) {
   if (is.na(article_url)) return(list(sections = list(), abstract_full = NA_character_))
 

@@ -98,10 +98,7 @@ fetch_or_stop <- function(fetch_works, ...) {
 #'
 #' @importFrom assertthat assert_that is.count is.flag is.string
 #' @importFrom dplyr bind_rows distinct
-#' @importFrom openalexR oa_fetch
 #' @importFrom purrr map
-#' @importFrom rlang .data abort
-#' @importFrom stringr str_squish
 #' @importFrom tibble tibble
 #'
 #' @examples
@@ -117,9 +114,11 @@ fetch_or_stop <- function(fetch_works, ...) {
 #'   first_author = "smith A", last_author = "jones B",
 #'   max_first_author = 50, max_last_author = 25,
 #'   date_start = "2012-11-01", date_end = "2026-04-01",
-#'   fetch_works = stand_in, verbose = FALSE)[c("pmid", "oa_strategy")]
-#' #> pmid oa_strategy
-#' #> 111  first_author_field
+#'   fetch_works = stand_in, verbose = FALSE)[
+#'     c("pmid", "oa_strategy")] |>
+#'   as.data.frame()
+#' #>   pmid        oa_strategy
+#' #> 1  111 first_author_field
 #'
 #' # 2. Only a last author is known.
 #' search_openalex_by_author(
@@ -127,9 +126,11 @@ fetch_or_stop <- function(fetch_works, ...) {
 #'   first_author = NA, last_author = "jones B",
 #'   max_first_author = 50, max_last_author = 10,
 #'   date_start = "2020-11-07", date_end = "2026-04-01",
-#'   fetch_works = stand_in, verbose = FALSE)[c("pmid", "oa_strategy")]
-#' #> pmid oa_strategy
-#' #> 111  last_author_field
+#'   fetch_works = stand_in, verbose = FALSE)[
+#'     c("pmid", "oa_strategy")] |>
+#'   as.data.frame()
+#' #>   pmid       oa_strategy
+#' #> 1  111 last_author_field
 #'
 #' # 3. Nothing found, with the log printed.
 #' search_openalex_by_author(
@@ -137,9 +138,10 @@ fetch_or_stop <- function(fetch_works, ...) {
 #'   first_author = "smith A", last_author = NA,
 #'   max_first_author = 5, max_last_author = 5,
 #'   date_start = "2012-11-01", date_end = "2026-04-01",
-#'   fetch_works = function(...) list(), verbose = TRUE)
+#'   fetch_works = function(...) list(), verbose = TRUE) |>
+#'   nrow()
 #' #> [openalex author] first_author_field: smith, 0 papers
-#' #> # A tibble: 0 x 0
+#' #> [1] 0
 #'
 #' @export
 search_openalex_by_author <- function(title, first_author, last_author,

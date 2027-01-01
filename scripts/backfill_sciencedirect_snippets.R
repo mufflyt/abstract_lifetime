@@ -32,6 +32,8 @@ cli_alert_info("{nrow(missing)} abstracts need backfill")
 if (nrow(missing) == 0) { cli_alert_success("Nothing to do"); invisible(NULL) }
 
 # ── Step 1: Resolve DOI → PII via CrossRef ────────────────────────────────────
+#' Ask CrossRef for the ScienceDirect article number (PII) of a DOI, or NA
+#' @noRd
 get_pii_from_crossref <- function(doi) {
   doi_bare <- str_replace(doi, "^https?://doi\\.org/", "")
   url <- paste0("https://api.crossref.org/works/", URLencode(doi_bare, repeated = TRUE),
@@ -58,6 +60,8 @@ get_pii_from_crossref <- function(doi) {
   if (!is.na(m[1, 2])) m[1, 2] else NA_character_
 }
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 # ── Step 2: Fetch & parse Section snippets from ScienceDirect /abs/pii/ ───────
@@ -67,6 +71,10 @@ ua_pool <- c(
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
 
+#' Get the abstract text of one ScienceDirect article
+#'
+#' Reads the cached page when there is one, and downloads it otherwise.
+#' @noRd
 fetch_snippets <- function(pii) {
   if (is.na(pii)) return(NA_character_)
   cache_file <- file.path(cache_dir, paste0(pii, ".html"))
@@ -97,6 +105,8 @@ fetch_snippets <- function(pii) {
   parse_snippets(html_txt)
 }
 
+#' Abstract text of a downloaded page, or its preview when that is all
+#' @noRd
 parse_snippets <- function(html_txt) {
   if (is.na(html_txt) || nchar(html_txt) < 500) return(NA_character_)
   page <- tryCatch(rvest::read_html(html_txt), error = function(e) NULL)

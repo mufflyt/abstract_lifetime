@@ -13,6 +13,8 @@ suppressPackageStartupMessages({
 cfg <- config::get(file = here("config.yml"))
 ua_email <- Sys.getenv("PIPELINE_EMAIL", cfg$contact_email %||% "abstract.lifetime@example.com")
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 cli_h1("Citation + journal-impact enrichment via OpenAlex")
@@ -29,7 +31,7 @@ cli_alert_info("DOIs to query: {nrow(target_dois)}")
 #'
 #' @param url Character. OpenAlex API URL (mailto appended automatically).
 #' @return Parsed JSON list, or \code{NULL} on failure.
-#' @keywords internal
+#' @noRd
 oa_get <- function(url) {
   Sys.sleep(0.12)
   full <- paste0(url, if (grepl("\\?", url)) "&" else "?", "mailto=", ua_email)

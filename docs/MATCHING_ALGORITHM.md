@@ -3,9 +3,9 @@
 Complete specification of the composite match score and the classification
 rules. Detailed enough to reimplement independently.
 
-- Scoring: `score_match()`, `R/utils_scoring.R:72-253`
-- Selection: `score_abstract_candidates()`, `R/utils_scoring.R:432-494`
-- Classification: `classify_match()`, `R/utils_scoring.R:380-390`
+- Scoring: `score_match()`, `R/utils_scoring.R:115-296`
+- Selection: `score_abstract_candidates()`, `R/utils_scoring.R:545-607`
+- Classification: `classify_match()`, `R/utils_scoring.R:452-462`
 - Driver: `R/04_score_matches.R`
 - Thresholds: `config.yml`, `scoring:` block
 
@@ -26,7 +26,7 @@ maximum 866). Only the top-scoring pair per abstract survives into
 | 4 | Last author | `last_author_points` | Same rule against `pub_last_author`. | 0–2 | 0 when either is `NA` — including the 336 truncated AAGL author lists. |
 | 5 | Coauthor overlap | `coauthor_points` | 1 when ≥ 2 names appear in both the semicolon-split `all_authors_str` and `normalize_authors(pub_all_authors)`, case-insensitively. | 0–1 | 0 when either list is empty. |
 | 6 | Author-team bonus | `author_team_bonus` | 1 when `coauthor_points == 1` **and** `first_author_points ≥ 1`. Effectively upgrades a first-author match backed by a matching team. | 0–1 | 0. |
-| 7 | Journal relevance | `journal_points` | `max` Jaro-Winkler similarity between `tolower(pub_journal)` and each of 12 hard-coded OB/GYN journal names (`R/utils_scoring.R:178-186`), rounded to 2 dp. | 0–1, continuous | 0 when `pub_journal` is `NA`. |
+| 7 | Journal relevance | `journal_points` | `max` Jaro-Winkler similarity between `tolower(pub_journal)` and each of 12 hard-coded OB/GYN journal names (`R/utils_scoring.R:221-229`), rounded to 2 dp. | 0–1, continuous | 0 when `pub_journal` is `NA`. |
 | 8 | Keyword overlap | `keyword_points` | 1 when ≥ 3 elements of the abstract's TF keyword vector intersect the semicolon-split `pub_keywords`. | 0–1 | 0 when either is `NA`. |
 | 9 | Publication timing | `date_points` | `months_diff = (pub_date − congress_date)/30.44`, where `pub_date` is assembled from `pub_year`/`pub_month`/`pub_day` with missing month → January and missing day → the 1st. If `months_diff < 0`: `pre_conference_penalty` = **−3**. Else if ≤ `pub_date_early_months` (18): **+1**. Else if ≤ `pub_date_late_months` (30): **+0.5**. Else 0. | −3 to +1 | 0 when the date cannot be assembled. |
 | 10 | No-text-evidence penalty | `no_text_penalty` | **−2** when `title_points == 0` **and** `title_sim < 0.20` **and** `abstract_points == 0`. Prevents a coincidental surname from producing a match. | −2 or 0 | Applied whenever the text evidence is absent, including when it is absent because the abstract has no text. |
@@ -142,7 +142,7 @@ acted on.
 
 **The date used is the first day of the PubMed `JournalIssue/PubDate` month.**
 
-`parse_pubmed_xml()` (`R/utils_pubmed.R:205-207`) reads
+`parse_pubmed_xml()` (`R/utils_pubmed.R:276-278`) reads
 `.//JournalIssue/PubDate/Year`, `/Month` and `/Day`, defaulting month and day to
 `"01"` when absent. `score_match()` and `R/05_adjudicate.R:34-45` then assemble
 `as.Date(sprintf("%s-%02d-%s", year, month, day))`.

@@ -31,6 +31,11 @@ cli_alert_info("{nrow(missing)} abstracts need backfill")
 # the gate reads the skip as a pass. That is how the cycle-15 finding became
 # invisible on main. Written before fetching so an interrupted run still leaves
 # an honest record of what it faced.
+#' Record which abstracts the text backfill attempted
+#'
+#' Writes `output/backfill_coverage.csv`, one row per abstract without text,
+#' and returns it. `attempted` is TRUE when a cached PubMed reply exists.
+#' @noRd
 write_backfill_coverage <- function(missing_df, cache_dir) {
   key <- function(d) {
     b <- stringr::str_replace(d, "^https?://doi\\.org/", "")
@@ -63,7 +68,7 @@ delay   <- if (has_key) 1 / cfg$pubmed$rate_limit_with_key else 1 / cfg$pubmed$r
 #'
 #' @param doi_raw Character. DOI (with or without URL prefix).
 #' @return Character scalar. PubMed XML string, or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 fetch_pubmed_by_doi <- function(doi_raw) {
   doi_bare <- str_replace(doi_raw, "^https?://doi\\.org/", "")
   cache_key <- str_replace_all(doi_bare, "[/:]", "_")
@@ -94,7 +99,7 @@ fetch_pubmed_by_doi <- function(doi_raw) {
 #'
 #' @param xml_str Character. Raw PubMed XML.
 #' @return Character scalar. Concatenated abstract text, or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 parse_abstract_from_xml <- function(xml_str) {
   if (is.na(xml_str) || nchar(xml_str) < 100) return(NA_character_)
   doc <- tryCatch(read_xml(xml_str), error = function(e) NULL)

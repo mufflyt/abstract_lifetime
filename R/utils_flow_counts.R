@@ -10,11 +10,45 @@
 
 #' Derive every box in the STROBE participant-flow diagram.
 #'
-#' @param analytic_tbl output/final_analytical_dataset.csv
-#' @param n_parsed     rows in data/processed/abstracts_parsed.csv
-#' @param n_cohort     rows in data/processed/abstracts_cleaned.csv
-#' @param assert       stop() if the arithmetic does not close
-#' @return named integer list, one entry per box
+#' @param analytic_tbl Data frame, one row per abstract in the study, with
+#'   `final_published` and `months_to_pub`. The pipeline passes
+#'   `output/final_analytical_dataset.csv`.
+#' @param n_parsed Integer scalar. Rows in
+#'   `data/processed/abstracts_parsed.csv`, before videos are removed.
+#' @param n_cohort Integer scalar. Rows in
+#'   `data/processed/abstracts_cleaned.csv`.
+#' @param assert Logical scalar. Stop when the boxes do not add up. Defaults to
+#'   `TRUE`.
+#' @return A named list of integers, one per box: `parsed`, `video`, `cohort`,
+#'   `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and
+#'   `no_pub_found`.
+#'
+#' @examples
+#' # 1. Six parsed abstracts, one of them a video. One paper came out before its
+#' #    congress, so its abstract is "not published" but stays in the study.
+#' analytic_rows <- data.frame(
+#'   final_published = c(TRUE, TRUE, FALSE, FALSE, NA),
+#'   months_to_pub = c(8, 14, -2, NA, NA))
+#' flow_counts <- derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
+#'                                   n_cohort = 5, assert = TRUE)
+#' unlist(flow_counts)
+#' #>        parsed         video        cohort       pending     evaluated
+#' #>             6             1             5             1             4
+#' #>     published not_published  pre_congress  no_pub_found
+#' #>             2             2             1             1
+#'
+#' # 2. A cohort size that does not match the table stops the run.
+#' tryCatch(
+#'   derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
+#'                      n_cohort = 4, assert = TRUE),
+#'   error = function(condition) conditionMessage(condition))
+#' #> [1] "nrow(analytic_tbl) == n_cohort is not TRUE"
+#'
+#' # 3. Without the checks the same mismatch goes through. Use this only to look
+#' #    at a count that will not close.
+#' derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
+#'                    n_cohort = 4, assert = FALSE)$evaluated
+#' #> [1] 3
 derive_flow_counts <- function(analytic_tbl, n_parsed, n_cohort, assert = TRUE) {
   n_pending   <- sum(is.na(analytic_tbl$final_published))
   n_evaluated <- n_cohort - n_pending

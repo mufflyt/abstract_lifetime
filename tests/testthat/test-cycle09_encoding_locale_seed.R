@@ -128,7 +128,7 @@ test_that("candidate rows reference known abstracts, and cohort orphans are excl
   # An earlier draft required every candidate to map into the CLEANED cohort.
   # That premise was wrong: the searches run against the parsed set, so
   # candidates legitimately survive for abstracts the video filter later removes
-  # at R/02_clean_abstracts.R:34. Those rows are never consumed. What must hold
+  # at R/02_clean_abstracts.R:36. Those rows are never consumed. What must hold
   # is that no candidate references an id the pipeline has never seen, and that
   # every cohort orphan is explained by the documented exclusion.
   unknown_total <- 0L

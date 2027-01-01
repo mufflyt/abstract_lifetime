@@ -95,6 +95,8 @@ for (i in seq_len(nrow(remaining))) {
 
 saveRDS(list(completed = completed, results = results), checkpoint_path)
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 oa_names <- bind_rows(results)

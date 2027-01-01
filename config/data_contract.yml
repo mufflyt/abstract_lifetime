@@ -60,7 +60,7 @@ datasets:
         allow_na: true
 
       authors_truncated:
-        # Computed at R/02_clean_abstracts.R:54 and carried through
+        # Computed at R/02_clean_abstracts.R:56 and carried through
         # R/05_adjudicate.R on purpose. It marks rows whose raw author string
         # ended in an ellipsis, i.e. where the listing is known to be
         # incomplete rather than merely short.

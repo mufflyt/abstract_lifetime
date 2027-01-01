@@ -7,6 +7,8 @@ library(dplyr)
 library(stringr)
 library(cli)
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 # Rate limiting state
@@ -38,11 +40,35 @@ library(cli)
 #' \code{.pubmed_env$last_request}. Whether an API key is present is
 #' determined by checking the \code{ENTREZ_KEY} environment variable.
 #'
+#' @importFrom cli cli_alert_warning
+#' @importFrom config get
+#' @importFrom here here
+#' @importFrom rentrez entrez_search
+#'
 #' @examples
 #' \dontrun{
-#' Sys.setenv(ENTREZ_KEY = "your_ncbi_key")
-#' result <- rate_limited_search('"hysterectomy"[TI] AND 2023:2026[PDAT]')
-#' result$ids
+#' # These examples ask PubMed. The output is what it returned on 2026-12-31.
+#' request_limits <- list(pubmed = list(rate_limit_per_sec = 3,
+#'                                      rate_limit_with_key = 10))
+#'
+#' # 1. One known paper, by its PMID.
+#' rate_limited_search(query = "31301467[PMID]", retmax = 5,
+#'                     cfg = request_limits)$ids
+#' #> [1] "31301467"
+#'
+#' # 2. count is every paper that fits. ids holds no more than retmax of them.
+#' myomectomy_papers <- rate_limited_search(
+#'   query = "myomectomy[TI] AND 2019/01/01:2019/12/31[PDAT]", retmax = 3,
+#'   cfg = request_limits)
+#' length(myomectomy_papers$ids)
+#' #> [1] 0
+#' myomectomy_papers$count
+#' #> integer(0)
+#'
+#' # 3. A search that finds nothing is not an error.
+#' rate_limited_search(query = "zzzznotaword[TI]", retmax = 5,
+#'                     cfg = request_limits)$count
+#' #> [1] 0
 #' }
 #'
 #' @seealso \code{\link{search_abstract}}, \code{\link{fetch_pubmed_details}}
@@ -94,11 +120,30 @@ rate_limited_search <- function(query, retmax = 20, cfg = NULL) {
 #' to \code{\link{parse_pubmed_xml}()}. Batching at 100 PMIDs is the maximum
 #' safe batch size for the Entrez E-utilities fetch endpoint.
 #'
+#' @importFrom cli cli_alert_warning
+#' @importFrom config get
+#' @importFrom dplyr bind_rows tibble
+#' @importFrom here here
+#' @importFrom rentrez entrez_fetch
+#'
 #' @examples
-#' \dontrun{
-#' details <- fetch_pubmed_details(c("37000001", "37000002"))
-#' dplyr::glimpse(details)
-#' }
+#' # 1. No PMIDs: an empty table, and no request is made.
+#' request_limits <- list(pubmed = list(rate_limit_per_sec = 3,
+#'                                      rate_limit_with_key = 10))
+#' nrow(fetch_pubmed_details(pmids = character(0), cfg = request_limits))
+#' #> [1] 0
+#'
+#' # 2. The same for a search that came back empty.
+#' search_hits <- list(ids = character(0), count = 0)
+#' nrow(fetch_pubmed_details(pmids = search_hits$ids, cfg = request_limits))
+#' #> [1] 0
+#'
+#' # 3. With PMIDs this asks PubMed, in batches of 100. Drop NA values first,
+#' #    because PubMed rejects them. Here none are left.
+#' found_pmids <- c(NA, NA)
+#' nrow(fetch_pubmed_details(pmids = found_pmids[!is.na(found_pmids)],
+#'                           cfg = request_limits))
+#' #> [1] 0
 #'
 #' @seealso \code{\link{rate_limited_search}}, \code{\link{parse_pubmed_xml}},
 #'   \code{\link{fetch_pubmed_xml}}
@@ -149,7 +194,8 @@ fetch_pubmed_details <- function(pmids, cfg = NULL) {
 #' @return A \code{\link[tibble]{tibble}} with columns: \code{pmid},
 #'   \code{pub_title}, \code{pub_abstract}, \code{pub_first_author},
 #'   \code{pub_last_author}, \code{pub_all_authors}, \code{pub_journal},
-#'   \code{pub_journal_abbrev}, \code{pub_volume}, \code{pub_year},
+#'   \code{pub_journal_abbrev}, \code{pub_volume}, \code{pub_issue},
+#'   \code{pub_year},
 #'   \code{pub_month}, \code{pub_day}, \code{pub_doi}, \code{pub_keywords},
 #'   \code{pub_types}. Missing XML fields receive \code{NA_character_}.
 #'
@@ -161,12 +207,37 @@ fetch_pubmed_details <- function(pmids, cfg = NULL) {
 #' \code{<PublicationTypeList>} are collapsed into a single semicolon-separated
 #' string for downstream use by \code{\link{canonical_pub_type}()}.
 #'
+#' @importFrom purrr list_rbind map map_chr
+#' @importFrom stringr str_squish
+#' @importFrom tibble tibble
+#' @importFrom xml2 read_xml xml_find_all xml_find_first xml_text
+#'
 #' @examples
-#' \dontrun{
-#' raw_xml <- rentrez::entrez_fetch(db = "pubmed", id = "37000001", rettype = "xml")
-#' df <- parse_pubmed_xml(raw_xml)
-#' df$pub_title
-#' }
+#' # 1. One article, as PubMed returns it.
+#' one_article <- paste0(
+#'   "<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>111</PMID>",
+#'   "<Article><Journal><JournalIssue><Volume>27</Volume><Issue>2</Issue>",
+#'   "<PubDate><Year>2020</Year><Month>Feb</Month></PubDate></JournalIssue>",
+#'   "<Title>Human Reproduction</Title></Journal>",
+#'   "<ArticleTitle>Myomectomy and fertility</ArticleTitle>",
+#'   "<AuthorList><Author><LastName>Smith</LastName>",
+#'   "<Initials>JA</Initials></Author><Author><LastName>Jones</LastName>",
+#'   "<Initials>B</Initials></Author></AuthorList></Article>",
+#'   "</MedlineCitation></PubmedArticle></PubmedArticleSet>")
+#' article_row <- parse_pubmed_xml(xml_text = one_article)
+#' as.data.frame(article_row[c("pmid", "pub_title", "pub_all_authors")])
+#' #>   pmid                pub_title   pub_all_authors
+#' #> 1  111 Myomectomy and fertility Smith JA; Jones B
+#'
+#' # 2. A missing day becomes "01". A missing DOI or keyword list becomes NA.
+#' as.data.frame(parse_pubmed_xml(xml_text = one_article)[
+#'   c("pub_year", "pub_month", "pub_day", "pub_doi")])
+#' #>   pub_year pub_month pub_day pub_doi
+#' #> 1     2020       Feb      01    <NA>
+#'
+#' # 3. A reply with no articles gives no rows.
+#' nrow(parse_pubmed_xml(xml_text = "<PubmedArticleSet></PubmedArticleSet>"))
+#' #> [1] 0
 #'
 #' @seealso \code{\link{fetch_pubmed_details}}, \code{\link{fetch_pubmed_xml}},
 #'   \code{\link{canonical_pub_type}}
@@ -269,12 +340,32 @@ parse_pubmed_xml <- function(xml_text) {
 #' larger than 100 characters are written to disk with
 #' \code{readr::write_file()}.
 #'
+#' @importFrom cli cli_alert_warning
+#' @importFrom readr read_file write_file
+#' @importFrom rentrez entrez_fetch
+#'
 #' @examples
-#' \dontrun{
-#' cache <- here::here("data", "cache", "pubmed_xml")
-#' dir.create(cache, recursive = TRUE, showWarnings = FALSE)
-#' xml <- fetch_pubmed_xml("37000001", cache_dir = cache)
-#' }
+#' # 1. A record already in the folder is read from disk. PubMed is not asked.
+#' record_folder <- file.path(tempdir(), "pubmed_xml")
+#' dir.create(record_folder, showWarnings = FALSE)
+#' saved_record <- paste0("<PubmedArticle><PMID>111</PMID>",
+#'                        strrep("<Keyword>fibroids</Keyword>", 4),
+#'                        "</PubmedArticle>")
+#' writeLines(saved_record, file.path(record_folder, "111.xml"))
+#' substr(fetch_pubmed_xml(pmid = "111", cache_dir = record_folder,
+#'                         delay = 0.34), 1, 31)
+#' #> [1] "<PubmedArticle><PMID>111</PMID>"
+#'
+#' # 2. No waiting for a record on disk, whatever the delay.
+#' waited <- system.time(
+#'   fetch_pubmed_xml(pmid = "111", cache_dir = record_folder, delay = 60))
+#' waited[["elapsed"]] < 5
+#' #> [1] TRUE
+#'
+#' # 3. The record is ready for parse_pubmed_xml().
+#' nchar(fetch_pubmed_xml(pmid = "111", cache_dir = record_folder,
+#'                        delay = 0)) > 100
+#' #> [1] TRUE
 #'
 #' @seealso \code{\link{parse_pubmed_xml}}, \code{\link{fetch_pubmed_details}}
 #' @export
@@ -299,21 +390,47 @@ fetch_pubmed_xml <- function(pmid, cache_dir, delay = 0.34) {
 #'
 #' @description
 #' Constructs the \code{[PDAT]} Entrez date filter expression from config
-#' values, ready for use in PubMed query strings.
+#' values, followed by a clause that leaves out letters, comments,
+#' editorials, errata and retraction notices. Ready to be joined to a query
+#' with \code{AND}.
 #'
 #' @param cfg List or \code{NULL}. Parsed config object; auto-loaded when
 #'   \code{NULL}. Must contain \code{pubmed$date_start} and
 #'   \code{pubmed$date_end} keys (format \code{"YYYY/MM/DD"}).
 #'
-#' @return Character scalar. A PubMed date filter expression of the form
-#'   \code{"YYYY/MM/DD:YYYY/MM/DD[PDAT]"}.
+#' @return Character scalar of the form
+#'   \code{"YYYY/MM/DD:YYYY/MM/DD[PDAT] NOT (...)"}.
+#'
+#' @details
+#' The clause must start with \code{NOT} and not with \code{AND NOT}. PubMed
+#' ignores \code{NOT} when it follows \code{AND}, and would return \emph{only}
+#' letters, comments, editorials and errata. The code had that fault until
+#' 2027-01-01. The committed candidate pool holds ordinary papers and was not
+#' affected. See \code{docs/FAILURE_MODES.md}, F21. PubMed reads a query from
+#' left to right, so the filter goes last.
+#'
+#' @importFrom config get
+#' @importFrom here here
 #'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' build_date_filter(cfg)
-#' # "2023/11/01:2026/04/01[PDAT]"
-#' }
+#' # 1. The study period, without letters, comments, editorials and errata.
+#' study_period <- list(pubmed = list(date_start = "2012/11/01",
+#'                                    date_end = "2026/04/01"))
+#' strwrap(build_date_filter(cfg = study_period), width = 66)
+#' #> [1] "2012/11/01:2026/04/01[PDAT] NOT (\"Letter\"[PT] OR \"Comment\"[PT] OR"
+#' #> [2] "\"Editorial\"[PT] OR \"Published Erratum\"[PT] OR \"Retraction of"
+#' #> [3] "Publication\"[PT])"
+#'
+#' # 2. One year only.
+#' one_year <- list(pubmed = list(date_start = "2020/01/01",
+#'                                date_end = "2020/12/31"))
+#' substr(build_date_filter(cfg = one_year), 1, 27)
+#' #> [1] "2020/01/01:2020/12/31[PDAT]"
+#'
+#' # 3. Add it to a query with AND.
+#' substr(paste("myomectomy[TI] AND", build_date_filter(cfg = one_year)),
+#'        1, 46)
+#' #> [1] "myomectomy[TI] AND 2020/01/01:2020/12/31[PDAT]"
 #'
 #' @seealso \code{\link{build_search_strategies}}, \code{\link{rate_limited_search}}
 #' @export
@@ -325,7 +442,7 @@ build_date_filter <- function(cfg = NULL) {
     'NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT] OR ',
     '"Published Erratum"[PT] OR "Retraction of Publication"[PT])'
   )
-  sprintf("%s:%s[PDAT] AND %s", cfg$pubmed$date_start, cfg$pubmed$date_end, pt_exclusions)
+  sprintf("%s:%s[PDAT] %s", cfg$pubmed$date_start, cfg$pubmed$date_end, pt_exclusions)
 }
 
 #' @title Detect Whether a PubMed Result Row Is a JMIG Supplement Article
@@ -346,13 +463,41 @@ build_date_filter <- function(cfg = NULL) {
 #' @return Logical scalar. \code{TRUE} if the article is from the JMIG
 #'   supplement issue defined in config; \code{FALSE} otherwise.
 #'
+#' @importFrom config get
+#' @importFrom here here
+#' @importFrom stringr str_detect
+#'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' row <- tibble::tibble(pub_journal_abbrev = "J Minim Invasive Gynecol",
-#'                       pub_volume = "30", pub_year = "2023")
-#' is_supplement_article(row, cfg)  # TRUE or FALSE depending on config
-#' }
+#' # 1. A congress abstract in the journal's supplement.
+#' supplement_issues <- list(pubmed = list(
+#'   exclude_supplement_vol = 22:30, exclude_supplement_year = 2015:2023))
+#' supplement_row <- list(pub_journal_abbrev = "J Minim Invasive Gynecol",
+#'                        pub_volume = "30", pub_year = "2023",
+#'                        pub_issue = "11 Suppl", pub_month = "Nov")
+#' is_supplement_article(details_row = supplement_row, cfg = supplement_issues)
+#' #> [1] TRUE
+#'
+#' # 2. A full paper in a regular issue of the same volume is kept. Dropping
+#' #    these lost 17 real papers until December 2026.
+#' regular_row <- modifyList(supplement_row,
+#'                           list(pub_issue = "6", pub_month = "Jun"))
+#' is_supplement_article(details_row = regular_row, cfg = supplement_issues)
+#' #> [1] FALSE
+#'
+#' # 3. PubMed writes the 2015 supplement as issue "6S".
+#' is_supplement_article(
+#'   details_row = modifyList(supplement_row,
+#'                            list(pub_volume = "22", pub_year = "2015",
+#'                                 pub_issue = "6S")),
+#'   cfg = supplement_issues)
+#' #> [1] TRUE
+#'
+#' # 4. Another journal.
+#' is_supplement_article(
+#'   details_row = modifyList(supplement_row,
+#'                            list(pub_journal_abbrev = "Hum Reprod")),
+#'   cfg = supplement_issues)
+#' #> [1] FALSE
 #'
 #' @seealso \code{\link{parse_pubmed_xml}}, \code{\link{search_abstract}}
 #' @export
@@ -388,8 +533,8 @@ is_supplement_article <- function(details_row, cfg = NULL) {
 #' @param abstract_row A single-row data frame or named list. Must contain at
 #'   minimum: \code{title_normalized}, \code{first_author_normalized},
 #'   \code{last_author_normalized}, \code{keywords} (character vector or
-#'   \code{NULL}), and \code{title} (raw). \code{congress_year} is used when
-#'   present for multi-cohort date filtering.
+#'   \code{NULL}), and \code{title} (raw). The date range is the same for every
+#'   congress. Papers from before a congress are handled when scoring.
 #' @param cfg List or \code{NULL}. Parsed config object; auto-loaded when
 #'   \code{NULL}.
 #'
@@ -407,21 +552,37 @@ is_supplement_article <- function(details_row, cfg = NULL) {
 #' }
 #' Strategies whose required fields are missing or too short are omitted.
 #'
+#' @importFrom config get
+#' @importFrom here here
+#' @importFrom stringr str_split
+#'
 #' @examples
-#' \dontrun{
-#' row <- tibble::tibble(
-#'   abstract_id = "AAGL2023_001",
+#' # 1. A complete abstract gives all six searches.
+#' study_period <- list(pubmed = list(date_start = "2012/11/01",
+#'                                    date_end = "2026/04/01"))
+#' presented <- list(
 #'   title = "Robotic Sacrocolpopexy Outcomes at a Single Center",
 #'   title_normalized = "robotic sacrocolpopexy outcomes at a single center",
-#'   first_author_normalized = "smith J",
-#'   last_author_normalized = "jones A",
-#'   keywords = c("sacrocolpopexy", "robotic", "prolapse"),
-#'   congress_year = 2023L
-#' )
-#' cfg <- config::get(file = here::here("config.yml"))
-#' strats <- build_search_strategies(row, cfg)
-#' names(strats)
-#' }
+#'   first_author_normalized = "smith J", last_author_normalized = "jones A",
+#'   keywords = c("sacrocolpopexy", "robotic", "prolapse"))
+#' searches <- build_search_strategies(abstract_row = presented,
+#'                                     cfg = study_period)
+#' names(searches)
+#' #> [1] "title"           "first_author"    "last_author"
+#' #> [4] "author_keywords" "title_fragment"  "author_broad"
+#'
+#' # 2. The first part of one search. The date filter follows it.
+#' sub(" AND 2012.*", "", build_search_strategies(
+#'   abstract_row = presented, cfg = study_period)$author_keywords)
+#' #> [1] "\"smith J\"[AU] AND (sacrocolpopexy OR robotic OR prolapse)[TIAB]"
+#'
+#' # 3. Without authors or keywords, only the two title searches are left.
+#' no_authors <- modifyList(presented, list(
+#'   first_author_normalized = NA, last_author_normalized = NA,
+#'   keywords = character(0)))
+#' names(build_search_strategies(abstract_row = no_authors,
+#'                               cfg = study_period))
+#' #> [1] "title"          "title_fragment"
 #'
 #' @seealso \code{\link{search_abstract}}, \code{\link{build_date_filter}},
 #'   \code{\link{distinctive_phrase}}
@@ -521,21 +682,59 @@ build_search_strategies <- function(abstract_row, cfg = NULL) {
 #' @return A \code{\link[tibble]{tibble}} with columns: \code{pmid}
 #'   (character), \code{strategies} (semicolon-separated strategy names that
 #'   returned this PMID), \code{n_strategies} (integer), \code{first_query}
-#'   (the query text of the first strategy that found this PMID). Returns an
-#'   empty tibble with those columns when no PMIDs are found.
+#'   (the query text of the first strategy that found this PMID). When no PMIDs
+#'   are found, a tibble of zero rows with other columns: \code{pmid},
+#'   \code{strategy}, \code{query}, \code{total_hits}.
 #'
 #' @details
 #' Each strategy is run via \code{\link{rate_limited_search}()}. The per-PMID
 #' strategy provenance is tracked by grouping on PMID and summarising. A
-#' PMID found by more strategies is a stronger candidate and will receive a
-#' higher score downstream in \code{\link{score_abstract_candidates}()}.
+#' PMID found by more strategies is a stronger candidate for a reader. The
+#' score itself does not use \code{n_strategies}.
+#'
+#' Every query ends in the filter of \code{\link{build_date_filter}()}, so
+#' letters, comments, editorials and errata are left out.
+#'
+#' @importFrom config get
+#' @importFrom dplyr bind_rows first group_by n summarise
+#' @importFrom here here
+#' @importFrom tibble tibble
 #'
 #' @examples
 #' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' row <- abstracts[1, ]
-#' candidates <- search_abstract(row, cfg)
-#' candidates
+#' # These examples ask PubMed. The output is what it returned on 2027-01-01.
+#' search_settings <- list(pubmed = list(
+#'   date_start = "2012/11/01", date_end = "2026/04/01",
+#'   rate_limit_per_sec = 3, rate_limit_with_key = 10,
+#'   max_results_per_query = 100))
+#'
+#' # 1. Each paper found, and which searches found it. The closest paper was
+#' #    found by all three author searches.
+#' presented <- list(
+#'   title = "Laparoscopic Myomectomy for Large Myomas",
+#'   title_normalized = "laparoscopic myomectomy for large myomas",
+#'   first_author_normalized = "sano R", last_author_normalized = NA,
+#'   keywords = c("myomectomy", "myomas"))
+#' found_papers <- search_abstract(abstract_row = presented,
+#'                                 cfg = search_settings)
+#' as.data.frame(found_papers[found_papers$pmid == "32399489",
+#'                            c("pmid", "strategies", "n_strategies")])
+#' #>       pmid                                  strategies n_strategies
+#' #> 1 32399489 first_author; author_keywords; author_broad            3
+#'
+#' # 2. Nothing found: zero rows.
+#' unknown_title <- list(
+#'   title = "Zzzznotaword Qqqqnotaword",
+#'   title_normalized = "zzzznotaword qqqqnotaword",
+#'   first_author_normalized = NA, last_author_normalized = NA,
+#'   keywords = character(0))
+#' nrow(search_abstract(abstract_row = unknown_title, cfg = search_settings))
+#' #> [1] 0
+#'
+#' # 3. The columns of an empty result differ from those in example 1, so
+#' #    check nrow() before using them.
+#' names(search_abstract(abstract_row = unknown_title, cfg = search_settings))
+#' #> [1] "pmid"       "strategy"   "query"      "total_hits"
 #' }
 #'
 #' @seealso \code{\link{build_search_strategies}}, \code{\link{rate_limited_search}},

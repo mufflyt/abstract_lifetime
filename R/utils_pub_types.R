@@ -29,17 +29,28 @@
 #' }
 #' Matching is case-insensitive and applied to individual semicolon-split tokens.
 #'
+#' @importFrom stringr str_detect str_split str_trim
+#'
 #' @examples
-#' \dontrun{
-#' canonical_pub_type("Journal Article; Randomized Controlled Trial")
-#' # "RCT/Trial"
+#' # 1. A trial. The specific tag outranks "Journal Article".
+#' canonical_pub_type(
+#'   types_str = "Journal Article; Randomized Controlled Trial")
+#' #> [1] "RCT/Trial"
 #'
-#' canonical_pub_type("Journal Article; Meta-Analysis; Systematic Review")
-#' # "Review"
+#' # 2. A review outranks a trial.
+#' canonical_pub_type(
+#'   types_str = "Journal Article; Randomized Controlled Trial; Meta-Analysis")
+#' #> [1] "Review"
 #'
-#' canonical_pub_type(NA_character_)
-#' # NA_character_
-#' }
+#' # 3. A letter, and a tag with no rule of its own.
+#' canonical_pub_type(types_str = "Letter")
+#' #> [1] "Editorial/Letter"
+#' canonical_pub_type(types_str = "Journal Article; Multicenter Study")
+#' #> [1] "Journal Article"
+#'
+#' # 4. No tags.
+#' canonical_pub_type(types_str = NA_character_)
+#' #> [1] NA
 #'
 #' @seealso \code{\link{parse_pubmed_xml}}, \code{\link{classify_study_design}}
 #' @export

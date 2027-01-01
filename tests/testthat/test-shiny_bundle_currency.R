@@ -233,7 +233,7 @@ test_that("the bundle cohort is the analytical cohort", {
 
   # A real invariant either way: the reviewer queue is built from the Oral
   # cohort, and a video reaching it means the exclusion at
-  # 02_clean_abstracts.R:34 did not hold.
+  # 02_clean_abstracts.R:36 did not hold.
   expect_true(all(b$session_type == "Oral"),
               info = "a video presentation reached the reviewer queue")
 })
@@ -275,12 +275,12 @@ test_that("the bundle carries every candidate the app must display", {
 })
 
 test_that("the candidate/score join the app performs actually resolves", {
-  # app.R:1310-1317 joins candidates to score_details by `pmid`. A type
+  # app.R:1335-1342 joins candidates to score_details by `pmid`. A type
   # mismatch between the two would join nothing and silently render an
   # unsorted, score-free candidate table. The join key is pmid, which the
   # committed index carries, so this runs without the 130 MB pool.
   sd_p <- bundle_or_source("data/processed/match_scores_detailed.rds")
-  # "infer", not the default character coercion. app.R:203 reads the pool with
+  # "infer", not the default character coercion. app.R:220 reads the pool with
   # readr's inference and joins it to score_details, which carries a numeric
   # pmid. Coercing here would make both sides agree by construction and the
   # test would assert nothing, which is how it briefly passed 0 assertions.

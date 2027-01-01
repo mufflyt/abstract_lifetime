@@ -6,6 +6,8 @@ library(dplyr)
 library(stringr)
 library(cli)
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 #' @title Search CrossRef by Title and Return Candidate Matches
@@ -38,10 +40,36 @@ library(cli)
 #' any returned abstract text. On non-200 HTTP responses or network errors the
 #' function logs a warning and returns an empty tibble rather than stopping.
 #'
+#' @importFrom cli cli_alert_warning
+#' @importFrom dplyr tibble
+#' @importFrom httr content GET status_code timeout user_agent
+#' @importFrom jsonlite fromJSON
+#' @importFrom purrr list_rbind map map_chr
+#' @importFrom stringr str_remove_all str_squish
+#' @importFrom tibble tibble
+#'
 #' @examples
 #' \dontrun{
-#' Sys.setenv(CROSSREF_EMAIL = "researcher@example.com")
-#' search_crossref("Laparoscopic hysterectomy operative time", max_results = 3)
+#' # 1. This asks CrossRef for the closest titles of one year. It always offers
+#' #    its nearest titles, so each row is a candidate and not yet a match.
+#' nearest_titles <- search_crossref(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   max_results = 5, date_start = "2012-01-01", date_end = "2012-12-31")
+#' names(nearest_titles)
+#' #>  [1] "doi"             "cr_title"        "cr_first_author"
+#' #>  [4] "cr_last_author"  "cr_all_authors"  "cr_journal"
+#' #>  [7] "cr_abstract"     "cr_year"         "cr_month"
+#' #> [10] "source"
+#'
+#' # 2. A title under 10 characters is not searched.
+#' nrow(search_crossref(title = "Cerclage", max_results = 5,
+#'                      date_start = "2020-01-01", date_end = "2020-12-31"))
+#' #> [1] 0
+#'
+#' # 3. Nor is a missing title.
+#' nrow(search_crossref(title = NA_character_, max_results = 5,
+#'                      date_start = "2020-01-01", date_end = "2020-12-31"))
+#' #> [1] 0
 #' }
 #'
 #' @seealso \code{\link{search_europmc}}, \code{\link{search_openalex}},
@@ -150,8 +178,7 @@ search_crossref <- function(title, max_results = 5,
 #'   \code{epmc_journal}, \code{epmc_year}, \code{epmc_abstract},
 #'   \code{source} (\code{"europmc"}). Returns an empty tibble on error or
 #'   no results.
-#'
-#' @keywords internal
+#' @noRd
 .epmc_query <- function(query, max_results = 5) {
   base_url <- "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
 
@@ -200,8 +227,7 @@ search_crossref <- function(title, max_results = 5,
 #'
 #' @return Character vector of up to \code{n} unique lowercase keywords, each
 #'   at least 4 characters long and not in the internal stopword list.
-#'
-#' @keywords internal
+#' @noRd
 .title_keywords <- function(title, n = 5) {
   stops <- c("the", "a", "an", "and", "or", "but", "in", "on", "at", "to",
              "for", "of", "with", "by", "from", "is", "was", "were", "are",
@@ -231,8 +257,7 @@ search_crossref <- function(title, max_results = 5,
 #'
 #' @return Character scalar with the last-name portion, or \code{NULL} if the
 #'   input is \code{NA} or empty.
-#'
-#' @keywords internal
+#' @noRd
 .author_lastname <- function(normalized_author) {
   if (is.na(normalized_author) || normalized_author == "") return(NULL)
   parts <- str_split(str_squish(normalized_author), "\\s+")[[1]]
@@ -276,13 +301,34 @@ search_crossref <- function(title, max_results = 5,
 #' the congress supplement would match their own abstract, and are removed by
 #' \code{merge_candidate_source()} once PubMed has supplied the issue.
 #'
+#' @importFrom dplyr bind_rows distinct mutate tibble
+#'
 #' @examples
 #' \dontrun{
-#' search_openalex(
-#'   title = "Robot-assisted sacrocolpopexy outcomes",
-#'   first_author = "smith J",
-#'   max_results = 5
-#' )
+#' # These examples ask OpenAlex. The output is what it returned on 2026-12-31.
+#'
+#' # 1. Title words, and then the surname with title words.
+#' found_papers <- search_openalex(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   first_author = "kho R", max_results = 5,
+#'   date_start = "2009-01-01", date_end = "2012-12-31")
+#' table(found_papers$oa_strategy)
+#' #>
+#' #> author_keyword_search        keyword_search
+#' #>                     4                     5
+#'
+#' # 2. Without an author only the title words are searched.
+#' unique(search_openalex(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   first_author = NULL, max_results = 5,
+#'   date_start = "2009-01-01", date_end = "2012-12-31")$oa_strategy)
+#' #> [1] "keyword_search"
+#'
+#' # 3. A title under 10 characters is not searched.
+#' nrow(search_openalex(title = "Cerclage", first_author = "smith J",
+#'                      max_results = 5, date_start = "2009-01-01",
+#'                      date_end = "2012-12-31"))
+#' #> [1] 0
 #' }
 #'
 #' @seealso \code{\link{search_crossref}}, \code{\link{search_europmc}},
@@ -353,8 +399,7 @@ search_openalex <- function(title, first_author = NULL, max_results = 5,
 #'   \code{oa_last_author}, \code{oa_all_authors}, \code{oa_journal},
 #'   \code{oa_year}, \code{oa_pub_date}, \code{oa_affiliation},
 #'   \code{oa_country}. Returns an empty tibble on error.
-#'
-#' @keywords internal
+#' @noRd
 .openalex_query <- function(base_url, search_term, date_filter, max_results, email) {
   tryCatch({
     params <- list(
@@ -481,13 +526,33 @@ search_openalex <- function(title, first_author = NULL, max_results = 5,
 #' Results are combined and deduplicated on (\code{pmid}, \code{doi}). No
 #' journal filter is applied.
 #'
+#' @importFrom dplyr bind_rows distinct mutate tibble
+#'
 #' @examples
 #' \dontrun{
-#' search_europmc(
-#'   title = "Laparoscopic myomectomy blood loss",
-#'   first_author = "jones A",
-#'   year_start = 2023, year_end = 2026
-#' )
+#' # These examples ask Europe PMC. The output is what it returned on
+#' # 2026-12-31.
+#'
+#' # 1. A surname and the main title words.
+#' found_papers <- search_europmc(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   first_author = "kho R", max_results = 5, year_start = 2009,
+#'   year_end = 2012)
+#' as.data.frame(found_papers[1, c("pmid", "epmc_year", "epmc_strategy")])
+#' #>       pmid epmc_year   epmc_strategy
+#' #> 1 19622982      2009 author_title_kw
+#'
+#' # 2. Without an author, only the search on five title words is made.
+#' unique(search_europmc(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   first_author = NULL, max_results = 5, year_start = 2009,
+#'   year_end = 2012)$epmc_strategy)
+#' #> [1] "title_kw_only"
+#'
+#' # 3. A title under 10 characters is not searched.
+#' nrow(search_europmc(title = "Cerclage", first_author = "smith J",
+#'                     max_results = 5, year_start = 2009, year_end = 2012))
+#' #> [1] 0
 #' }
 #'
 #' @seealso \code{\link{search_crossref}}, \code{\link{search_openalex}},
@@ -580,12 +645,33 @@ search_europmc <- function(title, first_author = NULL, max_results = 5,
 #' limited) the function sleeps 5 seconds and retries once. Two strategies
 #' are used: (1) top 6 keywords, (2) author last name + top 4 keywords.
 #'
+#' @importFrom dplyr bind_rows distinct mutate tibble
+#'
 #' @examples
 #' \dontrun{
-#' search_semantic_scholar(
-#'   title = "Endometriosis fertility outcomes",
-#'   first_author = "chen M"
-#' )
+#' # 1. This asks Semantic Scholar twice: for the title words, and for the
+#' #    surname with title words. s2_strategy says which search found a paper.
+#' found_papers <- search_semantic_scholar(
+#'   title = "Vaginal cuff dehiscence after robotic hysterectomy",
+#'   first_author = "kho R", max_results = 5, year_start = 2009,
+#'   year_end = 2012)
+#' names(found_papers)
+#' #>  [1] "s2_id"           "pmid"            "doi"
+#' #>  [4] "s2_title"        "s2_first_author" "s2_last_author"
+#' #>  [7] "s2_all_authors"  "s2_journal"      "s2_year"
+#' #> [10] "s2_pub_date"     "s2_strategy"     "source"
+#'
+#' # 2. A title under 10 characters is not searched.
+#' nrow(search_semantic_scholar(title = "Cerclage", first_author = "smith J",
+#'                              max_results = 5, year_start = 2009,
+#'                              year_end = 2012))
+#' #> [1] 0
+#'
+#' # 3. Nor is a missing title, with or without an author.
+#' nrow(search_semantic_scholar(title = NA_character_, first_author = NULL,
+#'                              max_results = 5, year_start = 2009,
+#'                              year_end = 2012))
+#' #> [1] 0
 #' }
 #'
 #' @seealso \code{\link{search_crossref}}, \code{\link{search_europmc}},
@@ -650,8 +736,7 @@ search_semantic_scholar <- function(title, first_author = NULL, max_results = 5,
 #'   \code{doi}, \code{s2_title}, \code{s2_first_author}, \code{s2_last_author},
 #'   \code{s2_all_authors}, \code{s2_journal}, \code{s2_year},
 #'   \code{s2_pub_date}. Returns an empty tibble on error.
-#'
-#' @keywords internal
+#' @noRd
 .s2_query <- function(base_url, search_term, year_filter, max_results) {
   tryCatch({
     resp <- httr::GET(base_url, query = list(

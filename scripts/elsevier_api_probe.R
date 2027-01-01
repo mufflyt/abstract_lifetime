@@ -42,6 +42,8 @@ if (!nzchar(key)) {
 ORAL_DOI  <- "10.1016/j.jmig.2022.09.016"   # AAGL2022_001, Page S1,  Oral
 VIDEO_DOI <- "10.1016/j.jmig.2022.09.120"   # AAGL2022_091, Page S37, Video
 
+#' Send one request to the Elsevier API. NULL on a network error
+#' @noRd
 hit <- function(url, query = NULL, insttoken = Sys.getenv("ELSEVIER_INSTTOKEN", "")) {
   hdr <- c(`X-ELS-APIKey` = key, Accept = "application/json")
   if (nzchar(insttoken)) hdr <- c(hdr, `X-ELS-Insttoken` = insttoken)
@@ -49,6 +51,8 @@ hit <- function(url, query = NULL, insttoken = Sys.getenv("ELSEVIER_INSTTOKEN", 
            error = function(e) NULL)
 }
 
+#' Print the outcome of one request, and return its status code
+#' @noRd
 report <- function(r, label) {
   if (is.null(r)) { cat(sprintf("  %-34s NETWORK ERROR\n", label)); return(invisible(NA)) }
   code <- status_code(r)
@@ -57,6 +61,8 @@ report <- function(r, label) {
   invisible(code)
 }
 
+#' Short reason for a refused Elsevier request
+#' @noRd
 .err_of <- function(r) {
   txt <- content(r, "text", encoding = "UTF-8")
   m <- regmatches(txt, regexpr('"statusCode"\\s*:\\s*"[^"]+"', txt))
@@ -77,6 +83,8 @@ sd_full <- report(hit(paste0("https://api.elsevier.com/content/article/doi/", OR
 
 # The question this was built to answer.
 cat("\nCan any reachable endpoint separate an Oral from a Video?\n")
+#' How many Scopus records carry this DOI. NA if the request failed
+#' @noRd
 scopus_indexed <- function(doi) {
   r <- hit("https://api.elsevier.com/content/search/scopus",
            list(query = sprintf('DOI("%s")', doi), count = 1))

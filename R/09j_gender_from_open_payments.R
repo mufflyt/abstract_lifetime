@@ -28,6 +28,8 @@ suppressPackageStartupMessages({
   library(purrr); library(cli); library(DBI); library(duckdb)
 })
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
 source(here("R", "utils_external_paths.R"))

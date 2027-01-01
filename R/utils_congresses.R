@@ -24,12 +24,25 @@
 #' earlier pipeline steps that pre-date the multi-congress redesign continue
 #' to work without modification.
 #'
+#' @importFrom lubridate year
+#'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' lkp <- congress_date_lookup(cfg)
-#' lkp["2023"]  # Date: 2023-11-07
-#' }
+#' # 1. A configuration that lists its congresses, as config.yml does.
+#' study_config <- list(congresses = list(
+#'   list(year = 2021, date = "2021-11-14"),
+#'   list(year = 2023, date = "2023-11-07")))
+#' congress_date_lookup(cfg = study_config)
+#' #>         2021         2023
+#' #> "2021-11-14" "2023-11-07"
+#'
+#' # 2. Look up one year by name.
+#' congress_date_lookup(cfg = study_config)[["2023"]]
+#' #> [1] "2023-11-07"
+#'
+#' # 3. An older configuration with a single conference date.
+#' congress_date_lookup(cfg = list(conference = list(date = "2023-11-07")))
+#' #>         2023
+#' #> "2023-11-07"
 #'
 #' @seealso \code{\link{conference_date_for}}
 #' @export
@@ -61,10 +74,22 @@ congress_date_lookup <- function(cfg) {
 #'   (\code{2023-11-07} if \code{cfg$conference$date} is also absent).
 #'
 #' @examples
-#' \dontrun{
-#' cfg <- config::get(file = here::here("config.yml"))
-#' conference_date_for(c(2022L, 2023L, NA_integer_), cfg)
-#' }
+#' # 1. One date per abstract.
+#' study_config <- list(
+#'   congresses = list(list(year = 2021, date = "2021-11-14"),
+#'                     list(year = 2023, date = "2023-11-07")),
+#'   conference = list(date = "2023-11-07"))
+#' conference_date_for(congress_year = c(2021L, 2023L), cfg = study_config)
+#' #> [1] "2021-11-14" "2023-11-07"
+#'
+#' # 2. A year given as text works too.
+#' conference_date_for(congress_year = "2021", cfg = study_config)
+#' #> [1] "2021-11-14"
+#'
+#' # 3. A missing or unknown year falls back to the single conference date, so
+#' #    check congress_year before relying on the interval.
+#' conference_date_for(congress_year = c(NA, 1999), cfg = study_config)
+#' #> [1] "2023-11-07" "2023-11-07"
 #'
 #' @seealso \code{\link{congress_date_lookup}}
 #' @export
@@ -76,4 +101,6 @@ conference_date_for <- function(congress_year, cfg) {
   unname(out)
 }
 
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a

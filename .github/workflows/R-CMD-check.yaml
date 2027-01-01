@@ -40,6 +40,10 @@ jobs:
             any::stringr
             any::stringi
             any::cli
+            any::lubridate
+            any::pdftools
+            any::survival
+            any::xml2
             mufflyt/mysterycall@42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e
 
       # Same gate as tests.yaml: green when the only failures are the ones

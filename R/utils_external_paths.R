@@ -18,10 +18,37 @@
 
 #' Resolve an external data path without hard-coding a personal location.
 #'
-#' @param key Name under `external_data:` in config.yml.
-#' @param env_var Environment variable that overrides it.
-#' @param cfg Optional pre-read config list; read from config.yml when NULL.
-#' @return An absolute path with `~` expanded, or "" when unset.
+#' @param key Character scalar. Name under `external_data:` in config.yml, such
+#'   as `"nppes_duckdb_path"`.
+#' @param env_var Character scalar. Environment variable that overrides it, such
+#'   as `"NPPES_DUCKDB_PATH"`.
+#' @param cfg List or `NULL`. The parsed config. Read from config.yml when
+#'   `NULL`.
+#' @return Character scalar. The path as it was set, with `~` expanded, or `""`
+#'   when it is set nowhere. The file is not checked: see
+#'   [external_available()].
+#'
+#' @importFrom config get
+#' @importFrom here here
+#'
+#' @examples
+#' # 1. The path set in config.yml.
+#' machine_config <- list(external_data = list(nppes_duckdb_path = "data/n.db"))
+#' external_path(key = "nppes_duckdb_path", env_var = "NPPES_EXAMPLE_PATH",
+#'               cfg = machine_config)
+#' #> [1] "data/n.db"
+#'
+#' # 2. The environment variable wins over config.yml.
+#' Sys.setenv(NPPES_EXAMPLE_PATH = "elsewhere/nppes.duckdb")
+#' external_path(key = "nppes_duckdb_path", env_var = "NPPES_EXAMPLE_PATH",
+#'               cfg = machine_config)
+#' #> [1] "elsewhere/nppes.duckdb"
+#' Sys.unsetenv("NPPES_EXAMPLE_PATH")
+#'
+#' # 3. Set in neither place: an empty string, which callers treat as absent.
+#' external_path(key = "abog_npi_path", env_var = "ABOG_EXAMPLE_PATH",
+#'               cfg = machine_config)
+#' #> [1] ""
 external_path <- function(key, env_var, cfg = NULL) {
   if (is.null(cfg)) {
     cfg <- tryCatch(config::get(file = here::here("config.yml")),
@@ -37,4 +64,22 @@ external_path <- function(key, env_var, cfg = NULL) {
 }
 
 #' Is an external input actually available on this machine?
+#'
+#' @param path Character scalar. A path from [external_path()].
+#' @return Logical scalar. `FALSE` for `""` and for a path that does not exist.
+#'
+#' @examples
+#' # 1. A file that is there.
+#' present_file <- tempfile(fileext = ".csv")
+#' writeLines("npi", present_file)
+#' external_available(path = present_file)
+#' #> [1] TRUE
+#'
+#' # 2. An unset path, as external_path() returns it.
+#' external_available(path = "")
+#' #> [1] FALSE
+#'
+#' # 3. A path that points at nothing, such as an unplugged drive.
+#' external_available(path = "no_such_drive/npi.csv")
+#' #> [1] FALSE
 external_available <- function(path) nzchar(path) && file.exists(path)

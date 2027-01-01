@@ -8,7 +8,11 @@
 
 suppressPackageStartupMessages({library(here); library(readr); library(dplyr)})
 
+#' Print one line of the report: a label and its value
+#' @noRd
 f <- function(k, v) cat(sprintf("  %-40s %s\n", k, v))
+#' Read a CSV file of the repository, or NULL when it is not there
+#' @noRd
 read_if <- function(p) if (file.exists(here(p)))
   suppressWarnings(read_csv(here(p), show_col_types = FALSE, progress = FALSE)) else NULL
 

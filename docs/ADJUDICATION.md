@@ -22,24 +22,24 @@ current.
 Accepted without human review: `definite` (131) and `no_match` /
 `no_candidates` / `excluded` (752). The Shiny app nevertheless presents all
 1,106 abstracts so reviewers can spot-check auto-accepts and auto-rejects
-(`shiny/adjudication_app/app.R:191-197`), and in practice they did.
+(`shiny/adjudication_app/app.R:208-214`), and in practice they did.
 
 ---
 
 ## 2. The decision vocabulary
 
 Reviewers choose exactly one of three values
-(`shiny/adjudication_app/app.R:668-671`):
+(`shiny/adjudication_app/app.R:688-691`):
 
 | Stored value | UI label | Meaning |
 |---|---|---|
-| `match` | "Confirmed match" | This publication is the full-text version of this abstract. Requires a PMID (`app.R:1628`). |
+| `match` | "Confirmed match" | This publication is the full-text version of this abstract. Requires a PMID (`app.R:1653`). |
 | `no_match` | "No match found" | No candidate shown is the publication of this abstract. |
 | `skip` | "Skip / Unsure" | Reviewer declined to rule. The default selection. |
 
 There is **no** `excluded`, `definite`, `probable` or `possible` in the reviewer
 vocabulary. Those words are algorithm classifications and appear in the app only
-as filters (`app.R:525`). Historical labels: none — the vocabulary has been
+as filters (`app.R:545`). Historical labels: none — the vocabulary has been
 `match`/`no_match`/`skip` since the app was written.
 
 The `skip` default matters: a reviewer who advances without choosing records
@@ -54,7 +54,7 @@ Sheet ID `1d2YAsndMxCPK0AQMHw4bgKp3glFg_znGj8Riq5YpfaI`
 name `decisions`. Service-account credentials at
 `shiny/adjudication_app/google_credentials.json` (gitignored).
 
-Schema — `DECISION_COLS`, `shiny/adjudication_app/app.R:78-89`. Order is
+Schema — `DECISION_COLS`, `shiny/adjudication_app/app.R:83-94`. Order is
 canonical; new columns are appended on the right so older rows stay valid:
 
 ```
@@ -69,17 +69,17 @@ first_author_acog_district, first_author_gender
 
 The exported CSV, `output/manual_review_decisions.csv`, has **56** columns —
 `gs_append_decision()` reorders to the sheet's *actual* header
-(`app.R:153-166`), and `scripts/backfill_*.R` have added further context columns
+(`app.R:163-176`), and `scripts/backfill_*.R` have added further context columns
 over time. The four fields that matter downstream are `abstract_id`,
 `reviewer`, `manual_decision` and `review_timestamp`, plus `manual_pmid` for
 confirmed matches.
 
 Writes go to the sheet with `sheet_append()`. `gs_dedup_sheet()`
-(`app.R:177-188`) can clear `A2:Z` and rewrite the deduplicated set.
+(`app.R:189-200`) can clear `A2:Z` and rewrite the deduplicated set.
 `gs_read_decisions()` normalises `reviewer` to upper case and maps a missing
 reviewer to the literal `"AUTO"`.
 
-`app.R:1760` also writes `output/manual_review_decisions.csv` locally. On
+`app.R:1785` also writes `output/manual_review_decisions.csv` locally. On
 shinyapps.io that write lands in an ephemeral container, so **the Google Sheet
 is the live store and the repository CSV is a manual export.** There is no
 scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
@@ -101,7 +101,7 @@ scripted sync; the CSV in the tree is a snapshot taken on 2026-09-01.
 `AUTO` is not a person. `scripts/prefill_algorithm_decisions.R` writes the
 algorithm's own classification into the sheet as a reviewer row, mapping
 `definite → match`, `no_match`/`no_candidates`/`excluded` → `no_match`, and
-everything else → `skip` (`app.R:1058-1065` implements the same map for the
+everything else → `skip` (`app.R:1083-1090` implements the same map for the
 UI's pre-selected radio button).
 
 **Blinding.** Review is *not* blinded to the algorithm: the app shows the
@@ -109,7 +109,7 @@ classification tier, the composite score and every score component
 (`CHIP_TIPS`), and pre-selects the radio button to the algorithm's answer. It
 *is* side-by-side — abstract text against candidate title, journal, year and
 authors. Reviewer identity is self-entered initials validated against a regex
-(`app.R:423`); there is no authentication.
+(`app.R:443`); there is no authentication.
 
 ---
 
@@ -174,7 +174,7 @@ final_pmid = coalesce(manual_pmid, best_pmid)
 ```
 
 Branch order is a **methodological decision, deliberately documented rather than
-defended** (`R/utils_decisions.R:56-62`). Branch 1 precedes every reviewer
+defended** (`R/utils_decisions.R:89-91`). Branch 1 precedes every reviewer
 branch, so a `definite` classification is recorded as published even where a
 reviewer said `no_match` (4 abstracts) or `skip` (44 abstracts). Reordering
 would move 48 abstracts and is a scientific call, not a bug fix.

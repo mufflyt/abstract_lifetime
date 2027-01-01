@@ -17,6 +17,8 @@ suppressPackageStartupMessages({
   library(purrr); library(cli); library(xml2); library(rentrez); library(httr)
 })
 
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
 cache_dir <- here("data", "cache", "pubmed_obgyn")
@@ -59,7 +61,7 @@ JOURNAL_FILTER <- paste0("(", OBGYN_JOURNALS, ")")
 #' Parse an AAGL author string into last name and initials
 #' @param x Character scalar. Author string (e.g., "R.S. Guido").
 #' @return Named list with \code{last} and \code{init}.
-#' @keywords internal
+#' @noRd
 parse_name <- function(x) {
   if (is.na(x) || nchar(x) < 2) return(list(last = NA_character_, init = NA_character_))
   parts <- str_squish(x) |> str_split("\\s+") |> _[[1]]
@@ -76,7 +78,7 @@ parse_name <- function(x) {
 #' @param last Character. Author last name.
 #' @param init Character. Author initials (e.g., "RS").
 #' @return Character scalar. Full first name or \code{NA_character_}.
-#' @keywords internal
+#' @noRd
 fetch_obgyn_first_name <- function(last, init) {
   cache_key  <- paste0(tolower(last), "_", tolower(init))
   cache_file <- file.path(cache_dir, paste0(cache_key, ".rds"))

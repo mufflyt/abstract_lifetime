@@ -81,10 +81,7 @@ drop_supplement_records <- function(publication_details, cfg, is_supplement) {
 #'   disk. Warns when PubMed does not return a requested paper.
 #'
 #' @importFrom assertthat assert_that has_name is.flag is.string
-#' @importFrom dplyr across anti_join bind_rows distinct everything filter
-#' @importFrom dplyr inner_join mutate transmute
-#' @importFrom rlang .data
-#' @importFrom tibble tibble
+#' @importFrom dplyr across bind_rows distinct everything inner_join mutate
 #'
 #' @examples
 #' # A stand-in for PubMed, so the examples need no network.
@@ -100,20 +97,22 @@ drop_supplement_records <- function(publication_details, cfg, is_supplement) {
 #'     abstract_id = "AAGL2020_002", pmid = "111"),
 #'   candidate_pool = pool, cfg = list(), source_label = "europmc",
 #'   fetch_details = look_up, is_supplement = never_supplement,
-#'   verbose = FALSE)
-#' #> abstract_id  pmid  pub_title strategies n_strategies
-#' #> AAGL2020_001 111   NA        NA         NA
-#' #> AAGL2020_002 111   Paper 111 europmc    1
+#'   verbose = FALSE) |>
+#'   as.data.frame()
+#' #>    abstract_id pmid pub_title strategies n_strategies
+#' #> 1 AAGL2020_001  111      <NA>       <NA>         <NA>
+#' #> 2 AAGL2020_002  111 Paper 111    europmc            1
 #'
 #' # 2. A pair the pool already holds changes nothing.
 #' merge_candidate_source(
 #'   source_candidates = pool, candidate_pool = pool, cfg = list(),
 #'   source_label = "openalex", fetch_details = look_up,
-#'   is_supplement = never_supplement, verbose = TRUE)
+#'   is_supplement = never_supplement, verbose = TRUE) |>
+#'   as.data.frame()
 #' #> [candidate merge] openalex: 1 rows found, pool holds 1 rows
 #' #> [candidate merge] openalex: nothing new
-#' #> abstract_id  pmid
-#' #> AAGL2020_001 111
+#' #>    abstract_id pmid
+#' #> 1 AAGL2020_001  111
 #'
 #' # 3. A record of the supplement itself is left out.
 #' merge_candidate_source(
@@ -122,10 +121,11 @@ drop_supplement_records <- function(publication_details, cfg, is_supplement) {
 #'   candidate_pool = pool, cfg = list(),
 #'   source_label = "semantic_scholar", fetch_details = look_up,
 #'   is_supplement = function(details_row, cfg) details_row$pmid == "333",
-#'   verbose = FALSE)
-#' #> abstract_id  pmid  pub_title strategies       n_strategies
-#' #> AAGL2020_001 111   NA        NA               NA
-#' #> AAGL2015_001 222   Paper 222 semantic_scholar 1
+#'   verbose = FALSE) |>
+#'   as.data.frame()
+#' #>    abstract_id pmid pub_title       strategies n_strategies
+#' #> 1 AAGL2020_001  111      <NA>             <NA>         <NA>
+#' #> 2 AAGL2015_001  222 Paper 222 semantic_scholar            1
 #'
 #' @export
 merge_candidate_source <- function(source_candidates, candidate_pool, cfg,

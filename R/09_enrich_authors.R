@@ -24,6 +24,8 @@ suppressPackageStartupMessages({
 source(here("R", "utils_pubmed.R"))
 
 cfg <- config::get(file = here("config.yml"))
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 cache_dir <- here("data", "cache", "pubmed_xml")
@@ -87,7 +89,7 @@ source(here("R", "utils_states.R"))
 #'
 #' @param aff Character scalar. Raw affiliation text from PubMed XML.
 #' @return Named list with \code{city}, \code{state}, \code{country}.
-#' @keywords internal
+#' @noRd
 parse_affiliation <- function(aff) {
   if (is.na(aff) || nchar(aff) == 0) {
     return(list(city = NA_character_, state = NA_character_, country = NA_character_))
@@ -119,7 +121,7 @@ parse_affiliation <- function(aff) {
 #'   \code{position}, \code{last_name}, \code{first_name}, \code{initials},
 #'   \code{affiliation}, \code{affiliation_city}, \code{affiliation_state},
 #'   \code{affiliation_country}.
-#' @keywords internal
+#' @noRd
 parse_authors <- function(xml_text, pmid, abstract_id) {
   if (is.na(xml_text) || nchar(xml_text) < 100) return(tibble())
   doc <- tryCatch(read_xml(xml_text), error = function(e) NULL)

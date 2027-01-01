@@ -34,23 +34,34 @@ library(stringr)
 #' positive and negative are resolved as \code{"neutral"}. A text with no
 #' pattern matches is \code{"unclear"}.
 #'
+#' @importFrom stringr regex str_detect str_squish
+#'
 #' @examples
-#' \dontrun{
+#' # 1. A difference was found.
 #' classify_result_positivity(
-#'   "Laparoscopic hysterectomy significantly reduced blood loss (p < 0.01)."
-#' )
-#' # "positive"
+#'   text = "Laparoscopic hysterectomy reduced blood loss (p < 0.01).")
+#' #> [1] "positive"
 #'
+#' # 2. No difference was found.
 #' classify_result_positivity(
-#'   "There was no significant difference between groups (p = 0.43)."
-#' )
-#' # "negative"
+#'   text = "There was no significant difference between groups (p = 0.43).")
+#' #> [1] "negative"
 #'
+#' # 3. Only neutral wording.
 #' classify_result_positivity(
-#'   "This pilot study suggests trends toward improved outcomes."
-#' )
-#' # "neutral"
-#' }
+#'   text = "The technique is feasible, and further study is needed.")
+#' #> [1] "neutral"
+#'
+#' # 4. As many positive as negative signals is also neutral.
+#' classify_result_positivity(
+#'   text = "Pain improved, but operative time did not differ.")
+#' #> [1] "neutral"
+#'
+#' # 5. No signal, or too little text.
+#' classify_result_positivity(text = "We describe 12 cases of torsion.")
+#' #> [1] "unclear"
+#' classify_result_positivity(text = NA_character_)
+#' #> [1] "unclear"
 #'
 #' @seealso \code{\link{classify_study_design}}, \code{\link{classify_research_category}}
 #' @export

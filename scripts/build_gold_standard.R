@@ -17,6 +17,8 @@ source(here("R", "utils_scoring.R"))
 source(here("R", "utils_text.R"))
 
 cfg <- config::get(file = here("config.yml"))
+#' Use `b` when `a` is NULL, empty or NA
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
 cli_h1("Building Gold Standard Validation Set")
@@ -37,6 +39,10 @@ has_key <- nchar(Sys.getenv("ENTREZ_KEY", "")) > 0
 delay <- if (has_key) 1 / cfg$pubmed$rate_limit_with_key else 1 / cfg$pubmed$rate_limit_per_sec
 
 # Intensive search: try multiple exact and relaxed queries
+#' Search PubMed by several routes for the paper of one abstract
+#'
+#' @param row One row of the cleaned abstracts.
+#' @noRd
 verify_one <- function(row) {
   title <- row$title
   first_au <- row$first_author_normalized

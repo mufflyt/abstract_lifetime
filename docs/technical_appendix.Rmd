@@ -1281,7 +1281,7 @@ n_skip_definite <- skip_by_class$n[skip_by_class$classification == "definite"]
 
 ```
 `r format(n_parsed_a13, big.mark = ",")`   parsed from the congress supplements
-  -`r n_video_a13`   video presentations, dropped at R/02_clean_abstracts.R:34
+  -`r n_video_a13`   video presentations, dropped at R/02_clean_abstracts.R:36
 `r format(n_cohort_a13, big.mark = ",")`   cleaned cohort, all oral            <- the COHORT
   -`r n_pending_a13`   final_published = NA
 `r format(n_eval_a13, big.mark = ",")`   evaluated                           <- the DENOMINATOR

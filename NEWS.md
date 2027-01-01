@@ -1,5 +1,25 @@
 # NEWS
 
+## 2027-01-01 - every function explained, and two faults found by doing it
+
+A third of the functions in this repository had no description, and nothing
+checked the rest. Every function now says what it does. The 74 shared ones also
+have at least three worked examples, and a test runs them, so the output shown is
+the output you get. [docs/FUNCTION_REFERENCE.md](docs/FUNCTION_REFERENCE.md)
+lists them all. No reported number changed.
+
+Running the examples found two faults. The first is fixed.
+
+Our PubMed queries left out letters and editorials with `AND NOT`. PubMed ignores
+that `NOT`, so the queries asked for letters and editorials and left out the
+papers. The committed candidates were collected without this fault and hold
+ordinary papers, so today's results stand. A new search would have found almost
+nothing. The filter now uses `NOT`, and a test checks every query.
+
+The second is small and not fixed yet. Fourteen abstracts from US hospitals count
+as foreign, because "Israel" is found in "Beth Israel" and "Mexico" in "New
+Mexico". The publication rate does not use that variable.
+
 ## 2026-12-31 - the search had found most of the missing papers
 
 Reviewers have now linked papers to 32 abstracts that the pipeline called

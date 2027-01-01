@@ -18,6 +18,8 @@ suppressPackageStartupMessages({
 })
 
 cfg <- config::get(file = here("config.yml"))
+#' Use `b` when `a` is NULL or empty
+#' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
 cli_h2("Tagging session type from JMIG supplement TOC(s)")
@@ -32,7 +34,7 @@ congresses <- cfg$congresses %||% list(list(
 #' @param toc_url Character. ScienceDirect supplement URL for one congress.
 #' @param year Integer. Congress year.
 #' @return Tibble with columns \code{pii}, \code{congress_year}, \code{session_type}.
-#' @keywords internal
+#' @noRd
 tag_one_congress <- function(toc_url, year) {
   cli_alert_info("Congress {year} -> {toc_url}")
   resp <- httr::GET(toc_url, httr::timeout(30),
@@ -87,7 +89,7 @@ print(table(sessions$session_type, sessions$congress_year, useNA = "ifany"))
 #' Extract PII from a ScienceDirect article URL
 #' @param u Character. ScienceDirect URL.
 #' @return Character. PII string.
-#' @keywords internal
+#' @noRd
 pii_from_url <- function(u) {
   m <- str_match(u, "/pii/([A-Za-z0-9]+)")
   m[, 2]
@@ -96,7 +98,7 @@ pii_from_url <- function(u) {
 #' Merge session_type tags into a pipeline CSV by PII or abstract_id
 #' @param path Character. Path to the CSV to update.
 #' @return Invisible NULL. Writes updated CSV in place.
-#' @keywords internal
+#' @noRd
 merge_session <- function(path) {
   if (!file.exists(path)) return(invisible(NULL))
   d <- read_csv(path, show_col_types = FALSE)

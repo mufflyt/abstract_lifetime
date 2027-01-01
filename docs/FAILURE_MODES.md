@@ -12,7 +12,8 @@ fixed and their entries record what changed. F1 is unfixed and cannot be fixed
 without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
 F11, F13, F14 and F17 are unfixed and each says why.
 F18 and F19 were added on 2026-12-26 and are unfixed. F20
-was added on 2026-12-31: its code is fixed and its re-run is outstanding.
+was added on 2026-12-31: its code is fixed and its re-run is outstanding. F21 and
+F22 were added the same day. F21 was fixed on 2027-01-01, and F22 is unfixed.
 
 ---
 
@@ -237,7 +238,7 @@ overstates the disagreement rate by a factor of four.
 ## F5 🟠 A failed API call is indistinguishable from a genuine zero result — **latent, may already have occurred**
 
 **Failure.** `rate_limited_search()` catches every error, warns, and returns
-`NULL` (`R/utils_pubmed.R:69-73`); `search_abstract()` treats `NULL` exactly like
+`NULL` (`R/utils_pubmed.R:95-99`); `search_abstract()` treats `NULL` exactly like
 an empty hit list; `03_search_pubmed.R` records `n_results = 0` and marks the
 abstract complete in the checkpoint. No retry, no error column, no way to tell
 afterwards. `search_semantic_scholar()` retries once on HTTP 429 and then gives
@@ -273,7 +274,7 @@ and drop `completed_ids` when it changes.
 
 ## F7 🟠 Search-stage short-circuits skip silently — **has occurred**
 
-**Failure.** `R/01b_parse_web.R:331-341` skips the scrape entirely whenever the
+**Failure.** `R/01b_parse_web.R:338-348` skips the scrape entirely whenever the
 existing CSV has ≥ 80 rows per configured congress. The scrape has not run since
 2026-04-19 and will not run again while that file exists — which is how F1
 persists. Likewise `00_run_all.R:24-27` runs the PDF fallback only if
@@ -611,3 +612,54 @@ not return a paper.
 
 **Still to do.** Re-run `03b`, `04` and the later stages, and have new candidates
 reviewed. Until then the committed figures carry the loss.
+
+---
+
+## F21 🔴 ~~The PubMed date filter keeps the letters and drops the papers~~ — **FIXED 2027-01-01, committed results unaffected**
+
+**Failure.** `build_date_filter()` ended in `AND NOT ("Letter"[PT] OR ...)`.
+PubMed's operator is `NOT`. When it follows `AND`, PubMed ignores it and reports
+`NOT` among the ignored words, so the query asked for letters, comments,
+editorials and errata only. All six strategies carry the filter.
+
+**Size.** On 2026-12-31, `myomectomy[TI] AND 2019[PDAT]` returned 122 records.
+With `NOT "Letter"[PT]` it returned 112, and with `AND NOT "Letter"[PT]` the 10
+letters. A new run of `R/03_search_pubmed.R` would have lost nearly every PubMed
+candidate.
+
+**Committed results.** The committed pool was not searched this way. In a sample
+of 14 abstracts, the pool holds ordinary papers by the first author for 13, and
+the last has none in PubMed. The search has not been re-run.
+
+**Correction.** The clause is now joined with `NOT`. Checked against PubMed on
+2027-01-01: for one author search, 187 records without the clause, 183 with it,
+and the 4 left out are the letters, comments, editorials and errata.
+
+**Detection.** `test-cycle17_search_layer.R` now asserts the exact clause, and
+that all six queries end in it. The older check only looked for the names of the
+publication types, which the faulty clause also had. The fault was found by
+running the documentation examples.
+
+**Left as it is.** `"Retraction of Publication"[PT]` matches nothing in PubMed
+today. The type is now called `Retraction Notice`, so retraction notices are not
+left out.
+
+---
+
+## F22 🟡 US hospitals named after other countries count as foreign — **has occurred, unfixed**
+
+**Failure.** `R/02d_rederive_predictors.R` calls an abstract US-based when a US
+state appears and no other country does. "Israel" is found in "Beth Israel",
+"Lebanon" in "Bronx Lebanon", and "Mexico" in "New Mexico".
+`is_us_affiliation()` in `R/utils_states.R` shares the fault, but nothing calls
+it.
+
+**Size.** 14 abstracts have only US affiliations and `is_us_based` FALSE: 12 name
+Beth Israel, one Bronx Lebanon and one New Mexico. The committed split is 629
+TRUE, 463 FALSE and 14 missing. The covariate is stratified in the Cox model. The
+publication rate does not use it.
+
+**Detection.** None.
+
+**Prevention.** Remove those names before looking for a country, then re-run
+`02d` and the models.

@@ -2,7 +2,7 @@
 #
 # Target: the candidate-generation layer. R/03_search_pubmed.R builds the
 # candidate pool that every later stage scores, adjudicates and counts, and
-# R/utils_pubmed.R:429 build_search_strategies() decides what is even looked
+# R/utils_pubmed.R:590 build_search_strategies() decides what is even looked
 # for. Nothing had tested it: cycles 4 and 6 measured what the SCORING did with
 # candidates, never how candidates came to exist.
 #
@@ -11,9 +11,9 @@
 # downstream artefact.
 #
 # Contracts read from the source rather than assumed:
-#   utils_pubmed.R:429  six strategies: title, title_fragment, first_author,
+#   utils_pubmed.R:590  six strategies: title, title_fragment, first_author,
 #                       last_author, author_broad, author_keywords
-#   utils_pubmed.R:444  the title window is 8 consecutive words starting at the
+#   utils_pubmed.R:605  the title window is 8 consecutive words starting at the
 #                       first word of >= 3 characters
 #   utils_pubmed.R      build_date_filter() is "<start>:<end>[PDAT]" plus a
 #                       NOT clause over five publication types
@@ -55,6 +55,51 @@ test_that("build_date_filter uses the configured bounds and excludes the noise t
     expect_true(grepl(pt, src, fixed = TRUE),
                 label = paste("publication type", pt, "is no longer excluded;",
                               "these crowd out real papers in every candidate set"))
+  }
+})
+
+# ============================================================
+# BVA 17.1b - the exclusion clause excludes (FAILURE_MODES.md F21)
+# ============================================================
+# PubMed ignores NOT when it follows AND. Until 2027-01-01 the clause read
+# `AND NOT (...)`, which asks for letters and editorials and nothing else. The
+# test above passed throughout, because it only looks for the type names.
+load_query_builders <- function() {
+  builders <- new.env(parent = globalenv())
+  wanted <- c("build_date_filter", "build_search_strategies")
+  # utils_pubmed.R attaches rentrez, which CI does not install, so take only
+  # the two functions that write queries.
+  suppressPackageStartupMessages(library(stringr))
+  for (e in as.list(parse(here::here("R", "utils_pubmed.R")))) {
+    if (is.call(e) && identical(e[[1]], as.name("<-")) &&
+        as.character(e[[2]])[1] %in% wanted) eval(e, envir = builders)
+  }
+  builders
+}
+
+test_that("the date filter joins its exclusions with NOT, never AND NOT", {
+  cfg <- list(pubmed = list(date_start = "2012/11/01", date_end = "2026/04/01"))
+  expect_identical(
+    load_query_builders()$build_date_filter(cfg = cfg),
+    paste0('2012/11/01:2026/04/01[PDAT] NOT ("Letter"[PT] OR "Comment"[PT] OR ',
+           '"Editorial"[PT] OR "Published Erratum"[PT] OR ',
+           '"Retraction of Publication"[PT])'))
+})
+
+test_that("every PubMed strategy ends in the exclusion, and none says AND NOT", {
+  cfg <- list(pubmed = list(date_start = "2012/11/01", date_end = "2026/04/01"))
+  queries <- load_query_builders()$build_search_strategies(
+    abstract_row = list(
+      title = "Robotic Sacrocolpopexy Outcomes at a Single Center",
+      title_normalized = "robotic sacrocolpopexy outcomes at a single center",
+      first_author_normalized = "smith J", last_author_normalized = "jones A",
+      keywords = c("sacrocolpopexy", "robotic", "prolapse")),
+    cfg = cfg)
+  expect_length(queries, 6L)
+  for (query in queries) {
+    expect_false(grepl("AND\\s+NOT", query))
+    # PubMed reads left to right, so the exclusion has to come last.
+    expect_match(query, '\\[PDAT\\] NOT \\([^()]*\\)$')
   }
 })
 

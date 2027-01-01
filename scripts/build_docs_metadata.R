@@ -44,6 +44,8 @@ stopifnot(file.exists(META_INV), file.exists(META_DICT))
 
 cli_h2("data_inventory.csv")
 
+#' Every data file that docs/DATA_INVENTORY.md has to list
+#' @noRd
 inventory_paths <- function() {
   c(
     list.files(here("data", "processed"), full.names = TRUE),
@@ -64,7 +66,7 @@ inventory_paths <- function() {
 #' @param path Absolute path.
 #' @param tracked Character vector of git-tracked repo-relative paths.
 #' @return One-row tibble.
-#' @keywords internal
+#' @noRd
 measure_file <- function(path, tracked) {
   rel <- sub(paste0("^", here(), "/"), "", path)
   ext <- tolower(tools::file_ext(path))
