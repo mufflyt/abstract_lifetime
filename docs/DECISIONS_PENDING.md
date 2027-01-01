@@ -4,197 +4,200 @@
 
 # Decisions pending
 
-This repository keeps 20 tests failing on purpose. Each one below is a question that code cannot answer: resolving it changes the estimand, the cohort, or an adjudication that a human already recorded. None is a defect awaiting a fix.
+**20 questions are open, and 7 of them wait for a ruling by the author.** None of them is hidden: this repository keeps 20 tests failing on purpose, one for each question, so that it cannot be forgotten.
 
-CI is green while exactly these fail. If one of them starts passing, CI goes red until its entry is removed, so this list cannot quietly outlive its reasons.
+| | Question | Waits on |
+|---|---|---|
+| [1](#1-should-the-2022-congress-date-be-corrected-which-shortens-its-times-by-25-days) | Should the 2022 congress date be corrected, which shortens its times by 25 days? | a ruling |
+| [2](#2-two-papers-are-each-credited-to-two-abstracts-which-abstract-does-each-belong-to-or-is-it-both) | Two papers are each credited to two abstracts. Which abstract does each belong to, or is it both? | a ruling |
+| [3](#3-should-us-hospitals-that-are-coded-as-foreign-be-corrected) | Should US hospitals that are coded as foreign be corrected? | a ruling |
+| [4](#4-should-sample-size-stay-in-the-model-although-it-is-unknown-for-most-of-2017-and-2018) | Should sample size stay in the model, although it is unknown for most of 2017 and 2018? | a ruling |
+| [5](#5-should-what-is-read-from-the-text-count-as-missing-and-not-as-no-where-there-is-no-text) | Should what is read from the text count as missing, and not as "no", where there is no text? | a ruling |
+| [6](#6-how-should-a-paper-count-that-was-online-before-the-search-ended-and-printed-after-it) | How should a paper count that was online before the search ended and printed after it? | a ruling |
+| [7](#7-should-people-review-the-156-unclear-abstracts-that-nobody-has-looked-at) | Should people review the 156 unclear abstracts that nobody has looked at? | a ruling |
+| [8](#8-should-pubmed-be-searched-again-by-title-now-that-this-search-works) | Should PubMed be searched again by title, now that this search works? | a new search |
+| [9](#9-should-the-keyword-part-of-the-match-score-be-repaired-or-dropped-from-the-description) | Should the keyword part of the match score be repaired, or dropped from the description? | a new search |
+| [10](#10-should-the-search-by-author-and-keywords-which-never-ran-be-run) | Should the search by author and keywords, which never ran, be run? | a new search |
+| [11](#11-should-the-saved-search-record-be-replaced-since-it-holds-588-abstracts-that-are-not-in-the-study) | Should the saved search record be replaced, since it holds 588 abstracts that are not in the study? | a new search |
+| [12](#12-should-the-log-of-the-sample-size-which-the-model-uses-be-a-column-of-the-published-data) | Should the log of the sample size, which the model uses, be a column of the published data? | a repair |
+| [13](#13-should-senior-faculty-be-spelled-the-same-way-in-both-career-columns) | Should senior faculty be spelled the same way in both career columns? | a repair |
+| [14](#14-should-the-column-that-flags-wrong-orcid-matches-be-repaired-or-removed) | Should the column that flags wrong ORCID matches be repaired, or removed? | a repair |
+| [15](#15-should-career-stage-be-removed-since-it-is-known-for-only-3-abstracts) | Should career stage be removed, since it is known for only 3 abstracts? | a repair |
+| [16](#16-should-columns-that-hold-a-single-value-be-removed-from-the-data) | Should columns that hold a single value be removed from the data? | a repair |
+| [17](#17-which-of-two-text-rules-is-wrong-for-11-abstracts-that-report-significance-but-no-numbers) | Which of two text rules is wrong for 11 abstracts that report significance but no numbers? | a repair |
+| [18](#18-should-pubmed-be-asked-for-the-265-missing-abstract-texts-that-were-never-requested) | Should PubMed be asked for the 265 missing abstract texts that were never requested? | a repair |
+| [19](#19-should-the-list-of-conflicting-genders-be-made-again-to-match-the-data) | Should the list of conflicting genders be made again, to match the data? | a repair |
+| [20](#20-should-the-comparison-of-abstract-and-paper-include-the-16-matches-that-only-a-reviewer-confirmed) | Should the comparison of abstract and paper include the 16 matches that only a reviewer confirmed? | a repair |
 
-## How to use this
+**A ruling** is a decision about the study. **A new search** would bring new candidate papers, which then have to be scored and reviewed. **A repair** is work on the code or the data that changes no result.
 
-Work an item by deciding the question in **Decision needed**, then either make the change and delete the entry from `tests/expected_failures.yaml`, or record why the current behaviour stands and leave it. Regenerate this file afterwards.
+Not on this list, because no test stands for them: the 149 abstracts that two reviewers marked as videos ([F27](FAILURE_MODES.md)), a check by hand of the gold standard ([F26](FAILURE_MODES.md)), and the matches that wait for a reviewer ([F20](FAILURE_MODES.md), [pending_adjudications.csv](pending_adjudications.csv)).
 
-## test-congress_dates.R
+## How to settle one
 
-### 1. the configured date falls inside the meeting where that is known
+1. Decide the question, and make the change or write down why things stay as they are.
+2. Take the entry out of `tests/expected_failures.yaml`, and adapt the test if needed.
+3. Run `Rscript R/generate_decisions_pending.R`, which makes this page again.
 
-**What fails.** config.yml dates the 2022 congress 2022-11-06. The meeting ran 1 to 4 December 2022 in Aurora, Colorado. Every 2022 interval is therefore about 0.8 months too long. No abstract crosses the pre-congress line, so the publication rate does not depend on it, and the overall median stays at 13.6 months while the lower quartile would move from 5.7 to 5.0. The 2023 date falls inside its meeting; the other ten have not been checked.
+The checks stay green while exactly these tests fail. When one starts to pass, they turn red until its entry is gone.
 
-**Decision needed.** Whether to correct the date and re-run the analysis. The correction moves time-to-publication figures, the survival fits and every table built on them, so it is best made once, together with the pending December 2026 rulings, and after the remaining ten dates are checked against a source.
+## 1. Should the 2022 congress date be corrected, which shortens its times by 25 days?
 
-**Documented in.** docs/technical_appendix.Rmd A28
+**What is known.** config.yml has 6 November 2022. The meeting ran from 1 to 4 December 2022 in Aurora, Colorado. So every 2022 time is about 0.8 months too long. No abstract changes its outcome and the rate stays. The median stays at 13.6 months, and the lower quartile would move from 5.7 to 5.0. The 2023 date is right, and the other ten have not been checked.
 
-## test-cycle04_validation_sensitivity.R
+**To decide.** Whether to correct the date and run the analysis again. It is best done once, together with the pending rulings, and after the other ten dates are checked.
 
-### 2. no search strategy is silently contributing nothing
+**The test.** "the configured date falls inside the meeting where that is known" in `tests/testthat/test-congress_dates.R`. More in docs/technical_appendix.Rmd A28.
 
-**What fails.** output/search_strategy_efficacy.csv still records the title strategy hitting 3 of 1,742 queries (0.2%). That is a pre-correction measurement: the April 2026 fix to the title phrase search invalidated it.
+## 2. Two papers are each credited to two abstracts. Which abstract does each belong to, or is it both?
 
-**Decision needed.** Regenerating it means re-running the whole search layer, which would change candidate sets and invalidate the human adjudication.
+**What is known.** PMID 32604198 is credited to AAGL2019_036 and AAGL2019_081, two reviews of hidden uterine cancer that may have been published as one. PMID 39490893 is credited to AAGL2022_081 and AAGL2023_027. It is about retained products of conception and fits the second. The 170 published abstracts therefore rest on 168 papers.
 
-**Documented in.** docs/PUBLICATION_SEARCH.md section 8
+**To decide.** For each of the two papers: one abstract, or both. The evidence is in output/shared_publication_matches.csv.
 
-## test-cycle06_scoring_composite.R
+**The test.** "no PMID is counted as the publication of more than one abstract" in `tests/testthat/test-cycle06_scoring_composite.R`. More in docs/FAILURE_MODES.md F17.
 
-### 3. no scoring component is structurally dead
+## 3. Should US hospitals that are coded as foreign be corrected?
 
-**What fails.** keyword_pts is 0 for all 1,106 abstracts, so the composite described as ten-component has nine live components. The abstract side holds TF tokens and the PubMed side holds MeSH-style phrases; they never intersect at the required threshold of three.
+**What is known.** The two columns disagree for 18 of 167 abstracts. Most of that is no fault: one looks at the affiliations on the abstract and the other at the first author's affiliation on the paper, which can differ. But hospitals such as Beth Israel in Boston count as foreign, 14 in all (docs/FAILURE_MODES.md F22). Until 2026-09-04 US states also stood in the country column. That is repaired.
 
-**Decision needed.** Repairing the component changes every composite score and therefore every classification, which invalidates the human adjudication recorded against the current scores.
+**To decide.** Whether to correct the 14 and run the models again. An abstract's chance of a paper by location would stay at about 5 points lower for the US, still at the edge of chance. The test should then compare only what has to agree.
 
-**Documented in.** docs/MATCHING_ALGORITHM.md section 1
+**The test.** "is_us_based agrees with first_author_country" in `tests/testthat/test-cycle12_covariate_integrity.R`. More in tests/loop/LEDGER.md cycle 12.
 
-### 4. no PMID is counted as the publication of more than one abstract
+## 4. Should sample size stay in the model, although it is unknown for most of 2017 and 2018?
 
-**What fails.** Two PMIDs are each credited to two published abstracts, so four of the 170 numerator rows rest on two papers, and the numerator covers 168 distinct papers rather than 170. A third shared PMID resolved itself: 38906210 left the numerator when the reviewer no_match on AAGL2021_030 took precedence over the machine definite.
+**What is known.** The sample size is unknown for 13% of the evaluated abstracts of 2013 and 93% of those of 2018, because 2017 and 2018 have no text to read it from. The logistic model does not leave these abstracts out. It sets a missing sample size to 0, so all congresses take part, and for 2017 and 2018 the term says little more than that the text is missing.
 
-**Decision needed.** Deciding which abstract owns each PMID is adjudication, not code. The evidence is in output/shared_publication_matches.csv.
+**To decide.** Keep the term and name the limitation, mark a missing size with a term of its own, or drop it. It has no clear effect today (OR 0.95, p = 0.17).
 
-**Documented in.** docs/FAILURE_MODES.md F17
+**The test.** "model covariate missingness does not vary sharply by congress year" in `tests/testthat/test-cycle12_covariate_integrity.R`. More in tests/loop/LEDGER.md cycle 12.
 
-## test-cycle12_covariate_integrity.R
+## 5. Should what is read from the text count as missing, and not as "no", where there is no text?
 
-### 5. every aim3 term maps to a column in the exported dataset
+**What is known.** 280 of 1,106 abstracts have no text: all 192 of 2017 and 2018, and 88 of 2012 to 2016. Four of them were withdrawn. For the other 276, every yes/no variable that is read from the text says "no", which means "not seen". The congresses without text do not stand out in the rate: 2017 has the lowest (5.6%) and 2018 one of the highest (25.3%).
 
-**What fails.** log_sample_size is a reported model term with no column in final_analytical_dataset.csv. It is derived inside 06_analyze_results.R and never written out, so nobody holding the published dataset can reproduce, check or correct the model.
+**To decide.** Count these values as missing, which takes the abstracts out of models that use them, or keep "no" and say so. Getting the texts would settle it, and needs access to the printed supplements.
 
-**Decision needed.** Export the derived term, or drop it from the reported model. Not fixed by the loop because 06_analyze_results.R was mid-edit by another author.
+**The test.** "abstract_word_count is zero only for abstracts with no text" in `tests/testthat/test-cycle14_text_flags_and_tables.R`. More in tests/loop/LEDGER.md cycle 14.
 
-**Documented in.** tests/loop/LEDGER.md cycle 12
+## 6. How should a paper count that was online before the search ended and printed after it?
 
-### 6. is_us_based agrees with first_author_country
+**What is known.** AAGL2022_077 became a paper that was online before the search ended on 2026-04-01 and is dated by its printed issue, August 2026. The time to publication is therefore 44.8 months, where an unpublished abstract of that year is followed for 40.8. It is one of 269 dated papers. That the printed issue gives the date was decided on 2026-09-05.
 
-**What fails.** STALENESS TRACKER, not an open question. The root cause was fixed: parse_affiliation() took the last comma token of an affiliation as the country, yielding US states. It now calls parse_country(), and 09c re-derives the column. author_characteristics.csv and abstracts_with_matches.csv are clean; final_analytical_dataset.csv still carries 18 states because 06_analyze_results.R has not re-run.
+**To decide.** Leave it, or count such a paper as published on the last day of the search. It changes one time and no rate.
 
-**Decision needed.** None. Remove this entry once 06_analyze_results.R runs and the assertion starts passing.
+**The test.** "no publication event falls outside its own censoring horizon" in `tests/testthat/test-cycle19_congress_dates.R`. More in tests/loop/LEDGER.md cycle 19.
 
-**Documented in.** tests/loop/LEDGER.md cycle 12
+## 7. Should people review the 156 unclear abstracts that nobody has looked at?
 
-### 7. model covariate missingness does not vary sharply by congress year
+**What is known.** The pipeline listed 285 abstracts for people to review. For 156 of them the only decision in the log is the algorithm's own.
 
-**What fails.** sample_size missingness ranges from 13.3% (2013) to 92.6% (2018) across congresses. The logistic model deletes rows with any missing covariate and log_sample_size is a term, so 2017 and 2018 are almost entirely absent from the model that estimates the predictors: they contribute 12 of 90 and 7 of 95 evaluated abstracts. 2018 also carries the highest reported publication rate, 25.3%. The cause is upstream of extraction. abstract_text is empty for 100% of 2017 and 2018 and for no other year (2012-2016 81.5%, 2019-2023 100%), and affiliation_raw is empty for exactly the same two years. Those congresses use a third ScienceDirect markup format, the same gap that hid affiliations until 2026-09-04. There is no text to extract a sample size from.
+**To decide.** Review them, or say in the methods that the algorithm settled more than half of the unclear cases. 24 of them are among the 55 abstracts that are left out of the rate.
 
-**Decision needed.** Improving sample-size extraction is NOT currently an option: it presupposes text that does not exist for these two congresses. The available choices are to fix the 2017/2018 parser first and then re-extract, to drop the log_sample_size term, or to report the model cohort's year composition as a limitation.
+**The test.** "every queued abstract received a human decision" in `tests/testthat/test-cycle22_decision_log.R`. More in tests/loop/LEDGER.md cycle 22.
 
-**Documented in.** tests/loop/LEDGER.md cycle 12
+## 8. Should PubMed be searched again by title, now that this search works?
 
-## test-cycle13_enrichment_quality.R
+**What is known.** The search by title found something for 3 of 1,742 abstracts (0.2%), because short words were left out of the phrase. That was repaired in April 2026, and the search has not been run again since.
 
-### 8. practice_type and career_stage emit only documented values
+**To decide.** Running it can bring new candidates, which have to be scored and reviewed.
 
-**What fails.** career_stage emits "faculty_senior" while orcid_career_stage emits "senior_faculty". Two vocabularies for one concept, so any code joining or comparing them treats them as different levels.
+**The test.** "no search strategy is silently contributing nothing" in `tests/testthat/test-cycle04_validation_sensitivity.R`. More in docs/PUBLICATION_SEARCH.md section 8.
 
-**Decision needed.** Pick one spelling and migrate the other.
+## 9. Should the keyword part of the match score be repaired, or dropped from the description?
 
-**Documented in.** tests/loop/LEDGER.md cycle 13
+**What is known.** The score is described as having ten parts, and one of them, keywords, is 0 for every abstract. It compares single words from the abstract with the keyword phrases of the paper, and three of them never agree.
 
-### 9. orcid_false_positive is a live flag rather than a constant
+**To decide.** A repair would change scores and classes, and with them the basis of the human review. So either it is repaired together with a new search, or the methods say nine parts.
 
-**What fails.** orcid_false_positive is FALSE on all 1,102 rows it covers. A flag that never fires gives the same answer as no flag, so the ORCID false-positive check cannot currently distinguish anything.
+**The test.** "no scoring component is structurally dead" in `tests/testthat/test-cycle06_scoring_composite.R`. More in docs/MATCHING_ALGORITHM.md section 1.
 
-**Decision needed.** Establish whether the detector is unreachable or simply never written, then either fix it or remove the column so it does not imply a check that is not happening.
+## 10. Should the search by author and keywords, which never ran, be run?
 
-**Documented in.** tests/loop/LEDGER.md cycle 13
+**What is known.** Six ways of searching PubMed are defined, and five ever ran. The one by author and keywords needs a column of keywords, which the abstracts do not have.
 
-### 10. career_stage resolves for a usable share of the cohort
+**To decide.** Running it would widen the candidates, which have to be scored and reviewed. Otherwise the methods should say five.
 
-**What fails.** career_stage resolves 15 of 1,106 rows (1.4%) even after the country fix improved every other classifier. subspecialty reaches 53% and ACOG district 88% on the same affiliations, so the input is not the limit.
+**The test.** "every search strategy the builder defines can actually be built" in `tests/testthat/test-cycle17_search_layer.R`. More in tests/loop/LEDGER.md cycle 17.
 
-**Decision needed.** Improve the classifier or drop the column. At 1.4% its presence implies a coverage it does not have.
+## 11. Should the saved search record be replaced, since it holds 588 abstracts that are not in the study?
 
-**Documented in.** tests/loop/LEDGER.md cycle 13
+**What is known.** data/processed/pubmed_strategy_results.csv covers 1,742 abstracts. 588 of them come from an earlier reading of the 2023 supplement that held each item several times.
 
-### 11. no enrichment column is wholly missing or single-valued
+**To decide.** None on its own. A new search would replace the file, so this goes with the question on the title search.
 
-**What fails.** orcid_subspecialty is the constant "obstetrics" on every row it covers, and orcid_false_positive is the constant FALSE. Neither carries information, but both appear in the published dataset as if they do.
+**The test.** "no artefact references an abstract the parse never produced" in `tests/testthat/test-cycle21_id_integrity.R`. More in tests/loop/LEDGER.md cycle 21.
 
-**Decision needed.** Fix the two enrichment paths or remove the columns.
+## 12. Should the log of the sample size, which the model uses, be a column of the published data?
 
-**Documented in.** tests/loop/LEDGER.md cycle 13
+**What is known.** R/06_analyze_results.R makes log_sample_size while it runs and does not save it. Nobody who holds only the published table can fit the same model without knowing that a missing sample size is set to 0 first.
 
-## test-cycle14_text_flags_and_tables.R
+**To decide.** Save the column, or leave the term out of the model.
 
-### 12. abstract_word_count is zero only for abstracts with no text
+**The test.** "every aim3 term maps to a column in the exported dataset" in `tests/testthat/test-cycle12_covariate_integrity.R`. More in tests/loop/LEDGER.md cycle 12.
 
-**What fails.** 280 of 1,106 abstracts (25.3%) carry no abstract text at all: abstract_text, abstract_objective and abstract_conclusion are all empty. Only 4 are the withdrawn abstracts. The loss concentrates almost entirely in two congresses, 2017 (97 of 90 evaluated) and 2018 (95 of 95), with the remainder spread thinly over 2012-2016. Every text-derived flag on those rows is a false negative rather than a measurement, abstract_pts can never contribute to their match score, and this is the mechanism behind the sample_size missingness recorded at cycle 12 (86.7% in 2017, 92.6% in 2018). Checked and NOT supported: this does not explain the year-over-year publication rate pattern. The correlation between percent-no-text and publication rate is -0.17, and the two fully text-free congresses sit at opposite extremes (2017 at 5.6%, 2018 at 27.4%).
+## 13. Should senior faculty be spelled the same way in both career columns?
 
-**Decision needed.** Recover the 2017 and 2018 abstract bodies at ingestion, or exclude text-derived covariates for congresses where the text was never captured. Reporting them as measured FALSE is the one option that is not defensible.
+**What is known.** career_stage says "faculty_senior" where orcid_career_stage says "senior_faculty", so code that joins the two treats them as different.
 
-**Documented in.** tests/loop/LEDGER.md cycle 14
+**To decide.** None for the study. Pick one spelling and change the other.
 
-### 13. stat_sig_reported implies has_numeric_results
+**The test.** "practice_type and career_stage emit only documented values" in `tests/testthat/test-cycle13_enrichment_quality.R`. More in tests/loop/LEDGER.md cycle 13.
 
-**What fails.** 11 abstracts are flagged as reporting statistical significance while also being flagged as carrying no numeric results. An abstract cannot state that a result reached significance without presenting a number, so the two extractors disagree about the same text and at least one is wrong on those rows.
+## 14. Should the column that flags wrong ORCID matches be repaired, or removed?
 
-**Decision needed.** Determine which extractor is at fault and reconcile them, or document that the two flags are independently derived and may disagree.
+**What is known.** orcid_false_positive is meant to mark ORCID records of another person with the same name. It is FALSE for all 1,102 abstracts it covers, so it has never marked one.
 
-**Documented in.** tests/loop/LEDGER.md cycle 14
+**To decide.** Find out whether the check works, then repair it or remove the column.
 
-## test-cycle15_backfill_contract.R
+**The test.** "orcid_false_positive is a live flag rather than a constant" in `tests/testthat/test-cycle13_enrichment_quality.R`. More in tests/loop/LEDGER.md cycle 13.
 
-### 14. every eligible abstract was at least attempted by the backfill
+## 15. Should career stage be removed, since it is known for only 3 abstracts?
 
-**What fails.** R/02b_backfill_abstract_text.R exists to repair exactly the gap cycle 14 measured, and all 280 text-free abstracts are eligible for it: every one has a usable DOI. Only 15 were ever fetched. The other 265 have no cached XML under the DOI-derived key the fetcher uses, so they were never attempted. The stage stopped at 5.4% of its own workload. Worth knowing before anyone finishes it: none of the 15 that WERE fetched returned an <AbstractText> element, so PubMed may simply not hold abstract bodies for these supplement entries. Completing the backfill may recover little. That is an argument for running it and finding out, not for leaving 265 rows in an unknown state.
+**What is known.** career_stage is read from the affiliation on the paper and is known for 3 of 1,106 abstracts.
 
-**Decision needed.** Re-run 02b to completion and record how many of the 280 PubMed can actually supply, or document that the text is unrecoverable and treat the text-derived flags for 2012-2018 as missing rather than FALSE.
+**To decide.** Remove it, or find a better source. Nothing in the results uses it.
 
-**Documented in.** tests/loop/LEDGER.md cycle 15
+**The test.** "career_stage resolves for a usable share of the cohort" in `tests/testthat/test-cycle13_enrichment_quality.R`. More in tests/loop/LEDGER.md cycle 13.
 
-## test-cycle17_search_layer.R
+## 16. Should columns that hold a single value be removed from the data?
 
-### 15. every search strategy the builder defines can actually be built
+**What is known.** orcid_subspecialty is "obstetrics" for both abstracts where it is known, and orcid_false_positive is always FALSE. Neither says anything, and both are in the published data.
 
-**What fails.** build_search_strategies() at R/utils_pubmed.R:593 defines six strategies. Only five ever ran. author_keywords is built only when abstract_row$keywords is non-empty, and abstracts_cleaned.csv has no keywords column at all, so the branch is unreachable for every abstract in the cohort and that strategy searched for nothing. This is the same dead keyword pathway cycle 6 found in the scoring composite, appearing here one stage earlier in the search.
+**To decide.** Repair where they come from, or remove them.
 
-**Decision needed.** Extracting keywords and enabling the strategy would widen every candidate set, which changes the scored pairs and therefore invalidates the human adjudication recorded against the current candidates. Whether the candidate pool is re-derived is the author's call, not the code's.
+**The test.** "no enrichment column is wholly missing or single-valued" in `tests/testthat/test-cycle13_enrichment_quality.R`. More in tests/loop/LEDGER.md cycle 13.
 
-**Documented in.** tests/loop/LEDGER.md cycle 17
+## 17. Which of two text rules is wrong for 11 abstracts that report significance but no numbers?
 
-## test-cycle19_congress_dates.R
+**What is known.** 11 abstracts are marked as reporting statistical significance and as giving no numbers. One of the two rules misreads them.
 
-### 16. no publication event falls outside its own censoring horizon
+**To decide.** None for the study. Neither variable is in a model.
 
-**What fails.** AAGL2022_077 is recorded as an event at 44.8 months while its censoring horizon is 40.8 months. The search ended 2026-04-01 and the article carries a 2026-08 print-issue date, so it was matched on an earlier e-publication date but timed to the later print date. One row of 269, and it is credited with an event at a time when an identical unpublished abstract would already have left the risk set.
+**The test.** "stat_sig_reported implies has_numeric_results" in `tests/testthat/test-cycle14_text_flags_and_tables.R`. More in tests/loop/LEDGER.md cycle 14.
 
-**Decision needed.** Which date defines time-to-publication, the e-publication date or the print-issue date. Timing to e-pub would move many rows; censoring this one at the horizon changes a single observation but sets a precedent for ahead-of-print matches. Either way it is a survival-analysis definition, not a coding error.
+## 18. Should PubMed be asked for the 265 missing abstract texts that were never requested?
 
-**Documented in.** tests/loop/LEDGER.md cycle 19
+**What is known.** 280 abstracts have no text, and R/02b_backfill_abstract_text.R asked PubMed for 15 of them. None of the 15 had a text there, so the other 265 may bring little.
 
-## test-cycle20_gender_resolution.R
+**To decide.** None for the study. Run the step to the end and write down how many PubMed has.
 
-### 17. gender_conflict marks exactly the abstracts in the conflict log
+**The test.** "every eligible abstract was at least attempted by the backfill" in `tests/testthat/test-cycle15_backfill_contract.R`. More in tests/loop/LEDGER.md cycle 15.
 
-**What fails.** In committed state, data/processed/gender_conflicts.csv holds 231 rows while final_analytical_dataset.csv flags 282 abstracts as gender_conflict. Every logged abstract is flagged; 51 flagged abstracts are absent from the log. R/10e_merge_demographics.R writes both in the same run, so the pair cannot disagree unless one was committed from a different run: the dataset was regenerated by the gender-correction refit and the log was not committed with it. The test passes on a machine holding the regenerated log, which is why it was caught only by running the gate in a clean worktree.
+## 19. Should the list of conflicting genders be made again, to match the data?
 
-**Decision needed.** None scientific. This is operational: re-run R/10e_merge_demographics.R and commit gender_conflicts.csv together with the dataset it describes. It is registered rather than fixed here only because the regenerated file is currently an uncommitted change belonging to a concurrent agent in the shared working tree, and committing another agent's in-flight work would be worse than recording the gap. Remove this entry as soon as that lands.
+**What is known.** data/processed/gender_conflicts.csv lists 231 abstracts whose gender sources disagree, and the final data mark 282. The list was not saved with the last run.
 
-**Documented in.** tests/loop/LEDGER.md cycle 23
+**To decide.** None for the study. Run R/10e_merge_demographics.R and save the list.
 
-## test-cycle21_id_integrity.R
+**The test.** "gender_conflict marks exactly the abstracts in the conflict log" in `tests/testthat/test-cycle20_gender_resolution.R`. More in tests/loop/LEDGER.md cycle 23.
 
-### 18. no artefact references an abstract the parse never produced
+## 20. Should the comparison of abstract and paper include the 16 matches that only a reviewer confirmed?
 
-**What fails.** data/processed/pubmed_strategy_results.csv covers 1,742 abstracts, of which 588 are not in the 1,154-row parse. The search layer ran against an earlier, larger cohort and its artefacts were never regenerated after the parse was corrected. This is the same staleness the cycle 4 entry records for output/search_strategy_efficacy.csv, seen in the file that efficacy table is computed from.
+**What is known.** data/processed/fidelity_checks.csv compares 212 abstracts, those with the class definite (131) or probable (81), with their papers. 16 of the 170 published abstracts are not in it: 11 of the class possible and 5 no_match, which a reviewer matched by hand.
 
-**Decision needed.** Regenerating means re-running the whole search layer, which changes candidate sets and invalidates the human adjudication recorded against the current candidates. Same decision as the cycle 4 entry, and it should be taken with it rather than separately.
+**To decide.** Adding them changes no result. It could show that one of these papers is another study, and that would need a ruling.
 
-**Documented in.** tests/loop/LEDGER.md cycle 21
-
-## test-cycle22_decision_log.R
-
-### 19. every queued abstract received a human decision
-
-**What fails.** 05_adjudicate.R queued 285 abstracts as needing human review. 156 of them have no human decision row at all and were resolved by AUTO. The queue exists to mark the cases the algorithm could not settle, so 55% of the work it identified was never done and was closed algorithmically instead.
-
-**Decision needed.** Whether the remaining 156 are reviewed, or whether the study reports that the mid-score band was resolved by algorithm for the majority of the cases flagged for human eyes. This is a completeness statement about the adjudication and belongs in the methods either way.
-
-**Documented in.** tests/loop/LEDGER.md cycle 22
-
-## test-cycle23_validation_fidelity.R
-
-### 20. fidelity checks cover the published abstracts, and only those
-
-**What fails.** data/processed/fidelity_checks.csv holds 210 rows, covering only the algorithm classifications definite (131) and probable (79). Twenty-two of the 178 published abstracts have no fidelity row: 11 classified possible, 7 no_match and 4 excluded. All 22 carry a best_pmid, so the check was possible. The effect is that title-fidelity verification covers the matches the algorithm was already confident about and skips exactly the uncertain ones that human adjudication had to settle.
-
-**Decision needed.** Whether fidelity checking should extend to the human-adjudicated matches. Running it there is cheap and changes no estimand by itself, but the result may show that some accepted matches are a different piece of work from the abstract, which would then be an adjudication question. Extending the check is engineering; acting on what it finds is not.
-
-**Documented in.** tests/loop/LEDGER.md cycle 23
+**The test.** "fidelity checks cover the published abstracts, and only those" in `tests/testthat/test-cycle23_validation_fidelity.R`. More in tests/loop/LEDGER.md cycle 23.
 

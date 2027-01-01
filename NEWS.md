@@ -1,5 +1,24 @@
 # NEWS
 
+## 2027-01-01 - every document read again, and two things found
+
+Reading all the documents in one go, as somebody new would, turned up two findings that
+matter more than the wording.
+
+First, two reviewers had written "video" beside 149 abstracts of 2018 to 2021. This study
+is about oral presentations, and videos are meant to be left out. Nothing in the code
+reads the notes, so the abstracts stayed in. Without them the rate would be 17.4%
+instead of 16.2%.
+
+Second, the "gold standard" that the matching was tested against was made by a computer
+search and not by hand, as far as the repository shows. It misses papers. Most of what it
+calls errors are papers that our reviewers confirmed.
+
+Neither has changed a number yet. Both need a person to decide.
+
+The documents themselves now start with the answer. The open decisions are 20 plain
+questions, and 7 of them need a ruling.
+
 ## 2027-01-01 - anyone can now get our numbers
 
 `Rscript reproduce.R` rebuilds every table and compares it with the saved one. Until

@@ -13,6 +13,35 @@ The headline stays 170 of 1,051 (16.2%) until the search merge, scoring and
 analysis are re-run. The models changed on 2027-01-01, because the number of authors
 is now counted in full.
 
+### Found, not changed yet
+
+- **Two reviewers marked 149 abstracts of 2018 to 2021 as videos.** The analysis never
+  read their notes, so the abstracts are still in the cohort. 31 of them are among the 55
+  without an outcome. Without the 149 the rate is 162 of 933 (17.4%). Needs a ruling
+  (F27).
+- **The gold standard was made by a computer search, and it misses papers.** 11 of its 13
+  "false" matches have a credited paper. The sensitivity, specificity and predictive
+  values should not be quoted. The manuscript still calls it "manually verified" (F26).
+- 24 of the 55 abstracts without an outcome have not been seen by any person.
+
+### Documentation
+
+- `README.md` shows the chances by group, says where to start, and names every document.
+- `docs/DECISIONS_PENDING.md` opens with its 20 questions in plain words, the 7 that need
+  a ruling first. Reasons that were out of date are corrected. One said that the model
+  leaves out 2017 and 2018, which it does not.
+- `docs/PIPELINE.md` has every step with its script, a simpler picture, and the steps
+  that were missing. `docs/REPRODUCIBILITY.md` starts with what to run.
+  `docs/FAILURE_MODES.md` starts with the state of each entry. `docs/VALIDATION.md` says
+  what is protected and what is not. `docs/GLOSSARY.md` explains the statistics.
+- `docs/ADJUDICATION.md` and `docs/MATCHING_ALGORITHM.md` still described the decision
+  rules from before 2026-09-05. Bounds of 16.1% and 21.1% are corrected to 15.4% and
+  20.3% in two places.
+- No document names a line number any more. Many pointed at the wrong line.
+- `tests/testthat/test-docs_drift.R` checks links, the list of documents, the ranges of
+  sections and failure modes, the sizes of the two main tables, that `RESULTS.md` shows
+  every figure, and that `PIPELINE.md` has every step.
+
 ### Fixed
 
 - **A fresh copy gives 170 of 1,051.** It gave 172, because the dates of the papers were

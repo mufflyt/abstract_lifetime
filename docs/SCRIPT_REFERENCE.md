@@ -376,7 +376,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 ### Step 6b: Gold Standard Validation
 
-**`R/validation_gold_standard.R`**: test the matching against hand-checked abstracts
+**`R/validation_gold_standard.R`**: compare the matching with a second search
 
 - **Reads:** `config.yml`, `data/validation/gold_standard.csv`, `data/processed/match_scores.csv`
 - **Writes:** `output/validation_metrics.csv`, `data/validation/gold_standard_results.csv`, `output/validation_threshold_tuning.csv` (only below the target)
@@ -561,7 +561,7 @@ Some of these change the sheet in which reviewers record their decisions.
 **`scripts/build_gold_standard.R`**: look up the papers of sampled abstracts
 
 - **Reads:** `config.yml`, `output/abstracts_with_matches.csv`
-- **Writes:** `data/validation/gold_standard.csv`. This replaces the hand-checked file, so do not run it again without a copy
+- **Writes:** `data/validation/gold_standard.csv`. This replaces the list that the measures of the matching rest on
 - **Needs:** network access to PubMed. ENTREZ_KEY makes it faster
 - **Run:** `Rscript scripts/build_gold_standard.R`
 

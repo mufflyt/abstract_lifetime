@@ -1,14 +1,11 @@
 # Results Provenance
 
-Every number that appears in the README, the manuscript drafts, the technical
-appendix, the generated tables or the figures, mapped to the file and the code
-that produced it, with a verification status.
+Where each number comes from: the file that holds it and the code that made it.
 
-Section 1 was re-verified against the committed outputs on 2026-12-26. Sections 3
-to 5 are the record of the 2026-09-03 audit and describe the repository as it
-stood after the remediation pass in [FAILURE_MODES.md](FAILURE_MODES.md); their
-"current value" column means current on that date. **Status key**: ✅ current and correct · ⚠️ correct but easy to
-misread · ❌ stale or wrong.
+Two checks run on every change. `reproduce.R` rebuilds every table and compares it with
+the one in git, and `tests/testthat/test-manuscript_claims.R` works out the numbers that
+the documents quote. So this page does not have to say whether a number is current. It
+says what to watch out for: ✅ use as it stands · ⚠️ correct, but easy to misread.
 
 ---
 
@@ -17,10 +14,10 @@ misread · ❌ stale or wrong.
 | Claim | Current value | Source dataset | Code | Verification |
 |---|---:|---|---|---|
 | Total presentations parsed | 1,154 | `data/processed/abstracts_parsed_web.csv` | `R/01b_parse_web.R` | ✅ `nrow()` |
-| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:51-56` | ✅ |
+| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R` | ✅ |
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
-| Unresolved adjudication | 55 | same | `R/utils_decisions.R:164-170` | ✅ `sum(is.na(final_published))` |
-| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:399` | ✅ 1,106 − 55 |
+| Unresolved adjudication | 55 | same | `R/utils_decisions.R` | ✅ `sum(is.na(final_published))` |
+| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R` | ✅ 1,106 − 55 |
 | **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
 | Not published | 881 | same | | ✅ 1,051 − 170 |
 | **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
@@ -41,8 +38,11 @@ misread · ❌ stale or wrong.
 | RCT → publication | OR **2.532** (1.551–4.069), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,018 |
 | Author count → publication | OR **1.056** (0.985–1.131), p = 0.121 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
 | Multicenter → publication | OR **1.516** (0.779–2.806), p = 0.200 | same | | ✅ not significant |
-| Gold-standard sensitivity | 1.00 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ n = 50, of which **49 classified** (`n_classified`); PPV is **0.50** and accuracy 0.735 |
-| Interrater agreement | 98.1% raw, κ = 0.994, over 519 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers were not blinded to the algorithm's answer |
+| Chance of a paper, trials against other designs | 30.8% against 15.2% (difference 15.6 points, 6.1–25.2) | `output/publication_chances.csv` | `R/06e_publication_models.R` | ✅ the other predictors held equal |
+| Trials, allowing for the congress year | OR **2.77** (1.68–4.57) | `output/congress_year_model.csv` | same | ✅ |
+| Papers that PubMed found | 129 of 170 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
+| Gold-standard sensitivity, predictive value | 1.00, 0.50 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ **do not quote.** The list of 50 misses papers ([F26](FAILURE_MODES.md)) |
+| Interrater agreement | 98.1% raw, κ = 0.994, over 519 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers saw the algorithm's answer, and κ rests almost only on R01 and R02 |
 | Logistic-model N | 1,018 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 33 abstracts leave the model through complete-case deletion |
 | Cox-model N / events | 1,018 / 170 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
 
@@ -63,93 +63,67 @@ score and with it the basis of the human review.
 
 ---
 
-## 3. Numbers in `CHANGELOG.md` and `NEWS.md`
+## 3. Numbers in the manuscript
 
-| Claim | Status | Current value |
-|---|---|---|
-| "`output/final_analytical_dataset.csv` — unified **1,067 × 90**" | ❌ | 1,106 × 90 |
-| "`gender_conflicts.csv` — **277** cross-source gender disagreements" | ❌ | 228 |
-| "`gender_from_openalex.csv` — 157 resolutions" | ✅ | 157 rows |
-| "`gender_from_open_payments.csv` — 16 resolutions" | ✅ | 16 rows |
-| "Publication rate 17.2% → 16.9%; cohort 1,067 → 1,106; published 174 → 178" | ✅ | end state verified |
-| "`10e_merge_demographics.R` is the **sole writer** to `abstracts_with_matches.csv`" | ✅ corrected in CHANGELOG | **six** writers: `01d`, `05`, `09b`, `09d`, `09e`, `10e`, plus an inline block in `00_run_all.R`. `05` no longer destroys the others' columns (F10). |
-| "`10g_second_author_triangulation.R` returns zero rows" | ✅ | 0 rows |
-| "Three `test-pipeline_semantics.R` failures … remain" | ❌ | `test-pipeline_semantics.R` now passes in full; the single remaining failure is `test-shiny_app.R:458` (stale deploy bundle) |
-| "1,106 vs 1,067 row mismatch between `abstracts_cleaned.csv` and `abstracts_with_matches.csv`" | ❌ | both are 1,106; the mismatch was resolved by the denominator fix |
-| "NPI … 60,846 board-certified OB/GYNs" | — | unverifiable — the ABOG file is absent |
+`docs/abstract_results_section.Rmd` and `docs/aagl_abstract_programmatic.Rmd` contain no
+typed results. Each figure is read from the result files when the document is rendered,
+and the sentences on chances come whole from `output/results_sentences.csv`. What can
+still go wrong is the wording around a number.
+`tests/testthat/test-cycle07_manuscript_consistency.R` checks the sentences that were
+once wrong.
+
+`CHANGELOG.md` and `NEWS.md` quote the numbers of their day. For the ones that should no
+longer be used, see
+[METHODOLOGICAL_HISTORY.md](METHODOLOGICAL_HISTORY.md#5-numbers-that-should-no-longer-be-quoted).
 
 ---
 
-## 4. Numbers in the manuscript drafts
+## 4. Tables and figures
 
-`docs/abstract_results_section.Rmd` and `docs/aagl_abstract_programmatic.Rmd`
-are **fully programmatic** — every figure is an inline `r` expression reading
-the pipeline CSVs. There are therefore no stale *numbers* in them. There are
-stale *sentences*:
-
-| Location | Problem | Status |
+| Result | Made by | Note |
 |---|---|---|
-| `aagl_abstract_programmatic.Rmd`, Results | "Multicenter studies were **also significantly more likely** to reach full publication (OR `r multi_or` …)" — the inline values it prints are OR 1.88, CI 0.86–3.88, p = 0.096 | ❌ the prose asserts significance that the numbers it prints contradict |
-| `aagl_abstract_programmatic.Rmd`, Interventions | "All probable algorithmic matches were confirmed via **blinded** human adjudication" | ❌ review is not blinded: the app displays the classification tier and every score component and pre-selects the algorithm's answer (`shiny/adjudication_app/app.R:1133-1140`) |
-| `aagl_abstract_programmatic.Rmd`, Results | "RCTs … more likely to be published than **observational studies**" | ❌ the reference category is `is_rct == FALSE`, i.e. every non-RCT design |
-| `aagl_abstract_programmatic.Rmd`, Interventions | "6-strategy search across … (PubMed, CrossRef, Europe PMC, OpenAlex)" | ⚠️ omits Semantic Scholar and the DOI chain; "6-strategy" describes PubMed alone |
-| `abstract_results_section.Rmd:46-47` | `n_community <- prac$n[prac$practice_type == "community"]` | ❌ **renders empty.** `classify_practice_type()` no longer emits a `community` level; `aim1_by_practice_type.csv` has `academic`, `military_va`, `private_practice`, `research_institute`. The inline `r n_community` on line 184 produces `numeric(0)`. |
-| `abstract_results_section.Rmd:130` | describes practice type as "academic, community, military/VA, research institute, or private practice" | ❌ five levels described, four produced |
-| `technical_appendix.Rmd` A8.3 | static table giving 97 abstracts per year and 2017 coverage 0% | ❌ current values are 93–98 per year and 2017 = 1/97 = 1.0%. The **adjacent code chunk computes the correct table**, so the rendered document contradicts itself. |
-| `technical_appendix.Rmd` A8.1 | "667 of 1,106 abstracts (60%) had no recoverable abstract text" | ⚠️ 667 is the count *before* recovery; after recovery 184 have no `abstract_text`. The sentence is about the initial state and is correct as written but reads as a final figure. |
+| `output/tables/table1`–`table4` | `R/07_make_tables.R` | ✅ |
+| `figure1_strobe_flowchart` | `R/strobe_flowchart.R` | ✅ stops when its boxes do not add up |
+| `figure2`–`figure8`, `figureS1`–`figureS4`, `classification_tiers` | `R/08_make_figures.R` | `figure4` mixes in the two tables of section 5 |
+| `chances_by_group`, `chances_by_team_size` | `R/06e_publication_models.R` | ✅ |
+| `publication_sources` | `R/06f_publication_sources.R` | ✅ |
+| `cohort_frame_composition` | `scripts/cohort_frame_composition.R` | run by hand |
+| `ph_remediation` | `scripts/ph_diagnostics_figure.R` | run by hand |
+| `output/aim4_strategy_performance.csv`, `table4` | `R/06_analyze_results.R` | ⚠️ which search found which paper comes from searches repeated on 2027-01-01 |
+| `output/search_strategy_efficacy.csv` | `R/03_search_pubmed.R` | ⚠️ measured before the title search was repaired. Do not quote |
+
+The figures are drawn again by `reproduce.R` but not compared, because fonts differ
+between computers.
 
 ---
 
-## 5. Numbers in tables and figures
+## 5. Two subgroup tables that must not be read as publication rates
 
-| Artefact | Generated | Consistent with the current analysis? |
-|---|---|---|
-| `output/figures/classification_tiers.csv` | 2026-09-01 22:16 | ✅ 1,154 / 48 / 1,106 / 131 / 81 / 142 / 39 / 713 |
-| `classification_tiers.png` | 2026-09-01 22:16 | ✅ |
-| `figure1_strobe_flowchart.{png,pdf}` | 2026-09-03 14:56 | ✅ asserts its own arithmetic with `stopifnot()` |
-| `figure2`–`figure6`, `figureS1`–`figureS4` | 2026-09-01 22:16 | ⚠️ one analysis run behind. `06_analyze_results.R` was re-run 2026-09-03 15:27; the model outputs are **byte-identical** to the 2026-09-01 versions (verified against commit `e288259`), so the figures are numerically current, but a future re-run will silently desynchronise them. |
-| `output/tables/table1`–`table4` | 2026-09-01 22:16 | ⚠️ same |
-| `output/aim1_by_practice_type.csv` | 2026-09-03 | ⚠️ now carries `availability_among_published` (81.5%) vs `availability_among_unpublished` (2.4%) and an `outcome_conditional_stratifier` flag. Still not a publication rate — see §6. |
-| `output/aim1_by_subspecialty.csv` | 2026-09-03 | ⚠️ same (77.5% vs 1.9%) |
-| `output/aim5_publication_bias.csv` | 2026-09-03 | ✅ regenerated; `result_positivity` restored to `05`'s select |
-| `output/search_strategy_efficacy.csv` | 2026-04-19 | ❌ **still stale** — a pre-correction measurement. Regenerating it requires re-running the search layer. |
-| `output/aim4_strategy_performance.csv` / `table4` | 2027-01-01 | ✅ the saved searches were repeated for the 170 published papers, because the original record was lost |
-| `output/publication_sources.csv` | 2027-01-01 | ✅ one row per published abstract, one column per source |
-| `output/figures/strobe_flow.{png,pdf,svg}` | removed 2026-09-05 | ❌ deleted with `R/strobe_flow_diagram.R`; superseded by `figure1_strobe_flowchart` |
+`output/aim1_by_practice_type.csv` reports 86.5% for academic centers, and
+`output/aim1_by_subspecialty.csv` 88.5% for general OB/GYN and 100% for FPMRS. These are
+**not** publication rates.
 
----
-
-## 6. Two subgroup tables that must not be read as publication rates
-
-`output/aim1_by_practice_type.csv` reports 87.3% for academic centres, 100% for
-military/VA and 100% for research institutes.
-`output/aim1_by_subspecialty.csv` reports 90.4% for general OB/GYN and 100% for
-FPMRS, REI, obstetrics and surgery_other. These are **not** publication rates.
-
-`practice_type` and `subspecialty` are parsed from the **matched publication's**
-PubMed affiliation string. They can only exist for an abstract that has a
-matched publication:
+`practice_type` and `subspecialty` are read from the **matched paper's** affiliation in
+PubMed, so they hardly exist for an abstract without one:
 
 | | published | not published |
 |---|---:|---:|
-| `practice_type` present | 145 | 21 |
-| `practice_type` absent | 33 | 852 |
+| `practice_type` known | 143 | 23 |
+| `practice_type` not known | 27 | 858 |
+| `subspecialty` known | 136 | 19 |
+| `subspecialty` not known | 34 | 862 |
 
 Conditioning the rate on a variable that is itself a near-deterministic function
-of the outcome produces ~90% in every stratum by construction. The same holds
-for `subspecialty` (138 published vs 17 unpublished have a value).
+of the outcome gives about 90% in every large group, whatever the truth is.
 
 `figure4_subgroup_rates.png` plots these panels alongside genuinely
 outcome-independent strata (study design, gender), which invites the reader to
 compare them.
 
-`subspecialty_unified` and `state_unified` are partly rescued by their NPI
-component, which does not depend on a match (206 unpublished abstracts have a
-`subspecialty_unified`), but they are still strongly outcome-associated and
-carry the mixed-vocabulary problem described in
-[AUTHOR_ENRICHMENT.md](AUTHOR_ENRICHMENT.md) §5.
+`subspecialty_unified` and `state_unified` also draw on the NPI, which does not need a
+paper. They are better, and still known more often for published abstracts.
 
-**The tables now flag themselves.** `subgroup_rate()` in
+**The tables say so themselves.** `subgroup_rate()` in
 `R/06_analyze_results.R` attaches the availability split and an
 `outcome_conditional_stratifier` column to every row, and warns at run time. The
 rate is still emitted because it is the correct conditional quantity and the
@@ -159,11 +133,8 @@ presentation decision.
 
 ---
 
-## 7. Which conflicting file wins
+## 6. Which conflicting file wins
 
-Where two files disagree, the authoritative one is named in
-[SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md). In every case above the generated
-output is right and the prose is stale, with two exceptions: the two subgroup
-CSVs in §6, where the generated output is arithmetically correct and
-scientifically misleading, and `aim5_publication_bias.csv` /
-`search_strategy_efficacy.csv`, where the generated output is simply old.
+[SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md) names the file that wins. Between a result file
+and a sentence in a document, the result file wins. The exceptions are the two tables in
+section 5 and `search_strategy_efficacy.csv`, marked above.

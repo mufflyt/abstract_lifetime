@@ -1,6 +1,7 @@
 # Abstract Lifetime
 
 [![Tests](https://github.com/mufflyt/abstract_lifetime/actions/workflows/tests.yaml/badge.svg)](https://github.com/mufflyt/abstract_lifetime/actions/workflows/tests.yaml)
+[![Results rebuilt](https://github.com/mufflyt/abstract_lifetime/actions/workflows/reproduce.yaml/badge.svg)](https://github.com/mufflyt/abstract_lifetime/actions/workflows/reproduce.yaml)
 [![R 4.4](https://img.shields.io/badge/R-%E2%89%A5%204.4-blue.svg)](https://www.r-project.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Review app](https://img.shields.io/badge/Shiny-review%20app-orange.svg)](https://mufflyt.shinyapps.io/aagl-adjudication/)
@@ -34,8 +35,12 @@ of the percentage.
 **Randomized trials were published about twice as often** as other abstracts: 30.8%
 against 15.2%, with the other characteristics held equal (difference 15.6
 percentage points, 95% CI 6.1 to 25.2). They were not published sooner: half of the
-papers appeared within about 14 months in both groups. All figures and models are in
-[docs/RESULTS.md](docs/RESULTS.md).
+papers appeared within about 14 months in both groups.
+
+![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Randomized trials 30.8 percent against 15.2 percent for all other study designs, a clear difference drawn in blue. Drawn in grey, without a clear difference: United States 14.6 against other countries 19.5, male first author 14.5 against female 18.8, multicenter 22.5 against all others 16.3, academic centers 17.5 against other institutions 15.2.](output/figures/chances_by_group.png)
+
+*Which abstracts became papers.* Each dot is the chance of a full paper for one group.
+All figures and models are in [docs/RESULTS.md](docs/RESULTS.md).
 
 > **The rate is likely to rise.**
 >
@@ -44,10 +49,13 @@ papers appeared within about 14 months in both groups. All figures and models ar
 >   (17.8%, 95% CI 15.6–20.2)**. See
 >   [pending_adjudications.csv](docs/pending_adjudications.csv).
 > - On 2026-12-31 a fault in the search was repaired that had lost papers. The
->   committed results do not include the repair yet. See
+>   repaired search found more likely matches, which wait for a reviewer. See
 >   [failure mode F20](docs/FAILURE_MODES.md).
+> - Two reviewers marked 149 of the 1,106 abstracts as videos, which the study means to
+>   leave out. Without them the result would be 162 of 933 (17.4%). That needs a ruling
+>   first. See [failure mode F27](docs/FAILURE_MODES.md).
 >
-> Until both are in, every number here describes the committed data.
+> Until these are settled, every number here describes the committed data.
 
 **Before you quote the rate**, read the first two entries of
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The search missed papers, and for ten
@@ -147,9 +155,19 @@ explains its 93 columns.
 
 ## Documentation
 
-New here? Read [PIPELINE](docs/PIPELINE.md), keep the
-[GLOSSARY](docs/GLOSSARY.md) open, and check [LIMITATIONS](docs/LIMITATIONS.md)
-before you use a number.
+**Where to start**
+
+| You want to | Read, in this order |
+|---|---|
+| use a number, or write about the study | [RESULTS](docs/RESULTS.md), then [LIMITATIONS](docs/LIMITATIONS.md) |
+| judge the methods | [PIPELINE](docs/PIPELINE.md), [OUTCOME_DEFINITION](docs/OUTCOME_DEFINITION.md), [STATISTICAL_ANALYSIS](docs/STATISTICAL_ANALYSIS.md) |
+| run it again | [REPRODUCIBILITY](docs/REPRODUCIBILITY.md) |
+| review abstracts | [REVIEWER_GUIDE](docs/REVIEWER_GUIDE.md) |
+| change the code | [CONTRIBUTING](CONTRIBUTING.md), [PIPELINE](docs/PIPELINE.md) |
+| settle what is open | [DECISIONS_PENDING](docs/DECISIONS_PENDING.md) |
+
+Terms and abbreviations are in the [GLOSSARY](docs/GLOSSARY.md). Everything else is in
+the three tables below.
 
 **The study**
 
@@ -165,7 +183,7 @@ before you use a number.
 | Where do gender and affiliation come from? | [AUTHOR_ENRICHMENT](docs/AUTHOR_ENRICHMENT.md) |
 | Which models were fitted? | [STATISTICAL_ANALYSIS](docs/STATISTICAL_ANALYSIS.md) |
 | Which file does a number come from? | [RESULTS_PROVENANCE](docs/RESULTS_PROVENANCE.md) |
-| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A31 |
+| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A32 |
 
 **The code and the data**
 
@@ -187,7 +205,7 @@ before you use a number.
 | How do I review abstracts in the app? | [REVIEWER_GUIDE](docs/REVIEWER_GUIDE.md) |
 | How do I change the code? | [CONTRIBUTING](CONTRIBUTING.md) |
 | Which decisions are open? | [DECISIONS_PENDING](docs/DECISIONS_PENDING.md) |
-| What has gone wrong, and is it fixed? | [FAILURE_MODES](docs/FAILURE_MODES.md), F1 to F23 |
+| What has gone wrong, and is it fixed? | [FAILURE_MODES](docs/FAILURE_MODES.md), F1 to F27 |
 | What is tested, and what is not? | [VALIDATION](docs/VALIDATION.md) and [TEST_GOVERNANCE](docs/TEST_GOVERNANCE.md) |
 | What changed, and when? | [CHANGELOG](CHANGELOG.md), [NEWS](NEWS.md) and [METHODOLOGICAL_HISTORY](docs/METHODOLOGICAL_HISTORY.md) |
 
@@ -199,7 +217,7 @@ The tests run on every pull request. **Green does not mean that every test passe
 <!--manifest-count-->20<!--/manifest-count--> fail on purpose, each marking a
 decision that a person still has to make, and up to
 <!--skip-count-->14<!--/skip-count--> may be skipped. The run is red as soon as any
-other test fails or is skipped, or one of the 20 starts to pass.
+other test fails or is skipped, or one of those starts to pass.
 [docs/DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md) lists the decisions.
 
 ```bash

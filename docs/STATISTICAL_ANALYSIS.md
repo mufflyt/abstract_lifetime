@@ -1,13 +1,22 @@
 # Statistical Analysis
 
-Everything implemented in `R/06_analyze_results.R`. Formulae are transcribed
-from the fitted model objects in `data/processed/*.rds`, not from the source
-text, so what is written here is what actually ran.
+Which models were fitted, on which abstracts, and what they gave. The formulas are read
+from the fitted models in `data/processed/*.rds`, so they are what really ran. For the
+findings in plain words, see [RESULTS.md](RESULTS.md).
+
+| Question | Method | Script |
+|---|---|---|
+| [1. How many abstracts are published?](#aim-1--publication-proportion) | proportion with a Wilson interval | `R/06_analyze_results.R` |
+| [2. How long does it take?](#aim-2--time-to-publication) | Kaplan-Meier curve, Cox model | same |
+| [3. Which abstracts are published?](#aim-3--predictors-of-publication-logistic-regression) | logistic regression, chances from it, a level per congress, a curve for team size | same, and `R/06e_publication_models.R` |
+| [4. Which searches find the papers?](#aim-4--search-strategy-performance) | counts, UpSet chart | `R/06_analyze_results.R`, `R/06f_publication_sources.R` |
+| [5. Are positive results published more?](#aim-5--publication-bias-by-result-direction) | rates by direction of the result | `R/06_analyze_results.R` |
+| [Would other samples say the same?](#model-stability) | bootstrap, leaving out one congress at a time | `R/06d_model_stability.R` |
+| [What is missing, and does it matter?](#missing-data) | counts, Little's test, unresolved against evaluated | `R/06b_missingness.R` |
 
 All models are fitted on `output/abstracts_with_matches.csv` joined to
 `output/manual_review_decisions.csv`; the joined frame is exported unchanged as
-`output/final_analytical_dataset.csv` **before** any analysis
-(`R/06_analyze_results.R:98`).
+`output/final_analytical_dataset.csv` **before** any analysis.
 
 ---
 
@@ -47,8 +56,8 @@ These are the committed figures. Seventeen matches that the PI ruled on on
 2026-12-25 are not in the decision log yet; with them the rate becomes 187 / 1,051
 = 17.8% (15.6–20.2). See appendix A27.
 
-**The 55 excluded from the denominator** are all `probable`/`possible` with a
-reviewer `skip`. Removing them is an available-case analysis that assumes they
+**The 55 excluded from the denominator** are all `probable` or `possible`. Two reviewers marked
+31 of them as videos (F27), and nobody has reviewed the other 24. Removing them is an available-case analysis that assumes they
 are missing at random with respect to publication. Bounding: 170/1,106 = 15.4%
 if all were unpublished, 225/1,106 = 20.3% if all were published.
 
@@ -93,8 +102,8 @@ empirical median, **not** a Kaplan–Meier median:
 **All 170 published abstracts carry a publication date** (104 of 178 did until
 2026-09-03, when `scripts/rebuild_candidate_pool.R` repaired the candidate pool
 — [FAILURE_MODES.md](FAILURE_MODES.md) F2 — and `06` began re-joining on
-`final_pmid` rather than `best_pmid`, F12). That holds only where the gitignored
-candidate pool is present; see appendix A29.
+`final_pmid` rather than `best_pmid`, F12). The dates are in git, in
+`data/saved_inputs/linked_papers.csv`, and the analysis stops when one is missing.
 
 `n_pre_congress` is zero by construction. Since 2026-09-05 an abstract whose
 paper precedes its congress is counted as unpublished, so no negative interval
@@ -142,8 +151,8 @@ pre-congress papers are no longer counted as published.
 
 ### Cox proportional hazards
 
-Variables are selected **automatically at run time**
-(`R/06_analyze_results.R:236-250`) from the candidate set
+Variables are selected **automatically at run time**, by `screen_model_vars()`, from the
+candidate set
 
 ```
 is_rct, log_sample_size, is_academic, is_us_based, session_type,
@@ -489,12 +498,12 @@ therefore inherited the 104-of-178 problem. The apparent decline from 36 to 48
 months is now much smaller and reflects the shrinking denominator rather than
 missing dates.
 
-There is still **no** sensitivity analysis for the two decisions that matter
-most: the branch order in `assign_final_published()` (48 abstracts) and the
-treatment of the 55 unresolved.
+Two choices have no row of their own. Counting the 55 unresolved abstracts as
+unpublished or as published gives 15.4% or 20.3%. And 44 `definite` abstracts count as
+published although their decision is `skip`
+([ADJUDICATION.md](ADJUDICATION.md#6-from-the-sheet-to-the-analysis)).
 
-The follow-up-window rows are the closest thing to a lead-time sensitivity
-analysis. ---
+---
 
 ## Model stability
 
@@ -571,7 +580,7 @@ evidence.
 | `state_unified` | 69.6 |
 | `subspecialty_unified` | 65.0 |
 | `sample_size` | 36.8 |
-| `gender_unified` | 3.6 |
+| `gender_unified` | 2.2 |
 
 Most of these are structural rather than accidental: a citation count or a
 practice type can only exist for an abstract with a matched publication.
@@ -607,8 +616,8 @@ it across every model covariate:
 differ: study design, which predicts publication, and author count. Dropping them
 therefore assumes missing-at-random *given the observed data*, which is weaker
 and untestable. The bounds in [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §8 —
-16.1% if all were unpublished, 21.1% if all were published — remain the honest
-envelope, and this result is the reason to quote them.
+15.4% if all were unpublished, 20.3% if all were published — are the range to quote with
+the rate.
 
 `output/missingness_interpretation.txt` carries a generated paragraph suitable
 for adaptation into Methods.
@@ -624,14 +633,12 @@ for adaptation into Methods.
 | Predictor stability | `R/06d_model_stability.R`, 500 bootstrap refits | `is_rct` (94.2%) is robust; nothing else reaches 50% |
 | Leave-one-congress-out | `R/06d_model_stability.R`, 84 refits | No term changes direction; `is_academic` and `n_authors` significant in 0 of 12, `is_us_based` in 6 of 12 |
 | Goodness of fit (Hosmer–Lemeshow, calibration, AUC) | **not implemented** | — |
-| Sparse-category handling | **Explicit** since 2026-09-04: `screen_model_vars()` applies a near-zero-variance rule and records every decision to `output/model_variable_screen.csv`. | `has_funding` is TRUE for 7 of 1,106 abstracts (it was 3 before `02d` re-derived the predictors from the backfilled text); its Cox CI spans 0.43–7.17 and its logistic CI 0.29–11.3. `mysterycall_remove_near_zero()` flags it automatically at a frequency ratio of 1044:7 |
+| Sparse-category handling | **Explicit** since 2026-09-04: `screen_model_vars()` applies a near-zero-variance rule and records every decision to `output/model_variable_screen.csv`. | `has_funding` is TRUE for 7 of 1,106 abstracts, so it is left out of both models by that rule |
 | Influence / outliers | partially — leave-one-congress-out covers group-level influence | no single-observation diagnostic |
 | Overdispersion | not applicable (binomial with n = 1 trials) | — |
 
-`has_funding` (**7** abstracts TRUE cohort-wide) and `is_multicenter` (65 TRUE)
-are sparse enough that their estimates are unstable; the funding CI spanning two
-orders of magnitude is the visible symptom. Neither is dropped by the automatic
-screen because the screen tests *missingness and level count*, not cell counts.
+`is_multicenter` is TRUE for only 65 abstracts. It passes the screen, and its estimate is
+unstable: the interval of its odds ratio runs from 0.78 to 2.81.
 
 ---
 
@@ -640,8 +647,8 @@ screen because the screen tests *missingness and level count*, not cell counts.
 1. **Residual differential predictor ascertainment, now confined to 2017–2018.**
    The covariates are re-derived from the backfilled text by
    `R/02d_rederive_predictors.R`, which removed the step change at 2018/2019.
-   What remains is real: 96 of 97 abstracts from the 2017 congress and all 95
-   from 2018 have no recoverable text, so every text-derived covariate is near
+   What remains is real: none of the 97 abstracts of 2017 and the 95 of 2018 has a
+   recoverable text, so every text-derived covariate is near
    zero for those two years. Congress year is **not** in either main model, so
    those two congresses still act as a measurement-driven stratum. The model in
    `output/congress_year_model.csv` allows for it. See

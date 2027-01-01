@@ -95,8 +95,8 @@ test_that("the generated registry is current with the manifest", {
   skip_if(is.na(doc), "docs/DECISIONS_PENDING.md absent")
   n <- length(yaml::yaml.load_file(file.path(repo_root, "tests", "expected_failures.yaml"))$expected_failures)
 
-  # One "### " heading per registered decision.
-  headings <- grep("^### ", strsplit(doc, "\n")[[1]], value = TRUE)
+  # One numbered heading per registered decision.
+  headings <- grep("^## [0-9]+\\. ", strsplit(doc, "\n")[[1]], value = TRUE)
   expect_equal(
     length(headings), n,
     label = paste("docs/DECISIONS_PENDING.md holds", length(headings),

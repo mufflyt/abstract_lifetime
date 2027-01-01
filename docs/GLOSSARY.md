@@ -42,13 +42,27 @@ The words and file names used throughout this repository.
 | **Decision log** | Every decision ever saved, in the Google Sheet and in `manual_review_decisions.csv` |
 | **R01, R02, R03** | The three reviewers. Names and initials are kept out of the repository |
 | **AUTO** | Not a person. The algorithm's own answer, written to the log in advance. A human decision replaces it |
-| **Gold standard** | 50 abstracts whose papers were looked up separately, to test the matching |
+| **Gold standard** | 50 abstracts whose papers were looked up by another computer search, to test the matching. The list misses papers, so its measures should not be quoted (F26) |
+
+## Statistics
+
+| Term | Meaning here |
+|---|---|
+| **Chance** | The share of abstracts that would become a paper in a group, if the groups differed in nothing else that the model knows |
+| **Percentage point** | The plain difference between two percentages: from 15% to 31% is 16 points |
+| **95% CI** | The range of values that fit the data. A difference whose range includes 0 is not clear |
+| **Odds ratio (OR)**, **hazard ratio (HR)** | How the models compare two groups. 1 means no difference. They are not chances, so an OR of 2.5 does not mean "2.5 times as likely" |
+| **Censored** | Not published by the end of the search, 2026-04-01. It could still happen |
+| **Proportional hazards** | The assumption that a characteristic matters equally at all times after the congress |
+| **UpSet chart** | Shows which combinations of sources found the papers. Each column is one combination, and the dots under it say which |
 
 ## Files and code
 
 | Term | Meaning here |
 |---|---|
 | **Aim 1 to 5** | The five questions of the analysis: rate, time, predictors, yield of each search, direction of the result |
+| **Saved inputs** | What PubMed and ScienceDirect answered, kept in `data/saved_inputs/` so the results can be rebuilt without asking again |
+| **Rebuild**, or `reproduce.R` | Making every result again from git and comparing it with the saved one |
 | **Sidecar** | A small table that one step writes and a later step joins on, such as `gender_from_orcid.csv` |
 | **Waterfall** | Eleven sources for the first author's gender, used in a fixed order |
 | **Triangulation** | Finding an author's full name through papers written with a coauthor |

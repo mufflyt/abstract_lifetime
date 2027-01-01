@@ -35,6 +35,14 @@ unwrap <- function(x) {
   trimws(gsub("\\s+", " ", x))
 }
 
+#' Link that GitHub gives to a heading
+#' @param heading Text of the heading, without the number signs.
+#' @return The link, without the leading number sign.
+#' @noRd
+heading_link <- function(heading) {
+  gsub(" ", "-", gsub("[^[:alnum:] _-]", "", tolower(heading)))
+}
+
 #' Lines of docs/DECISIONS_PENDING.md, built from the failure manifest
 #'
 #' Kept apart from writing the file, so a test can compare the two.
@@ -42,12 +50,20 @@ unwrap <- function(x) {
 #' @return The whole page as one string that ends in a line break.
 #' @noRd
 build_decisions_markdown <- function(manifest_path = here::here("tests", "expected_failures.yaml")) {
-  m <- yaml::yaml.load_file(manifest_path)
-  entries <- m$expected_failures
+  entries <- yaml::yaml.load_file(manifest_path)$expected_failures
 
-  # Group by the file the test lives in. The cycles were thematic, so the file
-  # is a better organising unit than the order of registration.
-  by_file <- split(entries, vapply(entries, function(e) e$file, character(1)))
+  # Questions for the author first, then by the file the test lives in.
+  waits_on_order <- c("a ruling", "a new search", "a repair")
+  waits_on <- vapply(entries, \(e) unwrap(e$waits_on), character(1))
+  entries <- entries[order(match(waits_on, waits_on_order),
+                           vapply(entries, \(e) e$file, character(1)))]
+  waits_on <- vapply(entries, \(e) unwrap(e$waits_on), character(1))
+  n_ruling <- sum(waits_on == "a ruling")
+
+  overview <- vapply(seq_along(entries), \(i) sprintf(
+    "| [%d](#%s) | %s | %s |", i,
+    heading_link(sprintf("%d. %s", i, unwrap(entries[[i]]$question))),
+    unwrap(entries[[i]]$question), waits_on[i]), character(1))
 
   out <- c(
     "<!-- GENERATED FILE. Do not edit by hand.",
@@ -56,41 +72,52 @@ build_decisions_markdown <- function(manifest_path = here::here("tests", "expect
     "",
     "# Decisions pending",
     "",
-    sprintf(paste("This repository keeps %d tests failing on purpose. Each one below is a",
-                  "question that code cannot answer: resolving it changes the estimand,",
-                  "the cohort, or an adjudication that a human already recorded. None is",
-                  "a defect awaiting a fix."), length(entries)),
+    sprintf(paste("**%d questions are open, and %d of them wait for a ruling by the",
+                  "author.** None of them is hidden: this repository keeps %d tests",
+                  "failing on purpose, one for each question, so that it cannot be",
+                  "forgotten."),
+            length(entries), n_ruling, length(entries)),
     "",
-    paste("CI is green while exactly these fail. If one of them starts passing, CI goes",
-          "red until its entry is removed, so this list cannot quietly outlive its",
-          "reasons."),
+    "| | Question | Waits on |",
+    "|---|---|---|",
+    overview,
     "",
-    "## How to use this",
+    paste("**A ruling** is a decision about the study.",
+          "**A new search** would bring new candidate papers, which then have to be",
+          "scored and reviewed.",
+          "**A repair** is work on the code or the data that changes no result."),
     "",
-    paste("Work an item by deciding the question in **Decision needed**, then either",
-          "make the change and delete the entry from `tests/expected_failures.yaml`, or",
-          "record why the current behaviour stands and leave it. Regenerate this file",
-          "afterwards."),
+    paste("Not on this list, because no test stands for them: the 149 abstracts",
+          "that two reviewers marked as videos ([F27](FAILURE_MODES.md)), a check by hand",
+          "of the gold standard ([F26](FAILURE_MODES.md)), and the matches that wait for a",
+          "reviewer ([F20](FAILURE_MODES.md),",
+          "[pending_adjudications.csv](pending_adjudications.csv))."),
+    "",
+    "## How to settle one",
+    "",
+    paste("1. Decide the question, and make the change or write down why things stay",
+          "as they are."),
+    "2. Take the entry out of `tests/expected_failures.yaml`, and adapt the test if needed.",
+    "3. Run `Rscript R/generate_decisions_pending.R`, which makes this page again.",
+    "",
+    paste("The checks stay green while exactly these tests fail. When one starts to",
+          "pass, they turn red until its entry is gone."),
     ""
   )
 
-  n <- 0L
-  for (f in sort(names(by_file))) {
-    out <- c(out, sprintf("## %s", f), "")
-    for (e in by_file[[f]]) {
-      n <- n + 1L
-      out <- c(out,
-        sprintf("### %d. %s", n, unwrap(e$test)),
-        "",
-        sprintf("**What fails.** %s", unwrap(e$reason)),
-        "",
-        sprintf("**Decision needed.** %s", unwrap(e$decision_needed)),
-        ""
-      )
-      if (!is.null(e$documented_in)) {
-        out <- c(out, sprintf("**Documented in.** %s", unwrap(e$documented_in)), "")
-      }
-    }
+  for (i in seq_along(entries)) {
+    e <- entries[[i]]
+    out <- c(out,
+      sprintf("## %d. %s", i, unwrap(e$question)),
+      "",
+      sprintf("**What is known.** %s", unwrap(e$reason)),
+      "",
+      sprintf("**To decide.** %s", unwrap(e$decision_needed)),
+      "",
+      sprintf("**The test.** \"%s\" in `tests/testthat/%s`. More in %s.",
+              unwrap(e$test), e$file, unwrap(e$documented_in)),
+      ""
+    )
   }
   paste0(paste(out, collapse = "\n"), "\n")
 }

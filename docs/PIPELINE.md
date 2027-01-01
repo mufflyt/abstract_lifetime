@@ -1,30 +1,74 @@
 # Pipeline
 
-What happens to the data, step by step, in the order of `00_run_all.R`. To rebuild the
-saved results without searching again, run `reproduce.R`
-([REPRODUCIBILITY.md](REPRODUCIBILITY.md)).
+What happens to the data, step by step, from the congress supplements to the results.
 
-- For the files each script reads and writes, and how to run it alone, see
-  [SCRIPT_REFERENCE.md](SCRIPT_REFERENCE.md), which is generated from the code.
-- For a machine-readable version, see
-  [`pipeline_manifest.yml`](pipeline_manifest.yml).
-  `tests/testthat/test-script_docs.R` checks it against the code.
+Two scripts run it:
+
+| Command | Does | Time |
+|---|---|---|
+| `Rscript reproduce.R` | rebuilds the results from what the searches saved, and compares them with the results in git | about a minute, no network |
+| `AAGL_REFRESH=true Rscript 00_run_all.R` | does everything again, searches included, and **overwrites the saved files** | 3 to 4 hours |
+
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) says which one to use. The other two
+descriptions of the pipeline are for looking things up:
+[SCRIPT_REFERENCE.md](SCRIPT_REFERENCE.md) gives the files that each script reads and
+writes, and [`pipeline_manifest.yml`](pipeline_manifest.yml) says the same for
+programs. The tests compare both with the code.
 
 ## The steps at a glance
 
-| Step | What it does | What comes out |
-|---|---|---|
-| 1, 1d | Read the supplements and tell orals from videos | 1,154 presentations |
-| 2 to 2d | Leave out 48 videos, clean titles and authors, recover missing text | 1,106 abstracts, the cohort |
-| 3, 3b, 3c | Search five indexes for papers | 65,697 pairs of abstract and paper |
-| 4 | Score every candidate and pick the best | one class per abstract |
-| 5 | Attach the chosen paper, list what people must review | 285 abstracts to review |
-| review | People decide in the app. This is not part of the run | the decision log |
-| 5b to 5h8 | Add publication types, citations and author demographics | 88 columns per abstract |
-| 5i | Compare each abstract with its paper | a description, used by nothing else |
-| 6 to 6c | Decide what was published, run the models and checks | 170 of 1,051 published |
-| 7, 8, 8b | Make the tables, the figures and the flow chart | `output/tables/`, `output/figures/` |
-| 9, 10 | Refresh the review app's data, record the R version | |
+The steps marked ● are the ones that `reproduce.R` runs.
+
+| Step | Script | What it does | What comes out |
+|---|---|---|---|
+| 1 | `01b_parse_web.R` | Reads the supplements | 1,154 presentations |
+| 1d | `01d_tag_session_type.R` | Tells orals from videos | |
+| 2 ● | `02_clean_abstracts.R` | Leaves out 48 videos, cleans titles and authors | **1,106 abstracts, the cohort** |
+| 2b, 2c | `02b_backfill_abstract_text.R`, `backfill_sciencedirect_snippets.R` | Fetch missing abstract text | |
+| 2f ● | `02f_restore_fetched_fields.R` | Puts the saved texts back where they cannot be fetched today | |
+| 2d ● | `02d_rederive_predictors.R` | Works out design, sample size, location and so on | 826 abstracts with text, 50 columns each |
+| 2e | `02e_full_author_counts.R` | Counts all authors, because the listing stops at five | |
+| 3, 3b, 3c | `03_search_pubmed.R`, `03b_search_crossref.R`, `03c_doi_chain_search.R` | Search five indexes for papers | 65,697 pairs of abstract and paper |
+| 4 | `04_score_matches.R` | Scores every pair and picks the best | one class per abstract |
+| 5 ● | `05_adjudicate.R` | Attaches the chosen paper, lists what people must review | 285 abstracts to review |
+| review | the [review app](https://mufflyt.shinyapps.io/aagl-adjudication/) | People decide. Not part of any run | the decision log |
+| 5b to 5h8 | `09*.R` and `10*.R`, [listed below](#5b-to-5h8-authors-and-papers) | Add publication types, citations and author details | 88 columns per abstract |
+| 5i ● | `09e_fidelity_checks.R` | Compares each abstract with its paper | a description that nothing else uses |
+| 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **170 of 1,051 published** |
+| 6a2 to 6c ● | `06d_model_stability.R`, `06e_publication_models.R`, `06f_publication_sources.R`, `06b_missingness.R`, `validation_gold_standard.R`, `10_interrater.R` | Chances, robustness, sources, missing data, validation, agreement | tables in `output/` |
+| 7, 8, 8b ● | `07_make_tables.R`, `08_make_figures.R`, `strobe_flowchart.R` | Tables, figures and the flow chart | `output/tables/`, `output/figures/` |
+| 9 | `deploy.R` | Refreshes the review app's data | |
+| 10 | `06c_session_snapshot.R` | Records the R version and the packages | |
+
+## The same as a picture
+
+Blue boxes need the network, the orange one needs people, and grey ones are files in
+git that `reproduce.R` starts from.
+
+```mermaid
+flowchart TD
+  SD["ScienceDirect<br/>12 congress supplements"] --> S1["Read<br/>1,154 presentations"]
+  S1 --> S2["Clean<br/>1,106 oral presentations"]
+  S2 --> S3["Search PubMed, CrossRef, Europe PMC,<br/>OpenAlex and Semantic Scholar"]
+  S3 --> S4["Score<br/>65,697 pairs of abstract and paper"]
+  S4 --> SAVED[("Saved scores and papers<br/>match_scores.csv<br/>data/saved_inputs/")]
+  SAVED --> S5["Attach the best paper<br/>285 abstracts to review"]
+  S5 --> REV["People decide<br/>in the review app"]
+  REV --> LOG[("Decision log<br/>manual_review_decisions.csv")]
+  S5 --> ENR["Add author details<br/>ORCID, NPPES, genderize.io and others"]
+  ENR --> ACC[("abstracts_with_matches.csv<br/>1,106 x 88")]
+  ACC --> S6["Analyze<br/>170 of 1,051 published"]
+  LOG --> S6
+  S6 --> FIN[("final_analytical_dataset.csv<br/>1,106 x 93")]
+  FIN --> OUT["Tables, figures, sentences"]
+
+  classDef net fill:#dbeafe,stroke:#1d4ed8,color:#111827;
+  classDef people fill:#ffedd5,stroke:#c2410c,color:#111827;
+  classDef saved fill:#e5e7eb,stroke:#4b5563,color:#111827;
+  class SD,S1,S3,ENR net;
+  class REV people;
+  class SAVED,LOG,ACC,FIN saved;
+```
 
 ## What a run does and does not repeat
 
@@ -35,111 +79,22 @@ saved results without searching again, run `reproduce.R`
   searched again, even after a query has changed (F6).
 - **Human decisions are read, never made.** They come from
   `output/manual_review_decisions.csv`.
-- **`R/01_parse_pdf.R` and `R/01c_compare_sources.R` run only if** the web pages
-  could not be read, which has not happened.
-- **The author demographics** run as part of the pipeline, as steps 5d to 5h8.
-  `R/run_demographics.R` runs the same scripts alone. Until 2026-09-03 the last
-  of them was missing from the pipeline (F8).
+- **Two steps run only if** the web pages could not be read, which has not happened:
+  `R/01_parse_pdf.R` and `R/01c_compare_sources.R`.
+- **The author details** are steps 5d to 5h8. `R/run_demographics.R` runs the same
+  scripts alone. `R/10c_coauthor_triangulation.R` is run by hand.
 
-`output/abstracts_with_matches.csv` grows along the way. Step 5 creates it and
-five later steps add columns in place, so the order matters. The list is in
+`output/abstracts_with_matches.csv` grows along the way. Step 5 creates it and five
+later steps add columns in place, so the order matters. The list is in
 [SOURCE_OF_TRUTH.md](SOURCE_OF_TRUTH.md#writers-of-outputabstracts_with_matchescsv).
 
 ---
 
-## Data-flow diagram
+## Each step in detail
 
-```mermaid
-flowchart TD
-  subgraph SRC["External sources"]
-    SD["ScienceDirect<br/>JMIG AAGL supplements<br/>12 issue URLs"]
-    PM["PubMed E-utilities"]
-    CR["CrossRef REST"]
-    EP["Europe PMC REST"]
-    OA["OpenAlex"]
-    S2["Semantic Scholar"]
-    OR["ORCID public API"]
-    OP["CMS Open Payments"]
-    NP["ABOG NPI file +<br/>NPPES DuckDB (local)"]
-    GS["Google Sheet<br/>adjudication decisions"]
-  end
+For every step: what goes **in**, what happens to it, and what comes **out**.
 
-  SD --> P1["01b_parse_web.R"]
-  SD --> P1D["01d_tag_session_type.R"]
-  P1 --> APW[("abstracts_parsed_web.csv<br/>1154 x 20")]
-  P1D --> APW
-  APW --> P2["02_clean_abstracts.R<br/>drops 48 videos"]
-  P2 --> ACL[("abstracts_cleaned.csv<br/>1106 x 50")]
-  PM --> P2B["02b_backfill_abstract_text.R"]
-  SD --> P2C["backfill_sciencedirect_snippets.R"]
-  P2B --> ACL
-  P2C --> ACL
-
-  ACL --> S3["03_search_pubmed.R<br/>6 strategies"]
-  PM --> S3
-  S3 --> PC[("pubmed_candidates.csv<br/>65697 pairs, not in git")]
-  S3 --> PSR[("pubmed_strategy_results.csv")]
-  ACL --> S3B["03b_search_crossref.R"]
-  CR --> S3B
-  EP --> S3B
-  OA --> S3B
-  S2 --> S3B
-  S3B --> PC
-  ACL --> S3C["03c_doi_chain_search.R"]
-  OA --> S3C
-  S3C --> PC
-
-  ACL --> S4["04_score_matches.R<br/>10-component score"]
-  PC --> S4
-  S4 --> MS[("match_scores.csv<br/>1106 x 17")]
-  S4 --> MSD[("match_scores_detailed.rds<br/>64718 scored candidates")]
-
-  MS --> S5["05_adjudicate.R"]
-  ACL --> S5
-  PC --> S5
-  S5 --> AWM[("abstracts_with_matches.csv<br/>1106 x 88")]
-  S5 --> MRQ[("manual_review_queue.csv<br/>285")]
-
-  MRQ --> SHINY["Shiny adjudication app"]
-  GS <--> SHINY
-  SHINY --> MRD[("manual_review_decisions.csv<br/>2372 x 56")]
-
-  AWM --> ENR["09b, 09_enrich_authors, 09c,<br/>09d, 09e, 09f-09k, 10, 10b, 10d,<br/>10f, 10g"]
-  PM --> ENR
-  OA --> ENR
-  OR --> ENR
-  OP --> ENR
-  NP --> ENR
-  ENR --> SIDE[("sidecar CSVs<br/>gender_from_*, npi_matches,<br/>orcid_*, publication_metrics")]
-  SIDE --> M10E["10e_merge_demographics.R<br/>11-tier gender waterfall"]
-  M10E --> AWM
-
-  AWM --> S6["06_analyze_results.R"]
-  MRD --> S6
-  S6 --> FAD[("final_analytical_dataset.csv<br/>1106 x 93")]
-  S6 --> AIMS[("aim1-aim5, sensitivity,<br/>cox_ph_assumption")]
-  S6 --> MODELS[("km_fit.rds, cox_model.rds,<br/>logistic_model.rds")]
-
-  FAD --> S7["07_make_tables.R"]
-  FAD --> S8["08_make_figures.R"]
-  FAD --> SFC["strobe_flowchart.R"]
-  S7 --> TABLES[("tables/table1-4")]
-  S8 --> FIGS[("figures/figure2-8, S1-S4")]
-  SFC --> STROBE[("figure1_strobe_flowchart")]
-
-  MS --> VAL["validation_gold_standard.R"]
-  VAL --> VM[("validation_metrics.csv")]
-  MRD --> IRR["10_interrater.R"]
-  IRR --> IRA[("interrater_agreement.csv")]
-```
-
----
-
-## Stage detail
-
-Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
-
-### 1. `R/01b_parse_web.R` — supplement ingestion
+### 1. `R/01b_parse_web.R`: read the supplements
 
 - **In**: 12 ScienceDirect issue URLs from `config.yml:congresses[*].sciencedirect_url`.
 - **Functions**: `scrape_listing_page()`, `parse_sd_item()`,
@@ -152,13 +107,12 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   falling back to the `#preview-section-snippets` panel for paywalled years.
 - **Out**: `data/processed/abstracts_parsed_web.csv` and a byte-identical
   `abstracts_parsed.csv`. Grain: one presentation. 1,154 × 20.
-- **Short-circuit**: if the CSV already has ≥ 80 × *n*<sub>congresses</sub> rows
-  covering every configured year, the scrape is skipped entirely
-  (`R/01b_parse_web.R:376-386`). In practice **the scrape never re-runs.**
-- **Caveat**: truncated at ~100 items per congress. See
+- **Skipped** when the file already has at least 80 rows for every configured
+  congress. In practice it never runs again.
+- **Caveat**: the listing stops at about 100 items per congress. See
   [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §5.
 
-### 1d. `R/01d_tag_session_type.R` — programme section
+### 1d. `R/01d_tag_session_type.R`: oral or video
 
 - **In**: the same 12 URLs; `abstracts_parsed_web.csv` as a PII bridge.
 - **Function**: `tag_one_congress()`, `merge_session()`.
@@ -169,7 +123,7 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `abstracts_parsed.csv`, `abstracts_cleaned.csv` and
   `output/abstracts_with_matches.csv`.
 
-### 2. `R/02_clean_abstracts.R` — cohort definition and predictor derivation
+### 2. `R/02_clean_abstracts.R`: define the cohort
 
 - **In**: `abstracts_parsed.csv`.
 - **Transformation**, in order: impute `NA` session type to `Oral` and drop
@@ -184,7 +138,7 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
 - **Caveat**: for 2012 to 2018 only the title is available here. Stage 2d works
   the predictors out again once the text has arrived.
 
-### 2b. `R/02b_backfill_abstract_text.R`
+### 2b. `R/02b_backfill_abstract_text.R`: missing text from PubMed
 
 - **In**: `abstracts_cleaned.csv` rows with `abstract_text` shorter than 10
   characters and a DOI; PubMed E-utilities.
@@ -192,13 +146,19 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `data/cache/pubmed_xml/`), concatenate `AbstractText` nodes.
 - **Out**: `abstract_text` patched in place. Section columns are **not** filled.
 
-### 2c. `scripts/backfill_sciencedirect_snippets.R`
+### 2c. `scripts/backfill_sciencedirect_snippets.R`: missing text from previews
 
-- Same target column, from the cached ScienceDirect `#preview-section-snippets`
-  panel. Together 2b and 2c raise `abstract_text` coverage for 2012–2018 from
-  ~0% to 59–100%, except 2017 and 2018, which remain at 1/97 and 0/95.
+- Same column, from the cached ScienceDirect `#preview-section-snippets` panel.
+  Together 2b and 2c give 59% to 90% of the abstracts of 2012 to 2016 a text. 2017
+  and 2018 have none.
 
-### 2d. `R/02d_rederive_predictors.R` — predictors again, from the full text
+### 2f. `R/02f_restore_fetched_fields.R`: the saved texts
+
+- **In**: `abstracts_cleaned.csv` and `data/saved_inputs/fetched_abstract_fields.csv`.
+- Steps 2b and 2c depend on services that change or refuse. This step fills what they
+  could not fetch today from the copy in git, so a rerun starts from the same texts.
+
+### 2d. `R/02d_rederive_predictors.R`: study characteristics, from the full text
 
 - **In**: `abstracts_cleaned.csv`, `abstract_affiliations.csv`.
 - **Transformation**: applies the rules of stage 2 to the recovered text, takes
@@ -209,7 +169,13 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
 - **Caveat**: 14 abstracts from US hospitals count as foreign
   ([FAILURE_MODES.md](FAILURE_MODES.md) F22).
 
-### 3. `R/03_search_pubmed.R` — six-strategy PubMed search
+### 2e. `R/02e_full_author_counts.R`: all authors
+
+- ScienceDirect cuts a list at five names. This step asks OpenAlex for the full count,
+  by the abstract's DOI, and saves it in `data/processed/openalex_author_counts.csv`.
+  Step 6 uses it for the 335 lists that were cut.
+
+### 3. `R/03_search_pubmed.R`: search PubMed, six ways
 
 - **In**: `abstracts_cleaned.csv`; resume state in
   `data/cache/checkpoints/pubmed_search_checkpoint.rds`.
@@ -219,28 +185,30 @@ Format: **INPUT → SCRIPT/FUNCTION → TRANSFORMATION → OUTPUT.**
   `pubmed_strategy_results.csv`, `output/search_strategy_efficacy.csv`.
 - See [PUBLICATION_SEARCH.md](PUBLICATION_SEARCH.md) for every query.
 
-### 3b. `R/03b_search_crossref.R` — four supplementary sources
+### 3b. `R/03b_search_crossref.R`: search four more indexes
 
 CrossRef (only for abstracts with ≤ 2 PubMed hits), Europe PMC, OpenAlex and
 Semantic Scholar for all abstracts. New PMIDs are resolved through
 `fetch_pubmed_details()` and appended to `pubmed_candidates.csv`, which the
 script **rewrites in place**.
 
-### 3c. `R/03c_doi_chain_search.R` — reverse citation
+### 3c. `R/03c_doi_chain_search.R`: papers that cite the abstract
 
 Queries OpenAlex for works citing each abstract's own supplement DOI.
 Output merged into the pool by stage 3b on the next run.
 
-### 4. `R/04_score_matches.R` — composite scoring
+### 4. `R/04_score_matches.R`: score the candidates
 
 - **In**: `abstracts_cleaned.csv` × `pubmed_candidates.csv`.
 - **Functions**: `score_abstract_candidates()` → `score_match()` →
   `classify_match()`.
-- **Out**: `match_scores.csv` (1,106 × 17, best candidate flattened) and
-  `match_scores_detailed.rds` (list-column with all 64,718 scored candidates).
+- **Out**: `match_scores.csv` (1,106 × 17, the best candidate of each abstract) and
+  `match_scores_detailed.rds` (all 64,718 scored pairs).
+- Step 4b, `scripts/update_saved_inputs.R`, then adds the details of papers that are
+  new to `data/saved_inputs/linked_papers.csv`. Later steps read them from there.
 - See [MATCHING_ALGORITHM.md](MATCHING_ALGORITHM.md).
 
-### 5. `R/05_adjudicate.R` — join publication metadata, build the review queue
+### 5. `R/05_adjudicate.R`: attach the paper, list what to review
 
 - **In**: `abstracts_cleaned.csv`, `match_scores.csv`,
   `data/saved_inputs/linked_papers.csv`.
@@ -252,24 +220,54 @@ Output merged into the pool by stage 3b on the next run.
 - **Out**: `output/abstracts_with_matches.csv`,
   `output/manual_review_queue.csv` (285 rows: `probable`, `possible` or any tie).
 
-### 5b–5i. Enrichment (`09*` and `10*`)
+### 5b to 5h8: authors and papers
 
-See [AUTHOR_ENRICHMENT.md](AUTHOR_ENRICHMENT.md). Each script writes a sidecar
-CSV; `10e_merge_demographics.R` joins them onto
-`output/abstracts_with_matches.csv` and resolves the eleven-tier gender
-waterfall.
+Each script looks in one source and writes a small table of its own.
+`10e_merge_demographics.R` joins them at the end and settles the gender from eleven
+sources in a fixed order. [AUTHOR_ENRICHMENT.md](AUTHOR_ENRICHMENT.md) explains how
+far each value can be trusted.
 
-### 6. `R/06_analyze_results.R` — decisions, outcome, and all five aims
+| Step | Script | Adds |
+|---|---|---|
+| 5b | `R/09b_enrich_pub_types.R` | the type of the paper, such as trial or review |
+| 5c | `R/09_enrich_authors.R` | full names and affiliations from the paper |
+| 5d | `R/09c_author_characteristics.R` | a description of the authors |
+| 5e | `R/09d_enrich_metrics.R` | citations and journal impact |
+| 5f | `scripts/backfill_affiliations_from_cache.R` | affiliations from the congress pages |
+| 5g | `R/09e_enrich_orcid.R` | the first author in ORCID |
+| 5h | `R/10_npi_matching.R` | the NPI of US first authors |
+| 5h2 to 5h6b | `R/09f_enrich_gender_from_pubmed.R`, `R/09g_gender_from_orcid.R`, `R/09h_gender_from_obgyn_pubs.R`, `R/09i_gender_from_openalex.R`, `R/09j_gender_from_open_payments.R`, `R/09k_gender_from_nppes.R` | gender, one source each |
+| 5h7 | written out in `00_run_all.R` | one first name from all sources |
+| 5h8 | `R/10b_resolve_names_openalex.R`, `R/10d_orcid_demographics.R`, `R/10f_senior_author_triangulation.R`, `R/10g_second_author_triangulation.R`, `R/10e_merge_demographics.R` | remaining names, then everything joined |
+
+### 5i. `R/09e_fidelity_checks.R`: compare the abstract with its paper
+
+- **Out**: `data/processed/fidelity_checks.csv`, 212 rows, one for each `definite` or
+  `probable` abstract. It says whether the title and the first author changed. No
+  other step uses it.
+
+### 6. `R/06_analyze_results.R`: the outcome and the main models
 
 - **In**: `output/abstracts_with_matches.csv`,
   `output/manual_review_decisions.csv`.
 - **Functions**: `dedup_decisions_for_analysis()`, `assign_final_published()`
   (both in `R/utils_decisions.R`).
-- **Out**: `output/final_analytical_dataset.csv` (1,106 × 93) plus the aim CSVs
-  and six model RDS files. See
+- **Out**: `output/final_analytical_dataset.csv` (1,106 × 93), the tables for each
+  aim, and the fitted models. See
   [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
-### 7/8. Tables and figures
+### 6a2 to 6c. What else the data say, and how sure we are
+
+| Step | Script | Answers | Writes |
+|---|---|---|---|
+| 6a2 | `R/06d_model_stability.R` | Do the findings hold in other samples? | `model_predictor_stability.csv`, `model_leave_one_congress_out.csv` |
+| 6a3 | `R/06e_publication_models.R` | What is the chance of a paper in each group? | `publication_chances.csv`, `congress_year_model.csv`, `author_count_curve.csv`, `results_sentences.csv`, two figures |
+| 6a4 | `R/06f_publication_sources.R` | Which searches found the papers? | `publication_sources.csv`, `publication_source_combinations.csv`, the UpSet chart |
+| 6b0 | `R/06b_missingness.R` | What is missing, and do the unresolved abstracts differ? | `missingness_*`, `unresolved_vs_evaluated.csv` |
+| 6b | `R/validation_gold_standard.R` | How does the matching compare with another search, on 50 abstracts? | `validation_metrics.csv` |
+| 6c | `R/10_interrater.R` | How often do two reviewers agree? | `interrater_agreement.csv` |
+
+### 7, 8 and 8b. Tables and figures
 
 `R/07_make_tables.R` and `R/08_make_figures.R` take the decision rules from
 `R/utils_decisions.R` and then adopt the outcome that stage 6 settled, so a table
@@ -277,11 +275,14 @@ or figure cannot disagree with the analysis about which abstracts were
 published. Until 2026-09-03 each had its own copy of the rules
 ([FAILURE_MODES.md](FAILURE_MODES.md) F9).
 
-`R/strobe_flowchart.R` produces the cohort figure with `stopifnot()` assertions,
-and is now the only generator of one. `R/strobe_flow_diagram.R`, an older
-DiagrammeR version of the same idea, was deleted on 2026-09-05: it was absent
-from `00_run_all.R` and its outputs were gitignored, so it produced a third flow
-diagram that nothing read.
+`R/strobe_flowchart.R` draws Figure 1. It checks its own arithmetic and stops when the
+boxes do not add up.
+
+### 9 and 10. The app and the record
+
+The review app is `shiny/adjudication_app/app.R`. `shiny/adjudication_app/deploy.R` rebuilds the review app's data and checks it. It
+publishes the app only with `SHINY_DEPLOY=true`. `R/06c_session_snapshot.R` writes the
+R version and the packages to `output/session_snapshot.txt`.
 
 ---
 
@@ -296,3 +297,7 @@ generated, and the tests fail when one is out of date:
 Rscript scripts/build_function_reference.R
 Rscript scripts/build_script_reference.R
 ```
+
+Two more scripts are run by hand: `scripts/build_docs_metadata.R` writes the data
+dictionary and the file list, and `scripts/audit_cohort_completeness.R` compares what was
+read with CrossRef's list of each supplement.

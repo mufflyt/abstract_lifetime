@@ -1,21 +1,42 @@
-# Pipeline Failure Modes
+# What has gone wrong, and what still could
 
-Places where a run can produce a **plausible but incorrect** result. Each entry
-is written as **Failure → Detection → Prevention**, with a status saying whether
-the failure has already occurred in the shipped data.
+Places where a run can give a result that looks right and is not. Each entry says what
+fails, how to notice it, and what prevents it. Entries are never deleted, so the record
+of a repaired fault stays.
 
-Severity: 🔴 affects a reported number · 🟠 affects a reported number's
-interpretation · 🟡 latent.
+🔴 changes a reported number · 🟠 changes how to read one · 🟡 has not reached a result
 
-**Status as of 2026-09-03.** F2, F3, F4, F8, F9, F10, F12, F15 and F16 have been
-fixed and their entries record what changed. F1 is unfixed and cannot be fixed
-without re-ingesting the congress supplements and re-adjudicating; F5, F6, F7,
-F11, F13, F14 and F17 are unfixed and each says why.
-F18 and F19 were added on 2026-12-26. F18 was fixed on 2027-01-01, F19 is not. F20
-was added on 2026-12-31: its code is fixed and its re-run is outstanding. F21 and
-F22 were added the same day. F21 was fixed on 2027-01-01, and F22 is unfixed.
-F23 was added on 2027-01-01; nothing calls the function it describes. F24 and F25
-were found the same day by rebuilding everything.
+| | | What happens | State |
+|---|---|---|---|
+| [F1](#f1--the-supplement-listing-is-truncated-at-100-items-per-congress--has-occurred) | 🔴 | Only the first 100 or so items of each supplement were read | **Open.** ScienceDirect no longer answers |
+| [F2](#f2--pubmed_candidatescsv-is-stale-relative-to-match_scorescsv--fixed-2026-09-03) | 🔴 | The candidate file was older than the scores | Fixed 2026-09-03 |
+| [F3](#f3--study-characteristics-were-derived-before-the-abstract-text-existed--fixed-2026-09-03) | 🔴 | Study characteristics were read before the abstract text was there | Fixed 2026-09-03 |
+| [F4](#f4--two-subgroup-tables-condition-on-the-outcome--fixed-2026-09-03) | 🟠 | Two tables look like publication rates and are not | Fixed 2026-09-03: the tables say so |
+| [F5](#f5--a-failed-api-call-is-indistinguishable-from-a-genuine-zero-result--latent-may-already-have-occurred) | 🟠 | A failed search looks like an empty one | **Open** for the older searches |
+| [F6](#f6--checkpoints-resume-but-never-invalidate--has-occurred) | 🟠 | A changed query is not run again for finished abstracts | **Open** |
+| [F7](#f7--search-stage-short-circuits-skip-silently--has-occurred) | 🟠 | Steps are skipped without a word | **Open** |
+| [F8](#f8--00_run_allr-never-runs-the-demographics-merge--fixed-2026-09-03) | 🔴 | The full run left out the author demographics | Fixed 2026-09-03 |
+| [F9](#f9--three-copies-of-the-decision-logic--fixed-2026-09-03) | 🟡 | The decision rules existed three times | Fixed 2026-09-03 |
+| [F10](#f10--05_adjudicater-recreates-the-accumulator--fixed-2026-09-03) | 🟡 | Running step 5 alone deleted later columns | Fixed 2026-09-03 |
+| [F11](#f11--the-shiny-deploy-bundle-is-135-days-stale--fixed-2026-09-03-bundle-live-app-awaiting-a-deploy) | 🟠 | The review app showed old data | Data fixed 2026-09-03. **The live app waits for a deploy** |
+| [F12](#f12--publication-metadata-is-not-refreshed-when-a-reviewer-supplies-a-pmid--fixed-2026-09-03) | 🟡 | A reviewer's paper kept the algorithm's date | Fixed 2026-09-03 |
+| [F13](#f13--a-missing-decisions-file-changes-the-headline-silently) | 🟡 | Without the decision log the rate changes silently | **Open** |
+| [F14](#f14--coarse-pubmed-dates-are-silently-resolved-to-1-january) | 🟡 | A date with only a year counts as 1 January | **Open** |
+| [F15](#f15--stale-generated-artefacts-that-no-longer-have-a-producer--partly-fixed-2026-09-03) | 🟡 | Result files that no script makes | Fixed, except for one table of search yields |
+| [F16](#f16--external-absolute-paths-outside-the-repository--fixed-2026-09-03) | 🟡 | Paths that only worked on one computer | Fixed 2026-09-03 |
+| [F17](#f17--one-publication-credited-to-two-abstracts--surfaced-2026-09-03-narrowed-2026-09-05) | 🟠 | Two papers are each credited to two abstracts | **Needs a ruling** |
+| [F18](#f18--06-counts-two-pre-congress-papers-when-the-candidate-pool-is-absent--fixed-2027-01-01-committed-results-unaffected) | 🔴 | A fresh copy counted 172 instead of 170 | Fixed 2027-01-01 |
+| [F19](#f19--the-2022-congress-is-dated-25-days-early--has-occurred-unfixed) | 🟠 | The 2022 congress is dated 25 days early | **Open.** Needs a yes to correct it |
+| [F20](#f20--the-supplementary-searches-found-papers-that-the-merge-then-discarded--code-fixed-2026-12-31-committed-results-not-yet-re-run) | 🔴 | Papers were found and then dropped before scoring | Code fixed 2026-12-31. **The new candidates wait for rulings** |
+| [F21](#f21--the-pubmed-date-filter-keeps-the-letters-and-drops-the-papers--fixed-2027-01-01-committed-results-unaffected) | 🔴 | The PubMed filter would have kept only letters | Fixed 2027-01-01. Never reached a result |
+| [F22](#f22--us-hospitals-named-after-other-countries-count-as-foreign--has-occurred-unfixed) | 🟡 | 14 US hospitals count as foreign | **Open** |
+| [F23](#f23--the-unused-sheet-clean-up-could-damage-the-decision-log--latent-never-run-from-the-code) | 🟡 | An unused clean-up could damage the decision log | **Open.** Nothing calls it |
+| [F24](#f24--a-source-that-answers-nothing-looks-like-a-source-that-finds-nothing--has-occurred-abstracts-searched-again) | 🟠 | OpenAlex answered nothing for two congresses | Searched again. **What it found waits for rulings** |
+| [F25](#f25--a-paper-without-a-year-in-the-first-row-stopped-the-analysis--fixed-2027-01-01-never-reached-a-result) | 🟡 | A paper without a year stopped the analysis | Fixed 2027-01-01. Never reached a result |
+| [F26](#f26--the-gold-standard-is-a-computers-list-and-it-misses-papers--has-occurred-unfixed) | 🟠 | The gold standard misses papers, so the matching looks worse than it is | **Open.** Needs a check by hand |
+| [F27](#f27--two-reviewers-marked-149-cohort-abstracts-as-videos--has-occurred-needs-a-ruling) | 🔴 | 149 abstracts in the cohort of orals are videos, say two reviewers | **Needs a ruling** |
+
+An entry that is fixed describes the code and the numbers **as they were then**.
 
 ---
 
@@ -24,7 +45,7 @@ were found the same day by rebuilding everything.
 **Failure.** `R/01b_parse_web.R` fetches one issue-listing page per congress.
 Offset pagination is attempted only when the first page returns exactly 100
 items, and ScienceDirect returns the same page for every offset, so the loop
-breaks immediately (`:353-364`). The result is 93–100 presentations captured per
+breaks immediately. The result is 93–100 presentations captured per
 congress against 392–852 supplement items deposited in Crossref. In 2012–2021
 the captured window ends while still inside the Oral block, so an unknown number
 of oral presentations were never ingested. Every downstream number is correct
@@ -59,7 +80,7 @@ The file now on disk is a **strict subset** of the pool that was scored:
 | Winning PMIDs (`best_pmid`) absent from the file | **283 of 1,102 (25.7%)** |
 | `abstract_id` values in the file that are not in the cohort | 610 (from the superseded 686-row 2023 scrape, `AAGL2023_099`–`AAGL2023_686`) |
 
-`R/05_adjudicate.R:46-51` joins publication metadata onto `best_pmid` from this
+`R/05_adjudicate.R` joins publication metadata onto `best_pmid` from this
 file. For the 283 unresolvable PMIDs the join yields `NA`, so `pub_title`,
 `pub_journal`, `pub_year`, `pub_doi`, `pub_first_author` and `months_to_pub` are
 blank **even for `definite` matches**.
@@ -86,8 +107,7 @@ cand <- readr::read_csv("data/processed/pubmed_candidates.csv")
 stopifnot(sum(sc$n_candidates) == nrow(cand))
 stopifnot(all(na.omit(as.character(sc$best_pmid)) %in% cand$pmid))
 ```
-Both assertions currently fail. `tests/testthat/test-docs_drift.R` records the
-current shortfall as a pinned regression floor.
+Both failed at the time. `tests/testthat/test-docs_drift.R` asserts them now.
 
 **Fix applied.** `scripts/rebuild_candidate_pool.R` takes every
 (abstract_id, pmid) pair recorded in `match_scores_detailed.rds` — the surviving
@@ -159,10 +179,9 @@ because randomisation is usually stated in the title.
 a discontinuity that coincides with the text-availability boundary. A flag that
 is exactly 0.0% for seven consecutive years is definitional, not empirical.
 
-**Prevention.** Move the predictor derivation after the backfills — either into
-a `02d` step or by having `02b`/`02c` call the derivation functions in
-`R/utils_classify.R` on the rows they patch. Then re-run `06`–`08`. Adding
-`congress_year` to both models would expose, though not remove, the confounding.
+**Fix applied.** `R/02d_rederive_predictors.R` works the predictors out after the text has
+arrived. What remains concerns 2017 and 2018, which have no text at all. A model that
+allows for the congress year gives the same answer for randomized trials (appendix A31).
 
 ---
 
@@ -201,7 +220,7 @@ decision for the author.
 **Failure.** Two PMIDs are each credited to two abstracts counted as published,
 so four of the 170 numerator rows rest on two publications: the numerator covers
 168 distinct papers, not 170. Found by
-`tests/testthat/test-cycle06_scoring_composite.R:116`.
+`tests/testthat/test-cycle06_scoring_composite.R`.
 
 | PMID | abstracts | what it is |
 |---|---|---|
@@ -240,7 +259,7 @@ overstates the disagreement rate by a factor of four.
 ## F5 🟠 A failed API call is indistinguishable from a genuine zero result — **latent, may already have occurred**
 
 **Failure.** `rate_limited_search()` catches every error, warns, and returns
-`NULL` (`R/utils_pubmed.R:98-102`); `search_abstract()` treats `NULL` exactly like
+`NULL`; `search_abstract()` treats `NULL` exactly like
 an empty hit list; `03_search_pubmed.R` records `n_results = 0` and marks the
 abstract complete in the checkpoint. No retry, no error column, no way to tell
 afterwards. `search_semantic_scholar()` retries once on HTTP 429 and then gives
@@ -276,10 +295,10 @@ and drop `completed_ids` when it changes.
 
 ## F7 🟠 Search-stage short-circuits skip silently — **has occurred**
 
-**Failure.** `R/01b_parse_web.R:376-386` skips the scrape entirely whenever the
+**Failure.** `R/01b_parse_web.R` skips the scrape entirely whenever the
 existing CSV has ≥ 80 rows per configured congress. The scrape has not run since
 2026-04-19 and will not run again while that file exists — which is how F1
-persists. Likewise `00_run_all.R:54-57` runs the PDF fallback only if
+persists. Likewise `00_run_all.R` runs the PDF fallback only if
 `abstracts_parsed.csv` is missing, and `01c_compare_sources.R` runs only if a
 file that has never existed is present.
 
@@ -345,7 +364,7 @@ its own `dedup_decisions()` because it deduplicates for display per
 
 ## F10 🟡 ~~`05_adjudicate.R` recreates the accumulator~~ — **FIXED 2026-09-03**
 
-**Failure.** `R/05_adjudicate.R:130` writes `output/abstracts_with_matches.csv`
+**Failure.** `R/05_adjudicate.R` writes `output/abstracts_with_matches.csv`
 from scratch with 45 columns. Six pieces of code later add columns to the same
 file in place. Re-running step 5 alone — the obvious thing to do after changing
 a threshold — destroys every enrichment column and every demographic variable.
@@ -375,10 +394,8 @@ app at `mufflyt.shinyapps.io/aagl-adjudication` is therefore showing reviewers
 data from before the denominator fix. Any decision recorded against the deployed
 app is made against a superseded classification.
 
-**Detection.** `tests/testthat/test-shiny_app.R:458` asserts the bundle is
-within 24 hours of the main CSV. **It currently fails** with a 11,706,678-second
-(135-day) gap — this is the single failing test in the suite, and it is
-reporting a real problem rather than a fixture problem.
+**Detection.** A test in `tests/testthat/test-shiny_app.R` asserts that the bundle is
+within 24 hours of the main CSV. It failed with a gap of 135 days.
 
 **Fix applied.** Three changes:
 
@@ -454,7 +471,7 @@ median on post-congress publications only.
 
 ## F13 🟡 A missing decisions file changes the headline silently
 
-**Failure.** `R/06_analyze_results.R:88-95`: with no
+**Failure.** In `R/06_analyze_results.R`, with no
 `output/manual_review_decisions.csv`, `final_published` becomes
 `classification == "definite"`, nothing is `NA`, and the reported rate becomes
 131/1,106 = 11.8% on a denominator of 1,106. Only a `cli` warning distinguishes
@@ -496,9 +513,9 @@ negative), on 415 classifiable abstracts.
 
 **Still outstanding.** `output/search_strategy_efficacy.csv` remains the
 pre-correction measurement and will stay stale until the search layer is re-run;
-`tests/testthat/test-cycle04_validation_sensitivity.R:179` holds it visible.
-`output/excluded_pre_congress_publications.csv` still has **no producer in the
-repository**. Three other orphans were closed on 2026-09-04:
+`tests/testthat/test-cycle04_validation_sensitivity.R` holds it visible.
+`output/excluded_pre_congress_publications.csv` had no producer until 2026-09-05, when
+`scripts/pre_congress_exclusions.R` was written. Three other orphans were closed on 2026-09-04:
 `docs/data_inventory.csv`, `docs/data_dictionary.csv` and
 `docs/DATA_DICTIONARY.md` now come from `scripts/build_docs_metadata.R`, and the
 cohort-truncation evidence behind appendix A14 from
@@ -659,7 +676,8 @@ state appears and no other country does. "Israel" is found in "Beth Israel",
 it.
 
 **Size.** 14 abstracts have only US affiliations and `is_us_based` FALSE: 12 name
-Beth Israel, one Bronx Lebanon and one New Mexico. The committed split is 629
+Beth Israel, one Bronx Lebanon and one New Mexico. At least one more, AAGL2012_088 from
+Pittsburgh, is missed because the state is misspelled in the program. The committed split is 629
 TRUE, 463 FALSE and 14 missing. The covariate is stratified in the Cox model. The
 publication rate does not use it.
 
@@ -713,3 +731,48 @@ happened depended on the order of the rows.
 
 **Prevention.** `publication_date()` in `R/utils_saved_inputs.R` names the format.
 The case is a fixture in `tests/testthat/test-saved_inputs.R`.
+
+---
+
+## F26 🟠 The gold standard is a computer's list, and it misses papers — **has occurred, unfixed**
+
+**Failure.** `scripts/build_gold_standard.R` looked up 50 abstracts in PubMed and called
+an abstract published when a paper's title was at least half the same. Nothing in the
+repository shows that a person checked the list afterwards, although the manuscript calls
+it "manually curated" and "manually verified". The list misses papers that changed their
+title or that its searches did not return.
+
+**Size.** The list says "no paper" for 11 abstracts with the class `definite`. All 11
+have a credited paper, 3 of them with the very same title, and a reviewer confirmed 7.
+They are counted as errors of the algorithm in `output/validation_metrics.csv`, which
+gives a positive predictive value of 0.50 and a specificity of 0.64. Both are too low.
+The sensitivity of 1.00 is measured against the same incomplete list, so it says little.
+
+**Detection.** Compare `data/validation/gold_standard.csv` with the decision log.
+
+**Prevention.** Have a person look up the 50 abstracts without seeing the algorithm's
+answer, then run `R/validation_gold_standard.R` again. Until then, don't quote these
+measures.
+
+---
+
+## F27 🔴 Two reviewers marked 149 cohort abstracts as videos — **has occurred, needs a ruling**
+
+**Failure.** Videos are left out of the study by the section heading in ScienceDirect's
+list. For 2012 to 2021 every captured item stands under an oral heading. But two
+reviewers each wrote "video" beside 149 of these abstracts and chose "Skip / Unsure" for
+all but one: 5 of 2018, 44 of 2019, 43 of 2020 and 57 of 2021. Nothing reads the notes, so the
+abstracts stayed in.
+
+**Size.** 31 of the 149 are in the 55 that have no outcome. They are all the unresolved
+abstracts that a person has looked at. 8 count as published and 110 as not published.
+Without the 149 the cohort would be 957 and the rate 162 of 933, **17.4%** (95% CI 15.1 to
+19.9) instead of 16.2%. Nearly all of 2012 to 2017 has not been seen by a person, so
+videos of those years would not have been noticed.
+
+**Detection.** Search `reviewer_notes` in `output/manual_review_decisions.csv` for
+"video".
+
+**Prevention.** Decide whether these are videos in the sense of the study. If so, leave
+them out in `R/02_clean_abstracts.R`, look through 2012 to 2017, and run everything again.
+A button "This is a video" in the app would have recorded it properly.
