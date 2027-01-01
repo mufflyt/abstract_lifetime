@@ -80,10 +80,13 @@ test_that("the pipeline manifest agrees with the code", {
     # "conditional" stages are called by 00_run_all.R, but not in every run.
     expect_equal(!isFALSE(stage$in_run_all), documented$in_run_all,
                  label = paste(label, "in_run_all"))
-    own_functions <- str_subset(unlist(stage$functions), "::", negate = TRUE)
+    # as.character(): an empty list unlists to NULL, which stringr 1.6 returns
+    # as NULL and stringr 1.5 as character(0).
+    own_functions <- str_subset(as.character(unlist(stage$functions)), "::",
+                                negate = TRUE)
     expect_equal(setdiff(own_functions, known_functions), character(),
                  label = paste(label, "functions that do not exist"))
-    test_files <- unlist(stage$tests)
+    test_files <- as.character(unlist(stage$tests))
     expect_equal(test_files[!file.exists(here(test_files))], test_files[0],
                  label = paste(label, "tests that do not exist"))
     expect_equal(sort(files_only(stage$inputs)),
