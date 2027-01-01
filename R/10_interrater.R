@@ -1,9 +1,10 @@
 # 10_interrater.R - measure how often two reviewers agree
 #
-# Uses abstracts that at least two people decided, with the latest decision
-# of each. Reports the share on which they agree, and Cohen's kappa.
+# Uses abstracts of the cohort that at least two people decided, with the
+# latest decision of each. Reports the share on which they agree, and Cohen's kappa.
 #
-# Reads:  output/manual_review_decisions.csv
+# Reads:  output/manual_review_decisions.csv,
+#         data/processed/abstracts_cleaned.csv
 # Writes: output/interrater_agreement.csv
 # Needs:  the irr package for kappa. Without it kappa is NA
 # Run:    Rscript R/10_interrater.R
@@ -22,7 +23,11 @@ if (!file.exists(decisions_path)) {
             here("output", "interrater_agreement.csv"))
 } else {
 
-decisions <- read_csv(decisions_path, show_col_types = FALSE)
+# Videos are not part of the study, so the decisions on them don't count here.
+cohort <- read_csv(here("data", "processed", "abstracts_cleaned.csv"),
+                   show_col_types = FALSE)
+decisions <- read_csv(decisions_path, show_col_types = FALSE) |>
+  filter(abstract_id %in% cohort$abstract_id)
 
 if (!"reviewer" %in% names(decisions) || !"manual_decision" %in% names(decisions)) {
   cli_alert_warning("Decisions file missing reviewer or manual_decision columns")

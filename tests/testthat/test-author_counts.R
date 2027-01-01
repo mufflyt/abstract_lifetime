@@ -86,7 +86,8 @@ test_that("the committed counts cover the cohort and agree with the listing", {
     show_col_types = FALSE)
   cohort <- readr::read_csv(
     here("output", "final_analytical_dataset.csv"), show_col_types = FALSE)
-  expect_setequal(author_counts$abstract_id, cohort$abstract_id)
+  # The counts were looked up before the videos were left out, so they are more.
+  expect_length(setdiff(cohort$abstract_id, author_counts$abstract_id), 0)
   expect_false(anyNA(author_counts$n_authors_openalex))
 
   # Where the listing is complete, two sources have to give the same number.

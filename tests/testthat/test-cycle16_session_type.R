@@ -1,8 +1,8 @@
 # Cycle 16 of 24. Mix: 4 BVA, 3 semantic, 3 adversarial.
 #
 # Target: R/01d_tag_session_type.R. Session type is the first filter in the
-# denominator chain: 1,154 parsed minus 48 video gives the 1,106-abstract
-# cohort. Everything cycles 1-15 measured rests on that split being right, and
+# denominator chain: 1,154 parsed minus 48 listed videos leaves 1,106, and the
+# 149 that reviewers marked as videos take that to the cohort of 957 (F27). Everything cycles 1-15 measured rests on that split being right, and
 # nothing had tested it.
 #
 # Contracts read from the source, not assumed:
@@ -17,6 +17,7 @@ library(dplyr)
 P_PARSED <- here::here("data", "processed", "abstracts_parsed.csv")
 P_WEB    <- here::here("data", "processed", "abstracts_parsed_web.csv")
 P_CLEAN  <- here::here("data", "processed", "abstracts_cleaned.csv")
+P_RULED  <- here::here("data", "saved_inputs", "video_presentations.csv")
 P_MATCH  <- here::here("output", "abstracts_with_matches.csv")
 need <- function(...) if (!all(file.exists(c(...)))) skip("inputs not present")
 
@@ -72,9 +73,11 @@ test_that("Oral plus Video equals the parsed total", {
   cl <- readr::read_csv(P_CLEAN, show_col_types = FALSE)
   tab <- table(p$session_type, useNA = "ifany")
   expect_equal(sum(tab), nrow(p))
-  # The cohort is defined as the Oral subset. If these drift apart the
-  # denominator chain in technical appendix A13.1 no longer holds.
-  expect_equal(unname(tab["Oral"]), nrow(cl),
+  # The cohort is the Oral subset without the videos that the PI ruled out. If
+  # these drift apart the denominator chain in technical appendix A13.1 no
+  # longer holds.
+  ruled <- readr::read_csv(P_RULED, show_col_types = FALSE)
+  expect_equal(unname(tab["Oral"]) - nrow(ruled), nrow(cl),
                label = "the Oral count and the cleaned cohort have diverged")
 })
 
@@ -102,7 +105,8 @@ test_that("the cleaned cohort contains every Oral abstract and no other", {
   need(P_PARSED, P_CLEAN)
   p  <- readr::read_csv(P_PARSED, show_col_types = FALSE)
   cl <- readr::read_csv(P_CLEAN, show_col_types = FALSE)
-  oral <- p$abstract_id[p$session_type == "Oral"]
+  ruled <- readr::read_csv(P_RULED, show_col_types = FALSE)
+  oral <- setdiff(p$abstract_id[p$session_type == "Oral"], ruled$abstract_id)
   expect_true(setequal(oral, cl$abstract_id),
               label = sprintf("%d abstracts differ between the Oral subset and the cleaned cohort",
                               length(union(setdiff(oral, cl$abstract_id),
@@ -170,6 +174,8 @@ test_that("the cleaned cohort excludes exactly the Video abstracts", {
   cl <- readr::read_csv(P_CLEAN, show_col_types = FALSE)
   dropped <- setdiff(p$abstract_id, cl$abstract_id)
   st <- p$session_type[match(dropped, p$abstract_id)]
+  ruled <- readr::read_csv(P_RULED, show_col_types = FALSE)
+  st[dropped %in% ruled$abstract_id] <- "Video"
   expect_true(all(st == "Video", na.rm = TRUE) && !any(is.na(st)),
               label = sprintf("%d of %d dropped abstracts are not tagged Video",
                               sum(is.na(st) | st != "Video"), length(dropped)))

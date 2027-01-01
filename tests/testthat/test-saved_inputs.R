@@ -79,7 +79,8 @@ test_that("the saved texts cover the cohort and agree with the cleaned table", {
   cleaned <- readr::read_csv(
     here::here("data", "processed", "abstracts_cleaned.csv"),
     show_col_types = FALSE)
-  expect_setequal(saved$abstract_id, cleaned$abstract_id)
+  # The texts were saved before the videos were left out, so they are more.
+  expect_length(setdiff(cleaned$abstract_id, saved$abstract_id), 0)
   in_order <- saved[match(cleaned$abstract_id, saved$abstract_id), ]
   expect_identical(in_order$abstract_text, cleaned$abstract_text)
   expect_identical(in_order$affiliation_raw, cleaned$affiliation_raw)

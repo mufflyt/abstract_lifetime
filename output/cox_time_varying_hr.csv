@@ -1,7 +1,7 @@
 term,months,hazard_ratio,conf_low,conf_high
-n_authors,3,0.944,0.851,1.047
-n_authors,6,0.992,0.921,1.069
-n_authors,12,1.043,0.984,1.105
-n_authors,24,1.096,1.027,1.168
-n_authors,36,1.128,1.044,1.218
-n_authors,48,1.151,1.054,1.258
+n_authors,3,0.932,0.839,1.036
+n_authors,6,0.981,0.909,1.059
+n_authors,12,1.033,0.974,1.095
+n_authors,24,1.087,1.019,1.159
+n_authors,36,1.12,1.036,1.209
+n_authors,48,1.144,1.047,1.25

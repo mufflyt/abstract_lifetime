@@ -20,8 +20,7 @@ test_that("abstracts_with_matches has expected row count and years", {
   skip_if_not(path)
   d <- read_csv(path, show_col_types = FALSE)
 
-  expect_true(nrow(d) >= 1000, label = "at least 1000 abstracts")
-  expect_true(nrow(d) <= 1300, label = "not more than 1300")
+  expect_equal(nrow(d), 957L, label = "abstracts in the cohort")
   expect_true(all(d$congress_year >= 2012 & d$congress_year <= 2023))
   expect_equal(length(unique(d$congress_year)), 12, label = "12 congress years")
 })

@@ -118,7 +118,9 @@ for (pair in verbatim) {
 # in the slimmed pool the comparison pane renders blank.
 scores_path <- here("data", "processed", "match_scores.csv")
 if (file.exists(scores_path) && file.exists(candidates_out)) {
+  # The scores also cover the videos, which left the cohort on 2027-01-01.
   scores <- read_csv(scores_path, show_col_types = FALSE) |>
+    filter(abstract_id %in% review_ids) |>
     mutate(best_pmid = as.character(best_pmid))
   slim <- read_csv(candidates_out, show_col_types = FALSE,
                    col_types = readr::cols(.default = readr::col_character()))

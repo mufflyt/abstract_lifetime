@@ -81,12 +81,6 @@
       "Source": "Repository",
       "Repository": "CRAN"
     },
-    "flowchart": {
-      "Package": "flowchart",
-      "Version": "1.0.1",
-      "Source": "Repository",
-      "Repository": "CRAN"
-    },
     "gender": {
       "Package": "gender",
       "Version": "0.6.0",

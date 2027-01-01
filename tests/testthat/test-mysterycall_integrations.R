@@ -99,7 +99,7 @@ test_that("the merged output has one row per cohort abstract", {
   awm <- here("output", "abstracts_with_matches.csv")
   skip_if_no_file(awm)
   d <- read_csv(awm, show_col_types = FALSE)
-  expect_equal(nrow(d), 1106L)
+  expect_equal(nrow(d), 957L)
   expect_equal(anyDuplicated(d$abstract_id), 0L)
 })
 

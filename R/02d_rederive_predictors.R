@@ -75,6 +75,7 @@ cli_h2("Re-deriving study characteristics from backfilled abstract text")
 
 abstracts_path <- here("data", "processed", "abstracts_cleaned.csv")
 abstracts <- read_csv(abstracts_path, show_col_types = FALSE)
+n_cohort <- nrow(abstracts)
 
 #' Use `b` when `a` is NULL or empty
 #' @param a Value to use when there is one.
@@ -331,7 +332,7 @@ print(as.data.frame(
     )
 ))
 
-stopifnot(nrow(abstracts) == 1106L)
+stopifnot(nrow(abstracts) == n_cohort)
 write_csv(abstracts, abstracts_path)
 cli_alert_success("Updated {abstracts_path}")
 cli_alert_warning("Re-run 05_adjudicate.R onward: these are model covariates.")

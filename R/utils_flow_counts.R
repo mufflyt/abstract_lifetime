@@ -17,39 +17,50 @@
 #'   `data/processed/abstracts_parsed.csv`, before videos are removed.
 #' @param n_cohort Integer scalar. Rows in
 #'   `data/processed/abstracts_cleaned.csv`.
+#' @param n_marked_video Integer scalar. How many of the removed videos the
+#'   journal had listed as orals and reviewers marked as videos: the rows in
+#'   `data/saved_inputs/video_presentations.csv`. Defaults to 0.
 #' @param assert Logical scalar. Stop when the boxes do not add up. Defaults to
 #'   `TRUE`.
-#' @return A named list of integers, one per box: `parsed`, `video`, `cohort`,
-#'   `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and
+#' @return A named list of integers, one per box: `parsed`, `video`,
+#'   `listed_video`, `marked_video`, `cohort`, `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and
 #'   `no_pub_found`.
 #'
 #' @examples
-#' # 1. Six parsed abstracts, one of them a video. One paper came out before its
-#' #    congress, so its abstract is "not published" but stays in the study.
+#' # 1. Eight parsed abstracts. Three are videos, and one of these was marked by
+#' #    a reviewer. One paper came out before its congress, so its abstract is
+#' #    "not published" but stays in the study.
 #' analytic_rows <- data.frame(
 #'   final_published = c(TRUE, TRUE, FALSE, FALSE, NA),
 #'   months_to_pub = c(8, 14, -2, NA, NA))
-#' flow_counts <- derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
-#'                                   n_cohort = 5, assert = TRUE)
-#' unlist(flow_counts)
-#' #>        parsed         video        cohort       pending     evaluated
-#' #>             6             1             5             1             4
-#' #>     published not_published  pre_congress  no_pub_found
-#' #>             2             2             1             1
+#' flow_counts <- derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 8,
+#'                                   n_cohort = 5, n_marked_video = 1,
+#'                                   assert = TRUE)
+#' unlist(flow_counts[c("parsed", "video", "listed_video", "marked_video")])
+#' #>       parsed        video listed_video marked_video
+#' #>            8            3            2            1
+#' unlist(flow_counts[c("cohort", "pending", "evaluated", "published")])
+#' #>    cohort   pending evaluated published
+#' #>         5         1         4         2
+#' unlist(flow_counts[c("not_published", "pre_congress", "no_pub_found")])
+#' #> not_published  pre_congress  no_pub_found
+#' #>             2             1             1
 #'
 #' # 2. A cohort size that does not match the table stops the run.
 #' tryCatch(
-#'   derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
-#'                      n_cohort = 4, assert = TRUE),
+#'   derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 8,
+#'                      n_cohort = 4, n_marked_video = 1, assert = TRUE),
 #'   error = function(condition) conditionMessage(condition))
 #' #> [1] "nrow(analytic_tbl) == n_cohort is not TRUE"
 #'
 #' # 3. Without the checks the same mismatch goes through. Use this only to look
 #' #    at a count that will not close.
-#' derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 6,
-#'                    n_cohort = 4, assert = FALSE)$evaluated
+#' derive_flow_counts(analytic_tbl = analytic_rows, n_parsed = 8,
+#'                    n_cohort = 4, n_marked_video = 1,
+#'                    assert = FALSE)$evaluated
 #' #> [1] 3
-derive_flow_counts <- function(analytic_tbl, n_parsed, n_cohort, assert = TRUE) {
+derive_flow_counts <- function(analytic_tbl, n_parsed, n_cohort,
+                               n_marked_video = 0L, assert = TRUE) {
   n_pending   <- sum(is.na(analytic_tbl$final_published))
   n_evaluated <- n_cohort - n_pending
   n_published <- sum(analytic_tbl$final_published, na.rm = TRUE)
@@ -66,7 +77,9 @@ derive_flow_counts <- function(analytic_tbl, n_parsed, n_cohort, assert = TRUE) 
   n_no_pub_found <- n_not_pub - n_pre_congress
 
   out <- list(
-    parsed = n_parsed, video = n_parsed - n_cohort, cohort = n_cohort,
+    parsed = n_parsed, video = n_parsed - n_cohort,
+    listed_video = n_parsed - n_cohort - n_marked_video,
+    marked_video = n_marked_video, cohort = n_cohort,
     pending = n_pending, evaluated = n_evaluated, published = n_published,
     not_published = n_not_pub, pre_congress = n_pre_congress,
     no_pub_found = n_no_pub_found)

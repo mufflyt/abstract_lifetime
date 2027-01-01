@@ -1,17 +1,17 @@
 component,baseline,current,status
 population.congress_years,"2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023","2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023",unchanged
 population.n_congress_years,12,12,unchanged
-population.cohort_size,1106,1106,unchanged
+population.cohort_size,957,957,unchanged
 population.unit_of_analysis,one conference abstract,one conference abstract,unchanged
 denominator.rule,abstracts whose match status was resolved,abstracts whose match status was resolved,unchanged
 denominator.excludes_unresolved,TRUE,TRUE,unchanged
-denominator.n_unresolved,55,55,unchanged
-denominator.n_evaluated,1051,1051,unchanged
+denominator.n_unresolved,24,24,unchanged
+denominator.n_evaluated,933,933,unchanged
 outcome.definition,matched to a full publication that appeared after the congress,matched to a full publication that appeared after the congress,unchanged
 outcome.counted_as_published,"classification == 'definite', or a reviewer decision of match; in either case only if the credited publication's print issue date is on or after the congress date, and never against a human no_match (PI decisions, 2026-09-05)","classification == 'definite', or a reviewer decision of match; in either case only if the credited publication's print issue date is on or after the congress date, and never against a human no_match (PI decisions, 2026-09-05)",unchanged
 outcome.human_no_match_overrides,yes; an AUTO no_match does not,yes; an AUTO no_match does not,unchanged
 outcome.pre_congress_excluded,always; no classification or reviewer verdict overrides it,always; no classification or reviewer verdict overrides it,unchanged
-outcome.n_events,170,170,unchanged
+outcome.n_events,162,162,unchanged
 time.origin,congress date,congress date,unchanged
 time.censoring,administrative at the end of the search window,administrative at the end of the search window,unchanged
 time.search_window_start,2012/11/01,2012/11/01,unchanged

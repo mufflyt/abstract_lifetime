@@ -795,7 +795,8 @@ accepted_pmids <- results |>
 # pubmed_search_hits.csv, which scripts/update_saved_inputs.R extends.
 strategy_results <- read_csv(
   here("data", "processed", "pubmed_strategy_results.csv"),
-  show_col_types = FALSE)
+  show_col_types = FALSE) |>
+  semi_join(results, by = "abstract_id")   # the searches also covered the videos
 pubmed_hits <- read_csv(
   here("data", "saved_inputs", "pubmed_search_hits.csv"),
   show_col_types = FALSE) |>
@@ -839,7 +840,8 @@ supp_apis <- list(
 aim4_supp <- purrr::map(supp_apis, function(api) {
   fpath <- here("data", "processed", api$file)
   if (!file.exists(fpath)) return(NULL)
-  cands <- read_csv(fpath, show_col_types = FALSE)
+  cands <- read_csv(fpath, show_col_types = FALSE) |>
+    semi_join(results, by = "abstract_id")
 
   n_total <- nrow(results)
   n_abstracts_with_hits <- length(unique(cands$abstract_id))

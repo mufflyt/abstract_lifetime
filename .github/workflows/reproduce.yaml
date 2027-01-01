@@ -55,7 +55,6 @@ jobs:
             any::yaml
             any::ggplot2
             any::scales
-            any::flowchart
             any::irr
             any::lme4
             any::lubridate
