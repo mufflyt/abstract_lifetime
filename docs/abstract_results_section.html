@@ -398,10 +398,10 @@ Global Congress, 2012-2023: A Retrospective Cohort Study</h1>
 <p><strong>Draft note, to be removed before submission.</strong> The
 results below describe the committed decision log. The principal
 investigator has since ruled that 17 further abstracts are matches. They
-are pending entry, and with them the publication rate becomes 187 of
-1,051 (17.8%, 95% CI 15.6-20.2). Every figure that rests on the
-published set, including time to publication and both regression models,
-has to be regenerated once they are in.</p>
+are pending entry, and with them the publication rate becomes 179 of 933
+(19.2%, 95% CI 16.8-21.8). Every figure that rests on the published set,
+including time to publication and both regression models, has to be
+regenerated once they are in.</p>
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
 <p>Scientific conferences serve as a critical mechanism for
@@ -467,8 +467,12 @@ authors, structured abstract text, DOI, and page range) were extracted
 programmatically from the ScienceDirect digital archive. Each abstract
 was assigned a unique identifier (e.g., AAGL2023_001) and classified by
 session type (oral or video presentation) based on the Table of Contents
-section headers. Video presentations (n=48, appearing only in 2022-2023)
-were excluded, limiting the cohort to oral presentations.</p>
+section headers. Videos (n=197) were excluded, limiting the cohort to
+oral presentations. The journal lists 48 of them as videos, all from
+2022 and 2023. The other 149, from 2018 to 2021, are listed as oral
+presentations and were identified as videos by two reviewers. These were
+excluded after a first analysis, in which the publication rate was
+16.2%.</p>
 </div>
 <div id="variable-extraction" class="section level3">
 <h3>Variable Extraction</h3>
@@ -498,9 +502,9 @@ names and institutional affiliations were extracted from PubMed XML
 records via the NCBI E-Utilities API. First-author gender was taken from
 a registry where one resolved the author (National Plan and Provider
 Enumeration System or American Board of Obstetrics and Gynecology
-records, 267 abstracts). Otherwise it was inferred from the given name,
+records, 203 abstracts). Otherwise it was inferred from the given name,
 using full names recovered from bibliographic sources where available
-and, for 179 abstracts, US Social Security Administration name-gender
+and, for 155 abstracts, US Social Security Administration name-gender
 data (R <code>gender</code> package, 1930-2012 birth cohorts) applied to
 the name as printed, with genderize.io as a fallback for international
 names. First-author practice type was classified as academic,
@@ -562,7 +566,7 @@ OpenAlex (keyword search with PMID resolution), and Semantic Scholar
 supplementary sources were resolved to PMIDs via Europe PMC and merged
 into the primary candidate pool.</p>
 <p><strong>DOI-based reverse citation search.</strong> A novel strategy
-leveraging each abstract’s ScienceDirect DOI: for each of the 1106
+leveraging each abstract’s ScienceDirect DOI: for each of the 957
 abstract DOIs, OpenAlex was queried to identify papers that cited the
 conference abstract. Papers explicitly citing a conference abstract in
 their reference list represent high-confidence matches, particularly
@@ -680,21 +684,21 @@ pipeline, analysis code, and deidentified data are available at <a href="https:/
 <h2>Results</h2>
 <div id="cohort-characteristics" class="section level3">
 <h3>Cohort Characteristics</h3>
-<p>A total of 1106 oral presentations from 12 consecutive AAGL Global
-Congresses (2012-2023) were included. Video presentations (n=48) were
-excluded per protocol. The most common study designs were retrospective
-cohort (222, 20.1%), randomized controlled trial (98, 8.9%), and
-prospective cohort (95, 8.6%).</p>
-<p>Of the 1106 abstracts, 622 (56.2%) reported numeric results
-(p-values, odds ratios, or effect sizes), 32 (2.9%) utilized national
-administrative databases (NSQIP, NIS, SEER, NCDB, or equivalent), 72
-(6.5%) disclosed industry involvement, 12 (1.1%) reported a trial
-registration number, and 26 (2.4%) included an IRB or ethics committee
+<p>A total of 957 oral presentations from 12 consecutive AAGL Global
+Congresses (2012-2023) were included. Videos (n=197) were excluded
+(Figure 1). The most common study designs were retrospective cohort
+(220, 23%), randomized controlled trial (98, 10.2%), and prospective
+cohort (92, 9.6%).</p>
+<p>Of the 957 abstracts, 596 (62.3%) reported numeric results (p-values,
+odds ratios, or effect sizes), 32 (3.3%) utilized national
+administrative databases (NSQIP, NIS, SEER, NCDB, or equivalent), 61
+(6.4%) disclosed industry involvement, 12 (1.3%) reported a trial
+registration number, and 26 (2.7%) included an IRB or ethics committee
 statement.</p>
-<p>Among 1082 first authors with gender data (97.8% coverage), 570
-(52.7%) were female and 512 (47.3%) were male. The majority of
-presentations originated from academic medical centers (155, 93.4%),
-with research institutes (3), military/VA facilities (4), and private
+<p>Among 934 first authors with gender data (97.6% coverage), 493
+(52.8%) were female and 441 (47.2%) were male. The majority of
+presentations originated from academic medical centers (149, 93.7%),
+with research institutes (3), military/VA facilities (3), and private
 practices (1) comprising the remainder. Practice type is parsed from the
 matched publication’s affiliation, so it is available almost only for
 abstracts that were matched; these counts describe the matched subset,
@@ -702,19 +706,19 @@ not the cohort.</p>
 </div>
 <div id="publication-rate" class="section level3">
 <h3>Publication Rate</h3>
-<p>Of the 1,106 abstracts, 55 remained unresolved after adjudication and
-1,051 were evaluated. Of these, 170 reached full publication, a rate of
-16.2% (95% CI 14.1-18.5). This is well below the Cochrane pooled
+<p>Of the 957 abstracts, 24 remained unresolved after adjudication and
+933 were evaluated. Of these, 162 reached full publication, a rate of
+17.4% (95% CI 15.1-19.9). This is well below the Cochrane pooled
 estimate of 37.3% (Scherer et al., 2018).</p>
 <p>Using a multi-database search strategy (PubMed, CrossRef, Europe PMC,
 OpenAlex, Semantic Scholar, and DOI-based reverse citation tracking),
-131 abstracts (11.8%) were classified as definite matches and 81 (7.3%)
+123 abstracts (12.9%) were classified as definite matches and 71 (7.4%)
 as probable matches. In sensitivity analysis, the combined
-definite-plus-probable publication rate was 19.2% of all abstracts, and
-counting definite matches alone gave the lower bound of 11.8%. For a
-further 39 abstracts (3.5%) the best candidate predated the conference;
+definite-plus-probable publication rate was 20.3% of all abstracts, and
+counting definite matches alone gave the lower bound of 12.9%. For a
+further 39 abstracts (4.1%) the best candidate predated the conference;
 they remain in the denominator as unpublished. The matching algorithm
-demonstrated 100% sensitivity and 63.9% specificity against a manually
+demonstrated 100% sensitivity and 63.6% specificity against a manually
 verified gold standard of 50 abstracts.</p>
 <p>Publication rates varied by congress year, ranging from 5.6% (2017)
 to 31.1% (2022), with a trend toward higher rates in more recent years
@@ -722,72 +726,74 @@ where follow-up may be incomplete.</p>
 </div>
 <div id="time-to-publication" class="section level3">
 <h3>Time to Publication</h3>
-<p>Among published abstracts with a resolvable publication date (n = 170
-of 170), the median time from conference presentation to full
-publication was 13.6 months (IQR 5.7-22.4). Kaplan-Meier survival
-analysis with administrative censoring demonstrated a cumulative
-publication rate that continued to increase through 48 months of
-follow-up.</p>
+<p>Among published abstracts with a resolvable publication date (n = 162
+of 162), the median time from conference presentation to full
+publication was 13.7 months (IQR 5-22.6). Kaplan-Meier survival analysis
+with administrative censoring demonstrated a cumulative publication rate
+that continued to increase through 48 months of follow-up.</p>
 </div>
 <div id="predictors-of-publication" class="section level3">
 <h3>Predictors of Publication</h3>
 <p>In multivariable Cox regression, the global Schoenfeld test was
-significant (p=0.025), attributable to US-based affiliation and author
+significant (p=0.042), attributable to US-based affiliation and author
 count. Each violating covariate was remediated – US-based affiliation by
 stratification, and author count by stratification – and the reported
 hazard ratios come from that remediated model, which satisfies
-proportional hazards (global p=0.451). US-based affiliation and author
+proportional hazards (global p=0.602). US-based affiliation and author
 count are absorbed into the model’s strata and therefore have no single
 hazard ratio. The author count effect was therefore refitted with a
-log-time interaction, under which the hazard ratio rose from 0.94 (95%
-CI 0.85-1.05) at 3 months to 1.10 (95% CI 1.03-1.17) at 24 months, so
+log-time interaction, under which the hazard ratio rose from 0.93 (95%
+CI 0.84-1.04) at 3 months to 1.09 (95% CI 1.02-1.16) at 24 months, so
 the single hazard ratio reported for it in the main model is an average
-over follow-up rather than a constant. The significant predictor of
-publication during follow-up was randomized design (HR 2.09, 95% CI
-1.39-3.15, p&lt;0.001). The remaining covariates – academic affiliation,
-inferred male first author, multicenter conduct – were not significant.
-Among published abstracts, the median time to publication was 13.8
-months for randomized trials and 13.6 months for all other designs, so
-trials were published more often and not sooner.</p>
+over follow-up rather than a constant. The significant predictors of
+publication during follow-up were randomized design (HR 1.93, 95% CI
+1.28-2.92, p=0.002); inferred male first author (HR 0.69, 95% CI
+0.49-0.95, p=0.025). The remaining covariates – academic affiliation,
+multicenter conduct – were not significant. Among published abstracts,
+the median time to publication was 13.8 months for randomized trials and
+13.7 months for all other designs, so trials were published more often
+and not sooner.</p>
 <p>We compared abstracts with each other while holding their other
-characteristics equal (1,018 abstracts). Randomized trials were
-published more often: 30.8% became a full paper, compared with 15.2% of
-all other study designs. The difference was 15.6 percentage points (95%
-CI 6.1 to 25.2, p = 0.001), or about 16 more papers for every 100
-abstracts. Abstracts from very small teams were published less often.
-The chance of a full paper rose from 6.7% with one author to 19.5% with
-five, and did not rise further with more authors (p = 0.028). We found
-no clear difference between abstracts from academic centers (17.5%
-became a full paper) and abstracts from other institutions (15.2%). The
-difference was 2.3 percentage points (95% CI -2.5 to 7.1, p = 0.349). We
-found no clear difference between abstracts from the United States
-(14.6% became a full paper) and abstracts from other countries (19.5%).
-The difference was -4.9 percentage points (95% CI -9.7 to 0.0, p =
-0.051). We found no clear difference between abstracts with a male first
-author (14.5% became a full paper) and abstracts with a female first
-author (18.8%). The difference was -4.3 percentage points (95% CI -8.9
-to 0.3, p = 0.068). We found no clear difference between abstracts that
-describe a multicenter study (22.5% became a full paper) and all other
-abstracts (16.3%). The difference was 6.2 percentage points (95% CI -4.3
-to 16.8, p = 0.246). These percentages come from a logistic regression
-model whose odds ratios are in Table 3. The rate also differed between
-congresses. When each congress was given its own level, the result for
-randomized trials held (OR 2.77, 95% CI 1.68-4.57, p&lt;0.001).</p>
+characteristics equal (901 abstracts). Randomized trials were published
+more often: 30.8% became a full paper, compared with 16.4% of all other
+study designs. The difference was 14.5 percentage points (95% CI 4.9 to
+24.0, p = 0.003), or about 14 more papers for every 100 abstracts.
+Abstracts from the United States were published less often: 15.2% became
+a full paper, compared with 21.5% of abstracts from other countries. The
+difference was 6.3 percentage points (95% CI 1.0 to 11.5, p = 0.020), or
+about 6 fewer papers for every 100 abstracts. Abstracts with a male
+first author were published less often: 15.2% became a full paper,
+compared with 20.6% of abstracts with a female first author. The
+difference was 5.4 percentage points (95% CI 0.4 to 10.4, p = 0.034), or
+about 5 fewer papers for every 100 abstracts. Abstracts from very small
+teams were published less often. The chance of a full paper rose from
+7.4% with one author to 20.8% with four, and did not rise further with
+more authors (p = 0.033). We found no clear difference between abstracts
+from academic centers (19.2% became a full paper) and abstracts from
+other institutions (15.7%). The difference was 3.5 percentage points
+(95% CI -1.7 to 8.7, p = 0.187). We found no clear difference between
+abstracts that describe a multicenter study (22.8% became a full paper)
+and all other abstracts (17.6%). The difference was 5.2 percentage
+points (95% CI -5.4 to 15.9, p = 0.336). These percentages come from a
+logistic regression model whose odds ratios are in Table 3. The rate
+also differed between congresses. When each congress was given its own
+level, the result for randomized trials held (OR 2.51, 95% CI 1.52-4.14,
+p&lt;0.001).</p>
 </div>
 <div id="subspecialty-variation" class="section level3">
 <h3>Subspecialty Variation</h3>
 <p>Subspecialty was parsed from the matched publication’s affiliation,
-so it was available for 80% of published abstracts but only 2.2% of
+so it was available for 79.6% of published abstracts but only 2.5% of
 unpublished ones. Publication rates by subspecialty therefore cannot be
 estimated from these data. Among published abstracts with a recorded
-subspecialty, 92 came from general OB/GYN, 23 from minimally invasive
+subspecialty, 88 came from general OB/GYN, 21 from minimally invasive
 gynecologic surgery, and 8 from female pelvic medicine and
 reconstructive surgery. Publications classified as definite or probable
-matches had accrued a median of 11 citations.</p>
+matches had accrued a median of 12 citations.</p>
 </div>
 <div id="abstract-to-publication-fidelity" class="section level3">
 <h3>Abstract-to-Publication Fidelity</h3>
-<p>Among matched abstract-publication pairs, 65.6% had substantial title
+<p>Among matched abstract-publication pairs, 68% had substantial title
 changes (Jaccard similarity &lt;0.7 between abstract and publication
 titles), consistent with the expectation that manuscripts undergo
 significant revision between conference presentation and peer-reviewed
@@ -807,14 +813,13 @@ items deposited in Crossref across the 12 congresses (15%). The captured
 records are not a random sample of each meeting: they are the first
 pages of each supplement in printed order. Within that window,
 publication rates decline across position quintiles, with an odds ratio
-of 0.607 per quintile adjusted for congress year (p = 0.080). That
-association is not statistically significant, and the test cannot see
-beyond the captured window, but its direction implies that a complete
-congress would yield a rate at or below the one reported here.
-Randomized trials were more frequent in the last captured quintile,
-which acts in the opposite direction. The reported rate is therefore
-best interpreted as applying to early-programme oral presentations
-rather than to a full congress.</p>
+of 0.523 from the first captured page to the last, adjusted for congress
+year (p = 0.029). The test cannot see beyond the captured window, but it
+implies that a complete congress would yield a rate at or below the one
+reported here. Randomized trials were more frequent in the last captured
+quintile, which acts in the opposite direction. The reported rate is
+therefore best interpreted as applying to early-programme oral
+presentations rather than to a full congress.</p>
 <p><strong>The captured fraction is not constant across
 congresses.</strong> Supplement size fell from 852 items at its maximum
 to 392 at its minimum while the per-congress capture ceiling did not, so
@@ -829,17 +834,17 @@ covariates.</strong> Abstract body text failed to parse for every record
 from 2017 and 2018, which use a supplement markup format the extractor
 does not handle; no other congress is affected. Sample size is recovered
 from that text, and the logistic model enters a missing sample size as
-zero instead of deleting the abstract. That applies to 366 of the 1,018
-modelled abstracts, including 73 of 85 from 2017 and 86 of 93 from 2018.
+zero instead of deleting the abstract. That applies to 326 of the 901
+modelled abstracts, including 73 of 85 from 2017 and 81 of 88 from 2018.
 Randomized design and multicenter status are likewise recorded as absent
 there unless the title states them. The publication rates of the two
-congresses are 5.6% in 2017 and 25.3% in 2018, and 2018 ranks
+congresses are 5.6% in 2017 and 26.7% in 2018, and 2018 ranks
 third-highest of the 12 congresses, so the affected abstracts are not a
 neutral subset. The sample-size estimate in particular should not be
 interpreted.</p>
 <p><strong>Publications are counted per abstract, not per
 paper.</strong> Two publications are each credited to two abstracts, so
-the numerator of 170 abstracts corresponds to 168 distinct papers.
+the numerator of 162 abstracts corresponds to 160 distinct papers.
 Companion analyses presented separately and merged before submission are
 a genuine occurrence rather than a matching error, and counting per
 abstract follows the convention of the Cochrane review, but the
@@ -855,9 +860,9 @@ protocol decision rather than a consequence of the data.</p>
 <p><strong>The 2022 congress is dated 25 days early.</strong> The
 analysis dates it 6 November 2022, and the meeting opened on 1 December.
 Times to publication for that year are therefore about 0.8 months too
-long. No abstract changes outcome and the overall median is unchanged at
-13.6 months, but the lower quartile would move from 5.7 to 5.0
-months.</p>
+long. No abstract changes outcome. With the right date the overall
+median would be 13.7 months (13.7 here), and the lower quartile 4.8
+instead of 5.0.</p>
 </div>
 
 

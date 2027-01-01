@@ -30,17 +30,19 @@ What a *column* means is in [DATA_DICTIONARY.md](DATA_DICTIONARY.md).
 | File | Grain | Rows × Cols | Why it matters |
 |---|---|---|---|
 | `data/processed/abstracts_parsed_web.csv` | one presentation | 1,154 × 20 | The only record of what was scraped. Truncated — see [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §5. |
-| `data/processed/abstracts_cleaned.csv` | one eligible oral presentation | 1,106 × 50 | **The cohort.** Every downstream row count traces here. |
-| `data/processed/match_scores.csv` | one abstract, best candidate | 1,106 × 17 | **Authoritative for `classification` and `best_pmid`.** |
-| `data/processed/match_scores_detailed.rds` | one abstract; list-column of all candidates | 1,106 × 7 | Holds all 64,718 scored pairs — the only surviving record of the full candidate pool. |
+| `data/processed/abstracts_cleaned.csv` | one eligible oral presentation | 957 × 50 | **The cohort.** Every downstream row count traces here. |
+| `data/processed/match_scores.csv` | one abstract, best candidate | 1,106 × 17 | **Authoritative for `classification` and `best_pmid`.** Made before the 149 marked videos were left out. |
+| `data/processed/match_scores_detailed.rds` | one abstract; list-column of all candidates | 1,106 × 7 | Holds all 64,718 scored pairs, 57,157 of them for the 957 abstracts of the study — the only surviving record of the full candidate pool. |
 | `data/processed/pubmed_candidates.csv` | one (abstract × PMID) pair | 65,697 × 19 | Each paper's details. Too large for git. Only a new scoring needs it. `scripts/rebuild_candidate_pool.R` makes it from `output/candidate_pool_index.csv` and PubMed. See [LIMITATIONS.md](LIMITATIONS.md). |
 | `output/manual_review_decisions.csv` | one decision by one reviewer at one time | 2,372 × 56 | **The adjudication record.** Manual; a snapshot of the Google Sheet. |
-| `output/abstracts_with_matches.csv` | one eligible oral presentation | 1,106 × 88 | The enrichment accumulator. **Seven pieces of code write it.** |
-| `output/final_analytical_dataset.csv` | one eligible oral presentation | 1,106 × 93 | **The analytical dataset.** Start here to look at the data. |
+| `output/abstracts_with_matches.csv` | one eligible oral presentation | 957 × 88 | The enrichment accumulator. **Seven pieces of code write it.** |
+| `output/final_analytical_dataset.csv` | one eligible oral presentation | 957 × 93 | **The analytical dataset.** Start here to look at the data. |
 | `data/saved_inputs/linked_papers.csv` | one paper | 1,032 × 9 | The details of every paper that is a best candidate or was credited. The publication dates come from here. |
-| `data/saved_inputs/fetched_abstract_fields.csv` | one abstract | 1,106 × 3 | Abstract texts and affiliations as they were fetched. |
+| `data/saved_inputs/fetched_abstract_fields.csv` | one abstract | 1,106 × 3 | Abstract texts and affiliations as they were fetched, the marked videos included. |
+| `data/saved_inputs/video_presentations.csv` | one abstract marked as a video | 149 × 7 | The abstracts that two reviewers marked as videos. `02_clean_abstracts.R` leaves them out. |
+| `output/flow_counts.csv` | one box of the flow chart | | Every number of Figure 1. |
 | `data/saved_inputs/pubmed_search_hits.csv` | one repeated PubMed search | 850 × 5 | Which search found which published paper. |
-| `output/publication_sources.csv` | one published abstract | 170 × 8 | Which sources found its paper. |
+| `output/publication_sources.csv` | one published abstract | 162 × 8 | Which sources found its paper. |
 | `output/results_sentences.csv` | one finding | | The sentences for the Results. |
 
 ---

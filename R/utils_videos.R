@@ -37,8 +37,9 @@
 #' find_marked_videos(decisions = review_log, min_reviewers = 2)$notes
 #' #> [1] "video; Video-match"
 #' @importFrom assertthat assert_that has_name
-#' @importFrom dplyr arrange distinct filter n_distinct summarise
+#' @importFrom dplyr arrange distinct filter n_distinct select summarise
 #' @importFrom stringr str_detect str_to_lower
+#' @importFrom tibble as_tibble
 find_marked_videos <- function(decisions, min_reviewers = 2) {
   assertthat::assert_that(
     is.data.frame(decisions),
@@ -99,7 +100,7 @@ find_marked_videos <- function(decisions, min_reviewers = 2) {
 #'                  verbose = FALSE),
 #'   error = function(condition) conditionMessage(condition))
 #' #> [1] "Ruled videos that are not among the presentations: A9"
-#' @importFrom assertthat assert_that has_name
+#' @importFrom assertthat assert_that has_name is.flag
 #' @importFrom cli cli_alert_info
 #' @importFrom dplyr filter mutate
 #' @importFrom tidyr replace_na

@@ -4,7 +4,8 @@
 # Figure 1, the flow chart, comes from R/strobe_flowchart.R. Uses the outcome
 # that 06_analyze_results.R settled.
 #
-# Reads:  config.yml, output/abstracts_with_matches.csv,
+# Reads:  config.yml, data/processed/abstracts_parsed.csv,
+#         output/abstracts_with_matches.csv,
 #         output/manual_review_decisions.csv,
 #         output/aim2b_cox_regression.csv,
 #         output/aim4_strategy_performance.csv,
@@ -83,89 +84,56 @@ congress_colors <- c(
 )
 
 # ============================================================
-# MAIN FIGURE 1: STROBE flow diagram
+# How sure the matching was: one bar per class
 # ============================================================
-cli_alert_info("Figure 1: Flow diagram")
+# Figure 1, the flow chart, is drawn by R/strobe_flowchart.R.
+cli_alert_info("Classes of the matching")
 
-n_video_excluded <- 48
-n_scraped <- n_total + n_video_excluded
-n_with_candidates <- sum(results$n_candidates > 0, na.rm = TRUE)
-n_definite_fig <- sum(results$classification == "definite", na.rm = TRUE)
-n_probable_fig <- sum(results$classification == "probable", na.rm = TRUE)
-n_possible_fig <- sum(results$classification == "possible", na.rm = TRUE)
-n_no_match_fig <- sum(results$classification %in% c("no_match", "no_candidates"), na.rm = TRUE)
-n_excluded_fig <- sum(results$classification == "excluded", na.rm = TRUE)
-
-flow <- tibble::tibble(
-  step = c("Total abstracts parsed", "Video excluded", "Oral included",
-           "Searched", "With candidates", "No candidates",
-           # n_no_match_fig folds classification == "no_candidates" into
-           # classification == "no_match". Naming the step "No match" made the
-           # label disagree with the quantity and double-counted the
-           # no-candidate abstracts against the separate step above.
-           "Definite", "Probable", "Possible", "Excluded",
+classification_tiers <- tibble::tibble(
+  step = c("Definite", "Probable", "Possible", "Excluded",
+           # Holds both classes, so the label has to name both.
            "No match or no candidates"),
-  n = c(n_scraped, n_video_excluded, n_total, n_total,
-        n_with_candidates, n_total - n_with_candidates,
-        n_definite_fig, n_probable_fig, n_possible_fig,
-        n_excluded_fig, n_no_match_fig)
-)
-write_csv(flow, here("output", "figures", "classification_tiers.csv"))
+  classes = list("definite", "probable", "possible", "excluded",
+                 c("no_match", "no_candidates")),
+  meaning = c("Very likely the same study",
+              "Probably the same study: a person decides",
+              "Perhaps the same study: a person decides",
+              "The best paper is older than the congress",
+              "No paper that fits")) |>
+  mutate(n = purrr::map_int(classes, \(class_names) {
+    sum(results$classification %in% class_names)
+  }))
+stopifnot(sum(classification_tiers$n) == n_total)
+n_parsed <- nrow(read_csv(here("data", "processed", "abstracts_parsed.csv"),
+                          show_col_types = FALSE))
+n_with_candidates <- sum(results$n_candidates > 0, na.rm = TRUE)
+tibble::tibble(
+  step = c("Total abstracts parsed", "Video excluded", "Oral included",
+           "Searched", "With candidates", "No candidates"),
+  n = c(n_parsed, n_parsed - n_total, n_total, n_total, n_with_candidates,
+        n_total - n_with_candidates)) |>
+  bind_rows(select(classification_tiers, step, n)) |>
+  write_csv(here("output", "figures", "classification_tiers.csv"))
 
-tryCatch({
-  if (requireNamespace("DiagrammeR", quietly = TRUE)) {
-    grViz_code <- sprintf('
-    digraph flow {
-      graph [rankdir=TB, fontname="Arial", fontsize=12, nodesep=0.5, ranksep=0.6,
-             bgcolor=white, splines=ortho]
-      node [shape=box, style="filled", fontname="Arial", fontsize=11,
-            width=3.2, height=0.7, penwidth=1.5, color="#333333"]
-      edge [arrowsize=0.8, color="#333333", penwidth=1.2]
-
-      id [label="Abstracts identified from JMIG\\nsupplement issues, 2012-2023\\n(12 congresses)\\nn = %d", fillcolor="white"]
-      ex [label="Excluded: video presentations\\nn = %d", fillcolor="white"]
-      inc [label="Oral presentations included\\nn = %d", fillcolor="white"]
-      search [label="Publication search\\n6 databases: PubMed, CrossRef,\\nEurope PMC, OpenAlex,\\nSemantic Scholar, DOI-chain\\nreverse citations", fillcolor="white"]
-      cand [label="Abstracts with candidate\\npublications identified\\nn = %d", fillcolor="white"]
-      nocand [label="No candidates\\nidentified\\nn = %d", fillcolor="white"]
-      score [label="Composite scoring\\n(10 components: title, abstract,\\nauthor, journal, date matching)", fillcolor="white"]
-      def [label="Definite match\\n(score >= 7, text evidence)\\nn = %d", fillcolor="#D5E8D4", color="#82B366"]
-      prob [label="Probable match\\n(score 3-7, text evidence)\\nn = %d", fillcolor="#FFF2CC", color="#D6B656"]
-      poss [label="Possible match\\n(weak evidence or ties)\\nn = %d", fillcolor="#FFE6CC", color="#D79B00"]
-      nomatch [label="No match or no candidates\\nn = %d", fillcolor="#F8CECC", color="#B85450"]
-      excl [label="Excluded\\n(pre-conference\\npublication)\\nn = %d", fillcolor="#E1D5E7", color="#9673A6"]
-
-      id -> inc
-      id -> ex [style=dashed, constraint=false]
-      inc -> search
-      search -> cand
-      search -> nocand [style=dashed, constraint=false]
-      cand -> score
-      score -> def
-      score -> prob
-      score -> poss
-      score -> nomatch
-      score -> excl [style=dashed]
-
-      {rank=same; id; ex}
-      {rank=same; cand; nocand}
-      {rank=same; def; prob; poss; nomatch; excl}
-    }',
-    n_scraped, n_video_excluded, n_total,
-    n_with_candidates, n_total - n_with_candidates,
-    n_definite_fig, n_probable_fig, n_possible_fig,
-    n_no_match_fig, n_excluded_fig)
-
-    g <- DiagrammeR::grViz(grViz_code)
-    html_file <- tempfile(fileext = ".html")
-    htmlwidgets::saveWidget(g, html_file, selfcontained = TRUE)
-    if (requireNamespace("webshot2", quietly = TRUE)) {
-      webshot2::webshot(html_file, here("output", "figures", "classification_tiers.png"),
-                        vwidth = 1000, vheight = 900, zoom = 3)
-      cli_alert_success("Figure 1 saved")
-    }
-  }
-}, error = function(e) cli_alert_warning("Flow diagram failed: {e$message}"))
+tier_chart <- ggplot(classification_tiers,
+                     aes(x = n, y = factor(meaning, levels = rev(meaning)))) +
+  geom_col(aes(fill = step == "Definite"), width = 0.65) +
+  geom_text(aes(label = n), hjust = -0.25, size = 4.2, fontface = "bold") +
+  scale_fill_manual(values = c("TRUE" = "#1B6CA8", "FALSE" = "#9DB4C0"),
+                    guide = "none") +
+  scale_x_continuous(limits = c(0, max(classification_tiers$n) * 1.12),
+                     expand = expansion(mult = c(0, 0))) +
+  labs(title = "For most presentations the computer found no paper that fits",
+       subtitle = sprintf(
+         "What the computer made of its best candidate for each of the %s oral presentations",
+         scales::comma(n_total)),
+       x = "Number of oral presentations", y = NULL) +
+  theme_pub +
+  theme(panel.grid.major.y = element_blank(),
+        plot.title.position = "plot")
+ggsave(here("output", "figures", "classification_tiers.png"), tier_chart,
+       width = 9, height = 4.2, dpi = 300, bg = "white")
+cli_alert_success("classification_tiers saved")
 
 # ============================================================
 # MAIN FIGURE 2: Kaplan-Meier cumulative publication curve (pooled)

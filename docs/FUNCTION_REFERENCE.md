@@ -4,7 +4,7 @@
 
 # Function reference
 
-298 functions: 93 shared ones, listed first, and 205 helpers that serve a single step.
+304 functions: 96 shared ones, listed first, and 208 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -300,15 +300,43 @@ Project the publication rate once pending rulings are entered.
 - **Used by:** `docs/aagl_abstract_programmatic.Rmd`, `docs/abstract_results_section.Rmd`, `docs/technical_appendix.Rmd`
 - **Source:** `R/utils_pending_adjudications.R`, with 3 worked examples
 
+### Taking videos out of the study
+
+**`find_marked_videos(decisions, min_reviewers)`**
+
+Abstracts that reviewers marked as videos.
+
+- **Returns:** A tibble with one row per abstract, in the order of `abstract_id`: `abstract_id`, `reviewers` and `notes`, the last two with "; " between the reviewers.
+- **Used by:** tests only
+- **Source:** `R/utils_videos.R`, with 3 worked examples
+
+**`exclude_videos(presentations, ruled_videos, verbose)`**
+
+Take the videos out of the presentations.
+
+- **Returns:** `presentations` without the videos.
+- **Used by:** `R/02_clean_abstracts.R`
+- **Source:** `R/utils_videos.R`, with 3 worked examples
+
 ### Counts for the flow diagram
 
-**`derive_flow_counts(analytic_tbl, n_parsed, n_cohort, assert)`**
+**`derive_flow_counts(analytic_tbl, n_parsed, n_cohort, n_marked_video, assert)`**
 
 Derive every box in the STROBE participant-flow diagram.
 
-- **Returns:** A named list of integers, one per box: `parsed`, `video`, `cohort`, `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and `no_pub_found`.
+- **Returns:** A named list of integers, one per box: `parsed`, `video`, `listed_video`, `marked_video`, `cohort`, `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and `no_pub_found`.
 - **Used by:** `R/strobe_flowchart.R`
 - **Source:** `R/utils_flow_counts.R`, with 3 worked examples
+
+### The flow chart of who was left out
+
+**`draw_inclusion_flow(flow_counts, video_outcomes, congress_years, verbose)`**
+
+Draw the Flow of Presentations Through the Study.
+
+- **Returns:** A ggplot object.
+- **Used by:** `R/strobe_flowchart.R`
+- **Source:** `R/utils_flow_chart.R`, with 3 worked examples
 
 ### Counting all authors of an abstract
 
@@ -991,6 +1019,12 @@ many of them, returns its right side when its left side is empty.
 | `heading_link(heading)` | Link that GitHub gives to a heading | The link, without the leading number sign |
 | `build_decisions_markdown(manifest_path)` | Lines of docs/DECISIONS_PENDING.md, built from the failure manifest | The whole page as one string that ends in a line break |
 
+### `R/strobe_flowchart.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `read_study_table(...)` | Read a table of the project without messages | A tibble |
+
 ### `R/utils_affiliation.R`
 
 | Function | What it does | Returns |
@@ -1041,6 +1075,12 @@ many of them, returns its right side when its left side is empty.
 | `.author_lastname(normalized_author)` | Extract Last Name from a Normalized Author String | Character scalar with the last-name portion, or `NULL` if the input is `NA` or empty |
 | `.openalex_query(base_url, search_term, date_filter, max_results, email)` | Execute a Single OpenAlex API Query and Parse Results | A `tibble` with `oa_id`, `pmid`, `doi`, `oa_title`, `oa_first_author`, `oa_last_author`, `oa_all_authors`, `oa_journal`, `oa_year`, `oa_pub_date`, `oa_affiliation`, `oa_country` |
 | `.s2_query(base_url, search_term, year_filter, max_results)` | Execute a Single Semantic Scholar Bulk Search Query | A `tibble` with `s2_id`, `pmid`, `doi`, `s2_title`, `s2_first_author`, `s2_last_author`, `s2_all_authors`, `s2_journal`, `s2_year`, `s2_pub_date` |
+
+### `R/utils_flow_chart.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `flow_chart_boxes(flow_counts, video_outcomes, congress_years)` | Where each box of the flow chart stands and what it says | Tibble, one row per box, with its corners, heading, number and text |
 
 ### `R/utils_openalex_author.R`
 
@@ -1151,6 +1191,12 @@ many of them, returns its right side when its left side is empty.
 | `format_script(one_script)` | Lines that describe one script | Character vector of Markdown lines |
 | `pipeline_steps(root)` | The steps of 00_run_all.R, with the scripts each one runs | A tibble with `step`, the printed heading, and `path` |
 | `format_script_reference(script_docs)` | The whole guide, one element per line | Character vector of Markdown lines |
+
+### `scripts/compare_with_videos.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `read_main_results(results_folder)` | The main results of one analysis in one table | Tibble with `measure`, `value` and `p_value` |
 
 ### `scripts/completion_report.R`
 

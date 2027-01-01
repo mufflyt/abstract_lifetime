@@ -1323,6 +1323,7 @@ stages:
     inputs:
       - data/validation/gold_standard.csv
       - data/processed/match_scores.csv
+      - data/processed/abstracts_cleaned.csv
       - config.yml
     outputs:
       - data/validation/gold_standard_results.csv
@@ -1399,6 +1400,7 @@ stages:
     in_run_all: true
     functions: []
     inputs:
+      - data/processed/abstracts_parsed.csv
       - output/abstracts_with_matches.csv
       - output/manual_review_decisions.csv
       - output/aim2b_cox_regression.csv

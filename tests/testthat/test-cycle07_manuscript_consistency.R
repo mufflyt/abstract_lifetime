@@ -43,7 +43,12 @@ test_that("the manuscript's video exclusion count is the real one", {
   txt <- rmd(P_RMD)
   claimed <- unique(as.integer(gsub("\\D", "", regmatches(txt,
                gregexpr("Video presentations \\(n=\\d+", txt))[[1]])))
-  skip_if(length(claimed) == 0, "no hardcoded video count found")
+  # Since 2027-01-01 the text takes the count from output/flow_counts.csv.
+  flow_counts <- readr::read_csv(here::here("output", "flow_counts.csv"),
+                                 show_col_types = FALSE)
+  expect_equal(flow_counts$n[flow_counts$box == "video"], n_video)
+  expect_match(paste(txt, collapse = "\n"),
+               'n_video_all <- flow_box("video")', fixed = TRUE)
   expect_true(all(claimed == n_video),
               label = paste("prose claims n =", paste(claimed, collapse = "/"),
                             "video exclusions; the data has", n_video))

@@ -6,7 +6,7 @@
 # "complete-case throughout. No imputation anywhere in the pipeline." That is
 # accurate but it is not a missing-data analysis: the manuscript reports no
 # missingness table, no mechanism test, and no check on the one assumption the
-# headline rate depends on — that the 55 abstracts with unresolved adjudication
+# headline rate depends on — that the abstracts with unresolved adjudication
 # are missing at random with respect to publication status
 # (docs/COHORT_ASSEMBLY.md section 8).
 #
@@ -106,10 +106,9 @@ if (requireNamespace("mysterycall", quietly = TRUE)) {
 
 # ---- 2. Are the unresolved abstracts missing at random? --------------------
 #
-# The publication rate divides by the 1,051 evaluated abstracts, dropping the
-# 55 whose adjudication never resolved. That is an available-case analysis and
-# it assumes the 55 do not differ systematically from the rest. Nothing tested
-# it until now.
+# The publication rate divides by the evaluated abstracts, dropping those whose
+# adjudication never resolved. That is an available-case analysis and it assumes
+# that they do not differ systematically from the rest. This tests it.
 
 cli_h3("Unresolved vs evaluated")
 
@@ -151,7 +150,7 @@ cmp <- bind_rows(rows) |> arrange(p_value)
 # be labelled as such or they will be over-read. An abstract is unresolved only
 # if the algorithm scored it `probable` or `possible`, which is the mid-score
 # band by construction, so `best_score` and `n_candidates` MUST differ from a
-# comparison group containing 709 `no_match` abstracts. A difference in any
+# comparison group full of `no_match` abstracts. A difference in any
 # other covariate is a real signal about who fails to get adjudicated.
 DEFINITIONAL <- c("best_score", "n_candidates")
 cmp <- cmp |>
@@ -171,10 +170,10 @@ if (nrow(substantive) > 0) {
      and the evaluated at p < 0.05: {paste(substantive$variable, collapse = ', ')}"
   )
   cli_alert_info(
-    "The 55 are therefore NOT missing completely at random. Dropping them from \\
-     the denominator assumes missing-at-random given the observed data, which is \\
-     weaker and untestable. docs/COHORT_ASSEMBLY.md bounds the rate at 16.1% if \\
-     all are unpublished and 21.1% if all are published."
+    "The {n_unres} are therefore NOT missing completely at random. Dropping them \\
+     from the denominator assumes missing-at-random given the observed data, \\
+     which is weaker and untestable. docs/COHORT_ASSEMBLY.md gives the rate if \\
+     none or all of them were published."
   )
 } else {
   cli_alert_success(

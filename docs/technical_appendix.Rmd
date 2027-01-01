@@ -50,13 +50,18 @@ html_cache <- fmt_cache(html_cache_n, "ScienceDirect HTML")
 This appendix tells how the study came to be as it is: what was tried, what was found
 wrong, and what was decided. It is **not** the place to look up how things are now. That
 is in the documents below, which are checked against the data. Where the two differ,
-**the document in `docs/` is right.** Sections A13 to A32 were written one after the
+**the document in `docs/` is right.** Sections A13 to A33 were written one after the
 other, so a later one can overrule an earlier one.
+
+Until 2027-01-01 the study still counted 149 abstracts that two reviewers had marked as
+videos. The sections up to A32 were written before that, and the numbers in their text
+(1,106 abstracts, 1,051 evaluated, 170 published, 16.2%) include those videos. The tables
+that this document computes do not. A33 says what changed.
 
 | To read about | Sections |
 |---|---|
 | The pipeline, the sources and the matching, as built in April 2026 | A1 to A12 |
-| Who is counted, and why | A13, A14, A18 to A20, A23, A25, A27 to A29 |
+| Who is counted, and why | A13, A14, A18 to A20, A23, A25, A27 to A29, A33 |
 | The covariates | A15, A21, A22, A30 |
 | The models | A16, A26, A30, A31 |
 | Using the pipeline for other societies | A11 |
@@ -1280,6 +1285,7 @@ final_a13    <- read_csv(here("output", "final_analytical_dataset.csv"), show_co
 n_parsed_a13    <- nrow(parsed_a13)
 n_cohort_a13    <- nrow(cleaned_a13)
 n_video_a13     <- n_parsed_a13 - n_cohort_a13
+n_marked_a13    <- nrow(read_csv(here("data", "saved_inputs", "video_presentations.csv"), show_col_types = FALSE))
 n_pending_a13   <- sum(is.na(final_a13$final_published))
 n_eval_a13      <- n_cohort_a13 - n_pending_a13
 n_pub_a13       <- sum(final_a13$final_published, na.rm = TRUE)
@@ -1307,7 +1313,7 @@ n_skip_definite <- skip_by_class$n[skip_by_class$classification == "definite"]
 
 The publication rate is `r n_pub_a13` / `r format(n_eval_a13, big.mark = ",")` = **`r rate_a13`%**. `R/strobe_flowchart.R` renders this chain as a STROBE participant-flow diagram, deriving every count from the pipeline files at render time rather than from literals, and asserting with `stopifnot()` that the arithmetic closes on both branches.
 
-Two reductions occur, and they are different in kind. The video exclusion is a pre-specified eligibility criterion applied at parsing. The `r n_pending_a13`-abstract reduction is not a criterion at all; it is unfinished adjudication, described in A13.2.
+Two reductions occur, and they are different in kind. The video exclusion is a pre-specified eligibility criterion. `r n_video_a13 - n_marked_a13` videos stand under a video heading in the journal. The other `r n_marked_a13` stand under an oral heading and were marked by reviewers; they were left out only on 2027-01-01 (A33). The `r n_pending_a13`-abstract reduction is not a criterion at all; it is unfinished adjudication, described in A13.2.
 
 ### A13.2 Where the `r n_pending_a13` unresolved abstracts come from
 
@@ -1333,7 +1339,7 @@ final_a13 |>
   kable(col.names = c("Algorithm classification", "Reviewer decision", "n"))
 ```
 
-These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and nobody settled it: two reviewers marked 31 as videos (`docs/FAILURE_MODES.md` F27), and for 24 the `skip` is the algorithm's own entry and no person has looked. They require adjudication, not a methodological ruling. `R/06_analyze_results.R` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
+These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and nobody settled it. In every one the `skip` is the algorithm's own entry, and no person has looked. They require adjudication, not a methodological ruling. `R/06_analyze_results.R` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
 
 ### A13.3 Reviewer skips are not the same population as unresolved abstracts
 
@@ -1349,11 +1355,11 @@ skip_by_class |>
   kable(col.names = c("Classification under a reviewer skip", "n", "Resulting final_published"))
 ```
 
-This distinction matters for any statement about where review effort stalled. The `r n_skipdec_a13` skips concentrate heavily in the 2019 through 2021 congresses; the `r n_pending_a13` unresolved abstracts are spread across nine congress years and do not show the same pattern. Describing the unresolved set as a stalled recent review batch is not supported by the data.
+This distinction matters for any statement about where review effort stalled. The `r n_pending_a13` unresolved abstracts are all of 2012 to 2017, which hardly any person has reviewed. Until 2027-01-01 another 148 skips stood in the congresses of 2018 to 2021. Those were the videos (A33).
 
 ### A13.4 Reviewer skips overridden in one direction only
 
-Branch 1 is evaluated before any reviewer decision. An abstract classified `definite` is therefore recorded as published even when the reviewer declined to rule on it. This affects `r n_skip_definite` abstracts.
+Branch 1 is evaluated before any reviewer decision. An abstract classified `definite` is therefore recorded as published even when the decision log says `skip`. This affects `r n_skip_definite` abstracts.
 
 The asymmetry is the concern rather than the count. A skip on a `definite` candidate is overridden toward published, while a skip on a `probable` or `possible` candidate is not overridden at all and instead leaves the denominator. The same reviewer action produces opposite consequences depending on a classification the reviewer was in the act of declining to endorse.
 
@@ -1404,10 +1410,9 @@ Two decisions remain open. Their combinations span the following:
 |---|---|---|---|
 | Dropped (current) | Retained | `r format(n_eval_a13, big.mark = ",")` | `r rate_a13`% |
 | Counted as unpublished | Retained | `r format(n_cohort_a13, big.mark = ",")` | `r rate_cohort_a13`% |
-| Dropped | Removed | 1,012 | 17.2% |
-| Counted as unpublished | Removed | 1,067 | 16.3% |
-
-The range is 16.1% to 17.2%. All four are defensible; none can be inferred by a reader from the currently exported numbers. Resolving the `r n_pending_a13` by adjudication rather than by rule removes the first dimension entirely, and is the preferred course because those abstracts are reviewable.
+| Dropped | Removed | `r format(n_eval_a13 - sum(final_a13$classification == "excluded"), big.mark = ",")` | `r round(100 * n_pub_a13 / (n_eval_a13 - sum(final_a13$classification == "excluded")), 1)`% |
+| Counted as unpublished | Removed | `r n_cohort_a13 - sum(final_a13$classification == "excluded")` | `r round(100 * n_pub_a13 / (n_cohort_a13 - sum(final_a13$classification == "excluded")), 1)`% |
+All four are defensible; none can be inferred by a reader from the currently exported numbers. Resolving the `r n_pending_a13` by adjudication rather than by rule removes the first dimension entirely, and is the preferred course because those abstracts are reviewable.
 
 ### A13.8 Limitations
 
@@ -2843,6 +2848,7 @@ settled_cohort <- read_csv(here("output", "final_analytical_dataset.csv"),
                            show_col_types = FALSE)
 projection <- project_pending_adjudications(rulings, settled_cohort,
                                             verbose = FALSE)
+aim1_a27 <- read_csv(here("output", "aim1_publication_rate.csv"), show_col_types = FALSE)
 n_ruled_match <- sum(rulings$ruling == "match")
 n_ruled_no_match <- sum(rulings$ruling == "no_match")
 ```
@@ -2860,7 +2866,7 @@ decision log, so **no committed figure in this repository includes them.**
 | Published | `r projection$n_published_committed` | `r projection$n_published_projected` |
 | Denominator | `r format(projection$n_evaluated, big.mark = ",")` | `r format(projection$n_evaluated, big.mark = ",")` |
 | Publication rate | `r sprintf("%.1f%%", projection$rate_committed)` | `r sprintf("%.1f%%", projection$rate_projected)` |
-| Wilson 95% CI | 14.1-18.5 | `r sprintf("%.1f-%.1f", projection$ci_lower_projected, projection$ci_upper_projected)` |
+| Wilson 95% CI | `r aim1_a27$value[aim1_a27$metric == "ci_lower"]`-`r aim1_a27$value[aim1_a27$metric == "ci_upper"]` | `r sprintf("%.1f-%.1f", projection$ci_lower_projected, projection$ci_upper_projected)` |
 
 The denominator does not move, because every one of these abstracts is already
 evaluated and counted as unpublished. The time-to-publication summaries, the
@@ -2892,7 +2898,7 @@ already written down.
   only partly indexed: AAGL2019_001 and AAGL2021_036 are credited to papers with
   PMIDs from that journal, so its name alone settles nothing and each paper has
   to be looked up. AAGL2022_057 still needs that look-up. If PubMed has it, the
-  count rises by one more, to 188 (17.9%).
+  count rises by one more.
 * **A paper that precedes its congress never counts** (A19). The comparison uses
   the print issue date, with a month-only date read as the first of the month.
   AAGL2023_034 is excluded on that reading: a November 2023 issue against a
@@ -3198,4 +3204,71 @@ chart, because it ran after these papers were known.
 
 The scrape of ScienceDirect, the searches as they were in April 2026, the decisions of
 the reviewers, and the NPI step, which needs files outside the repository. Kappa needs
-the package irr and Figure 1 the package flowchart.
+the package irr.
+
+## A33. The Videos
+
+**PI ruling, 2027-01-01.** The 149 abstracts that two reviewers marked as videos are left
+out of the study.
+
+### A33.1 How they came to be counted
+
+The study is about oral presentations. `R/01d_tag_session_type.R` tells an oral from a
+video by the heading above it in the journal's list, and 48 stand under a video heading.
+The 149 do not. The journal prints them under an oral heading, in 2018 (5), 2019 (44),
+2020 (43) and 2021 (57).
+
+Two reviewers wrote "video" beside each of them in the review app and chose "Skip /
+Unsure" for all but one. No step of the pipeline reads the notes. So 118 of them were
+counted as evaluated, and the other 31 stood among the 55 without an outcome.
+
+### A33.2 What was done
+
+- `data/saved_inputs/video_presentations.csv` names the 149, with the notes and the
+  outcome each had in the first analysis.
+- `exclude_videos()` takes them out in `R/02_clean_abstracts.R`. It stops when a name on
+  the list is not among the abstracts.
+- `tests/testthat/test-video_exclusion.R` compares the list with the decision log, and
+  fails when a marked abstract stands in any result.
+- Every step after that was run again. The searches, the scores and the author details
+  were not, because they are made for each abstract by itself.
+
+### A33.3 What changed
+
+```{r a33-comparison, echo=FALSE, message=FALSE}
+read_csv(here("docs", "results_with_videos", "comparison.csv"),
+         show_col_types = FALSE) |>
+  kable(caption = "The first analysis, with the videos, and the present one")
+```
+
+- The rate rises from 16.2% to 17.4%. Of the 118 evaluated videos 8 had a paper, 6.8%.
+- Randomized trials still have the higher chance of a paper, by 14.5 points.
+- Two differences between groups are now below p = 0.05. US abstracts became papers less
+  often than others, and abstracts with a male first author less often than those with a
+  female one. Nothing that was below 0.05 moved above it.
+
+### A33.4 How far to trust the two new differences
+
+Not as far as the trial design. In 500 bootstrap resamples the trial design stayed below
+p = 0.05 in 90.8%, location in 66.6% and the first author's gender in 53.2%. Leaving out
+one congress at a time, location lost it for 3 of 12 congresses and gender for 4. With a
+level per congress, gender is at p = 0.12. Both were at the edge before, and a change in
+who is counted moved them over it.
+
+Location has one more weakness: 14 US hospitals count as foreign
+(`docs/FAILURE_MODES.md` F22). Correcting them would make the difference 6.4 points
+instead of 6.3, so they do not explain it.
+
+### A33.5 What to say about the order of events
+
+The ruling came after the first analysis was known, and it raised the rate. A reader
+should be told both. The Methods say so, and the first analysis is kept in
+`docs/results_with_videos/`.
+
+### A33.6 What is not settled
+
+- **The 149 rest on one look.** The two reviewers' notes agree word for word, misspellings
+  included, so they count as one look and not as two.
+- **2012 to 2017 were not looked at.** A person has decided on 9 of those 572 abstracts.
+  The title of AAGL2012_063 suggests a video.
+- **The review app** still shows the videos until it is deployed again.

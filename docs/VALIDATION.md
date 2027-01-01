@@ -22,17 +22,18 @@ saved tables, and would not notice if the code no longer produced them.
 ## 1. Is the matching any good?
 
 **This has not been measured properly yet.** `output/validation_metrics.csv` compares the
-algorithm with a list of 50 abstracts, the "gold standard":
+algorithm with a list of 50 abstracts, the "gold standard". Six of them were videos and are
+left out. Of the 44 others:
 
 | | The list has a paper | The list has none |
 |---|---:|---:|
-| **Algorithm says yes** | 13 | 13 |
-| **Algorithm says no** | 0 | 23 |
+| **Algorithm says yes** | 11 | 12 |
+| **Algorithm says no** | 0 | 21 |
 
-That gives a sensitivity of 1.00 and a positive predictive value of 0.50. Don't quote
-either. The list was made by a computer search, and it misses papers: 11 of the 13
+That gives a sensitivity of 1.00 and a positive predictive value of 0.48. Don't quote
+either. The list was made by a computer search, and it misses papers: 10 of the 12
 "false" matches have a credited paper, and a reviewer confirmed 7 of those. So the
-algorithm is better than 0.50, and by how much is not known
+algorithm is better than 0.48, and by how much is not known
 ([FAILURE_MODES.md](FAILURE_MODES.md) F26).
 
 What is known comes from the reviewers, who saw the algorithm's answer when they decided:
@@ -43,7 +44,7 @@ What is known comes from the reviewers, who saw the algorithm's answer when they
 | `probable` | 25 | 5 |
 | `possible` | 11 | 34 |
 
-Two reviewers of the same abstract agreed 98.1% of the time.
+Two reviewers of the same abstract agreed 97.3% of the time, on 370 abstracts.
 
 ---
 
@@ -64,7 +65,7 @@ Two reviewers of the same abstract agreed 98.1% of the time.
 | The numbers in the documents match the results | yes | `test-manuscript_claims.R`, `test-docs_drift.R` |
 | Every result can be made again | yes | `reproduce.R`, on each change |
 | Each paper belongs to one abstract | tested, and fails on purpose: two papers are shared | `test-cycle06_scoring_composite.R` |
-| Every queued abstract was seen by a person | tested, and fails on purpose: 156 of 285 were not | `test-cycle22_decision_log.R` |
+| Every queued abstract was seen by a person | tested, and fails on purpose: 156 of 243 were not | `test-cycle22_decision_log.R` |
 | **The whole supplement was read** | **no.** It was not (F1). The shortfall is pinned, so a change is noticed | `test-docs_drift.R` |
 | **A failed search is told apart from an empty one** | **no.** The older searches do not record it (F5) | |
 | **Gender guessed from a name is right** | **no.** Only how many were resolved is tested | |
@@ -82,7 +83,8 @@ The tags F1, F5 and F26 refer to [FAILURE_MODES.md](FAILURE_MODES.md).
 | File | Protects |
 |---|---|
 | `test-pipeline_semantics.R` | The main data files: row counts, years, IDs, classes, plausible ranges |
-| `test-cycle16_session_type.R` | The split into oral and video presentations, which sets the cohort of 1,106 |
+| `test-cycle16_session_type.R` | The split into oral and video presentations by the journal's headings |
+| `test-video_exclusion.R` | That the 149 abstracts marked as videos are left out everywhere, which sets the cohort of 957, and that the flow chart adds up |
 | `test-cycle21_id_integrity.R` | `abstract_id`, the key that joins every file |
 | `test-cycle11_authors_and_queue.R` | Author lists cut at five names, and the list of abstracts to review |
 | `test-author_counts.R` | The full author counts from OpenAlex, and that they replace only the lists that were cut |

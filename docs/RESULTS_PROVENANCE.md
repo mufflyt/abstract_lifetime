@@ -14,37 +14,40 @@ says what to watch out for: ✅ use as it stands · ⚠️ correct, but easy to 
 | Claim | Current value | Source dataset | Code | Verification |
 |---|---:|---|---|---|
 | Total presentations parsed | 1,154 | `data/processed/abstracts_parsed_web.csv` | `R/01b_parse_web.R` | ✅ `nrow()` |
-| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R` | ✅ |
-| **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
-| Unresolved adjudication | 55 | same | `R/utils_decisions.R` | ✅ `sum(is.na(final_published))` |
-| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R` | ✅ 1,106 − 55 |
-| **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
-| Not published | 881 | same | | ✅ 1,051 − 170 |
-| **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
-| 95% CI | 14.1% – 18.5% | same | `prop.test(170, 1051, correct = FALSE)` | ✅ reproduced |
-| Median months to publication | **13.6** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 170; the 2022 congress date is 25 days early, appendix A28 |
-| p25 | **5.7** | same | | ⚠️ would be 5.0 with the 2022 date corrected |
-| p75 | **22.4** | same | | ✅ |
-| RCT → time to publication | HR **2.090** (1.388–3.149), p < 0.001 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 170 events |
-| Academic → time to publication | HR **1.102** (0.787–1.544), p = 0.571 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
-| Male first author → time to publication | HR **0.729** (0.529–1.004), p = 0.053 | same | | ✅ not significant |
-| Multicenter → time to publication | HR **1.222** (0.680–2.197), p = 0.502 | same | | ✅ not significant |
-| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.753 (0.549–1.033) |
-| Author count → time to publication | HR **1.044** (0.984–1.108), p = 0.155 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.016); do not quote it alone. Full counts since January 2027, appendix A30 |
-| Author count, 3 months | HR **0.944** (0.851–1.047) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
-| Author count, 12 months | HR **1.043** (0.984–1.105) | same | | ✅ |
-| Author count, 24 months | HR **1.096** (1.027–1.168) | same | | ✅ |
-| Cox PH global test | p = **0.025**, violated; **0.451** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
-| RCT → publication | OR **2.532** (1.551–4.069), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,018 |
-| Author count → publication | OR **1.056** (0.985–1.131), p = 0.121 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
-| Multicenter → publication | OR **1.516** (0.779–2.806), p = 0.200 | same | | ✅ not significant |
-| Chance of a paper, trials against other designs | 30.8% against 15.2% (difference 15.6 points, 6.1–25.2) | `output/publication_chances.csv` | `R/06e_publication_models.R` | ✅ the other predictors held equal |
-| Trials, allowing for the congress year | OR **2.77** (1.68–4.57) | `output/congress_year_model.csv` | same | ✅ |
-| Papers that PubMed found | 129 of 170 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
-| Gold-standard sensitivity, predictive value | 1.00, 0.50 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ **do not quote.** The list of 50 misses papers ([F26](FAILURE_MODES.md)) |
-| Interrater agreement | 98.1% raw, κ = 0.994, over 519 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers saw the algorithm's answer, and κ rests almost only on R01 and R02 |
-| Logistic-model N | 1,018 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 33 abstracts leave the model through complete-case deletion |
-| Cox-model N / events | 1,018 / 170 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
+| Videos left out | 197 | same, and `data/saved_inputs/video_presentations.csv` | `R/02_clean_abstracts.R` | ✅ 48 by the journal's heading, 149 by two reviewers |
+| Every box of Figure 1 | see the chart | `output/flow_counts.csv` | `R/strobe_flowchart.R` | ✅ stops when the boxes do not add up |
+| **Analytical cohort** | **957** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
+| Unresolved adjudication | 24 | same | `R/utils_decisions.R` | ✅ `sum(is.na(final_published))` |
+| **Publication-rate denominator** | **933** | same | `R/06_analyze_results.R` | ✅ 957 − 24 |
+| **Publications** | **162** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
+| Not published | 771 | same | | ✅ 933 − 162 |
+| **Publication rate** | **17.4%** (17.36%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 162/933; 19.2% once the pending matches are entered |
+| 95% CI | 15.1% – 19.9% | same | `prop.test(162, 933, correct = FALSE)` | ✅ reproduced |
+| Median months to publication | **13.7** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 162; the 2022 congress date is 25 days early, appendix A28 |
+| p25 | **5.0** | same | | ⚠️ would be 4.8 with the 2022 date corrected |
+| p75 | **22.6** | same | | ✅ |
+| RCT → time to publication | HR **1.934** (1.282–2.918), p = 0.002 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 162 events |
+| Academic → time to publication | HR **1.191** (0.838–1.694), p = 0.330 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
+| Male first author → time to publication | HR **0.686** (0.493–0.953), p = 0.025 | same | | ⚠️ 0.729, p = 0.053, while the videos were counted; gender is mostly guessed from a name |
+| Multicenter → time to publication | HR **1.143** (0.636–2.054), p = 0.655 | same | | ✅ not significant |
+| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.702 (0.509–0.969) |
+| Author count → time to publication | HR **1.035** (0.975–1.099), p = 0.256 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.018); do not quote it alone. Full counts since January 2027, appendix A30 |
+| Author count, 3 months | HR **0.932** (0.839–1.036) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
+| Author count, 12 months | HR **1.033** (0.974–1.095) | same | | ✅ |
+| Author count, 24 months | HR **1.087** (1.019–1.159) | same | | ✅ |
+| Cox PH global test | p = **0.042**, violated; **0.602** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
+| RCT → publication | OR **2.320** (1.418–3.736), p = 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 901 |
+| Author count → publication | OR **1.046** (0.974–1.121), p = 0.212 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
+| Multicenter → publication | OR **1.402** (0.720–2.595), p = 0.299 | same | | ✅ not significant |
+| Chance of a paper, trials against other designs | 30.8% against 16.4% (difference 14.5 points, 4.9–24.0) | `output/publication_chances.csv` | `R/06e_publication_models.R` | ✅ the other predictors held equal |
+| Chance of a paper, US against other countries | 15.2% against 21.5% (difference −6.3 points, −11.5 to −1.0), p = 0.020 | same | same | ⚠️ p = 0.051 while the videos were counted; 14 US abstracts are coded as foreign (F22) |
+| Chance of a paper, male against female first author | 15.2% against 20.6% (difference −5.4 points, −10.4 to −0.4), p = 0.034 | same | same | ⚠️ p = 0.068 while the videos were counted, and 0.12 with a level per congress |
+| Trials, allowing for the congress year | OR **2.51** (1.52–4.14) | `output/congress_year_model.csv` | same | ✅ |
+| Papers that PubMed found | 124 of 162 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
+| Gold-standard sensitivity, predictive value | 1.00, 0.48 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ **do not quote.** The list of 50 misses papers ([F26](FAILURE_MODES.md)) |
+| Interrater agreement | 97.3% raw, κ = 0.987, over 370 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers saw the algorithm's answer, and κ rests almost only on R01 and R02 |
+| Logistic-model N | 901 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 32 abstracts leave the model through complete-case deletion |
+| Cox-model N / events | 901 / 162 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
 
 ---
 

@@ -19,8 +19,8 @@ month, and ScienceDirect no longer answers at all.
 
 | Step | Script | What is compared |
 |---|---|---|
-| The cohort | `02`, `02f`, `02d` | 1,106 abstracts with 50 columns |
-| The best candidate and the review list | `05`, `09e_fidelity_checks` | 1,106 and 285 rows |
+| The cohort | `02`, `02f`, `02d` | 957 abstracts with 50 columns |
+| The best candidate and the review list | `05`, `09e_fidelity_checks` | 957 and 243 rows |
 | The outcome, all aims, all models | `06`, `06b`, `06d`, `06e`, `06f` | every table in `output/` |
 | Validation and agreement | `validation_gold_standard`, `10_interrater` | every table |
 | Tables and figures | `07`, `08`, `strobe_flowchart` | the tables. Figures are drawn, not compared |
@@ -41,6 +41,7 @@ Text has to be identical.
 | `data/saved_inputs/pubmed_search_hits.csv` | PubMed, repeated on 2027-01-01 | The original record was lost (F2) |
 | `data/processed/openalex_author_counts.csv` | OpenAlex | It adds authors over time |
 | `output/manual_review_decisions.csv` | Three reviewers | People decided them |
+| `data/saved_inputs/video_presentations.csv` | The notes of two reviewers in the decision log | The 149 abstracts they marked as videos, which the cohort leaves out |
 | The author columns of `output/abstracts_with_matches.csv` | ORCID, NPPES, genderize.io and others | Some need files outside this repository ([section 5](#5-what-can-be-made-again-and-what-cannot)) |
 
 `scripts/update_saved_inputs.R` adds rows to `data/saved_inputs/` and never changes
@@ -49,8 +50,8 @@ one.
 **Scoring** can be repeated. `scripts/rebuild_candidate_pool.R` makes the candidate
 pool from `output/candidate_pool_index.csv` and PubMed, in a fresh copy too. Done on
 2027-01-01, with 49,675 of the 49,707 papers still in PubMed, `04` gave the same best
-score for 1,092 of 1,106 abstracts. Another paper came first for nine, the class
-changed for two, and no outcome changed (appendix A32).
+score for 1,092 of the 1,106 abstracts that were then in the study. Another paper came
+first for nine, the class changed for two, and no outcome changed (appendix A32).
 
 ---
 
@@ -90,8 +91,7 @@ so build a larger cohort instead of this one.
 - Comparing titles and names: `stringdist`, `stringi`, `digest`, `humaniformat`
 - Web services: `rvest`, `xml2`, `httr`, `jsonlite`, `rentrez`, `openalexR`
 - Models: `survival`, `broom`, `marginaleffects`, `lme4`, `rms`, `irr`
-- Tables and figures: `ggplot2`, `scales`, `flowchart`, `DiagrammeR`, `htmlwidgets`,
-  `webshot2`, `knitr`, `rmarkdown`
+- Tables and figures: `ggplot2`, `scales`, `knitr`, `rmarkdown`
 - Author details: `gender`, `mysterycall`, and `DBI` with `duckdb` for the NPI fallback
 - The review app: `shiny`, `bslib`, `DT`, `shinyjs`, `googlesheets4`, `rsconnect`
 - Checks: `testthat`, `withr`, `pointblank`, `renv`, `shinytest2` (optional)
@@ -270,7 +270,7 @@ from the files, and stops when the two disagree about which files or columns exi
 
 Done since this list was first written: `renv.lock`, the NPI paths in
 `config.yml`, the script that makes the candidate pool, the demographics merge as part
-of `00_run_all.R`, and a fresh copy that gives 170 of 1,051.
+of `00_run_all.R`, and a fresh copy that gives 162 of 933.
 
 ---
 

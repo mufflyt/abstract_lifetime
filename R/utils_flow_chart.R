@@ -76,7 +76,10 @@ flow_chart_boxes <- function(flow_counts, video_outcomes, congress_years) {
 #' #> [1] "30 of every 100 AAGL oral presentations became a full paper"
 #'
 #' # 2. What a box says.
-#' chart_boxes <- flow_chart$data
+#' chart_boxes <- draw_inclusion_flow(
+#'   flow_counts = small_study,
+#'   video_outcomes = c(published = 1, `not published` = 2, `not settled` = 1),
+#'   congress_years = c(2018, 2021), verbose = FALSE)$data
 #' chart_boxes$headline[chart_boxes$box == "videos"]
 #' #> [1] "6 left out: videos"
 #'

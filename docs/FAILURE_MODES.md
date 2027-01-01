@@ -34,7 +34,7 @@ of a repaired fault stays.
 | [F24](#f24--a-source-that-answers-nothing-looks-like-a-source-that-finds-nothing--has-occurred-abstracts-searched-again) | 🟠 | OpenAlex answered nothing for two congresses | Searched again. **What it found waits for rulings** |
 | [F25](#f25--a-paper-without-a-year-in-the-first-row-stopped-the-analysis--fixed-2027-01-01-never-reached-a-result) | 🟡 | A paper without a year stopped the analysis | Fixed 2027-01-01. Never reached a result |
 | [F26](#f26--the-gold-standard-is-a-computers-list-and-it-misses-papers--has-occurred-unfixed) | 🟠 | The gold standard misses papers, so the matching looks worse than it is | **Open.** Needs a check by hand |
-| [F27](#f27--two-reviewers-marked-149-cohort-abstracts-as-videos--has-occurred-needs-a-ruling) | 🔴 | 149 abstracts in the cohort of orals are videos, say two reviewers | **Needs a ruling** |
+| [F27](#f27--two-reviewers-marked-149-cohort-abstracts-as-videos--fixed-2027-01-01-for-what-people-have-seen) | 🔴 | 149 abstracts in the cohort of orals were videos, said two reviewers | Left out 2027-01-01. **2012 to 2017 is unchecked** |
 
 An entry that is fixed describes the code and the numbers **as they were then**.
 
@@ -218,8 +218,8 @@ decision for the author.
 ## F17 🟠 One publication credited to two abstracts — **surfaced 2026-09-03, narrowed 2026-09-05**
 
 **Failure.** Two PMIDs are each credited to two abstracts counted as published,
-so four of the 170 numerator rows rest on two publications: the numerator covers
-168 distinct papers, not 170. Found by
+so four of the 162 numerator rows rest on two publications: the numerator covers
+160 distinct papers, not 162. Found by
 `tests/testthat/test-cycle06_scoring_composite.R`.
 
 | PMID | abstracts | what it is |
@@ -242,7 +242,7 @@ at run time, and writes the evidence to
 per-abstract quantity, and two abstracts from one group can legitimately resolve
 to one paper — companion analyses merged before submission. Cochrane MR000005
 counts these per abstract. Deciding which abstract owns each PMID is
-adjudication, not code, so 170 stands and the flag makes the exposure visible.
+adjudication, not code, so 162 stands and the flag makes the exposure visible.
 
 **Not to be confused with the AUTO prefills.** Four abstracts carry
 `classification == "definite"` alongside `manual_decision == "no_match"`, and
@@ -474,7 +474,7 @@ median on post-congress publications only.
 **Failure.** In `R/06_analyze_results.R`, with no
 `output/manual_review_decisions.csv`, `final_published` becomes
 `classification == "definite"`, nothing is `NA`, and the reported rate becomes
-131/1,106 = 11.8% on a denominator of 1,106. Only a `cli` warning distinguishes
+123/957 = 12.9% on a denominator of 957. Only a `cli` warning distinguishes
 this from a normal run, and warnings do not reach the output files.
 
 **Detection.** `aim1_publication_rate.csv` with `pending_review == 0`.
@@ -507,7 +507,7 @@ as an interval rather than a point.
 **Fixed.** `result_positivity` was silently missing from `R/05_adjudicate.R`'s
 `select()`, which gated off the Aim 5 publication-bias block from 2026-04-17
 onward. It is restored, the block runs again, and
-`output/aim5_publication_bias.csv` is current: 31.2% of negative-result
+`output/aim5_publication_bias.csv` was current: 31.2% of negative-result
 abstracts published against 20.2% of positive-result ones (OR 0.56 positive vs
 negative), on 415 classifiable abstracts.
 
@@ -589,8 +589,8 @@ appendix A32.
 
 **Failure.** `config.yml` has 2022-11-06 and the meeting opened on 2022-12-01.
 Every 2022 interval is about 0.8 months too long. No abstract changes outcome. The
-overall median stays at 13.6 months, and the lower quartile would move from 5.7
-to 5.0.
+overall median stays at 13.7 months, and the lower quartile would move from 5.0
+to 4.8.
 
 **Detection.** `tests/testthat/test-congress_dates.R` compares the configured
 dates with the meetings checked against a source, so far 2022 and 2023. The
@@ -677,9 +677,11 @@ it.
 
 **Size.** 14 abstracts have only US affiliations and `is_us_based` FALSE: 12 name
 Beth Israel, one Bronx Lebanon and one New Mexico. At least one more, AAGL2012_088 from
-Pittsburgh, is missed because the state is misspelled in the program. The committed split is 629
-TRUE, 463 FALSE and 14 missing. The covariate is stratified in the Cox model. The
-publication rate does not use it.
+Pittsburgh, is missed because the state is misspelled in the program. The committed split is 525
+TRUE, 418 FALSE and 14 missing. The covariate is stratified in the Cox model. The
+publication rate does not use it. Since the videos were left out, the chance of a paper is
+clearly lower for US abstracts (6.3 points, p = 0.020). The 14 do not explain that: with
+them corrected, the difference is 6.4 points.
 
 **Detection.** None.
 
@@ -707,13 +709,13 @@ the 24 columns the app knows, so the rest would be lost for good.
 ## F24 🟠 A source that answers nothing looks like a source that finds nothing — **has occurred, abstracts searched again**
 
 **Failure.** `data/processed/openalex_candidates.csv` has no paper for any of the 96
-abstracts of 2016 or the 95 of 2020, and only for 31 of the 96 of 2019. In the other
-years OpenAlex offered papers for 809 of 819. The search of April 2026 took refused
+abstracts of 2016 or the 52 of 2020, and only for 12 of the 52 of 2019. In the other
+years OpenAlex offered papers for 747 of 757. The search of April 2026 took refused
 requests for empty answers and recorded those abstracts as done.
 
-**Size.** OpenAlex found 58 of the 170 published papers. Papers of those three
+**Size.** OpenAlex found the paper of 53 of the 162 published abstracts. Papers of those three
 years that only OpenAlex would have found were missed. `search_openalex_by_author()` has
-covered all 1,106 abstracts since 2026-12-31, and what it found waits for rulings.
+covered all abstracts since 2026-12-31, and what it found waits for rulings.
 
 **Detection.** Count the abstracts with a candidate by congress year and source. No
 test does this. `output/figures/publication_sources.png` says so beside OpenAlex.
@@ -742,10 +744,10 @@ repository shows that a person checked the list afterwards, although the manuscr
 it "manually curated" and "manually verified". The list misses papers that changed their
 title or that its searches did not return.
 
-**Size.** The list says "no paper" for 11 abstracts with the class `definite`. All 11
+**Size.** The list says "no paper" for 10 abstracts of the study with the class `definite`. All 10
 have a credited paper, 3 of them with the very same title, and a reviewer confirmed 7.
 They are counted as errors of the algorithm in `output/validation_metrics.csv`, which
-gives a positive predictive value of 0.50 and a specificity of 0.64. Both are too low.
+gives a positive predictive value of 0.48 and a specificity of 0.64. Both are too low.
 The sensitivity of 1.00 is measured against the same incomplete list, so it says little.
 
 **Detection.** Compare `data/validation/gold_standard.csv` with the decision log.
@@ -756,23 +758,30 @@ measures.
 
 ---
 
-## F27 🔴 Two reviewers marked 149 cohort abstracts as videos — **has occurred, needs a ruling**
+## F27 🔴 Two reviewers marked 149 cohort abstracts as videos — **fixed 2027-01-01 for what people have seen**
 
-**Failure.** Videos are left out of the study by the section heading in ScienceDirect's
+**Failure.** Videos were left out of the study by the section heading in ScienceDirect's
 list. For 2012 to 2021 every captured item stands under an oral heading. But two
 reviewers each wrote "video" beside 149 of these abstracts and chose "Skip / Unsure" for
-all but one: 5 of 2018, 44 of 2019, 43 of 2020 and 57 of 2021. Nothing reads the notes, so the
+all but one: 5 of 2018, 44 of 2019, 43 of 2020 and 57 of 2021. Nothing read the notes, so the
 abstracts stayed in.
 
-**Size.** 31 of the 149 are in the 55 that have no outcome. They are all the unresolved
-abstracts that a person has looked at. 8 count as published and 110 as not published.
-Without the 149 the cohort would be 957 and the rate 162 of 933, **17.4%** (95% CI 15.1 to
-19.9) instead of 16.2%. Nearly all of 2012 to 2017 has not been seen by a person, so
-videos of those years would not have been noticed.
+**Size.** 8 of the 149 counted as published, 110 as not published, and 31 had no outcome.
+With them the rate was 170 of 1,051, 16.2%. Without them it is 162 of 933, **17.4%** (95% CI
+15.1 to 19.9).
 
-**Detection.** Search `reviewer_notes` in `output/manual_review_decisions.csv` for
-"video".
+**What was done.** On 2027-01-01 the principal investigator ruled that they are left out.
+`data/saved_inputs/video_presentations.csv` names them, `exclude_videos()` in
+`R/utils_videos.R` removes them in `R/02_clean_abstracts.R`, and everything after it was run
+again. The results with the videos are kept in `docs/results_with_videos/`, and
+[RESULTS.md](RESULTS.md#what-leaving-out-the-videos-changed) says what changed.
 
-**Prevention.** Decide whether these are videos in the sense of the study. If so, leave
-them out in `R/02_clean_abstracts.R`, look through 2012 to 2017, and run everything again.
-A button "This is a video" in the app would have recorded it properly.
+**What is still open.** Of the 572 abstracts of 2012 to 2017, a person has decided on 9. Any
+videos of those years would not have been noticed, and the title of AAGL2012_063 suggests
+one. The notes of the two reviewers agree word for word, so the 149 rest on one look.
+
+**Detection.** `tests/testthat/test-video_exclusion.R` compares the list with the notes in
+the decision log, and fails when a marked abstract is in a result.
+
+**Prevention.** Look through 2012 to 2017. A button "This is a video" in the app would record
+it properly.

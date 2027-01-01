@@ -67,7 +67,7 @@ test_that("the final analytical dataset has the documented dimensions", {
   fad <- read_csv(fad_path, show_col_types = FALSE)
 
   # Documented in docs/DATA_DICTIONARY.md and docs/COHORT_ASSEMBLY.md.
-  expect_equal(nrow(fad), 1106L)
+  expect_equal(nrow(fad), 957L)
   expect_equal(ncol(fad), 93L)
   expect_equal(dplyr::n_distinct(fad$abstract_id), nrow(fad))
 })
@@ -152,11 +152,11 @@ test_that("the documented numerator and denominator agree with the dataset", {
   n_published <- sum(fad$final_published, na.rm = TRUE)
 
   # Documented across docs/COHORT_ASSEMBLY.md, RESULTS_PROVENANCE.md and README.
-  expect_equal(n_cohort, 1106L)
-  expect_equal(n_pending, 55L)
-  expect_equal(n_evaluated, 1051L)
-  expect_equal(n_published, 170L)
-  expect_equal(round(n_published / n_evaluated * 100, 1), 16.2)
+  expect_equal(n_cohort, 957L)
+  expect_equal(n_pending, 24L)
+  expect_equal(n_evaluated, 933L)
+  expect_equal(n_published, 162L)
+  expect_equal(round(n_published / n_evaluated * 100, 1), 17.4)
 })
 
 test_that("aim1_publication_rate.csv agrees with the dataset it summarises", {
@@ -400,7 +400,7 @@ test_that("the size of the two main tables is the same in every document", {
       stated <- stringr::str_match_all(
         text_of(file.path(docs_dir, doc)),
         paste0(stringr::str_replace_all(table_name, "\\.", "\\\\."),
-               "[^\\n]{0,70}?1,?106 [x\u00d7] (\\d+)"))[[1]][, 2]
+               "[^\\n]{0,70}?957 [x\u00d7] (\\d+)"))[[1]][, 2]
       expect_gt(length(stated), 0)
       expect_equal(unique(as.integer(stated)), n_columns,
                    info = paste(doc, table_name))
@@ -426,33 +426,30 @@ test_that("every pipeline step is in the diagram or the steps of PIPELINE.md", {
   expect_equal(unique(missing), character(0))
 })
 
-test_that("the numbers of two open findings are still what the documents say", {
-  # F26: papers the gold standard misses. F27: abstracts two reviewers marked as
-  # videos. Both wait for a person. When one is settled, this fails and the
-  # documents have to follow.
-  decisions <- read_csv(here::here("output", "manual_review_decisions.csv"),
-                        show_col_types = FALSE)
+test_that("the numbers of the gold standard finding are still what the documents say", {
+  # F26: papers the gold standard misses. It waits for a person. When it is settled,
+  # this fails and the documents have to follow.
   fad <- read_csv(fad_path, show_col_types = FALSE)
-  marked_video <- decisions |>
-    filter(reviewer != "AUTO",
-           grepl("vi?deo", tolower(reviewer_notes))) |>
-    distinct(abstract_id, reviewer) |>
-    count(abstract_id) |>
-    filter(n == 2)
-  rest <- anti_join(fad, marked_video, by = "abstract_id")
-  expect_equal(nrow(fad) - nrow(rest), 149L)
-  expect_equal(sum(is.na(fad$final_published)) - sum(is.na(rest$final_published)), 31L)
-  expect_equal(c(sum(rest$final_published, na.rm = TRUE),
-                 sum(!is.na(rest$final_published))), c(162L, 933L))
-
   missed <- read_csv(here::here("data", "validation", "gold_standard.csv"),
                      show_col_types = FALSE) |>
     filter(!verified_published) |>
     inner_join(filter(fad, classification == "definite", final_published),
                by = "abstract_id")
-  expect_equal(nrow(missed), 11L)
-
   failures <- text_of(file.path(docs_dir, "FAILURE_MODES.md"))
-  expect_match(failures, "162 of 933", fixed = TRUE)
-  expect_match(text_of(here::here("README.md")), "162 of 933", fixed = TRUE)
+  expect_match(failures, paste("for", nrow(missed), "abstracts of the study with the class"),
+               fixed = TRUE)
+})
+
+test_that("what the videos changed is told with the saved numbers (F27)", {
+  flow <- read_csv(here::here("output", "flow_counts.csv"), show_col_types = FALSE)
+  fad <- read_csv(fad_path, show_col_types = FALSE)
+  rate <- paste(sum(fad$final_published, na.rm = TRUE), "of",
+                sum(!is.na(fad$final_published)))
+  expect_equal(nrow(read_csv(here::here("data", "saved_inputs",
+                                        "video_presentations.csv"),
+                             show_col_types = FALSE)), 149L)
+  for (path in c(file.path(docs_dir, "FAILURE_MODES.md"), here::here("README.md"))) {
+    expect_match(text_of(path), rate, fixed = TRUE)
+    expect_match(text_of(path), "149", fixed = TRUE)
+  }
 })

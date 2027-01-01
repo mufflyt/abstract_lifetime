@@ -18,8 +18,8 @@ from what a reader would assume.
 > when the credited paper appeared before the congress, or when, without a reviewer's
 > ruling, the algorithm found no candidate or only candidates scoring below 3.
 > Presentations with an intermediate class (`probable` or `possible`) that no reviewer
-> had settled were treated as unresolved and left out of the denominator (n = 55 of
-> 1,106: 24 had not been reviewed, and two reviewers had marked 31 as videos).
+> had settled were treated as unresolved and left out of the denominator (n = 24 of
+> 957).
 
 Code: `assign_final_published()` in `R/utils_decisions.R`.
 [ADJUDICATION.md](ADJUDICATION.md#6-from-the-sheet-to-the-analysis) gives the rules in
@@ -48,8 +48,8 @@ authoritative over it. A human is authoritative over both.
 One abstract changed hands: **AAGL2021_030**, where R01 recorded `no_match`,
 R02 recorded `match` and then `no_match` five days later. Two reviewers, both
 finishing on `no_match`, and the outcome column had said published because the
-score was `definite`. The numerator moves from 171 to 170 and the rate from
-16.3% to 16.2%.
+score was `definite`. The numerator moved from 171 to 170 and the rate from
+16.3% to 16.2%, in the cohort that still held the videos.
 
 Three abstracts remain counted published against an AUTO `no_match`
 (AAGL2013_050, AAGL2014_053, AAGL2015_029). None has been seen by a human.
@@ -79,7 +79,7 @@ publication, after `R/06_analyze_results.R` re-joins the publication fields on
 `final_pmid`.
 
 The change moved the numerator from 178 to 171 and the rate from 16.9% to
-16.3% (95% CI 14.2-18.6). The denominator is unchanged at 1,051: an excluded
+16.3% (95% CI 14.2-18.6). The denominator stayed at 1,051: an excluded
 abstract stays in the cohort and is counted unpublished, it does not leave the
 study. The median time to publication is unchanged at 13.7 months, because
 these abstracts had negative intervals and were already outside the
@@ -179,7 +179,7 @@ becomes 1 January. `months_to_pub = (that date − congress date) / 30.44`. See
 
 ## Important caveat on the time-to-publication outcome
 
-`months_to_pub` is available for **all 170 published abstracts**. Until
+`months_to_pub` is available for **all 162 published abstracts**. Until
 2026-09-03 it was available for 104 of 178, because the candidate file was stale
 ([FAILURE_MODES.md](FAILURE_MODES.md) F2).
 

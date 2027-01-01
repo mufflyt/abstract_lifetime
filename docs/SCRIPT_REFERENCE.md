@@ -4,8 +4,8 @@
 
 # Script reference
 
-84 scripts: 47 that `00_run_all.R` runs, in the order below, and 37 for other work.
-Another 32 files only define functions.
+85 scripts: 47 that `00_run_all.R` runs, in the order below, and 38 for other work.
+Another 34 files only define functions.
 
 The file names come from the scripts' headers, and
 `tests/testthat/test-script_docs.R` checks each header against the code. Run
@@ -59,7 +59,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/02_clean_abstracts.R`**: define the cohort and clean titles and authors
 
-- **Reads:** `config.yml`, `data/processed/abstracts_parsed.csv`
+- **Reads:** `config.yml`, `data/processed/abstracts_parsed.csv`, `data/saved_inputs/video_presentations.csv`
 - **Writes:** `data/processed/abstracts_cleaned.csv`
 - **Run:** `Rscript R/02_clean_abstracts.R`
 
@@ -378,7 +378,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/validation_gold_standard.R`**: compare the matching with a second search
 
-- **Reads:** `config.yml`, `data/validation/gold_standard.csv`, `data/processed/match_scores.csv`
+- **Reads:** `config.yml`, `data/validation/gold_standard.csv`, `data/processed/match_scores.csv`, `data/processed/abstracts_cleaned.csv`
 - **Writes:** `output/validation_metrics.csv`, `data/validation/gold_standard_results.csv`, `output/validation_threshold_tuning.csv` (only below the target)
 - **Run:** `Rscript R/validation_gold_standard.R`
 
@@ -386,7 +386,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/10_interrater.R`**: measure how often two reviewers agree
 
-- **Reads:** `output/manual_review_decisions.csv`
+- **Reads:** `output/manual_review_decisions.csv`, `data/processed/abstracts_cleaned.csv`
 - **Writes:** `output/interrater_agreement.csv`
 - **Needs:** the irr package for kappa. Without it kappa is NA
 - **Run:** `Rscript R/10_interrater.R`
@@ -404,7 +404,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/08_make_figures.R`**: draw the manuscript's figures, except the flow chart
 
-- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim2b_cox_regression.csv`, `output/aim4_strategy_performance.csv`, `output/model_predictor_stability.csv`, `output/cox_time_varying_hr.csv`, `output/cox_ph_terms.csv`
+- **Reads:** `config.yml`, `data/processed/abstracts_parsed.csv`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim2b_cox_regression.csv`, `output/aim4_strategy_performance.csv`, `output/model_predictor_stability.csv`, `output/cox_time_varying_hr.csv`, `output/cox_ph_terms.csv`
 - **Writes:** in `output/figures/`: `classification_tiers.{csv,png}`, `figure2_km_curve.{png,pdf}`, `figure3_km_by_year.{png,pdf}`, `figure4_subgroup_rates.{png,pdf}`, `figure5_cox_forest.{png,pdf}`, `figure6_time_to_pub.{png,pdf}`, `figure7_predictor_stability.{png,pdf}`, `figure8_timevarying_*.{png,pdf}`, `figureS1_pub_rate_by_year.{png,pdf}`, `figureS2_strategy_perf.{png,pdf}`, `figureS3_score_dist.{png,pdf}`, `figureS4_class_by_year.{png,pdf}`
 - **Run:** `Rscript R/08_make_figures.R`
 
@@ -412,9 +412,8 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/strobe_flowchart.R`**: draw Figure 1, the flow of abstracts through the study
 
-- **Reads:** `data/processed/abstracts_parsed.csv`, `data/processed/abstracts_cleaned.csv`, `output/final_analytical_dataset.csv`
-- **Writes:** `output/figures/figure1_strobe_flowchart.{png,pdf}`
-- **Needs:** the flowchart package
+- **Reads:** `data/processed/abstracts_parsed.csv`, `data/processed/abstracts_cleaned.csv`, `data/saved_inputs/video_presentations.csv`, `output/final_analytical_dataset.csv`
+- **Writes:** `output/flow_counts.csv`, `output/figures/figure1_strobe_flowchart.{png,pdf}`
 - **Run:** `Rscript R/strobe_flowchart.R`
 
 ### Step 9: Deploy Shiny App
@@ -604,6 +603,12 @@ Some of these change the sheet in which reviewers record their decisions.
 - **Writes:** `output/cohort_truncation_bias.csv`
 - **Run:** `Rscript scripts/cohort_truncation_bias.R`
 
+**`scripts/compare_with_videos.R`**: what did leaving out the 149 videos change?
+
+- **Reads:** `docs/results_with_videos/aim1_publication_rate.csv`, `docs/results_with_videos/aim2_time_to_pub.csv`, `docs/results_with_videos/publication_chances.csv`, `output/aim1_publication_rate.csv`, `output/aim2_time_to_pub.csv`, `output/publication_chances.csv`
+- **Writes:** `docs/results_with_videos/comparison.csv`
+- **Run:** `Rscript scripts/compare_with_videos.R`
+
 **`scripts/completion_report.R`**: print the state of the repository, from its files
 
 - **Reads:** `README.md`, `output/final_analytical_dataset.csv`, `output/cox_ph_assumption.csv`, `output/cox_ph_remediation.csv`, `output/cox_ph_model_comparison.csv`, `output/supplement_session_boundaries.csv`, `data/raw/acquisition_manifest.csv`. Missing files are reported
@@ -700,6 +705,7 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_data_contract.R` | check tables against the rules in the data contract |
 | `R/utils_decisions.R` | decide whether an abstract was published |
 | `R/utils_external_paths.R` | find data that is kept outside the repository |
+| `R/utils_flow_chart.R` | draw the inclusion and exclusion flow chart |
 | `R/utils_flow_counts.R` | the numbers in Figure 1, derived once |
 | `R/utils_openalex_author.R` | search OpenAlex by author name |
 | `R/utils_pdf.R` | read abstracts from a supplement PDF |
@@ -717,5 +723,6 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_states.R` | state and country from an affiliation |
 | `R/utils_text.R` | clean titles and author names, and compare them |
 | `R/utils_toc.R` | find where the oral block ends in a congress supplement |
+| `R/utils_videos.R` | take videos out of the cohort |
 | `scripts/function_docs_tools.R` | read, check and run the function documentation |
 | `scripts/script_docs_tools.R` | read and check the header comment of every script |

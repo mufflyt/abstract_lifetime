@@ -4,9 +4,10 @@ Every figure of the study, with what it shows and how far it can be trusted. For
 the short answer, see the [README](../README.md). For the file and the code
 behind each number, see [RESULTS_PROVENANCE.md](RESULTS_PROVENANCE.md).
 
-All of it describes the committed data: 170 of 1,051 abstracts published, 16.2%.
+All of it describes the committed data: 162 of 933 abstracts published, 17.4%.
 
-**On this page:** [who was counted](#how-1154-presentations-became-1051) ·
+**On this page:** [who was counted](#how-1154-presentations-became-933) ·
+[what leaving out the videos changed](#what-leaving-out-the-videos-changed) ·
 [two kinds of congress](#the-cohort-is-two-sampling-frames) ·
 [how long it takes](#cumulative-publication-over-time) ·
 [by congress year](#publication-trajectory-by-congress-year) ·
@@ -16,32 +17,55 @@ All of it describes the committed data: 170 of 1,051 abstracts published, 16.2%.
 [where the papers were found](#where-the-papers-were-found) ·
 [the matching scores](#the-matching-scores)
 
-> **16.2% is not the final rate.** Three things are not in it yet. The principal
-> investigator has ruled on 17 more matches, which would make it 187 of 1,051
-> (17.8%, 95% CI 15.6–20.2). And a repaired search found more likely matches that
-> nobody has reviewed yet, so it may rise further. And two reviewers marked 149 of the
-> abstracts as videos, which the study means to leave out: without them it would be 17.4%
-> ([F27](FAILURE_MODES.md)). Every number on this page will
+> **17.4% is not the final rate.** Two things are not in it yet. The principal
+> investigator has ruled on 17 more matches, which would make it 179 of 933
+> (19.2%, 95% CI 16.8–21.8). And a repaired search found more likely matches that
+> nobody has reviewed yet, so it may rise further. Every number on this page will
 > be run again once these are settled.
 
-## How 1,154 presentations became 1,051
+## How 1,154 presentations became 933
 
-![STROBE participant-flow chart: 1,154 presentations parsed from the AAGL congress supplements, 48 video presentations excluded leaving a cohort of 1,106 oral presentations, 55 excluded for unresolved adjudication leaving 1,051 evaluated, splitting into 170 published and 881 not published. The not-published arm is broken down further into 839 with no qualifying publication identified and 42 whose matched publication predates the congress.](../output/figures/figure1_strobe_flowchart.png)
+![Flow chart: 1,154 presentations collected from the first pages of each AAGL congress program. 197 videos left out, 48 that the journal lists as videos and 149 that two reviewers marked as videos. Of the 957 oral presentations, 24 left out because no person has checked the possible paper. Of the 933 with a known answer, 162 became a paper, 17.4 percent, and 771 did not: for 729 no paper was found, and for 42 the paper was older than the congress. STROBE participant-flow chart.](../output/figures/figure1_strobe_flowchart.png)
 
 **This is Figure 1.** It is drawn by
-`R/strobe_flowchart.R`, which derives every count from the pipeline files and
-asserts the arithmetic with `stopifnot()` before drawing, so the diagram cannot
+`R/strobe_flowchart.R`, which takes every count from the pipeline files, saves them in
+`output/flow_counts.csv` and stops when the boxes do not add up, so the chart cannot
 drift from the data. `tests/testthat/test-figure1_flow_contract.R` re-derives
 every box on each push and checks these numbers against this alt text.
 
-The companion below is **not** a second Figure 1. It is a different cut of the
-same cohort -- the algorithmic classification tiers, which the STROBE chart does
-not show -- and it carries no figure number because it is not a numbered figure
-in the manuscript. It comes from `R/08_make_figures.R` and, unlike the chart
-above, asserts nothing about its own arithmetic beyond the tier partition
-checked in `test-cycle05_flow_fidelity_tables.R`.
+The next chart shows how sure the computer was of its best candidate for each
+presentation. It carries no figure number, because it is not in the manuscript.
 
-![Classification-tier breakdown of the same cohort: 131 definite, 81 probable, 142 possible, 39 whose top candidate was scored as pre-conference, 713 no match or no candidates.](../output/figures/classification_tiers.png)
+![Bar chart of the 957 oral presentations by what the computer made of its best candidate: 123 very likely the same study, 71 probably the same study, 121 perhaps the same study, 39 with a best paper older than the congress, and 603 with no paper that fits.](../output/figures/classification_tiers.png)
+
+## What leaving out the videos changed
+
+The study is about oral presentations. The journal prints 149 abstracts of 2018 to 2021
+under an oral heading that two reviewers marked as videos. They were counted until
+2027-01-01, when the principal investigator ruled them out. The results of the first
+analysis were known by then.
+
+| | With the 149 videos | Without them |
+|---|---:|---:|
+| Oral presentations | 1,106 | 957 |
+| With a known answer | 1,051 | 933 |
+| Became a paper | 170 | 162 |
+| **Publication rate** (95% CI) | **16.2%** (14.1–18.5) | **17.4%** (15.1–19.9) |
+| Median months to the paper | 13.6 | 13.7 |
+| Randomized trials against other designs, in points | +15.6 (p = 0.001) | +14.5 (p = 0.003) |
+| United States against other countries | −4.9 (p = 0.051) | −6.3 (p = 0.020) |
+| Male against female first author | −4.3 (p = 0.068) | −5.4 (p = 0.034) |
+| Academic centers against other institutions | +2.3 (p = 0.35) | +3.5 (p = 0.19) |
+| Multicenter against all others | +6.2 (p = 0.25) | +5.2 (p = 0.34) |
+
+Of the 149, 8 had become a paper, 110 had not and 31 had no known answer. **Two
+differences moved below p = 0.05 only now,** US location and the first author's gender.
+Nothing that was below 0.05 moved above it. The tables of the first analysis are in
+`docs/results_with_videos/`, and `scripts/compare_with_videos.R` sets the two side by side.
+
+How sure is it that they are videos? The two reviewers' notes agree word for word,
+misspellings included, so they count as one look and not as two. And of the 572 abstracts of
+2012 to 2017 a person has decided on 9, so videos of those years may still be in the study ([F27](FAILURE_MODES.md)).
 
 ## The cohort is two sampling frames
 
@@ -50,21 +74,21 @@ labels are read from real section headings, so every captured record carries an
 observed label, and in 2022 and 2023 the capture ran **past** the end of the
 oral block into Video. A capture that reaches Video has exhausted the orals
 before it, so those two congresses hold **all** of their oral presentations. In
-2012–2021 no Video record exists at all, which means ingestion stopped while
-still inside the oral block.
+2012–2021 the journal's list shows no video heading before the capture stopped, which
+means it stopped while still inside the block that is headed oral.
 
-![Two-panel bar chart by congress year. Upper panel, reported publication rate: ten front-truncated congresses from 2012 to 2021 range from 5.6 to 25.3 percent, while the two census congresses 2022 and 2023 reach 31.1 and 30.0 percent. Lower panel, share of the supplement captured: front-truncated years range from 11.2 to 21.0 percent and the census years 20.1 and 25.0 percent.](../output/figures/cohort_frame_composition.png)
+![Two-panel bar chart by congress year. Upper panel, reported publication rate: ten front-truncated congresses from 2012 to 2021 range from 5.6 to 26.7 percent, while the two census congresses 2022 and 2023 reach 31.1 and 30.0 percent. Lower panel, share of the supplement captured: front-truncated years range from 11.2 to 21.0 percent and the census years 20.1 and 25.0 percent.](../output/figures/cohort_frame_composition.png)
 
 | frame | congresses | evaluated | published | rate |
 |---|---|---|---|---|
 | Census of orals | 2 | 150 | 46 | **30.7%** |
-| Front-truncated | 10 | 901 | 124 | **13.8%** |
-| Pooled | 12 | 1,051 | 170 | 16.2% |
+| Front-truncated | 10 | 783 | 116 | **14.8%** |
+| Pooled | 12 | 933 | 162 | 17.4% |
 
-The headline 16.2% is a weighted average of two incompatible frames, so it does
+The headline 17.4% is a weighted average of two incompatible frames, so it does
 not estimate a well-defined population quantity. Because publication rate falls
 with position in the programme, completing the truncated frames would push their
-13.8% **down**, widening the gap rather than closing it — the difference is a
+14.8% **down**, widening the gap rather than closing it — the difference is a
 lower bound. Full reasoning, including the competing explanation that the census
 congresses are simply the two smallest and most selective meetings, is in
 [technical appendix A25](technical_appendix.Rmd).
@@ -107,30 +131,34 @@ abstract text, so every variable that is read from the text is near zero for the
 
 ## Which abstracts became papers
 
-![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Randomized trials 30.8 percent against 15.2 percent for all other study designs, a clear difference drawn in blue. Drawn in grey, without a clear difference: United States 14.6 against other countries 19.5, male first author 14.5 against female 18.8, multicenter 22.5 against all others 16.3, academic centers 17.5 against other institutions 15.2.](../output/figures/chances_by_group.png)
+![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Drawn in blue, a clear difference: randomized trials 30.8 percent against 16.4 for all other study designs, United States 15.2 against other countries 21.5, male first author 15.2 against female 20.6. Drawn in grey, without a clear difference: multicenter 22.8 against all others 17.6, academic centers 19.2 against other institutions 15.7.](../output/figures/chances_by_group.png)
 
 These are chances, not odds ratios. Each group's chance is worked out as if the
 abstracts differed in nothing else that the model knows.
 
-**Randomized trials were published about twice as often,** 30.8% against 15.2%: 16
-more papers for every 100 abstracts (95% CI 6 to 25). No other pair differs
-clearly. US location is at the edge: p = 0.051 here, 0.048 as an odds ratio and
-0.033 when the congress year is allowed for. It does not hold up when the sample is
-varied, and some US abstracts are coded as foreign, so it is not a finding yet.
+**Randomized trials were published about twice as often,** 30.8% against 16.4%: 14
+more papers for every 100 abstracts (95% CI 5 to 24).
+
+**Two smaller differences need more care.** Abstracts from the United States became
+papers less often than those from other countries, 15.2% against 21.5% (p = 0.020), and
+abstracts with a male first author less often than those with a female one, 15.2%
+against 20.6% (p = 0.034). Both were above 0.05 while the videos were counted. 14 US
+abstracts are coded as foreign ([F22](FAILURE_MODES.md)), and most genders are guessed from a name. With a level for each congress, US location stays below
+0.05 (p = 0.012) and gender does not (p = 0.12).
 
 **More often is not sooner.** Among the abstracts that were published, the median
-time to the paper was 13.8 months for trials and 13.6 for all others.
+time to the paper was 13.8 months for trials and 13.7 for all others.
 
-![Line chart of the chance of a full paper by number of authors, with a 95% band. The chance rises from 7 percent with one author to 11 with two, 15 with three and 18 with four, and stays between 17 and 20 percent from five to ten authors.](../output/figures/chances_by_team_size.png)
+![Line chart of the chance of a full paper by number of authors, with a 95% band. The chance rises from 7 percent with one author to 11 with two, 17 with three and 21 with four, and stays between 18 and 21 percent from five to ten authors.](../output/figures/chances_by_team_size.png)
 
-**Very small teams published less often:** 6.7% with one author, 19.5% with five, and
-no further rise (p = 0.028 for any association). The curve was added after seeing
+**Very small teams published less often:** 7.4% with one author, 21.1% with five, and
+no further rise (p = 0.033 for any association). The curve was added after seeing
 that a straight line did not fit, so it needs another sample to confirm it.
 
 **The congress year matters, and it does not explain the trial result.** The rate
 differs between the twelve congresses more than chance allows (p < 0.001). With each
-congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.68–4.57),
-against 2.53 without.
+congress given its own level, the odds ratio for trials is 2.51 (95% CI 1.52–4.14),
+against 2.32 without.
 
 The sentences for the manuscript come from `output/results_sentences.csv`, written by
 `report_publication_chances()` in `R/utils_chance_report.R`.
@@ -146,7 +174,7 @@ model. Each violator is remediated there by a rule keyed on its type, and a
 stratified covariate has no constant hazard ratio, so neither of the two has an
 estimate in that model.
 
-![Two-panel bar chart comparing four Cox models. Upper panel, global Schoenfeld p: the original fit is 0.025, below the 0.05 threshold; the production model reaches 0.451; dropping both violators reaches 0.263; the time-varying fit has no bar, annotated as not defined because cox.zph rejects tt() terms. Lower panel, change in AIC against the original: dropping violators is 2.1 higher, time-varying is 4.5 lower, and production has no bar, annotated as not comparable because a stratified model's AIC is on another scale.](../output/figures/ph_remediation.png)
+![Two-panel bar chart comparing four Cox models. Upper panel, global Schoenfeld p: the original fit is 0.042, below the 0.05 threshold; the production model reaches 0.602; dropping both violators reaches 0.341; the time-varying fit has no bar, annotated as not defined because cox.zph rejects tt() terms. Lower panel, change in AIC against the original: dropping violators is 2.9 higher, time-varying is 4.7 lower, and production has no bar, annotated as not comparable because a stratified model's AIC is on another scale.](../output/figures/ph_remediation.png)
 
 Dropping the violators is kept only as a diagnostic: it fits slightly worse and
 recovers proportional hazards less convincingly than remediating them. The
@@ -156,32 +184,32 @@ fit has no Schoenfeld p at all, because `survival::cox.zph()` refuses to run on
 models containing `tt()` terms -- absent for a reason rather than a failure.
 Full reasoning in [technical appendix A26](technical_appendix.Rmd).
 
-Randomized design (HR 2.09, 95% CI 1.39–3.15, p < 0.001) is associated with
+Randomized design (HR 1.93, 95% CI 1.28–2.92, p = 0.002) is associated with
 publication over the follow-up. A hazard ratio above 1 can mean more papers or
 quicker ones, and here it means more: most abstracts never become a paper, and the
-trials that did took as long as the rest. **Academic affiliation is not** (HR 1.10, 0.79–1.54,
-p = 0.57): the apparent protective effect reported earlier was an artefact of
+trials that did took as long as the rest. **Academic affiliation is not** (HR 1.19, 0.84–1.69,
+p = 0.33): the apparent protective effect reported earlier was an artefact of
 deriving academic status from abstract body text rather than from the author's
 affiliation, and it disappears once the affiliation is read (appendix A21). Male
-first authorship (HR 0.73, 0.53–1.00, p = 0.053) and multicenter conduct
-(HR 1.22, 0.68–2.20, p = 0.50) are not statistically distinguishable from no
-effect. US location is stratified, so it has no hazard ratio here; the original
-fit gave 0.75 (0.55–1.03). `has_funding` is not a term in this model — the
-near-zero-variance screen removes it (TRUE for 7 of 1,051).
+first authorship is now below 0.05 (HR 0.69, 0.49–0.95, p = 0.025; it was 0.73,
+p = 0.053, while the videos were counted). Multicenter conduct (HR 1.14, 0.64–2.05,
+p = 0.66) is not statistically distinguishable from no effect. US location is stratified, so it has no hazard ratio here; the original
+fit gives 0.70 (0.51–0.97). `has_funding` is not a term in this model — the
+near-zero-variance screen removes it (TRUE for 7 of 933).
 
 Author count is reported separately below, because its effect is not constant.
 
 ### Author count: the hazard ratio changes with follow-up
 
-![Line chart of the hazard ratio per additional author against months since congress, rising from about 0.94 at three months to about 1.15 at 48 months, with a confidence band that lies above 1 from about two years on, against a flat dashed line at 1.04 marking the constant hazard ratio from the original Cox model.](../output/figures/figure8_timevarying_n_authors.png)
+![Line chart of the hazard ratio per additional author against months since congress, rising from about 0.93 at three months to about 1.14 at 48 months, with a confidence band that lies above 1 from about two years on, against a flat dashed line at 1.03 marking the constant hazard ratio from the original Cox model.](../output/figures/figure8_timevarying_n_authors.png)
 
 Over the whole follow-up, one more author makes no clear difference: HR 1.04
-(0.98–1.11, p = 0.155) in the original Cox fit and OR 1.06 (0.99–1.13, p = 0.121)
-in the logistic model. The effect does change with time (`cox.zph` p = 0.016;
-`is_us_based` is the other violator, at p = 0.005). With a log-time interaction
-there is nothing to see in the first year (HR 0.94 at three months, 0.85–1.05;
-1.04 at twelve, 0.98–1.11) and a small effect from about two years on (1.10 at 24
-months, 1.03–1.17; 1.15 at 48, 1.05–1.26).
+(0.97–1.10, p = 0.256) in the original Cox fit and OR 1.05 (0.97–1.12, p = 0.212)
+in the logistic model. The effect does change with time (`cox.zph` p = 0.018;
+`is_us_based` is the other violator, at p = 0.008). With a log-time interaction
+there is nothing to see in the first year (HR 0.93 at three months, 0.84–1.04;
+1.03 at twelve, 0.97–1.10) and a small effect from about two years on (1.09 at 24
+months, 1.02–1.16; 1.14 at 48, 1.05–1.25).
 
 What does stand out is the smallest teams, which a straight line cannot show. See
 the curve by number of authors above.
@@ -190,13 +218,13 @@ the curve by number of authors above.
 > the hazard by 22% (p = 0.006) and that team size was one of two robust
 > predictors. Those figures used author lists that ScienceDirect cuts at five
 > names, which put 49.0% of the abstracts at the limit. The counts now come from
-> OpenAlex for the 335 lists that were cut. See
+> OpenAlex for the lists that were cut, 316 of them in today's cohort. See
 > [technical appendix A30](technical_appendix.Rmd).
 
 Two cautions. Only one term holds up under resampling: across 500 bootstrap
 refits, `is_rct` is retained 94.2% of the time, `n_authors` 33.4% and
 `is_academic` 11.2%. And `has_funding` is excluded from both models
-by a near-zero-variance rule (TRUE for 7 of 1,051). See
+by a near-zero-variance rule (TRUE for 7 of 933). See
 `output/model_predictor_stability.csv` and `output/model_variable_screen.csv`.
 
 ## How much do those estimates depend on the sample?
@@ -208,10 +236,10 @@ all twelve, `is_us_based` in six, gender in three, `log_sample_size` in one, and
 `n_authors`, `is_multicenter` and `is_academic` in none. See
 [docs/STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
-Author gender is **registry-reported for 267 of the 1,082 abstracts that have a
-value and inferred from a name for the rest**, 179 of those from a single first
-initial. `gender_conflict` flags 282 abstracts whose sources disagree; the
-committed conflict log lists 231 of them, a gap registered in
+Author gender is **registry-reported for 203 of the 934 abstracts that have a
+value and inferred from a name for the rest**, 155 of those from a single first
+initial. `gender_conflict` flags 228 abstracts whose sources disagree; the
+committed conflict log lists 190 of them, a gap registered in
 [DECISIONS_PENDING.md](DECISIONS_PENDING.md).
 
 ## Other figures
@@ -222,10 +250,10 @@ committed conflict log lists 231 of them, a gap registered in
 
 ## Where the papers were found
 
-PubMed returned 129 of the 170, and no single source returned them all. The sources were
+PubMed returned 124 of the 162, and no single source returned them all. The sources were
 not used on the same abstracts, so the rows say where each was used.
 
-![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+![UpSet chart of the sources that found each of the 162 published abstracts' papers. The largest groups are 31 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
 
 The same papers by single search. `first_author`, `author_broad`, `last_author`, `title`
 and `title_fragment` are ways of searching PubMed
@@ -234,7 +262,7 @@ The `title` search was broken in the recorded run, and a sixth one, by author an
 keywords, never ran because the abstracts carry no keywords. Whether to run both is an
 [open decision](DECISIONS_PENDING.md).
 
-![Bar chart of how many of the 170 published papers each search found: Europe PMC 109, Semantic Scholar 104, first_author 100, author_broad 95, OpenAlex 58, last_author 41, title_fragment 7, CrossRef 5, title 0.](../output/figures/figureS2_strategy_perf.png)
+![Bar chart of how many of the 162 published papers each search found: Europe PMC 101, Semantic Scholar 97, first_author 96, author_broad 91, OpenAlex 53, last_author 40, title_fragment 6, CrossRef 5, title 0.](../output/figures/figureS2_strategy_perf.png)
 
 ## The matching scores
 
@@ -247,7 +275,7 @@ The same classification, split by congress year. The search ran once across all
 twelve years, so a year-specific artefact would appear here as a step change.
 None does — the mix is stable, which is what licenses pooling the years.
 
-![Stacked proportion bar chart of match classification by congress year, 2012 to 2023. No-match dominates every year at roughly 60 to 77 percent, with definite, probable, possible and excluded making up the remainder in broadly similar proportions across years.](../output/figures/figureS4_class_by_year.png)
+![Stacked proportion bar chart of match classification by congress year, 2012 to 2023. No-match dominates every year at roughly 52 to 73 percent, with definite, probable, possible and excluded making up the remainder in broadly similar proportions across years.](../output/figures/figureS4_class_by_year.png)
 
 The `excluded` band is abstracts whose only candidate publication predates the
 congress. They leave the numerator, not the denominator — see

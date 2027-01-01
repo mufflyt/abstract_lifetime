@@ -206,3 +206,19 @@ test_that("model outputs are not staler than the dataset they claim to describe"
                label = paste(basename(p), "predates final_analytical_dataset.csv"))
   }
 })
+
+# 2027-01-01: the tables were made again without the videos and the saved models
+# were not, so the manuscript would have tested assumptions on the old cohort.
+test_that("the saved models were fitted to the cohort of the saved tables", {
+  support <- readr::read_csv(here::here("output", "cox_ph_support.csv"),
+                             show_col_types = FALSE)
+  model_size <- support$value[support$metric == "cox_n"]
+  for (model_name in c("cox_model", "cox_model_production", "cox_model_timevarying")) {
+    saved_model <- readRDS(here::here("data", "processed", paste0(model_name, ".rds")))
+    expect_equal(saved_model$n, model_size, info = model_name)
+  }
+  logistic_model <- readRDS(here::here("data", "processed", "logistic_model.rds"))
+  logistic_terms <- readr::read_csv(
+    here::here("output", "aim3_logistic_regression.csv"), show_col_types = FALSE)
+  expect_equal(length(logistic_model$y), unique(logistic_terms$n_obs))
+})

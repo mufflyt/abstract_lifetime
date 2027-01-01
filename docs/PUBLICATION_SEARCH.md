@@ -8,21 +8,21 @@ taken from the code.
 Each abstract was looked up in five indexes, in April 2026. Everything that came back
 was pooled, scored and, where unclear, reviewed. No single index found all the papers:
 
-![UpSet chart of the sources that found each of the 170 published abstracts' papers. The largest groups are 34 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+![UpSet chart of the sources that found each of the 162 published abstracts' papers. The largest groups are 31 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
 
-| Source | Found, of the 170 papers |
+| Source | Found, of the 162 abstracts with a paper |
 |---|---|
-| PubMed | 129 |
-| Europe PMC | 109 |
-| Semantic Scholar | 104 |
-| OpenAlex | 58 |
+| PubMed | 124 |
+| Europe PMC | 101 |
+| Semantic Scholar | 97 |
+| OpenAlex | 53 |
 | CrossRef | 5 |
 | a reviewer, by hand | 4, and only one of them was in no search |
 
 A paper can be in several rows. The sources cannot be ranked by these numbers:
 CrossRef was asked only where PubMed had found little, and OpenAlex answered nothing
 for 2016, 2020 and most of 2019 ([FAILURE_MODES.md](FAILURE_MODES.md) F24). One row per
-paper is in `output/publication_sources.csv`.
+abstract with a paper is in `output/publication_sources.csv`.
 
 **Three things to know before trusting the search:**
 
@@ -34,11 +34,14 @@ paper is in `output/publication_sources.csv`.
   repeated for the published papers on 2027-01-01, and the counts per strategy come
   from that (`data/saved_inputs/pubmed_search_hits.csv`).
 
+The searches were run before the videos were left out of the study, so they also covered
+the 149 that two reviewers marked as videos. The counts above leave those out.
+
 ## The sources
 
 | Source | Script | Scope | Active |
 |---|---|---|---|
-| PubMed (NCBI E-utilities) | `R/03_search_pubmed.R` | all 1,106 abstracts, 6 strategies | yes |
+| PubMed (NCBI E-utilities) | `R/03_search_pubmed.R` | all abstracts, 6 strategies | yes |
 | CrossRef | `R/03b_search_crossref.R` | only abstracts with ≤ 2 PubMed hits | yes |
 | Europe PMC | `R/03b_search_crossref.R` | all abstracts, 3 strategies | yes |
 | OpenAlex | `R/03b_search_crossref.R` | all abstracts | yes |
@@ -183,8 +186,8 @@ key, `Sys.sleep(0.3)` between abstracts. Checkpoint:
 bare PMID. No key. Checkpoint: `openalex_search_checkpoint.rds`.
 
 **It is silent for two congresses.** The committed results have no OpenAlex paper for
-any abstract of 2016 or 2020, and only for 31 of the 96 of 2019. Refused requests were
-taken for empty answers (F24). The author-field search below has covered all 1,106
+any abstract of 2016 or 2020, and only for 12 of the 52 of 2019. Refused requests were
+taken for empty answers (F24). The author-field search below has covered all
 abstracts since, and what it found waits for rulings.
 
 Its second strategy adds the surname to the text search, and OpenAlex does not

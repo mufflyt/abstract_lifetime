@@ -10,8 +10,9 @@ rules. Detailed enough to reimplement independently.
 - Thresholds: `config.yml`, `scoring:` block
 
 Grain: the score is computed for **every (abstract × candidate) pair**. 64,718
-pairs were scored for the 1,106 abstracts (median 44 candidates per abstract,
-maximum 866). Only the top-scoring pair per abstract survives into
+pairs were scored for 1,106 abstracts (median 44 candidates per abstract,
+maximum 866). That was before 149 abstracts were left out as videos: 57,157 pairs belong
+to the 957 of the study. Only the top-scoring pair per abstract survives into
 `match_scores.csv`; all pairs survive in `match_scores_detailed.rds`.
 
 ---
@@ -79,8 +80,8 @@ feature.
 8. If `has_tie` and the class is `definite`, demote to `probable` so a human
    chooses.
 
-Current tie counts: 75 abstracts have `has_tie == TRUE` (62 `no_match`, 10
-`possible`, 3 `probable`, 0 `definite`).
+Current tie counts: 59 abstracts of the study have `has_tie == TRUE` (51 `no_match`, 7
+`possible`, 1 `probable`, 0 `definite`).
 
 ---
 
@@ -105,10 +106,10 @@ reject boundary is `< manual_review`. It is a vestigial key.
 
 | Class | Definition | n | Human review required |
 |---|---|---:|---|
-| `definite` | ≥ 7 with text evidence, no tie, post-congress | 131 | No — auto-accepted |
-| `probable` | 3 ≤ score < 7 with text evidence, or a demoted tie | 81 | Yes |
-| `possible` | ≥ 3 without text evidence | 142 | Yes |
-| `no_match` | < 3 | 709 | No — auto-rejected |
+| `definite` | ≥ 7 with text evidence, no tie, post-congress | 123 | No — auto-accepted |
+| `probable` | 3 ≤ score < 7 with text evidence, or a demoted tie | 71 | Yes |
+| `possible` | ≥ 3 without text evidence | 121 | Yes |
+| `no_match` | < 3 | 599 | No — auto-rejected |
 | `excluded` | best candidate predates the congress | 39 | No — counted unpublished |
 | `no_candidates` | no candidate retrieved at all | 4 | No |
 
@@ -177,8 +178,8 @@ decided on 2026-09-05 to keep the print date.
 `no_match`/`no_candidates`/`possible` rows, on the grounds that those fields
 describe a candidate the pipeline is rejecting.
 
-In the committed dataset 269 of 1,106 rows carry publication metadata, including
-all 170 published abstracts. Until 2026-09-03 the candidate file was stale: 283
+In the committed dataset 251 of 957 rows carry publication metadata, including
+all 162 published abstracts. Until 2026-09-03 the candidate file was stale: 283
 of the 1,102 winning PMIDs were missing from it, and only 104 of the 178 abstracts
 then counted as published had a `months_to_pub`. See
 [FAILURE_MODES.md](FAILURE_MODES.md) F2. The details now come from

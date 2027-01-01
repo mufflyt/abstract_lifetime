@@ -327,6 +327,21 @@ n_gender_initial <- sum(.fad$gender_source %in% "ssa")
 # report_publication_chances() in R/06e_publication_models.R.
 chance_sentences <- readr::read_csv(
   here::here("output", "results_sentences.csv"), show_col_types = FALSE)
+flow_counts <- readr::read_csv(here::here("output", "flow_counts.csv"),
+                               show_col_types = FALSE)
+flow_box <- function(box_name) flow_counts$n[flow_counts$box == box_name]
+n_video_all <- flow_box("video")
+n_video_listed <- flow_box("listed_video")
+n_video_marked <- flow_box("marked_video")
+video_comparison <- readr::read_csv(
+  here::here("docs", "results_with_videos", "comparison.csv"),
+  show_col_types = FALSE)
+rate_with_videos <- video_comparison$value_with_videos[
+  video_comparison$measure == "publication_rate"]
+# What the times would be with the 2022 congress on its right date.
+months_2022_moved <- with(
+  dplyr::filter(.fad, final_published),
+  months_to_pub - ifelse(congress_year == 2022, 25 / 30.44, 0))
 chance_paragraph <- paste(
   c(sprintf(paste("We compared abstracts with each other while holding their",
                   "other characteristics equal (%s abstracts)."),
@@ -364,7 +379,7 @@ This was a retrospective cohort study of all oral presentations at the AAGL Glob
 
 ### Data Source and Abstraction
 
-Conference abstracts were identified from the Journal of Minimally Invasive Gynecology (JMIG) annual supplement issues, which publish the proceedings of each AAGL Global Congress. Abstract metadata (title, authors, structured abstract text, DOI, and page range) were extracted programmatically from the ScienceDirect digital archive. Each abstract was assigned a unique identifier (e.g., AAGL2023_001) and classified by session type (oral or video presentation) based on the Table of Contents section headers. Video presentations (n=48, appearing only in 2022-2023) were excluded, limiting the cohort to oral presentations.
+Conference abstracts were identified from the Journal of Minimally Invasive Gynecology (JMIG) annual supplement issues, which publish the proceedings of each AAGL Global Congress. Abstract metadata (title, authors, structured abstract text, DOI, and page range) were extracted programmatically from the ScienceDirect digital archive. Each abstract was assigned a unique identifier (e.g., AAGL2023_001) and classified by session type (oral or video presentation) based on the Table of Contents section headers. Videos (n=`r n_video_all`) were excluded, limiting the cohort to oral presentations. The journal lists `r n_video_listed` of them as videos, all from 2022 and 2023. The other `r n_video_marked`, from 2018 to 2021, are listed as oral presentations and were identified as videos by two reviewers. These were excluded after a first analysis, in which the publication rate was `r rate_with_videos`%.
 
 ### Variable Extraction
 
@@ -451,7 +466,7 @@ All analyses were performed in R (version `r r_version_used`). The matching pipe
 
 ### Cohort Characteristics
 
-A total of `r n_total` oral presentations from `r n_congresses` consecutive AAGL Global Congresses (`r yr_min`-`r yr_max`) were included. Video presentations (n=48) were excluded per protocol. The most common study designs were retrospective cohort (`r n_retro`, `r round(n_retro/n_total*100,1)`%), randomized controlled trial (`r n_rct`, `r round(n_rct/n_total*100,1)`%), and prospective cohort (`r unname(design_tbl["prospective_cohort"])`, `r round(unname(design_tbl["prospective_cohort"])/n_total*100,1)`%).
+A total of `r n_total` oral presentations from `r n_congresses` consecutive AAGL Global Congresses (`r yr_min`-`r yr_max`) were included. Videos (n=`r n_video_all`) were excluded (Figure 1). The most common study designs were retrospective cohort (`r n_retro`, `r round(n_retro/n_total*100,1)`%), randomized controlled trial (`r n_rct`, `r round(n_rct/n_total*100,1)`%), and prospective cohort (`r unname(design_tbl["prospective_cohort"])`, `r round(unname(design_tbl["prospective_cohort"])/n_total*100,1)`%).
 
 Of the `r n_total` abstracts, `r n_numeric_results` (`r round(n_numeric_results/n_total*100,1)`%) reported numeric results (p-values, odds ratios, or effect sizes), `r n_database` (`r round(n_database/n_total*100,1)`%) utilized national administrative databases (NSQIP, NIS, SEER, NCDB, or equivalent), `r n_industry` (`r round(n_industry/n_total*100,1)`%) disclosed industry involvement, `r n_trial_reg` (`r round(n_trial_reg/n_total*100,1)`%) reported a trial registration number, and `r n_irb` (`r round(n_irb/n_total*100,1)`%) included an IRB or ethics committee statement.
 
@@ -471,7 +486,7 @@ Among published abstracts with a resolvable publication date (n = `r ttp$value[t
 
 ### Predictors of Publication
 
-In multivariable Cox regression, `r ph_txt`. `r ph_absent_txt` `r tv_txt` The significant predictor of publication during follow-up was `r cox_sig_txt`. `r if (nchar(cox_ns_txt) > 0) sprintf("The remaining covariates -- %s -- were not significant.", cox_ns_txt)` Among published abstracts, the median time to publication was `r months_rct` months for randomized trials and `r months_other` months for all other designs, so trials were published more often and not sooner.
+In multivariable Cox regression, `r ph_txt`. `r ph_absent_txt` `r tv_txt` `r if (nrow(cox_sig) > 1) "The significant predictors of publication during follow-up were" else "The significant predictor of publication during follow-up was"` `r cox_sig_txt`. `r if (nchar(cox_ns_txt) > 0) sprintf("The remaining covariates -- %s -- were not significant.", cox_ns_txt)` Among published abstracts, the median time to publication was `r months_rct` months for randomized trials and `r months_other` months for all other designs, so trials were published more often and not sooner.
 
 `r chance_paragraph` These percentages come from a logistic regression model whose odds ratios are in Table 3. The rate also differed between congresses. When each congress was given its own level, the result for randomized trials held (OR `r sprintf("%.2f", year_rct$odds_ratio)`, 95% CI `r sprintf("%.2f", year_rct$conf_low)`-`r sprintf("%.2f", year_rct$conf_high)`, p`r fmt_p(year_rct$p_value)`).
 
@@ -487,7 +502,7 @@ Among matched abstract-publication pairs, `r title_changed_pct`% had substantial
 
 Six features of the cohort and its dating constrain how these estimates should be read. They are stated as measured quantities rather than as generic caveats.
 
-**The cohort is a truncated, non-random slice of each programme.** The ScienceDirect issue listing returns at most about 100 records per request and repeats the first page for every subsequent offset, so abstraction captured `r format(n_captured_tot, big.mark = ",")` of the `r format(n_supp_total, big.mark = ",")` supplement items deposited in Crossref across the `r nrow(cov)` congresses (`r pct_captured`%). The captured records are not a random sample of each meeting: they are the first pages of each supplement in printed order. Within that window, publication rates decline across position quintiles, with an odds ratio of `r sprintf("%.3f", pos_or)` per quintile adjusted for congress year (p = `r sprintf("%.3f", pos_p)`). That association is not statistically significant, and the test cannot see beyond the captured window, but its direction implies that a complete congress would yield a rate at or below the one reported here. Randomized trials were more frequent in the last captured quintile, which acts in the opposite direction. The reported rate is therefore best interpreted as applying to early-programme oral presentations rather than to a full congress.
+**The cohort is a truncated, non-random slice of each programme.** The ScienceDirect issue listing returns at most about 100 records per request and repeats the first page for every subsequent offset, so abstraction captured `r format(n_captured_tot, big.mark = ",")` of the `r format(n_supp_total, big.mark = ",")` supplement items deposited in Crossref across the `r nrow(cov)` congresses (`r pct_captured`%). The captured records are not a random sample of each meeting: they are the first pages of each supplement in printed order. Within that window, publication rates decline across position quintiles, with an odds ratio of `r sprintf("%.3f", pos_or)` from the first captured page to the last, adjusted for congress year (p = `r sprintf("%.3f", pos_p)`). `r if (pos_p < 0.05) "The test cannot see beyond the captured window, but it" else "That association is not statistically significant, and the test cannot see beyond the captured window, but its direction"` implies that a complete congress would yield a rate at or below the one reported here. Randomized trials were more frequent in the last captured quintile, which acts in the opposite direction. The reported rate is therefore best interpreted as applying to early-programme oral presentations rather than to a full congress.
 
 **The captured fraction is not constant across congresses.** Supplement size fell from `r format(supp_hi, big.mark = ",")` items at its maximum to `r supp_lo` at its minimum while the per-congress capture ceiling did not, so coverage ranges from `r cov_lo`% (`r cov_lo_yr`) to `r cov_hi`% (`r cov_hi_yr`). Later congresses are represented by a proportionally deeper slice of their programme than earlier ones. Any comparison of publication rates across congress years is therefore a comparison across different fractions of differently sized meetings, and the apparent temporal trend should not be read as a change in conversion behaviour without accounting for this.
 
@@ -497,4 +512,4 @@ Six features of the cohort and its dating constrain how these estimates should b
 
 **Abstracts whose credited publication predates the congress are counted as unpublished.** `r n_pre_congress` abstracts fall in this category. A paper appearing before the meeting cannot be a conference-to-publication conversion, so these are not treated as successes; they remain in the denominator because the abstract was still presented and still eligible to convert. Removing them from the denominator instead would raise the reported rate, and that choice is a protocol decision rather than a consequence of the data.
 
-**The 2022 congress is dated 25 days early.** The analysis dates it 6 November 2022, and the meeting opened on 1 December. Times to publication for that year are therefore about 0.8 months too long. No abstract changes outcome and the overall median is unchanged at 13.6 months, but the lower quartile would move from 5.7 to 5.0 months.
+**The 2022 congress is dated 25 days early.** The analysis dates it 6 November 2022, and the meeting opened on 1 December. Times to publication for that year are therefore about 0.8 months too long. No abstract changes outcome. With the right date the overall median would be `r sprintf("%.1f", median(months_2022_moved))` months (`r sprintf("%.1f", med_ttp)` here), and the lower quartile `r sprintf("%.1f", quantile(months_2022_moved, 0.25))` instead of `r sprintf("%.1f", q1_ttp)`.
