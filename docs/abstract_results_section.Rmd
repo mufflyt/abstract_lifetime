@@ -1,6 +1,11 @@
 ---
 title: "Publication Rate, Time to Publication, and Predictors of Full Publication Among Oral Presentations at the AAGL Global Congress, 2012-2023: A Retrospective Cohort Study"
 output: word_document
+bibliography: references.bib
+csl: american-medical-association.csl
+link-citations: true
+params:
+  authors: "Authors: to be added."
 ---
 
 ```{r setup, include=FALSE}
@@ -26,7 +31,6 @@ prac <- read_csv(here::here("output", "aim1_by_practice_type.csv"), show_col_typ
 sub_spec <- read_csv(here::here("output", "aim1_by_subspecialty.csv"), show_col_types = FALSE)
 ttp <- read_csv(here::here("output", "aim2_time_to_pub.csv"), show_col_types = FALSE)
 fid <- read_csv(here::here("data", "processed", "fidelity_checks.csv"), show_col_types = FALSE)
-val <- read_csv(here::here("output", "validation_metrics.csv"), show_col_types = FALSE)
 
 n_total <- nrow(d)
 n_congresses <- length(unique(d$congress_year))
@@ -52,14 +56,6 @@ n_unresolved_total <- aim1_get("pending_review")
 rate_headline <- aim1_get("publication_rate")
 rate_headline_lo <- aim1_get("ci_lower")
 rate_headline_hi <- aim1_get("ci_upper")
-
-# The version that produced the committed outputs, not the one rendering this
-# document. They are different machines.
-r_version_used <- readLines(here::here("output", "session_snapshot.txt"),
-                            warn = FALSE) |>
-  grep(pattern = "^R Version:", value = TRUE) |>
-  sub(pattern = ".*R version ([0-9.]+).*", replacement = "\\1")
-stopifnot(length(r_version_used) == 1L)
 
 # PI rulings the decision log has not received. See technical appendix A27.
 source(here::here("R", "utils_pending_adjudications.R"))
@@ -90,9 +86,6 @@ rate_community <- {
 
 
 med_cite <- median(d$cited_by_count[d$classification %in% c("definite", "probable")], na.rm = TRUE)
-
-sensitivity <- val$value[val$metric == "sensitivity"]
-specificity <- val$value[val$metric == "specificity"]
 
 # Cox PH assumption global p-value
 ph_csv <- read_csv(here::here("output", "cox_ph_assumption.csv"), show_col_types = FALSE)
@@ -224,12 +217,6 @@ followup_max <- as.numeric(difftime(as.Date("2026/04/01", "%Y/%m/%d"),
 followup_min <- as.numeric(difftime(as.Date("2026/04/01", "%Y/%m/%d"),
                                      as.Date("2023-11-07"), units = "days")) / 365.25
 
-# Gold standard
-n_gold <- val$value[val$metric == "n"]
-ppv <- val$value[val$metric == "ppv"]
-npv <- val$value[val$metric == "npv"]
-accuracy <- val$value[val$metric == "accuracy"]
-
 # Multicenter
 n_multicenter <- sum(d$is_multicenter, na.rm = TRUE)
 n_funded <- sum(d$has_funding, na.rm = TRUE)
@@ -357,17 +344,127 @@ months_other <- sprintf(
   "%.1f", median(published_rows$months_to_pub[!published_rows$is_rct]))
 n_distinct_papers <- if (is.na(shared_n)) NA_integer_ else n_pub_now - shared_n
 n_pre_congress <- sum(!is.na(.fad$months_to_pub) & .fad$months_to_pub < 0, na.rm = TRUE)
+
+# ---- Who looked at the matches ---------------------------------------------
+decision_log <- readr::read_csv(
+  here::here("output", "manual_review_decisions.csv"), show_col_types = FALSE)
+seen_by_people <- unique(decision_log$abstract_id[decision_log$reviewer != "AUTO"])
+evaluated <- .fad |>
+  dplyr::filter(!is.na(final_published)) |>
+  dplyr::mutate(
+    period = ifelse(congress_year < 2018, "early", "late"),
+    seen = abstract_id %in% seen_by_people)
+by_period <- evaluated |>
+  dplyr::summarise(n = dplyr::n(), published = sum(final_published),
+                   .by = "period")
+period_n <- function(which_period) by_period$n[by_period$period == which_period]
+period_published <- function(which_period) {
+  by_period$published[by_period$period == which_period]
+}
+wilson_text <- function(published, n) {
+  interval <- 100 * stats::prop.test(published, n, correct = FALSE)$conf.int
+  sprintf("%d of %d (%.1f%%, 95%% CI %.1f-%.1f)", as.integer(published),
+          as.integer(n), 100 * published / n, interval[1], interval[2])
+}
+seen_all <- .fad |>
+  dplyr::mutate(early = congress_year < 2018,
+                seen = abstract_id %in% seen_by_people) |>
+  dplyr::summarise(n = dplyr::n(), seen = sum(seen), .by = "early")
+seen_text <- function(is_early) {
+  one_period <- seen_all[seen_all$early == is_early, ]
+  sprintf("%d of %d", one_period$seen, one_period$n)
+}
+people_answers <- .fad |>
+  dplyr::filter(abstract_id %in% seen_by_people,
+                manual_decision %in% c("match", "no_match")) |>
+  dplyr::summarise(accepted = sum(manual_decision == "match"), n = dplyr::n(),
+                   .by = "classification")
+accepted_text <- function(class_name) {
+  one_class <- people_answers[people_answers$classification == class_name, ]
+  sprintf("%d of %d", one_class$accepted, one_class$n)
+}
+agreement <- readr::read_csv(here::here("output", "interrater_agreement.csv"),
+                             show_col_types = FALSE)
+agreement_get <- function(metric_name) {
+  agreement$value[agreement$metric == metric_name]
+}
+
+# ---- Abstract and discussion -----------------------------------------------
+chances <- readr::read_csv(here::here("output", "publication_chances.csv"),
+                           show_col_types = FALSE)
+curve <- readr::read_csv(here::here("output", "author_count_curve.csv"),
+                         show_col_types = FALSE)
+curve_at <- function(n) sprintf("%.1f", curve$chance_pct[curve$n_authors == n])
+say <- function(predictor_name) {
+  chance_sentences$sentence[chance_sentences$predictor == predictor_name]
+}
+left_out <- readr::read_csv(
+  here::here("output", "model_leave_one_congress_out.csv"), show_col_types = FALSE)
+clear_count <- function(term_name) {
+  sum(left_out$p_value[left_out$term == term_name] < 0.05)
+}
+year_model <- readr::read_csv(here::here("output", "congress_year_model.csv"),
+                              show_col_types = FALSE)
+year_p <- function(term_name) year_model$p_value[year_model$term == term_name]
+bias <- readr::read_csv(here::here("output", "aim5_publication_bias.csv"),
+                        show_col_types = FALSE)
+bias_text <- function(direction) {
+  one_row <- bias[bias$result_positivity == direction, ]
+  sprintf("%d of %d (%.1f%%)", as.integer(one_row$n_published),
+          as.integer(one_row$n), one_row$rate)
+}
+within_months <- function(months) {
+  sprintf("%.1f%%", 100 * mean(published_rows$months_to_pub <= months))
+}
+rate_2018 <- pub_yr[pub_yr$congress_year == 2018, ]
+# The wording of the discussion rests on these. If one fails, the results have
+# changed and the text has to be read again.
+stopifnot(
+  rate_headline > 100 / 6.5, rate_headline < 100 / 5.5,
+  rate_headline_hi < 35.1, rate_2018$rate < 35.1,
+  period_published("early") / period_n("early") <
+    period_published("late") / period_n("late"),
+  chance_sentences$clear_difference[
+    chance_sentences$predictor %in% c("is_rct", "is_us_based", "gender_unified")],
+  !chance_sentences$clear_difference[
+    chance_sentences$predictor %in% c("is_academic", "is_multicenter")],
+  clear_count("is_rctTRUE") == n_congresses,
+  # Randomized design is the only one that is clear in every analysis.
+  sum(vapply(unique(left_out$term), clear_count, numeric(1)) == n_congresses) == 1,
+  year_p("is_us_basedTRUE") < 0.05, year_p("gender_unifiedmale") > 0.05,
+  bias$rate[bias$result_positivity == "positive"] <
+    bias$rate[bias$result_positivity == "negative"])
 ```
 
+`r params$authors`
+
 `r if (pending$n_pending_matches > 0) sprintf("**Draft note, to be removed before submission.** The results below describe the committed decision log. The principal investigator has since ruled that %d further abstracts are matches. They are pending entry, and with them the publication rate becomes %d of %s (%.1f%%, 95%% CI %.1f-%.1f). Every figure that rests on the published set, including time to publication and both regression models, has to be regenerated once they are in.", pending$n_pending_matches, pending$n_published_projected, format(pending$n_evaluated, big.mark = ","), pending$rate_projected, pending$ci_lower_projected, pending$ci_upper_projected)`
+
+**Still to add before submission:** the author list and affiliations, the ethics determination, funding and conflicts of interest, a statement on the use of artificial intelligence, the STROBE checklist, and a check of the matching by a person who does not see the algorithm's answers.
+
+## Abstract
+
+**Study Objective:** To measure how often oral presentations at the AAGL Global Congress become full papers, how long that takes, and which presentations are more likely to be published.
+
+**Design:** Retrospective cohort study.
+
+**Setting:** `r n_congresses` consecutive AAGL Global Congresses, `r yr_min` to `r yr_max`.
+
+**Participants:** `r n_total` oral presentations from the first pages of each congress supplement. Videos were excluded.
+
+**Interventions:** None.
+
+**Measurements and Main Results:** We searched PubMed and four other databases for a full paper from each presentation, scored each candidate by computer, and had reviewers decide on uncertain matches, mostly for the congresses from 2018 on. Of `r n_evaluated_total` presentations with a settled outcome, `r n_published_total` were published (`r rate_headline`%, 95% CI `r rate_headline_lo`-`r rate_headline_hi`), after a median of `r med_ttp` months (interquartile range `r q1_ttp`-`r q3_ttp`). The rate was `r wilson_text(period_published("late"), period_n("late"))` for 2018 to 2023, where reviewers checked nearly every presentation, and `r wilson_text(period_published("early"), period_n("early"))` for 2012 to 2017, where they checked few. `r say("is_rct")` `r say("is_us_based")` The difference between abstracts with a male and a female first author was not clear once congress year was taken into account.
+
+**Conclusion:** We found a full paper for about one in six oral presentations at the AAGL Global Congress. Our search probably missed papers, above all for the older congresses, so the true rate for these presentations is probably higher. Randomized trials were published more often than other studies, and most of them still had no full paper that we could find.
 
 ## Introduction
 
 Scientific conferences serve as a critical mechanism for disseminating preliminary research findings to the medical community. The American Association of Gynecologic Laparoscopists (AAGL) Global Congress on Minimally Invasive Gynecology is the premier international meeting in the field, attracting presentations on surgical innovation, clinical outcomes, and health services research across the spectrum of gynecologic care. However, conference presentations represent only an intermediate step in the evidence pipeline; their contribution to the permanent scientific record depends on whether they progress to full peer-reviewed publication.
 
-The gap between conference presentation and journal publication has been extensively documented across medical specialties. A Cochrane methodological review (Scherer et al., 2018) synthesizing 425 reports covering 307,028 abstracts estimated a pooled full-publication rate of 37.3%, with survival analysis suggesting 46.4% publication by 10 years. Importantly, publication was not random: abstracts reporting positive or statistically significant results were approximately 30% more likely to be published (RR 1.31), raising concerns about publication bias and incomplete representation of the evidence base. Additional predictors of publication included oral (vs poster) presentation (RR 1.46), randomized trial design (RR 1.51), academic affiliation (RR 1.60), and external funding (RR 1.48).
+The gap between conference presentation and journal publication has been extensively documented across medical specialties. A Cochrane methodological review[@scherer2018] synthesizing 425 reports covering 307,028 abstracts estimated a pooled full-publication rate of 37.3%, with survival analysis suggesting 46.4% publication by 10 years. Importantly, publication was not random: abstracts reporting positive or statistically significant results were approximately 30% more likely to be published (RR 1.31), raising concerns about publication bias and incomplete representation of the evidence base. Additional predictors of publication included oral (vs poster) presentation (RR 1.46), randomized trial design (RR 1.51), and academic affiliation (RR 1.60).
 
-Despite the Cochrane review's comprehensive synthesis, no prior study has examined publication rates specifically for the AAGL Global Congress, and few studies in surgical subspecialties have employed the multi-database, multi-strategy matching approach recommended by the Cochrane authors. Furthermore, the landscape of minimally invasive gynecologic surgery has evolved substantially over the past decade, with shifts in training paradigms, increasing international participation, and changing research priorities that may influence publication patterns.
+Gynecologic societies have been studied before. Of the abstracts presented in 2005 at generalist and subspecialty obstetrics and gynecology meetings, 54% were published,[@muffly2016] as were 56% of those presented at the American Urogynecologic Society meetings of 2007 and 2008[@muffly2014] and 46% of those presented at the Society of Gynecologic Surgeons from 2013 to 2020.[@wood2024] For the AAGL Global Congress we found one earlier study. It followed the oral abstracts of four gynecologic surgery societies from 2018, and AAGL had the lowest rate, 35.1% (72 of 205).[@fitzsimmons2025] One meeting cannot show whether that rate is typical, how it differs between congresses, or which presentations are published when many are compared.
 
 The objectives of this study were to: (1) determine the full-publication rate for oral presentations at the AAGL Global Congress over a 12-year period; (2) characterize the time from conference presentation to publication; (3) identify scientific, author, and institutional predictors of publication; (4) assess for publication bias by result direction; and (5) evaluate abstract-to-publication fidelity. This study was designed to address the Cochrane review's methodological recommendations, including multi-database search, tiered match classification, survival analysis, and sensitivity analyses across multiple follow-up windows.
 
@@ -375,7 +472,7 @@ The objectives of this study were to: (1) determine the full-publication rate fo
 
 ### Study Design and Cohort
 
-This was a retrospective cohort study of all oral presentations at the AAGL Global Congress on Minimally Invasive Gynecology from `r yr_min` to `r yr_max` (`r n_congresses` consecutive annual meetings: the 41st through 52nd Global Congress). The study protocol followed the STROBE guidelines for observational cohort studies and incorporated methodological recommendations from the Cochrane review on full publication of results initially presented as abstracts (Scherer et al., 2018).
+This was a retrospective cohort study of oral presentations at the AAGL Global Congress on Minimally Invasive Gynecology from `r yr_min` to `r yr_max` (`r n_congresses` consecutive annual meetings: the 41st through 52nd Global Congress). The digital archive gave us the first part of each printed program and not the whole program (see Limitations). We report it according to the STROBE statement[@vonelm2007] and followed methodological recommendations of the Cochrane review on full publication of results initially presented as abstracts.[@scherer2018]
 
 ### Data Source and Abstraction
 
@@ -387,38 +484,11 @@ Abstract-level variables were extracted using a combination of structured field 
 
 **Study characteristics.** Study design was classified into 11 categories (randomized controlled trial, prospective cohort, retrospective cohort, case-control, case series, cross-sectional, systematic review, cost analysis, simulation/laboratory, validation study, or other) using regex-based text classification. Additional binary indicators captured multicenter status, use of national administrative databases (NSQIP, NIS, SEER, NCDB, HCUP), reported funding, industry involvement (identification of device or pharmaceutical company names), trial registration (NCT or ISRCTN numbers), IRB/ethics committee statements, and presence of numeric results (p-values, odds ratios, confidence intervals, or percentages).
 
-**Result direction.** Abstract conclusions were classified as reporting positive, negative, neutral, or unclear results using a validated regex-based classifier that scanned conclusion text, measurements sections, and full abstract text for directional language (e.g., "significant," "improved," "no difference," "failed to").
+**Result direction.** Abstract conclusions were classified as reporting positive, negative, neutral, or unclear results using a rule-based text classifier that scanned conclusion text, measurements sections, and full abstract text for directional language (e.g., "significant," "improved," "no difference," "failed to").
 
 **Author and institutional characteristics.** For each abstract's corresponding published paper (when identified), full author names and institutional affiliations were extracted from PubMed XML records via the NCBI E-Utilities API. First-author gender was taken from a registry where one resolved the author (National Plan and Provider Enumeration System or American Board of Obstetrics and Gynecology records, `r n_gender_registry` abstracts). Otherwise it was inferred from the given name, using full names recovered from bibliographic sources where available and, for `r n_gender_initial` abstracts, US Social Security Administration name-gender data (R `gender` package, 1930-2012 birth cohorts) applied to the name as printed, with genderize.io as a fallback for international names. First-author practice type was classified as academic, military/VA, research institute, or private practice by cross-referencing affiliations against 2,754 ACGME-accredited teaching hospital names and applying regex-based institution classification. First-author US state was parsed from affiliations using a multi-strategy approach (spelled-out state names, two-letter codes, institution-to-state lookup, and city-to-state lookup), and mapped to ACOG districts I-XI. Subspecialty was classified from departmental affiliations (MIGS, REI, gynecologic oncology, FPMRS, MFM, or general OB/GYN).
 
 ### Publication Search Strategy
-
-**Relation to prior designs.** The closest published approach is the IntoValue
-programme, which followed registered clinical trials to their results
-publications and identified publications for 68.4% of trials (Wieschowski and
-colleagues; data and analysis code at github.com/maia-sh/intovalue-data and
-github.com/quest-bih/IntoValue2). That design can anchor its matching on a
-persistent identifier: a registered trial carries a trial registration number,
-and IntoValue was able to report how often that number appears in the
-publication itself (38% in abstracts, 60% in full text), turning the link
-between record and paper into a checkable fact.
-
-No such identifier exists here. A congress abstract published in a journal
-supplement carries a DOI for the supplement item, but that identifier does not
-propagate into the subsequent full publication, and the AAGL programme assigns
-no persistent study identifier that both documents share. Abstract and article
-are therefore linked only by their content: title, authors, institution,
-journal and date. That is why this study uses a weighted multi-component
-similarity score with a Cochrane-aligned classification and human adjudication
-of the ambiguous band, rather than an identifier join. It is a heavier
-procedure than IntoValue's, and it is heavier because the identifier that would
-make it lighter does not exist for conference abstracts.
-
-The consequence is that matching is a measurement with error rather than a
-lookup, and it is reported as such: classification tiers, adjudication
-decisions and the sensitivity of the headline rate to the matching threshold
-are all reported below and in the supplementary materials.
-
 
 A tiered, multi-database search was conducted to identify full peer-reviewed publications corresponding to each conference abstract. The search window extended from the date of each respective congress through April 2026, providing `r round(followup_max, 1)` years of follow-up for the earliest cohort (`r yr_min`) and `r round(followup_min, 1)` years for the most recent (`r yr_max`).
 
@@ -426,7 +496,7 @@ A tiered, multi-database search was conducted to identify full peer-reviewed pub
 
 **Supplementary searches.** Four additional databases were queried for each abstract: CrossRef (targeted to abstracts with few PubMed hits), Europe PMC (multi-strategy title and author search), OpenAlex (keyword search with PMID resolution), and Semantic Scholar (title-based search). Candidate publications identified from supplementary sources were resolved to PMIDs via Europe PMC and merged into the primary candidate pool.
 
-**DOI-based reverse citation search.** A novel strategy leveraging each abstract's ScienceDirect DOI: for each of the `r n_total` abstract DOIs, OpenAlex was queried to identify papers that cited the conference abstract. Papers explicitly citing a conference abstract in their reference list represent high-confidence matches, particularly when title-based searches fail due to substantial title revision between presentation and publication.
+**Search by citation.** The supplement gives each abstract its own DOI. For each of the `r n_total` abstract DOIs, OpenAlex was queried to identify papers that cited the conference abstract. Papers explicitly citing a conference abstract in their reference list represent high-confidence matches, particularly when title-based searches fail due to substantial title revision between presentation and publication.
 
 All candidate publications were deduplicated by PMID across search strategies, and detailed PubMed metadata (title, authors, journal, publication date, DOI, keywords, and publication type) were fetched for scoring.
 
@@ -438,9 +508,9 @@ Each candidate publication was scored against its source abstract using a compos
 
 Matches were classified using a tiered system aligned with Cochrane recommendations: **definite** (composite score $\geq$ 7 with text evidence), **probable** (score 3-7 with text evidence), **possible** (score $\geq$ 3 without text evidence or with tied candidates), **excluded** (best candidate published before the conference date, indicating a pre-existing publication rather than a conference-to-publication conversion), and **no match** (score < 3 or no candidates identified). Tied scores at the definite threshold were downgraded to probable, requiring human adjudication.
 
-### Validation
+### Check of the Matching
 
-Algorithm performance was assessed against a manually curated gold standard of `r n_gold` abstracts (25 sampled from definite matches and 25 from no-match classifications). For each sampled abstract, intensive PubMed searches using multiple query strategies with relaxed thresholds were performed to independently verify publication status. Sensitivity, specificity, positive predictive value, negative predictive value, and accuracy were computed.
+Reviewers decided whether the best candidate was the full paper of the abstract. They saw the algorithm's score and its proposed answer while deciding. We report how often they accepted a match in each class and how often two reviewers of the same abstract agreed. Because the reviewers were not blinded and did not see a random sample, these figures describe the review and do not measure sensitivity or specificity.
 
 ### Publication Outcome Variables
 
@@ -460,7 +530,7 @@ Sensitivity analyses examined: (1) definite-only versus definite-plus-probable p
 
 Abstract-to-publication fidelity was assessed by computing the Jaccard similarity between abstract and publication titles, with substantial title change defined as Jaccard similarity <0.7, and by comparing first-author identity.
 
-All analyses were performed in R (version `r r_version_used`). The matching pipeline, analysis code, and deidentified data are available at https://github.com/mufflyt/abstract_lifetime.
+All analyses were performed in R. The code and the study data are available at https://github.com/mufflyt/abstract_lifetime. The data contain author names as printed in the published abstracts. An automated check rebuilds every results table from the saved inputs and compares it with the reported one.
 
 ## Results
 
@@ -474,11 +544,11 @@ Among `r n_gendered` first authors with gender data (`r round(n_gendered/n_total
 
 ### Publication Rate
 
-Of the `r format(n_total, big.mark = ",")` abstracts, `r n_unresolved_total` remained unresolved after adjudication and `r format(n_evaluated_total, big.mark = ",")` were evaluated. Of these, `r n_published_total` reached full publication, a rate of `r rate_headline`% (95% CI `r rate_headline_lo`-`r rate_headline_hi`). This is `r if (rate_headline_hi < 37.3) "well below" else "comparable with"` the Cochrane pooled estimate of 37.3% (Scherer et al., 2018).
+Of the `r format(n_total, big.mark = ",")` abstracts, `r n_unresolved_total` remained unresolved after adjudication and `r format(n_evaluated_total, big.mark = ",")` were evaluated. Of these, `r n_published_total` reached full publication, a rate of `r rate_headline`% (95% CI `r rate_headline_lo`-`r rate_headline_hi`). This is `r if (rate_headline_hi < 37.3) "well below" else "comparable with"` the Cochrane pooled estimate of 37.3%.[@scherer2018]
 
-Using a multi-database search strategy (PubMed, CrossRef, Europe PMC, OpenAlex, Semantic Scholar, and DOI-based reverse citation tracking), `r n_definite` abstracts (`r rate_def`%) were classified as definite matches and `r n_probable` (`r round(n_probable/n_total*100,1)`%) as probable matches. In sensitivity analysis, the combined definite-plus-probable publication rate was `r rate_def_prob`% of all abstracts, and counting definite matches alone gave the lower bound of `r rate_def`%. For a further `r n_excluded` abstracts (`r round(n_excluded/n_total*100,1)`%) the best candidate predated the conference; they remain in the denominator as unpublished. The matching algorithm demonstrated `r sensitivity*100`% sensitivity and `r round(specificity*100,1)`% specificity against a manually verified gold standard of 50 abstracts.
+Using a multi-database search strategy (PubMed, CrossRef, Europe PMC, OpenAlex, Semantic Scholar, and DOI-based reverse citation tracking), `r n_definite` abstracts (`r rate_def`%) were classified as definite matches and `r n_probable` (`r round(n_probable/n_total*100,1)`%) as probable matches. In sensitivity analysis, the combined definite-plus-probable publication rate was `r rate_def_prob`% of all abstracts, and counting definite matches alone gave the lower bound of `r rate_def`%. For a further `r n_excluded` abstracts (`r round(n_excluded/n_total*100,1)`%) the best candidate predated the conference; they remain in the denominator as unpublished. Reviewers accepted `r accepted_text("definite")` definite, `r accepted_text("probable")` probable and `r accepted_text("possible")` possible matches that they saw. Two reviewers of the same abstract agreed on `r agreement_get("pct_agreement")`% of `r agreement_get("n_multi_reviewed")` abstracts.
 
-Publication rates varied by congress year, ranging from `r min(pub_yr$rate)`% (`r pub_yr$congress_year[which.min(pub_yr$rate)]`) to `r max(pub_yr$rate)`% (`r pub_yr$congress_year[which.max(pub_yr$rate)]`), with a trend toward higher rates in more recent years where follow-up may be incomplete.
+Publication rates varied by congress year, ranging from `r min(pub_yr$rate)`% (`r pub_yr$congress_year[which.min(pub_yr$rate)]`) to `r max(pub_yr$rate)`% (`r pub_yr$congress_year[which.max(pub_yr$rate)]`). The rate was `r wilson_text(period_published("early"), period_n("early"))` for the congresses of 2012 to 2017 and `r wilson_text(period_published("late"), period_n("late"))` for those of 2018 to 2023. A reviewer had looked at `r seen_text(TRUE)` abstracts of the earlier period and `r seen_text(FALSE)` of the later one.
 
 ### Time to Publication
 
@@ -498,9 +568,29 @@ Subspecialty was parsed from the matched publication's affiliation, so it was av
 
 Among matched abstract-publication pairs, `r title_changed_pct`% had substantial title changes (Jaccard similarity <0.7 between abstract and publication titles), consistent with the expectation that manuscripts undergo significant revision between conference presentation and peer-reviewed publication.
 
+## Discussion
+
+We found a full paper for `r n_published_total` of `r n_evaluated_total` oral presentations from `r n_congresses` AAGL Global Congresses, or `r rate_headline`%, after a median of `r med_ttp` months. Randomized trials were published more often than other studies. That result held whichever congress we left out. No other characteristic did.
+
+**Our rate is lower than in earlier studies.** The closest comparison is with Fitzsimmons and colleagues, who found papers for 35.1% of the 2018 AAGL oral abstracts by November 2023.[@fitzsimmons2025] For the same congress we found `r rate_2018$n_published` of `r rate_2018$n` (`r sprintf("%.1f", rate_2018$rate)`%), with more than two further years of follow-up. They studied all 205 oral abstracts and searched by hand in PubMed, EMBASE and Google Scholar. We studied the first part of the program and searched by computer first. They did not say how they treated videos or papers that appeared before the meeting. We left videos out and did not count such papers. The gap may come from any of these differences, but papers that our search missed are a likely part of it. Other societies report more: 73.8% of oral abstracts for the American Urogynecologic Society in 2018,[@fitzsimmons2025] 64.9% for the same society in 2019,[@sarker2025] 53% to 86% for the Society of Gynecologic Oncology,[@fitzsimmons2025; @chua2023; @sarker2025; @milki2021] and 43% to 82% for the Society of Gynecologic Surgeons.[@fitzsimmons2025; @propst2015] Fitzsimmons and colleagues used one method for all four societies, and AAGL was still the lowest. A lower rate at AAGL is therefore unlikely to come from our method alone.
+
+**The lower rate of the older congresses probably comes from our search.** Older abstracts have had more time to be published, yet we found papers for `r sprintf("%.1f", 100 * period_published("early") / period_n("early"))`% of those from 2012 to 2017 and `r sprintf("%.1f", 100 * period_published("late") / period_n("late"))`% of those from 2018 to 2023. Reviewers had looked at `r seen_text(TRUE)` and `r seen_text(FALSE)` of them. Videos were also removed more thoroughly from the later period. We therefore do not read the difference as a change in how often AAGL research is published, and the later period is probably the better guide to the true rate.
+
+**Most papers that appear do so within two years.** Of the published abstracts, `r within_months(12)` were in print within one year of the congress, `r within_months(24)` within two and `r within_months(36)` within three. The median of `r med_ttp` months is close to the 16 months reported for oral abstracts of four obstetrics and gynecology societies.[@sarker2025] The 2018 study of gynecologic surgery societies reported a longer median of 3 years.[@fitzsimmons2025] The later congresses in our study have had less time, so their slowest papers are still missing.
+
+**Randomized design is the most reliable finding.** `r say("is_rct")` The Cochrane review and the 2018 study of gynecologic surgery societies found the same direction.[@scherer2018; @fitzsimmons2025] Trials did not reach print sooner. Abstracts with one author were published `r curve_at(1)`% of the time and those with four `r curve_at(4)`%. Three earlier studies of gynecologic societies also found more publication with more authors.[@muffly2014; @muffly2016; @propst2015] Authors with a team may have more help with writing, but we did not measure that.
+
+**The other differences are less certain.** Abstracts from the United States were published less often than those from other countries. The difference remained when each congress had its own level, but it was clear in only `r clear_count("is_us_basedTRUE")` of `r n_congresses` analyses that left out one congress. Abstracts with a male first author were published less often, and that difference was no longer clear when each congress had its own level (p`r fmt_p(year_p("gender_unifiedmale"))`). Gender was mostly inferred from names. Academic affiliation made no clear difference here, although it did in other studies.[@scherer2018; @fitzsimmons2025; @propst2015] We read affiliation from short printed addresses, which may hide a real difference.
+
+**We did not see more publication of positive results.** Papers followed `r bias_text("positive")` abstracts with positive conclusions and `r bias_text("negative")` with negative ones. The Cochrane review found that significant results were published more often.[@scherer2018] Few of our abstracts had negative conclusions, and a computer sorted them by their wording, so our data cannot rule out such a bias at AAGL.
+
+**What this means for readers and for the society.** A congress abstract should be read as an early report. For most of the presentations that we studied we could find no full paper, and that includes most of the randomized trials. Authors of systematic reviews on minimally invasive gynecologic surgery should search the congress supplements and write to the presenters. Finding out what happened to a presentation is also harder than it needs to be. Registered trials have a number that can connect the record with the paper, and even there 17% of trials in one large German study had no link in either direction.[@salholz2022] Congress abstracts have no such number. Authors could help by citing the congress abstract in the full paper, and journals could ask for it.
+
+**Strengths.** We covered `r n_congresses` congresses, searched several databases, used the print date to keep out papers older than the congress, and repeated the main analysis with each congress left out. The code and data are public, so others can correct a match or add a congress.
+
 ## Limitations
 
-Six features of the cohort and its dating constrain how these estimates should be read. They are stated as measured quantities rather than as generic caveats.
+Nine features of the cohort, the matching and the dating constrain how these estimates should be read. Where we could measure their size, we give it.
 
 **The cohort is a truncated, non-random slice of each programme.** The ScienceDirect issue listing returns at most about 100 records per request and repeats the first page for every subsequent offset, so abstraction captured `r format(n_captured_tot, big.mark = ",")` of the `r format(n_supp_total, big.mark = ",")` supplement items deposited in Crossref across the `r nrow(cov)` congresses (`r pct_captured`%). The captured records are not a random sample of each meeting: they are the first pages of each supplement in printed order. Within that window, publication rates decline across position quintiles, with an odds ratio of `r sprintf("%.3f", pos_or)` from the first captured page to the last, adjusted for congress year (p = `r sprintf("%.3f", pos_p)`). `r if (pos_p < 0.05) "The test cannot see beyond the captured window, but it" else "That association is not statistically significant, and the test cannot see beyond the captured window, but its direction"` implies that a complete congress would yield a rate at or below the one reported here. Randomized trials were more frequent in the last captured quintile, which acts in the opposite direction. The reported rate is therefore best interpreted as applying to early-programme oral presentations rather than to a full congress.
 
@@ -513,3 +603,15 @@ Six features of the cohort and its dating constrain how these estimates should b
 **Abstracts whose credited publication predates the congress are counted as unpublished.** `r n_pre_congress` abstracts fall in this category. A paper appearing before the meeting cannot be a conference-to-publication conversion, so these are not treated as successes; they remain in the denominator because the abstract was still presented and still eligible to convert. Removing them from the denominator instead would raise the reported rate, and that choice is a protocol decision rather than a consequence of the data.
 
 **The 2022 congress is dated 25 days early.** The analysis dates it 6 November 2022, and the meeting opened on 1 December. Times to publication for that year are therefore about 0.8 months too long. No abstract changes outcome. With the right date the overall median would be `r sprintf("%.1f", median(months_2022_moved))` months (`r sprintf("%.1f", med_ttp)` here), and the lower quartile `r sprintf("%.1f", quantile(months_2022_moved, 0.25))` instead of `r sprintf("%.1f", q1_ttp)`.
+
+**The search missed papers, and by how many is not known.** Reviewers later linked papers to abstracts that the algorithm had left unmatched. Reviewers looked at almost every abstract from 2018 on and at few older ones, so more papers are probably missing before 2018. The accuracy of the matching has not been measured against an independent search by people.
+
+**Reviewers saw the algorithm's answer.** The review page showed the score and proposed an answer. The high agreement between reviewers is therefore partly agreement with the algorithm.
+
+**Some videos may remain before 2018.** The journal's headings do not mark every video. Reviewers found `r n_video_marked` more under an oral heading from 2018 to 2021, and the older congresses were not checked in this way.
+
+## Conclusion
+
+We found a full paper for about one in six oral presentations at the AAGL Global Congress from `r yr_min` to `r yr_max`, and for about one in `r c("one", "two", "three", "four", "five")[round(period_n("late") / period_published("late"))]` from 2018 to 2023, where the search was checked most closely. For the presentations that we studied, both figures are probably too low, because papers were missed. Randomized trials were published more often than other studies, but most of them had no full paper that we could find. Results presented at the congress should be treated as preliminary until the full paper appears.
+
+## References

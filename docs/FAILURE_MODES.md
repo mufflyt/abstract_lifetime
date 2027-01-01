@@ -740,8 +740,8 @@ The case is a fixture in `tests/testthat/test-saved_inputs.R`.
 
 **Failure.** `scripts/build_gold_standard.R` looked up 50 abstracts in PubMed and called
 an abstract published when a paper's title was at least half the same. Nothing in the
-repository shows that a person checked the list afterwards, although the manuscript calls
-it "manually curated" and "manually verified". The list misses papers that changed their
+repository shows that a person checked the list afterwards. Until 2027-01-01 the manuscript
+called it "manually curated" and "manually verified". It no longer uses the list. The list misses papers that changed their
 title or that its searches did not return.
 
 **Size.** The list says "no paper" for 10 abstracts of the study with the class `definite`. All 10

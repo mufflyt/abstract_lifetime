@@ -66,7 +66,8 @@ Two reviewers of the same abstract agreed 97.3% of the time, on 370 abstracts.
 | Every result can be made again | yes | `reproduce.R`, on each change |
 | Each paper belongs to one abstract | tested, and fails on purpose: two papers are shared | `test-cycle06_scoring_composite.R` |
 | Every queued abstract was seen by a person | tested, and fails on purpose: 156 of 243 were not | `test-cycle22_decision_log.R` |
-| **The whole supplement was read** | **no.** It was not (F1). The shortfall is pinned, so a change is noticed | `test-docs_drift.R` |
+| **The whole supplement was read** | **no.** It was not (F1). The shortfall is pinned, so a change is noticed | `test-manuscript_sections.R` | That the manuscript has all its sections, that every reference is cited and can be looked up, and that corrected claims stay out |
+| `test-docs_drift.R` |
 | **A failed search is told apart from an empty one** | **no.** The older searches do not record it (F5) | |
 | **Gender guessed from a name is right** | **no.** Only how many were resolved is tested | |
 | **The live services still answer as expected** | **no.** No test uses the network | |
