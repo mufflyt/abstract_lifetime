@@ -9,8 +9,33 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 
 ## [Unreleased]
 
-No committed result changes. The headline stays 170 of 1,051 (16.2%) until the
-search merge, scoring and analysis are re-run.
+The headline stays 170 of 1,051 (16.2%) until the search merge, scoring and
+analysis are re-run. The models changed on 2027-01-01, because the number of authors
+is now counted in full.
+
+### Changed
+
+- **`n_authors` counts all authors.** ScienceDirect cuts a list at five names, so 336
+  lists were incomplete. `R/02e_full_author_counts.R` takes the full counts from
+  OpenAlex, and `06` and `07` use them for the cut lists. Every model, Table 1, Table
+  3, figures 5, 7 and 8 and the diagnostics figure are re-run. See appendix A30.
+- **The team-size finding does not hold.** OR per author 1.262 (p = 0.003) becomes
+  1.056 (p = 0.121), HR 1.218 (p = 0.006) becomes 1.044 (p = 0.155), and bootstrap
+  retention falls from 88.6% to 33.4%. Randomized design stays: HR 1.991 becomes
+  2.090, OR 2.441 becomes 2.532.
+- "Randomized trials were published sooner" is corrected to "more often". Among
+  published abstracts the median time is 13.8 months for trials and 13.6 for others.
+- `docs/RESULTS.md` opens with the statement that 16.2% is not the final rate.
+- The diagnostics figure no longer shows an AIC difference for the stratified model,
+  which cannot be compared with the others.
+- Two expected test failures are settled. 20 remain.
+
+### Added
+
+- `report_publication_chances()` writes the sentences and figures for the Results
+  section from the logistic model, as chances in percent. Both manuscripts read them.
+- `R/06e_publication_models.R`: chances (`marginaleffects`), a model with a level for
+  each congress (`lme4`) and a curve for the number of authors (`rms`). See A31.
 
 ### Fixed
 

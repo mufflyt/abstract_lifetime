@@ -105,7 +105,7 @@ test_that("a non-numeric PMID is caught", {
   expect_true("regex" %in% v$check)
 })
 
-test_that("an author count above the ingest ceiling is caught", {
+test_that("an implausibly large author count is caught", {
   v <- with_corrupted(function(d) { d$n_authors[1] <- 99; d })
   expect_true("max" %in% v$check)
 })

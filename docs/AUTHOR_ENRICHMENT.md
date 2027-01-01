@@ -21,10 +21,11 @@ this document is the current one.
 | Stage | Field | Produced by | Note |
 |---|---|---|---|
 | Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 336 of 1,106 abstracts. |
+| Full author count | `n_authors` (from `06` on) | `use_full_author_counts()`, `R/utils_author_counts.R` | Taken from OpenAlex, by the abstract's DOI, for the cut lists only. `R/02e_full_author_counts.R` saves the counts. |
 | Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:78-91` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
 | Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()`, `R/utils_text.R:111` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
 | Publication author names | `pub_first_author`, `pub_last_author`, `pub_all_authors` | `parse_pubmed_xml()` | `"LastName Initials"` from PubMed `<Author>`. |
-| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:147-166` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
+| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:151-170` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
 
 The congress programme gives **initials only**. Every full given name in this
 project was recovered from an external source, which is why so much machinery

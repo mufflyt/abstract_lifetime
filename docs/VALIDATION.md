@@ -29,7 +29,7 @@ The registered failures are **not listed here.** They live in
 
 This document and the README both used to carry their own hand-maintained copy
 of that table. Both drifted to three rows while the manifest grew to
-<!--manifest-count-->22<!--/manifest-count-->, which is the same failure the
+<!--manifest-count-->20<!--/manifest-count-->, which is the same failure the
 manifest gate exists to prevent — a description of the truth kept next to the
 truth, updated separately, and wrong. There is one copy now, it is generated,
 and `tests/testthat/test-decision_registry.R` fails if these counts stop
@@ -113,7 +113,7 @@ shinyapps.io.
 | `test-cycle03_model_contracts.R` | 10 | BVA + semantic + adversarial | Gate 5 | Partially | model RDS, `aim2b`/`aim3` CSVs | Logistic and Cox output contracts; the ≥50%-missing exclusion rule; complete-case attrition; determinism; artefact vintage. Added `n_obs` to `aim3_logistic_regression.csv` (1,010 against a denominator of 1,051 — 41 abstracts leave through complete-case deletion, previously invisible). |
 | `test-cycle04_validation_sensitivity.R` | 10 | semantic + adversarial | Gate 5 | Partially | `validation_metrics.csv`, `sensitivity_analyses.csv`, `interrater_agreement.csv`, `search_strategy_efficacy.csv` | Gold-standard confusion-cell partition; sensitivity-scenario denominator consistency; interrater completeness; search-efficacy vintage |
 | `test-docs_drift.R` *(added by this pass)* | 15 | contract | Gate 5 | Partially | `docs/*.csv`, the analytical outputs | Documentation-to-data agreement; see §4 |
-| `test-model_stability.R` *(added 2026-09-04)* | 7 | contract | Gate 5 | Partially | `model_variable_screen.csv`, the stability outputs, the fitted models | That the screen records a reason for every candidate; that its kept set is exactly what the models were fitted on; that a near-zero-variance term is excluded by that named rule; that a never-present candidate is recorded rather than vanishing; that stability is reported for every fitted term and its label follows its number; that every congress is dropped for every term; and that `is_rct` and `n_authors` survive dropping any single congress |
+| `test-model_stability.R` *(added 2026-09-04)* | 7 | contract | Gate 5 | Partially | `model_variable_screen.csv`, the stability outputs, the fitted models | That the screen records a reason for every candidate; that its kept set is exactly what the models were fitted on; that a near-zero-variance term is excluded by that named rule; that a never-present candidate is recorded rather than vanishing; that stability is reported for every fitted term and its label follows its number; that every congress is dropped for every term; and that `is_rct` survives dropping any single congress, and `n_authors` keeps its direction without being significant |
 | `test-mysterycall_integrations.R` *(added 2026-09-04)* | 9 | contract | Gate 5 | Partially | Table 1 outputs, `10e` helpers, the missingness outputs, the session snapshot | The four borrowed functions: Table 1 is stratified and its stratum sizes reconcile with the cohort; `safe_join()` blocks a duplicated sidecar key, preserves row count, and still creates columns from an empty-but-typed sidecar; missingness counts match the dataset; the MCAR row records what it did not test; `best_score` is labelled definitional; the snapshot records version, platform and seed |
 | `test-gender_nppes_tier.R` *(added 2026-09-04)* | 6 | contract | Gate 5 | Partially | `gender_from_nppes.csv`, `npi_matches.csv`, `gender_resolution_policy.csv`, `abstracts_with_matches.csv` | The NPPES registry tier: population identity with the high-confidence NPI set, vocabulary, resolution rate, NPPES/ABOG agreement floor, that the policy file puts NPPES first and matches the coalesce order in the code, and that every row labelled `nppes` carries the sidecar's value |
 | `test-shiny_bundle_currency.R` *(added by this pass)* | 12 | contract + end-to-end | Gate 5 | Yes — the bundle is gitignored | `shiny/adjudication_app/bundle/**`, `abstracts_cleaned.csv`, `match_scores.csv`, `pubmed_candidates.csv` | Whether the adjudication app serves the data the analysis was run on: md5 equality for the five verbatim files, cohort identity, no abstract under-served candidates, every winning PMID displayable, the candidate-to-score join resolves, and `deploy.R` gates publication behind `SHINY_DEPLOY`. Two tests drive the real server through `shiny::testServer()`. |
@@ -128,6 +128,7 @@ shinyapps.io.
 | `test-cycle16_session_type.R` | The split into oral and video presentations, which sets the cohort of 1,106 |
 | `test-cycle21_id_integrity.R` | `abstract_id`, the key that joins every file |
 | `test-cycle11_authors_and_queue.R` | Author lists cut at five names, and the list of abstracts to review |
+| `test-author_counts.R` | The full author counts from OpenAlex, and that they replace only the lists that were cut |
 | `test-cycle15_backfill_contract.R` | The step that fetches missing abstract text from PubMed |
 | `test-utils_acquisition.R` | That a supplement PDF is the right file before it is used |
 | `test-utils_toc.R` | Reading where the orals end from a table of contents |
@@ -156,6 +157,8 @@ shinyapps.io.
 | `test-cycle20_gender_resolution.R` | The order of the eleven gender sources |
 | `test-multicenter_semantics.R` | That `is_multicenter` is what the abstract claims, not a count of affiliations |
 | `test-cycle18_missingness_stability.R` | The checks of missing data and model stability |
+| `test-publication_models.R` | Chances, the model with a level per congress, and the curve for team size |
+| `test-chance_report.R` | That the sentences and figures for the Results say what the tables say |
 | `test-utils_ph.R` | The remedy for effects that change over time, and its labels |
 | `test-cycle05_flow_fidelity_tables.R` | The flow-chart numbers and the derived tables |
 | `test-figure1_flow_contract.R` | Every number in Figure 1 and in its description in the README |

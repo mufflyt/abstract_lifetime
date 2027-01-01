@@ -1,0 +1,7 @@
+predictor,clear_difference,sentence
+is_rct,TRUE,"Randomized trials were published more often: 30.8% became a full paper, compared with 15.2% of all other study designs. The difference was 15.6 percentage points (95% CI 6.1 to 25.2, p = 0.001), or about 16 more papers for every 100 abstracts."
+n_authors,TRUE,"Abstracts from very small teams were published less often. The chance of a full paper rose from 6.7% with one author to 19.5% with five, and did not rise further with more authors (p = 0.028)."
+is_academic,FALSE,"We found no clear difference between abstracts from academic centers (17.5% became a full paper) and abstracts from other institutions (15.2%). The difference was 2.3 percentage points (95% CI -2.5 to 7.1, p = 0.349)."
+is_us_based,FALSE,"We found no clear difference between abstracts from the United States (14.6% became a full paper) and abstracts from other countries (19.5%). The difference was -4.9 percentage points (95% CI -9.7 to 0.0, p = 0.051)."
+gender_unified,FALSE,"We found no clear difference between abstracts with a male first author (14.5% became a full paper) and abstracts with a female first author (18.8%). The difference was -4.3 percentage points (95% CI -8.9 to 0.3, p = 0.068)."
+is_multicenter,FALSE,"We found no clear difference between abstracts that describe a multicenter study (22.5% became a full paper) and all other abstracts (16.3%). The difference was 6.2 percentage points (95% CI -4.3 to 16.8, p = 0.246)."

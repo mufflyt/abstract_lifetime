@@ -120,15 +120,25 @@ test_that("the headline predictors survive dropping any single congress", {
   skip_if_no_file(LOO)
   l <- read_csv(LOO, show_col_types = FALSE)
 
-  # is_rct and n_authors are the two terms the bootstrap calls robust. If
-  # either depended on one congress - 2017 and 2018 have no abstract text at
-  # all - that would be an artefact rather than a finding.
-  for (tm in c("is_rctTRUE", "n_authors")) {
-    sub <- l |> filter(term == tm)
-    skip_if(nrow(sub) == 0, paste(tm, "not in this model"))
-    expect_true(all(sub$ratio > 1),
-                info = paste(tm, "changes direction on a leave-one-out refit"))
-    expect_true(all(sub$p_value < 0.05),
-                info = paste(tm, "loses significance when a congress is dropped"))
-  }
+  # is_rct is the one term the bootstrap calls robust. If it depended on one
+  # congress - 2017 and 2018 have no abstract text at all - that would be an
+  # artefact rather than a finding. n_authors stood here too until January 2027,
+  # when the full author counts replaced lists cut at five names.
+  trial_refits <- l |> filter(term == "is_rctTRUE")
+  skip_if(nrow(trial_refits) == 0, "is_rct not in this model")
+  expect_true(all(trial_refits$ratio > 1),
+              info = "is_rct changes direction on a leave-one-out refit")
+  expect_true(all(trial_refits$p_value < 0.05),
+              info = "is_rct loses significance when a congress is dropped")
+})
+
+test_that("the author count keeps its direction but is not significant", {
+  skip_if_no_file(LOO)
+  # Pins the result that the full counts gave, so that a return of the cut
+  # lists (significant in all twelve refits) cannot pass unnoticed.
+  author_refits <- read_csv(LOO, show_col_types = FALSE) |>
+    filter(term == "n_authors")
+  skip_if(nrow(author_refits) == 0, "n_authors not in this model")
+  expect_true(all(author_refits$ratio > 1))
+  expect_true(all(author_refits$p_value >= 0.05))
 })

@@ -96,8 +96,9 @@ manifest:
   # answered, and refusing to register a real finding to stay under a ceiling
   # would be the ceiling defeating its own purpose.
   #
-  # This should come back DOWN as decisions are closed. It is not a new normal.
-  max_entries: 24
+  # It comes back DOWN as decisions are closed: lowered to 20 in January 2027,
+  # when the full author counts settled two entries.
+  max_entries: 20
 
 # The approved-skip manifest. A skipped test asserts nothing, so an unapproved
 # skip is coverage that disappeared without anyone saying so. Enforced in one

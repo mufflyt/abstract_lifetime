@@ -4,8 +4,8 @@
 
 # Script reference
 
-78 scripts: 42 that `00_run_all.R` runs, in the order below, and 36 for other work.
-Another 25 files only define functions.
+80 scripts: 44 that `00_run_all.R` runs, in the order below, and 36 for other work.
+Another 29 files only define functions.
 
 The file names come from the scripts' headers, and
 `tests/testthat/test-script_docs.R` checks each header against the code. Run
@@ -88,6 +88,15 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Reads:** `data/processed/abstracts_cleaned.csv`, `data/processed/abstract_affiliations.csv`
 - **Writes:** `data/processed/abstracts_cleaned.csv` (covariates and degenerate text only)
 - **Run:** `Rscript R/02d_rederive_predictors.R`
+
+### Step 2e: Full Author Counts (OpenAlex)
+
+**`R/02e_full_author_counts.R`**: count all authors of each abstract
+
+- **Reads:** `data/processed/abstracts_cleaned.csv`, `data/processed/openalex_author_counts.csv` (when there is one)
+- **Writes:** `data/processed/openalex_author_counts.csv`
+- **Needs:** network access to OpenAlex, and the openalexR package
+- **Run:** `Rscript R/02e_full_author_counts.R`
 
 ### Step 3: PubMed Search
 
@@ -300,7 +309,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/06_analyze_results.R`**: decide what was published and run the analysis
 
-- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `data/processed/pubmed_candidates.csv`, `data/processed/pubmed_strategy_results.csv`, `data/processed/crossref_candidates.csv`, `data/processed/europmc_candidates.csv`, `data/processed/openalex_candidates.csv`, `data/processed/semantic_scholar_candidates.csv`
+- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `data/processed/openalex_author_counts.csv`, `data/processed/pubmed_candidates.csv`, `data/processed/pubmed_strategy_results.csv`, `data/processed/crossref_candidates.csv`, `data/processed/europmc_candidates.csv`, `data/processed/openalex_candidates.csv`, `data/processed/semantic_scholar_candidates.csv`
 - **Writes:** `output/final_analytical_dataset.csv`, `output/shared_publication_matches.csv`, `output/model_variable_screen.csv`, `output/sensitivity_analyses.csv`; aim 1: `output/aim1_publication_rate.csv`, `output/aim1_by_congress_year.csv`, `output/aim1_by_pub_type.csv`, `output/aim1_by_practice_type.csv`, `output/aim1_by_subspecialty.csv`, `output/aim1_by_category.csv` (only with a category column); aim 2: `output/aim2_time_to_pub.csv`, `output/aim2b_cox_regression.csv`, `output/aim2b_cox_regression_stratified.csv`, `output/aim2b_cox_regression_timevarying.csv`, `output/cox_ph_terms.csv`, `output/cox_ph_assumption.csv`, `output/cox_ph_remediation.csv`, `output/cox_ph_model_comparison.csv`, `output/cox_time_varying_hr.csv`; aims 3 to 5: `output/aim3_logistic_regression.csv`, `output/aim4_strategy_performance.csv`, `output/aim5_publication_bias.csv`; models in `data/processed/`: `km_fit.rds`, `cox_model.rds`, `cox_model_stratified.rds`, `cox_model_production.rds`, `cox_model_timevarying.rds`, `logistic_model.rds`
 - **Needs:** `pubmed_candidates.csv`, which is too large for git, to reproduce the committed numbers. The mysterycall package is optional
 - **Run:** `Rscript R/06_analyze_results.R`
@@ -313,6 +322,15 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Writes:** `output/model_predictor_stability.csv`, `output/model_leave_one_congress_out.csv`
 - **Needs:** the mysterycall package. Without it the script does nothing and says so
 - **Run:** `Rscript R/06d_model_stability.R`
+
+### Step 6a3: Chances, Congress Year and Team Size
+
+**`R/06e_publication_models.R`**: chances, the congress year and a curve for team size
+
+- **Reads:** `output/final_analytical_dataset.csv`, `output/model_variable_screen.csv`
+- **Writes:** `output/publication_chances.csv`, `output/congress_year_model.csv`, `output/author_count_curve.csv`, `output/results_sentences.csv`, `output/figures/chances_by_group.{png,pdf,tiff}`, `output/figures/chances_by_team_size.{png,pdf,tiff}`
+- **Needs:** the packages marginaleffects, lme4 and rms. Stops without them
+- **Run:** `Rscript R/06e_publication_models.R`
 
 ### Step 6b0: Missing-Data Analysis
 
@@ -344,7 +362,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/07_make_tables.R`**: make the manuscript's tables
 
-- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim3_logistic_regression.csv`, `output/aim4_strategy_performance.csv`
+- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim3_logistic_regression.csv`, `output/aim4_strategy_performance.csv`, `data/processed/openalex_author_counts.csv`
 - **Writes:** in `output/tables/`: `table1_characteristics.csv`, `table1_column_ns.csv`, `table2_pub_rate_subgroups.csv`, `table3_logistic_regression.csv`, `table4_search_strategies.csv`
 - **Needs:** the mysterycall package for the full Table 1. Without it the table is shorter and has no p values
 - **Run:** `Rscript R/07_make_tables.R`
@@ -353,7 +371,7 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 
 **`R/08_make_figures.R`**: draw the manuscript's figures, except the flow chart
 
-- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim2b_cox_regression.csv`, `output/aim4_strategy_performance.csv`, `output/model_predictor_stability.csv`, `output/cox_time_varying_hr.csv`
+- **Reads:** `config.yml`, `output/abstracts_with_matches.csv`, `output/manual_review_decisions.csv`, `output/aim2b_cox_regression.csv`, `output/aim4_strategy_performance.csv`, `output/model_predictor_stability.csv`, `output/cox_time_varying_hr.csv`, `output/cox_ph_terms.csv`
 - **Writes:** in `output/figures/`: `classification_tiers.{csv,png}`, `figure2_km_curve.{png,pdf}`, `figure3_km_by_year.{png,pdf}`, `figure4_subgroup_rates.{png,pdf}`, `figure5_cox_forest.{png,pdf}`, `figure6_time_to_pub.{png,pdf}`, `figure7_predictor_stability.{png,pdf}`, `figure8_timevarying_*.{png,pdf}`, `figureS1_pub_rate_by_year.{png,pdf}`, `figureS2_strategy_perf.{png,pdf}`, `figureS3_score_dist.{png,pdf}`, `figureS4_class_by_year.{png,pdf}`
 - **Run:** `Rscript R/08_make_figures.R`
 
@@ -632,7 +650,10 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_acog.R` | the ACOG district of a state or province |
 | `R/utils_acquisition.R` | is this file actually the supplement it claims to be? |
 | `R/utils_affiliation.R` | practice type, subspecialty and career stage |
+| `R/utils_author_counts.R` | count all authors of an abstract, not the first five |
 | `R/utils_candidate_merge.R` | add supplementary search hits to the candidate pool |
+| `R/utils_chance_labels.R` | the words for each group in sentences and figures |
+| `R/utils_chance_report.R` | sentences and figures for the Results section |
 | `R/utils_classify.R` | study design, topic and procedure from the text |
 | `R/utils_congresses.R` | the date of each congress |
 | `R/utils_crossref.R` | search CrossRef, Europe PMC, OpenAlex and Semantic Scholar |
@@ -646,6 +667,7 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_ph.R` | check and repair the proportional hazards assumption |
 | `R/utils_positivity.R` | the direction of an abstract's result |
 | `R/utils_pub_types.R` | one label for PubMed's publication types |
+| `R/utils_publication_models.R` | three more views of the logistic model |
 | `R/utils_pubmed.R` | build and run the PubMed searches |
 | `R/utils_reviewer_ids.R` | pseudonyms for the reviewers |
 | `R/utils_scoring.R` | score a candidate paper against an abstract |

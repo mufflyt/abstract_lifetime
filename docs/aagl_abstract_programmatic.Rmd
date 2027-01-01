@@ -27,30 +27,6 @@ q1_ttp <- ttp$value[ttp$metric == "q1_months"]
 q3_ttp <- ttp$value[ttp$metric == "q3_months"]
 
 # Aim 3 Variables (Logistic Regression)
-# RCT
-rct_row <- logit |> filter(term == "is_rctTRUE")
-rct_or <- round(rct_row$estimate, 2)
-rct_ci_lo <- round(rct_row$conf.low, 2)
-rct_ci_hi <- round(rct_row$conf.high, 2)
-rct_p <- if (rct_row$p.value < 0.001) "<0.001" else paste0("=", round(rct_row$p.value, 3))
-
-# Multicenter
-multi_row <- logit |> filter(term == "is_multicenterTRUE")
-multi_or <- round(multi_row$estimate, 2)
-multi_ci_lo <- round(multi_row$conf.low, 2)
-multi_ci_hi <- round(multi_row$conf.high, 2)
-multi_p <- if (multi_row$p.value < 0.001) "<0.001" else paste0("=", round(multi_row$p.value, 3))
-
-# Significance wording is derived, not asserted. The draft previously called
-# multicenter conduct "significantly more likely" while printing an interval
-# that crosses 1; see docs/RESULTS_PROVENANCE.md section 4.
-sig_phrase <- function(row, alpha = 0.05) {
-  if (nrow(row) == 0) return("not estimated")
-  if (row$p.value < alpha) "significantly more likely" else "not significantly more likely"
-}
-multi_phrase <- sig_phrase(multi_row)
-rct_phrase <- sig_phrase(rct_row)
-
 # PI rulings the decision log has not received. See technical appendix A27.
 source(here("R", "utils_pending_adjudications.R"))
 pending <- project_pending_adjudications(
@@ -59,10 +35,17 @@ pending <- project_pending_adjudications(
            show_col_types = FALSE),
   verbose = FALSE)
 
-# Team Size (n_authors)
-author_row <- logit |> filter(term == "n_authors")
-author_or <- round(author_row$estimate, 2)
-author_p <- if (author_row$p.value < 0.001) "<0.001" else paste0("=", round(author_row$p.value, 3))
+# The sentences come from report_publication_chances(), so the abstract cannot
+# say something else than the Results section.
+chance_sentences <- read_csv(here("output", "results_sentences.csv"),
+                             show_col_types = FALSE)
+rct_sentence <- chance_sentences$sentence[chance_sentences$predictor == "is_rct"]
+author_sentence <-
+  chance_sentences$sentence[chance_sentences$predictor == "n_authors"]
+# The next sentence of the text names the unclear differences. Stop if one of
+# them becomes clear.
+stopifnot(!any(chance_sentences$clear_difference[
+  !chance_sentences$predictor %in% c("is_rct", "n_authors")]))
 ```
 
 `r if (pending$n_pending_matches > 0) sprintf("**Draft note, to be removed before submission.** %d further matches have been ruled on and are pending entry. With them the publication rate becomes %d of %s (%.1f%%), and every result below has to be regenerated.", pending$n_pending_matches, pending$n_published_projected, format(pending$n_evaluated, big.mark = ","), pending$rate_projected)`
@@ -85,7 +68,7 @@ A massive-scale computational pipeline was developed to scrape and extract abstr
 **Measurements and Main Results:**  
 Of the `r format(n_evaluated, big.mark=",")` evaluated abstracts, `r format(n_published, big.mark=",")` (`r pub_rate`%) successfully progressed to a full-text peer-reviewed publication. Among abstracts that were successfully published, the median time from conference presentation to publication was `r med_ttp` months (interquartile range: `r q1_ttp`–`r q3_ttp` months). 
 
-In a multivariable logistic regression model, study design and team size were the strongest drivers of publication success. Abstracts representing Randomized Controlled Trials (RCTs) were `r rct_phrase` to be published than abstracts of every other design combined, which is the reference category (OR `r rct_or`; 95% CI `r rct_ci_lo`–`r rct_ci_hi`; p`r rct_p`). Multicenter studies were `r multi_phrase` to reach full publication (OR `r multi_or`; 95% CI `r multi_ci_lo`–`r multi_ci_hi`; p`r multi_p`). Furthermore, the likelihood of publication increased significantly with team size (OR `r author_or` per additional author; p`r author_p`). Academic affiliation, first-author gender, geographic location (US vs. international) and sample size were not statistically significant predictors in this model. Declared funding is not in the model: it is present for too few abstracts to estimate and was removed by the near-zero-variance rule. Practice type is not in the model: it is parsed from the matched publication's affiliation and therefore exists almost only for published abstracts.
+In a multivariable logistic regression model, study design was the strongest predictor of publication. `r rct_sentence` `r author_sentence` The differences by academic affiliation, first-author gender, geographic location (US vs. international) and multicenter conduct were not clear. Declared funding is not in the model: it is present for too few abstracts to estimate and was removed by the near-zero-variance rule. Practice type is not in the model: it is parsed from the matched publication's affiliation and therefore exists almost only for published abstracts.
 
 **Conclusion:**  
-The conversion rate of AAGL abstracts to full-text publications is `r pub_rate`%, highlighting a significant "file drawer problem" where the vast majority of presented research remains unpublished. Randomized design and larger research teams are the predictors associated with publication; multicenter conduct was not. This comprehensive pipeline establishes a new, highly reproducible benchmark for tracking the lifecycle of surgical research.
+The conversion rate of AAGL abstracts to full-text publications is `r pub_rate`%, highlighting a significant "file drawer problem" where the vast majority of presented research remains unpublished. Randomized design is the one predictor that was associated with publication in every analysis. Abstracts from the smallest teams were published less often. This comprehensive pipeline establishes a new, highly reproducible benchmark for tracking the lifecycle of surgical research.

@@ -87,15 +87,7 @@ rate_community <- {
   if (length(v) == 0) NA_real_ else v
 }
 
-us_hr <- cox$estimate[cox$term == "is_us_basedTRUE"]
-us_ci_lo <- cox$conf.low[cox$term == "is_us_basedTRUE"]
-us_ci_hi <- cox$conf.high[cox$term == "is_us_basedTRUE"]
-us_p <- cox$p.value[cox$term == "is_us_basedTRUE"]
 
-us_or <- logit$estimate[logit$term == "is_us_basedTRUE"]
-us_or_lo <- logit$conf.low[logit$term == "is_us_basedTRUE"]
-us_or_hi <- logit$conf.high[logit$term == "is_us_basedTRUE"]
-us_or_p <- logit$p.value[logit$term == "is_us_basedTRUE"]
 
 med_cite <- median(d$cited_by_count[d$classification %in% c("definite", "probable")], na.rm = TRUE)
 
@@ -331,11 +323,23 @@ pending <- project_pending_adjudications(
 n_gender_registry <- sum(.fad$gender_source %in% c("nppes", "npi"))
 n_gender_initial <- sum(.fad$gender_source %in% "ssa")
 
-logit_sig <- logit |> filter(term != "(Intercept)", p.value < 0.05)
-logit_sig_txt <- paste(
-  sprintf("%s (OR %.2f, 95%% CI %.2f-%.2f, p%s)", pretty_term(logit_sig$term),
-          logit_sig$estimate, logit_sig$conf.low, logit_sig$conf.high,
-          fmt_p(logit_sig$p.value)), collapse = " and ")
+# The sentences about who published more are written by
+# report_publication_chances() in R/06e_publication_models.R.
+chance_sentences <- readr::read_csv(
+  here::here("output", "results_sentences.csv"), show_col_types = FALSE)
+chance_paragraph <- paste(
+  c(sprintf(paste("We compared abstracts with each other while holding their",
+                  "other characteristics equal (%s abstracts)."),
+            format(logit$n_obs[1], big.mark = ",")),
+    chance_sentences$sentence), collapse = " ")
+year_rct <- readr::read_csv(
+  here::here("output", "congress_year_model.csv"), show_col_types = FALSE) |>
+  dplyr::filter(term == "is_rctTRUE")
+published_rows <- dplyr::filter(.fad, final_published)
+months_rct <- sprintf(
+  "%.1f", median(published_rows$months_to_pub[published_rows$is_rct]))
+months_other <- sprintf(
+  "%.1f", median(published_rows$months_to_pub[!published_rows$is_rct]))
 n_distinct_papers <- if (is.na(shared_n)) NA_integer_ else n_pub_now - shared_n
 n_pre_congress <- sum(!is.na(.fad$months_to_pub) & .fad$months_to_pub < 0, na.rm = TRUE)
 ```
@@ -431,9 +435,9 @@ For matched publications, the following outcome variables were extracted: journa
 
 The primary outcome was the full-publication rate, reported as the proportion of evaluated abstracts with a confirmed publication, with a Wilson score 95% confidence interval. A publication was confirmed when the algorithm classified it as a definite match or a reviewer accepted it, provided that it appeared after the congress. A reviewer's rejection outranked the algorithm. Abstracts whose adjudication remained unresolved were excluded from the denominator. Publication rates were stratified by congress year and result direction. Practice type and subspecialty are described among published abstracts only, because they are parsed from the matched publication.
 
-Time to publication was analyzed using Kaplan-Meier survival methods with administrative censoring at the end of the search window for unpublished abstracts. Cox proportional hazards regression was used to model the association between abstract and author characteristics and time to publication, with the proportional hazards assumption tested using Schoenfeld residuals. Multivariable logistic regression modeled the binary publication outcome.
+Time to publication was analyzed using Kaplan-Meier survival methods with administrative censoring at the end of the search window for unpublished abstracts. Cox proportional hazards regression was used to model the association between abstract and author characteristics and time to publication, with the proportional hazards assumption tested using Schoenfeld residuals. Multivariable logistic regression modeled the binary publication outcome. We report its results as chances: the average predicted probability when every abstract is given each value of a characteristic and its other characteristics stay as they are, with 95% confidence intervals from the delta method. The number of authors entered as a restricted cubic spline with four knots for the chance by number of authors, a choice made after seeing that a straight line did not fit. A second model added a random intercept for each congress.
 
-Candidate predictors were study design (RCT vs non-RCT), log-transformed sample size (logistic model only), academic affiliation, US-based affiliation, number of authors, first-author gender, practice type, multicenter status, and reported funding, with subspecialty also considered in the logistic model. Variables with at least 50% missing data, fewer than two levels, or near-zero variance were excluded. This removed practice type and subspecialty, which are known almost only for matched abstracts, and reported funding, which was present for `r n_funded` abstracts.
+Candidate predictors were study design (RCT vs non-RCT), log-transformed sample size (logistic model only), academic affiliation, US-based affiliation, number of authors (counted in full in OpenAlex where the source cut the list at five names), first-author gender, practice type, multicenter status, and reported funding, with subspecialty also considered in the logistic model. Variables with at least 50% missing data, fewer than two levels, or near-zero variance were excluded. This removed practice type and subspecialty, which are known almost only for matched abstracts, and reported funding, which was present for `r n_funded` abstracts.
 
 Publication bias was assessed by comparing publication rates between abstracts reporting positive versus negative results, with an odds ratio and 95% confidence interval.
 
@@ -467,7 +471,9 @@ Among published abstracts with a resolvable publication date (n = `r ttp$value[t
 
 ### Predictors of Publication
 
-In multivariable Cox regression, `r ph_txt`. `r ph_absent_txt` `r tv_txt` The significant predictor of publication velocity was `r cox_sig_txt`. `r if (nchar(cox_ns_txt) > 0) sprintf("The remaining covariates -- %s -- were not significant.", cox_ns_txt)` In logistic regression (n = `r format(logit$n_obs[1], big.mark = ",")`), the odds of publication were associated with `r logit_sig_txt`. US-based affiliation was `r if (us_or_p < 0.05) "associated with higher odds of publication" else "not significantly associated with the odds of publication"` (OR `r round(us_or, 2)`, 95% CI `r round(us_or_lo, 2)`-`r round(us_or_hi, 2)`, p`r fmt_p(us_or_p)`).
+In multivariable Cox regression, `r ph_txt`. `r ph_absent_txt` `r tv_txt` The significant predictor of publication during follow-up was `r cox_sig_txt`. `r if (nchar(cox_ns_txt) > 0) sprintf("The remaining covariates -- %s -- were not significant.", cox_ns_txt)` Among published abstracts, the median time to publication was `r months_rct` months for randomized trials and `r months_other` months for all other designs, so trials were published more often and not sooner.
+
+`r chance_paragraph` These percentages come from a logistic regression model whose odds ratios are in Table 3. The rate also differed between congresses. When each congress was given its own level, the result for randomized trials held (OR `r sprintf("%.2f", year_rct$odds_ratio)`, 95% CI `r sprintf("%.2f", year_rct$conf_low)`-`r sprintf("%.2f", year_rct$conf_high)`, p`r fmt_p(year_rct$p_value)`).
 
 ### Subspecialty Variation
 

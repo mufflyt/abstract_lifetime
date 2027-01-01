@@ -4,7 +4,7 @@
 
 # Function reference
 
-258 functions: 74 shared ones, listed first, and 184 helpers that serve a single step.
+282 functions: 84 shared ones, listed first, and 198 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -310,6 +310,24 @@ Derive every box in the STROBE participant-flow diagram.
 - **Used by:** `R/strobe_flowchart.R`
 - **Source:** `R/utils_flow_counts.R`, with 3 worked examples
 
+### Counting all authors of an abstract
+
+**`fetch_author_counts(abstract_dois, batch_size, fetch_works, verbose)`**
+
+Looks up each abstract by its DOI and counts the authors in OpenAlex.
+
+- **Returns:** A tibble in the order of `abstract_dois`: `abstract_id`, `doi` and `n_authors_openalex`.
+- **Used by:** `R/02e_full_author_counts.R`
+- **Source:** `R/utils_author_counts.R`, with 3 worked examples
+
+**`use_full_author_counts(abstract_table, author_counts, verbose)`**
+
+Changes `n_authors` only where the listing was cut, and never to a smaller number.
+
+- **Returns:** `abstract_table` with the same rows and columns, and the full count in `n_authors`.
+- **Used by:** `R/06_analyze_results.R`, `R/07_make_tables.R`
+- **Source:** `R/utils_author_counts.R`, with 3 worked examples
+
 ### Checks and repairs of the Cox model
 
 **`ph_variable_type(x)`**
@@ -367,6 +385,74 @@ Model comparison that does not disappear when there are many violators.
 - **Returns:** A data frame with one row per model: `model`, `aic`, `n_terms` and `delta_aic_vs_original`, which is `NA` without an `original` fit.
 - **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
+
+### Chances, the congress year and a curve
+
+**`estimate_publication_chances(abstract_table, predictors, verbose)`**
+
+Fits the logistic model and turns it into chances.
+
+- **Returns:** A tibble with one row per predictor and group: `predictor`, `group`, `chance_pct`, `conf_low_pct`, `conf_high_pct`, the difference from the first group with its 95% interval and p value (NA for the first group), and `n_abstracts`.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_publication_models.R`, with 3 worked examples
+
+**`fit_congress_year_model(abstract_table, predictors, verbose)`**
+
+The publication rate differs between congresses.
+
+- **Returns:** A tibble with one row per term, without the intercept: `term`, `odds_ratio` with its 95% Wald interval and `p_value`, `odds_ratio_without_year`, `congress_year_sd` (spread of the congresses on the log-odds scale), `congress_year_p_value`, `n_congresses` and `n_abstracts`.
+- **Used by:** `R/06e_publication_models.R`
+- **Source:** `R/utils_publication_models.R`, with 3 worked examples
+
+**`estimate_author_curve(abstract_table, predictors, author_values, knots, verbose)`**
+
+Fits the logistic model with a curve (a restricted cubic spline) for the number of authors, so that the chance may rise and then level off.
+
+- **Returns:** A tibble with one row per value: `n_authors`, `chance_pct` with its 95% interval, `abstracts_with_count` (how many abstracts have that count), `p_any_effect` (is there any association), `p_curved` (is it more than a straight line) and `n_abstracts`.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_publication_models.R`, with 3 worked examples
+
+### Sentences and figures for the Results section
+
+**`write_chance_sentences(chances, group_names, alpha, verbose)`**
+
+Writes one sentence pair per predictor, in words for a clinical reader.
+
+- **Returns:** A tibble with the columns `predictor`, `clear_difference` and `sentence`, one row per compared group.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_chance_report.R`, with 3 worked examples
+
+**`write_author_sentence(author_curve, alpha, verbose)`**
+
+Says how the chance of publication rises with the number of authors, and from which count on it stays within one percentage point of its highest value.
+
+- **Returns:** One character string.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_chance_report.R`, with 3 worked examples
+
+**`draw_chance_figure(chances, group_names, alpha, verbose)`**
+
+One row per group, with the chance as a dot, its 95% interval as a line and the number written beside it.
+
+- **Returns:** A ggplot object.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_chance_report.R`, with 3 worked examples
+
+**`draw_author_figure(author_curve, verbose)`**
+
+The chance of a full paper for each number of authors, with its 95% interval and the number of abstracts behind each point.
+
+- **Returns:** A ggplot object.
+- **Used by:** `R/utils_chance_report.R`
+- **Source:** `R/utils_chance_report.R`, with 3 worked examples
+
+**`report_publication_chances(abstract_table, predictors, group_names, author_values, alpha, figure_folder, verbose)`**
+
+Fits the logistic model, turns it into chances with the package marginaleffects, and returns sentences for the Results section and figures for publication.
+
+- **Returns:** A list: `paragraph` (one string, ready for the Results section), `sentences`, `chances`, `author_curve` (tables), `figures` (two ggplot objects) and `figure_files` (the paths).
+- **Used by:** `R/06e_publication_models.R`, `docs/aagl_abstract_programmatic.Rmd`, `docs/abstract_results_section.Rmd`
+- **Source:** `R/utils_chance_report.R`, with 3 worked examples
 
 ### Congress dates
 
@@ -714,6 +800,12 @@ many of them, returns its right side when its left side is empty.
 | `is_near_zero_var(x)` | Is a vector near-zero-variance? | Logical scalar |
 | `screen_model_vars(data, candidates, model_label)` | Screen candidate model terms and record every decision | Character vector of the terms that pass |
 
+### `R/06e_publication_models.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `save_model_table(model_table, file_name)` | Round the numbers, save the table and say where it is | The path, invisibly |
+
 ### `R/09_enrich_authors.R`
 
 | Function | What it does | Returns |
@@ -820,6 +912,13 @@ many of them, returns its right side when its left side is empty.
 |---|---|---|
 | `.normalize_aff(x)` | Normalize an Affiliation String for Fixed-String Matching | Character scalar or vector |
 
+### `R/utils_author_counts.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_author_counts(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `plain_doi(doi)` | Write a DOI in one way, so that two sources can be compared | The DOIs in lower case, without the address |
+
 ### `R/utils_candidate_merge.R`
 
 | Function | What it does | Returns |
@@ -828,6 +927,25 @@ many of them, returns its right side when its left side is empty.
 | `standardise_pool(candidate_pool)` | Give an empty pool the two key columns, and store every column as text | The pool with text columns, or an empty one with `abstract_id` and `pmid` |
 | `find_new_pairs(source_candidates, candidate_pool)` | Pairs of abstract and PMID that the pool does not hold yet | A tibble of distinct `abstract_id` and `pmid` pairs, without blank PMIDs |
 | `drop_supplement_records(publication_details, cfg, is_supplement)` | Remove records of the congress supplement itself | The rows that are not supplement records |
+
+### `R/utils_chance_labels.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `aagl_group_names()` | The name of each group of the AAGL study, as a reader should see it | A tibble with the columns `predictor`, `group` and `group_name` |
+
+### `R/utils_chance_report.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_chance_report(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `write_p_value(p_value)` | Write a p value, never as zero | Text such as `p = 0.067` or `p < 0.001` |
+| `start_sentence(words)` | Start a sentence with a capital letter | The text with its first letter in upper case |
+| `count_in_words(count)` | Write a count in words up to ten | Text such as `four`, or the number itself above ten |
+| `name_the_groups(chances, group_names)` | Add the reader's name of each group, and stop where one is missing | `chances` with the column `group_name` |
+| `journal_look()` | The look of the figures: white, sans serif, black axes, 10 points | A ggplot2 theme |
+| `start_sentence_each(words)` | Start each text of a vector with a capital letter | The texts with an upper-case first letter |
+| `save_journal_figure(figure, figure_folder, file_stem, height, verbose)` | Save a figure as PNG, PDF and TIFF at 300 dots per inch | The three paths |
 
 ### `R/utils_crossref.R`
 
@@ -856,6 +974,13 @@ many of them, returns its right side when its left side is empty.
 | `say_pending(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
 | `check_rulings(rulings, cohort)` | Stop unless the rulings can be projected | TRUE, invisibly |
 | `wilson_percent(n_published, n_evaluated)` | Wilson interval in percent, as the headline rate uses | Two numbers: the lower and upper 95% limits, in percent |
+
+### `R/utils_publication_models.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_publication_models(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `prepare_model_rows(abstract_table, predictors, needed, verbose)` | Check the input, keep the complete rows and build the formula | A list with the complete rows and the right-hand side of the formula |
 
 ### `scripts/audit_cohort_completeness.R`
 

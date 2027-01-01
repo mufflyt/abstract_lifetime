@@ -15,6 +15,7 @@
 #
 # Reads:  config.yml, output/abstracts_with_matches.csv,
 #         output/manual_review_decisions.csv,
+#         data/processed/openalex_author_counts.csv,
 #         data/processed/pubmed_candidates.csv,
 #         data/processed/pubmed_strategy_results.csv,
 #         data/processed/crossref_candidates.csv,
@@ -55,6 +56,7 @@ library(config)
 source(here("R", "utils_congresses.R"))
 source(here("R", "utils_decisions.R"))
 source(here("R", "utils_ph.R"))
+source(here("R", "utils_author_counts.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -62,6 +64,13 @@ cli_h2("Statistical Analysis")
 
 # Load adjudicated results (incorporate manual review if available)
 results <- read_csv(here("output", "abstracts_with_matches.csv"), show_col_types = FALSE)
+
+# The listing cuts author lists to five names. Take the full count, so that
+# "each additional author" means what it says. See R/02e_full_author_counts.R.
+results <- use_full_author_counts(
+  results,
+  read_csv(here("data", "processed", "openalex_author_counts.csv"),
+           show_col_types = FALSE))
 
 # Check for manual review decisions
 manual_review_path <- here("output", "manual_review_decisions.csv")

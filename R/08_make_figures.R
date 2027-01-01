@@ -9,7 +9,7 @@
 #         output/aim2b_cox_regression.csv,
 #         output/aim4_strategy_performance.csv,
 #         output/model_predictor_stability.csv,
-#         output/cox_time_varying_hr.csv
+#         output/cox_time_varying_hr.csv, output/cox_ph_terms.csv
 # Writes: in output/figures/: classification_tiers.{csv,png},
 #         figure2_km_curve.{png,pdf}, figure3_km_by_year.{png,pdf},
 #         figure4_subgroup_rates.{png,pdf}, figure5_cox_forest.{png,pdf},
@@ -573,7 +573,7 @@ cli_alert_success("All figures generated in output/figures/")
 # The regression tables report point estimates and intervals. Neither says how
 # much a term depends on which abstracts happened to be sampled. This plots the
 # bootstrap retention frequencies from R/06d_model_stability.R so the reader can
-# see that only two of the seven terms are robust.
+# see which terms are robust.
 stab_path <- here("output", "model_predictor_stability.csv")
 if (file.exists(stab_path)) {
   stab <- read_csv(stab_path, show_col_types = FALSE)
@@ -613,7 +613,9 @@ if (file.exists(stab_path)) {
                                  "Unstable (<70%)" = "#B71C1C"),
                       drop = FALSE) +
     labs(
-      title = "Only two predictors survive resampling",
+      title = sprintf(
+        "Predictors that stay significant when the sample changes: %d of %d",
+        sum(stab_plot$retention_frequency >= 70), nrow(stab_plot)),
       subtitle = sprintf(
         "Share of %s bootstrap refits in which each term stays significant at p < 0.05",
         format(stab$n_boot[1], big.mark = ",")),
@@ -641,21 +643,23 @@ if (file.exists(stab_path)) {
 # ---------------------------------------------------------------
 # Figure 8: The hazard ratio the PH model was averaging
 # ---------------------------------------------------------------
-# n_authors violates proportional hazards (cox.zph p = 0.002). The Cox table
-# reports a single HR of 1.257 for it, which is an average over follow-up. This
-# plots what that average conceals: a null effect early and a substantial one
-# later. The constant is drawn as a reference line so the gap is visible rather
-# than asserted.
+# A term that violates proportional hazards has one hazard ratio in the Cox
+# table, which is an average over follow-up. This plots what that average
+# conceals. The constant is drawn as a reference line so the gap is visible
+# rather than asserted.
 tv_path <- here("output", "cox_time_varying_hr.csv")
 ph_path <- here("output", "aim2b_cox_regression.csv")
+zph_path <- here("output", "cox_ph_terms.csv")
 
-if (file.exists(tv_path) && file.exists(ph_path)) {
+if (file.exists(tv_path) && file.exists(ph_path) && file.exists(zph_path)) {
   tv <- read_csv(tv_path, show_col_types = FALSE)
   ph <- read_csv(ph_path, show_col_types = FALSE)
+  zph <- read_csv(zph_path, show_col_types = FALSE)
 
   for (v in unique(tv$term)) {
     d8 <- tv |> filter(term == v)
     const <- ph$estimate[ph$term == v]
+    one_more <- if (v == "n_authors") "additional author" else paste("unit of", v)
 
     p8 <- ggplot(d8, aes(x = months, y = hazard_ratio)) +
       geom_hline(yintercept = 1, linetype = "dotted", colour = "grey40") +
@@ -665,15 +669,16 @@ if (file.exists(tv_path) && file.exists(ph_path)) {
       geom_point(colour = "#1B5E20", size = 2) +
       scale_x_continuous(breaks = d8$months) +
       labs(
-        title = sprintf("The effect of %s is not constant over follow-up", v),
+        title = sprintf("How the effect of each %s changes with time", one_more),
         subtitle = if (length(const) == 1) sprintf(
-          paste("Time-varying hazard ratio with 95%% CI (green).",
-                "\nThe Cox model reports a single constant HR of %.3f (red dashed),",
-                "which is an average of these."), const)
-          else "Time-varying hazard ratio with 95% CI",
-        x = "Months since congress", y = "Hazard ratio per unit",
-        caption = paste("coxph with a log-time interaction; cox.zph p = 0.002 for this term.",
-                        "Source: output/cox_time_varying_hr.csv")
+          paste0("Green: the hazard ratio at each time, with its 95%% confidence interval.",
+                 "\nRed dashes: one value for all times, %.2f. Dotted line: no effect."),
+          const) else "Hazard ratio at each time, with its 95% confidence interval",
+        x = "Months since the congress",
+        y = sprintf("Hazard ratio of publication\nper %s", one_more),
+        caption = sprintf(
+          "Cox model with a log-time interaction. Test of a constant effect: p = %.3f. Source: output/cox_time_varying_hr.csv",
+          zph$p[zph$term == v])
       ) +
       theme_minimal(base_size = 11) +
       theme(

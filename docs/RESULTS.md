@@ -6,6 +6,12 @@ behind each number, see [RESULTS_PROVENANCE.md](RESULTS_PROVENANCE.md).
 
 All of it describes the committed data: 170 of 1,051 abstracts published, 16.2%.
 
+> **16.2% is not the final rate.** Two corrections are not in it yet. The principal
+> investigator has ruled on 17 more matches, which would make it 187 of 1,051
+> (17.8%, 95% CI 15.6–20.2). And a repaired search found more likely matches that
+> nobody has reviewed yet, so it may rise further. Every number on this page will
+> be run again once both are in.
+
 ## How 1,154 presentations became 1,051
 
 ![STROBE participant-flow chart: 1,154 presentations parsed from the AAGL congress supplements, 48 video presentations excluded leaving a cohort of 1,106 oral presentations, 55 excluded for unresolved adjudication leaving 1,051 evaluated, splitting into 170 published and 881 not published. The not-published arm is broken down further into 839 with no qualifying publication identified and 42 whose matched publication predates the congress.](../output/figures/figure1_strobe_flowchart.png)
@@ -87,6 +93,36 @@ Two congresses drive much of that shape. 2017 and 2018 have no recoverable
 abstract text (1 of 97 and 0 of 95), so every text-derived covariate is near
 zero for them — see [Known limitations](LIMITATIONS.md).
 
+## Which abstracts became papers
+
+![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Randomized trials 30.8 percent against 15.2 percent for all other study designs, a clear difference drawn in blue. Drawn in grey, without a clear difference: United States 14.6 against other countries 19.5, male first author 14.5 against female 18.8, multicenter 22.5 against all others 16.3, academic centers 17.5 against other institutions 15.2.](../output/figures/chances_by_group.png)
+
+These are chances, not odds ratios. Each group's chance is worked out as if the
+abstracts differed in nothing else that the model knows.
+
+**Randomized trials were published about twice as often,** 30.8% against 15.2%: 16
+more papers for every 100 abstracts (95% CI 6 to 25). No other pair differs
+clearly. US location is at the edge: p = 0.051 here, 0.048 as an odds ratio and
+0.033 when the congress year is allowed for. It does not hold up when the sample is
+varied, and some US abstracts are coded as foreign, so it is not a finding yet.
+
+**More often is not sooner.** Among the abstracts that were published, the median
+time to the paper was 13.8 months for trials and 13.6 for all others.
+
+![Line chart of the chance of a full paper by number of authors, with a 95% band. The chance rises from 7 percent with one author to 11 with two, 15 with three and 18 with four, and stays between 17 and 20 percent from five to ten authors.](../output/figures/chances_by_team_size.png)
+
+**Very small teams published less often:** 6.7% with one author, 19.5% with five, and
+no further rise (p = 0.028 for any association). The curve was added after seeing
+that a straight line did not fit, so it needs another sample to confirm it.
+
+**The congress year matters, and it does not explain the trial result.** The rate
+differs between the twelve congresses more than chance allows (p < 0.001). With each
+congress given its own level, the odds ratio for trials is 2.77 (95% CI 1.69–4.56),
+against 2.53 without.
+
+The sentences for the manuscript come from `output/results_sentences.csv`, written by
+`report_publication_chances()` in `R/utils_chance_report.R`.
+
 ## Predictors of time to publication
 
 ![Cox proportional hazards forest plot showing hazard ratios with 95% confidence intervals for randomized design, academic affiliation, US location, author count, inferred male first author and multicenter conduct.](../output/figures/figure5_cox_forest.png)
@@ -98,56 +134,66 @@ model. Each violator is remediated there by a rule keyed on its type, and a
 stratified covariate has no constant hazard ratio, so neither of the two has an
 estimate in that model.
 
-![Two-panel bar chart comparing four Cox models. Upper panel, global Schoenfeld p: the original fit is 0.010, below the 0.05 threshold; the production model reaches 0.607; dropping both violators reaches 0.263; the time-varying fit has no bar, annotated as not defined because cox.zph rejects tt() terms. Lower panel, change in AIC against the original: production is 617.8 lower, dropping violators is 8.4 higher, time-varying is 7.4 lower.](../output/figures/ph_remediation.png)
+![Two-panel bar chart comparing four Cox models. Upper panel, global Schoenfeld p: the original fit is 0.025, below the 0.05 threshold; the production model reaches 0.451; dropping both violators reaches 0.263; the time-varying fit has no bar, annotated as not defined because cox.zph rejects tt() terms. Lower panel, change in AIC against the original: dropping violators is 2.1 higher, time-varying is 4.5 lower, and production has no bar, annotated as not comparable because a stratified model's AIC is on another scale.](../output/figures/ph_remediation.png)
 
-Dropping the violators is kept only as a diagnostic: it fits worse and recovers
-proportional hazards less convincingly than remediating them. The time-varying
+Dropping the violators is kept only as a diagnostic: it fits slightly worse and
+recovers proportional hazards less convincingly than remediating them. The
+production model has no AIC bar, because the AIC of a stratified model is on
+another scale and cannot be compared with the other three. The time-varying
 fit has no Schoenfeld p at all, because `survival::cox.zph()` refuses to run on
 models containing `tt()` terms -- absent for a reason rather than a failure.
 Full reasoning in [technical appendix A26](technical_appendix.Rmd).
 
-Randomized design (HR 1.99, 95% CI 1.33–2.98, p = 0.001) is associated with
-faster publication. **Academic affiliation is not** (HR 1.10, 0.79–1.54,
+Randomized design (HR 2.09, 95% CI 1.39–3.15, p < 0.001) is associated with
+publication over the follow-up. A hazard ratio above 1 can mean more papers or
+quicker ones, and here it means more: most abstracts never become a paper, and the
+trials that did took as long as the rest. **Academic affiliation is not** (HR 1.10, 0.79–1.54,
 p = 0.57): the apparent protective effect reported earlier was an artefact of
 deriving academic status from abstract body text rather than from the author's
 affiliation, and it disappears once the affiliation is read (appendix A21). Male
-first authorship (HR 0.75, 0.55–1.02, p = 0.069) and multicenter conduct
-(HR 1.33, 0.77–2.30, p = 0.30) are not statistically distinguishable from no
+first authorship (HR 0.73, 0.53–1.00, p = 0.053) and multicenter conduct
+(HR 1.22, 0.68–2.20, p = 0.50) are not statistically distinguishable from no
 effect. US location is stratified, so it has no hazard ratio here; the original
-fit gave 0.79 (0.57–1.08). `has_funding` is not a term in this model — the
+fit gave 0.75 (0.55–1.03). `has_funding` is not a term in this model — the
 near-zero-variance screen removes it (TRUE for 7 of 1,051).
 
 Author count is reported separately below, because its effect is not constant.
 
 ### Author count: the hazard ratio changes with follow-up
 
-![Line chart of the hazard ratio per additional author against months since congress, rising from about 1.0 at three months to about 1.7 at 48 months with a widening confidence band, against a flat dashed line at 1.22 marking the constant hazard ratio from the original Cox model.](../output/figures/figure8_timevarying_n_authors.png)
+![Line chart of the hazard ratio per additional author against months since congress, rising from about 0.94 at three months to about 1.15 at 48 months, with a confidence band that lies above 1 from about two years on, against a flat dashed line at 1.04 marking the constant hazard ratio from the original Cox model.](../output/figures/figure8_timevarying_n_authors.png)
 
-The original Cox fit reports HR 1.22 per additional author (1.06–1.40,
-p = 0.006), and that single number hides a proportional-hazards violation
-(`cox.zph` p = 0.003 for this term; `is_us_based` is the other violator, at
-p = 0.005). Refitting it with a log-time interaction shows what the constant was
-averaging: no detectable effect at three months (HR 0.98, 0.82–1.18), rising to
-1.28 (1.10–1.49) at one year and 1.46 (1.20–1.77) at two. Team size does not buy
-speed to first publication — it predicts which abstracts are still becoming
-papers years later.
+Over the whole follow-up, one more author makes no clear difference: HR 1.04
+(0.98–1.11, p = 0.155) in the original Cox fit and OR 1.06 (0.99–1.13, p = 0.121)
+in the logistic model. The effect does change with time (`cox.zph` p = 0.016;
+`is_us_based` is the other violator, at p = 0.005). With a log-time interaction
+there is nothing to see in the first year (HR 0.94 at three months, 0.85–1.05;
+1.04 at twelve, 0.98–1.11) and a small effect from about two years on (1.10 at 24
+months, 1.03–1.17; 1.15 at 48, 1.05–1.26).
 
-Read this with the ceiling in mind: `n_authors` is truncated at 5 by the source
-ingest, and 49.0% of the model frame sits at that cap.
+What does stand out is the smallest teams, which a straight line cannot show. See
+the curve by number of authors above.
 
-Two cautions. Only two terms hold up under resampling: across 500 bootstrap
-refits, `is_rct` is retained 93.2% of the time and `n_authors` 88.6%, while
-`is_academic` survives only 5.6%. And `has_funding` is excluded from both models
+> **This section changed in January 2027.** It used to say that each author raised
+> the hazard by 22% (p = 0.006) and that team size was one of two robust
+> predictors. Those figures used author lists that ScienceDirect cuts at five
+> names, which put 49.0% of the abstracts at the limit. The counts now come from
+> OpenAlex for the 335 lists that were cut. See
+> [technical appendix A30](technical_appendix.Rmd).
+
+Two cautions. Only one term holds up under resampling: across 500 bootstrap
+refits, `is_rct` is retained 94.2% of the time, `n_authors` 33.4% and
+`is_academic` 11.2%. And `has_funding` is excluded from both models
 by a near-zero-variance rule (TRUE for 7 of 1,051). See
 `output/model_predictor_stability.csv` and `output/model_variable_screen.csv`.
 
 ## How much do those estimates depend on the sample?
 
-![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial at 93.2 percent is shaded green as robust and number of authors at 88.6 percent is shaded amber as moderate; gender 45.4 percent, US-based 41.6 percent, log sample size 35.2 percent, multicenter 29.8 percent and academic affiliation 5.6 percent are shaded red as unstable.](../output/figures/figure7_predictor_stability.png)
+![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial at 94.2 percent is shaded green as robust; US-based 49.6 percent, gender 45.6 percent, number of authors 33.4 percent, log sample size and multicenter 27.2 percent each and academic affiliation 11.2 percent are shaded red as unstable.](../output/figures/figure7_predictor_stability.png)
 
-The leave-one-congress-out refits say the same thing. `is_rct` and `n_authors`
-are significant in all twelve; `is_us_based` and gender in three,
-`log_sample_size` in two, `is_multicenter` in one, and `is_academic` in none. See
+The leave-one-congress-out refits say the same thing. `is_rct` is significant in
+all twelve, `is_us_based` in six, gender in three, `log_sample_size` in one, and
+`n_authors`, `is_multicenter` and `is_academic` in none. See
 [docs/STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
 Author gender is **registry-reported for 267 of the 1,082 abstracts that have a

@@ -453,7 +453,7 @@ median on post-congress publications only.
 
 ## F13 🟡 A missing decisions file changes the headline silently
 
-**Failure.** `R/06_analyze_results.R:77-84`: with no
+**Failure.** `R/06_analyze_results.R:86-93`: with no
 `output/manual_review_decisions.csv`, `final_published` becomes
 `classification == "definite"`, nothing is `NA`, and the reported rate becomes
 131/1,106 = 11.8% on a denominator of 1,106. Only a `cli` warning distinguishes

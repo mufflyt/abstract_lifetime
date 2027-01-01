@@ -70,8 +70,11 @@ jobs:
             any::cli
             any::yaml
             any::irr
+            any::lme4
             any::lubridate
+            any::marginaleffects
             any::pdftools
+            any::rms
             any::survival
             any::xml2
             mufflyt/mysterycall@42d66d92ef52a0f85d1f7c61208c2ddd79d9c06e

@@ -1,9 +1,9 @@
 term,or_ci,p.value,significance
-(Intercept),0.10 (0.05-0.21),0,***
-is_rctTRUE,2.44 (1.50-3.92),0,***
-log_sample_size,0.95 (0.89-1.01),0.113,
-is_academicTRUE,1.13 (0.78-1.64),0.526,
-is_us_basedTRUE,0.73 (0.52-1.04),0.086,
-n_authors,1.26 (1.09-1.48),0.003,**
-gender_unifiedmale,0.72 (0.51-1.02),0.07,
-is_multicenterTRUE,1.56 (0.81-2.87),0.168,
+(Intercept),0.19 (0.11-0.32),0,***
+is_rctTRUE,2.53 (1.55-4.07),0,***
+log_sample_size,0.95 (0.89-1.02),0.17,
+is_academicTRUE,1.19 (0.83-1.72),0.357,
+is_us_basedTRUE,0.70 (0.49-1.00),0.048,*
+n_authors,1.06 (0.98-1.13),0.121,
+gender_unifiedmale,0.73 (0.51-1.02),0.07,
+is_multicenterTRUE,1.52 (0.78-2.81),0.2,
