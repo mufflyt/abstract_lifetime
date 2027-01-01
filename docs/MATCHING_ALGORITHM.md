@@ -179,7 +179,7 @@ decided on 2026-09-05 to keep the print date.
 describe a candidate the pipeline is rejecting.
 
 In the committed dataset 251 of 957 rows carry publication metadata, including
-all 162 published abstracts. Until 2026-09-03 the candidate file was stale: 283
+all 179 published abstracts. Until 2026-09-03 the candidate file was stale: 283
 of the 1,102 winning PMIDs were missing from it, and only 104 of the 178 abstracts
 then counted as published had a `months_to_pub`. See
 [FAILURE_MODES.md](FAILURE_MODES.md) F2. The details now come from

@@ -2856,23 +2856,40 @@ n_ruled_no_match <- sum(rulings$ruling == "no_match")
 **PI rulings, 2026-12-25.** A second look at abstracts the decision log records
 as `no_match` turned up papers the search had missed. The PI ruled on
 `r nrow(rulings)` of them: `r n_ruled_match` are matches and `r n_ruled_no_match`
-are not. `r projection$n_pending_matches` of the matches have not reached the
-decision log, so **no committed figure in this repository includes them.**
+are not. **The matches entered the decision log on 2027-01-01, and every number in
+this repository includes them.** Their notes begin with "PI ruling".
 
-### A27.1 What the rate becomes
+### A27.1 What the rate became
 
-| quantity | committed | with the pending rulings |
-|---|---:|---:|
-| Published | `r projection$n_published_committed` | `r projection$n_published_projected` |
-| Denominator | `r format(projection$n_evaluated, big.mark = ",")` | `r format(projection$n_evaluated, big.mark = ",")` |
-| Publication rate | `r sprintf("%.1f%%", projection$rate_committed)` | `r sprintf("%.1f%%", projection$rate_projected)` |
-| Wilson 95% CI | `r aim1_a27$value[aim1_a27$metric == "ci_lower"]`-`r aim1_a27$value[aim1_a27$metric == "ci_upper"]` | `r sprintf("%.1f-%.1f", projection$ci_lower_projected, projection$ci_upper_projected)` |
+```{r a27-change, echo=FALSE}
+before_rulings <- read_csv(here("docs", "results_before_rulings", "aim1_publication_rate.csv"),
+                           show_col_types = FALSE)
+stopifnot(projection$n_pending_matches == 0)
+before_rulings |>
+  inner_join(aim1_a27, by = "metric", suffix = c("_before", "_with")) |>
+  mutate(quantity = recode(metric, published = "Published", n_evaluated = "Denominator",
+                           publication_rate = "Publication rate, %",
+                           ci_lower = "95% CI, lower end", ci_upper = "95% CI, upper end")) |>
+  filter(quantity != metric) |>
+  select(quantity, value_before, value_with) |>
+  arrange(match(quantity, c("Published", "Denominator"))) |>
+  kable(col.names = c("quantity", "before the rulings", "with them"),
+        caption = "The publication rate before and with the 17 matches")
+```
 
-The denominator does not move, because every one of these abstracts is already
-evaluated and counted as unpublished. The time-to-publication summaries, the
-survival curves and both regression models will move as well. They are not
-projected here, because they need the publication dates that only a full re-run
-supplies.
+The denominator does not move, because every one of these abstracts was already
+evaluated and counted as unpublished. Three other things moved:
+
+- Randomized trials are still published more often, by 15.8 points (was 14.5).
+- The difference by the first author's gender is larger: 7.0 points, p = 0.008 (was 5.4,
+  p = 0.034).
+- **The difference between the United States and other countries is gone**: 3.6 points,
+  p = 0.20 (was 6.3, p = 0.020).
+
+The rulings were made after two reviewers had decided, and with their decisions in view.
+So they count for the outcome and not for the agreement between reviewers:
+`keep_independent_reviews()` leaves them out of `R/10_interrater.R`, and that result is
+unchanged (370 abstracts, 97.3%, kappa 0.987).
 
 ### A27.2 The rulings
 
@@ -2927,14 +2944,15 @@ problem. The published rate should be read as a floor that manual searching
 keeps raising, and the abstracts re-examined here were not a random sample, so
 the number still missing cannot be estimated from them.
 
-### A27.6 Closing it out
+### A27.6 How they were entered
 
-1. Enter the 17 matches, with their PMIDs, in the decision log and export
-   `output/manual_review_decisions.csv`.
-2. `tests/testthat/test-pending_adjudications.R` then fails, by design, because
-   the file still calls them pending. Set `record_status` to `recorded`.
-3. Run `scripts/update_saved_inputs.R` and `reproduce.R --accept` (A32), and update the
-   README, `docs/manuscript_claims.csv` and the manuscripts.
+1. The 17 matches, with their PMIDs, were added to `output/manual_review_decisions.csv`,
+   and `record_status` in `docs/pending_adjudications.csv` was set to `recorded`.
+   `tests/testthat/test-pending_adjudications.R` checks that the two agree.
+2. `scripts/update_saved_inputs.R` fetched the papers, and `reproduce.R --accept` built
+   every table again (A32).
+3. The online review sheet does not hold them yet. An export of it would drop them, and the
+   same test would fail.
 
 ## A28. The 2022 Congress Is Dated 25 Days Early
 
@@ -2944,10 +2962,10 @@ the number still missing cannot be estimated from them.
 
 | quantity | as configured | with 2022-12-01 |
 |---|---:|---:|
-| Published | 170 | 170 |
+| Published | 179 | 179 |
 | Median months to publication | 13.6 | 13.6 |
 | Lower quartile | 5.7 | 5.0 |
-| Upper quartile | 22.4 | 22.3 |
+| Upper quartile | 21.8 | 21.4 |
 | Shortest interval | 0.5 | 0.0 |
 
 No abstract crosses the pre-congress line in either direction, and
@@ -2961,8 +2979,8 @@ its date falls inside the meeting but is not the opening day. That is worth two
 days. **The other ten dates have not been checked against a source.**
 
 The date is not corrected here. Doing so changes the committed
-time-to-publication figures, and it should happen once, together with the A27
-rulings. It is registered in `tests/expected_failures.yaml` so that it cannot be
+time-to-publication figures, and the principal investigator has not ruled on it. It was
+not part of entering the A27 rulings. It is registered in `tests/expected_failures.yaml` so that it cannot be
 forgotten.
 
 ## A29. Why a Clean Clone Reports 172
@@ -3092,7 +3110,7 @@ Three weaknesses of the logistic model, and one of its wording.
 
 - **Odds ratios are hard to read.** An odds ratio of 2.5 is easily read as "2.5 times
   as likely". Here it stands for a chance that is twice as high.
-- **The congress year was left out,** although the rate runs from 5.6% to 31.1%.
+- **The congress year was left out,** although the rate runs from 5.6% to 37.8%.
 - **The number of authors was a straight line,** which A30 shows it is not.
 - **"Sooner" was wrong.** The README said that randomized trials were published
   sooner, because their hazard ratio is above 1. Where most abstracts never become a
@@ -3238,16 +3256,19 @@ counted as evaluated, and the other 31 stood among the 55 without an outcome.
 ```{r a33-comparison, echo=FALSE, message=FALSE}
 read_csv(here("docs", "results_with_videos", "comparison.csv"),
          show_col_types = FALSE) |>
-  kable(caption = "The first analysis, with the videos, and the present one")
+  kable(caption = "The first analysis, with the videos, and the one without them, before the rulings of A27")
 ```
 
-- The rate rises from 16.2% to 17.4%. Of the 118 evaluated videos 8 had a paper, 6.8%.
-- Randomized trials still have the higher chance of a paper, by 14.5 points.
-- Two differences between groups are now below p = 0.05. US abstracts became papers less
+- The rate rose from 16.2% to 17.4%. Of the 118 evaluated videos 8 had a paper, 6.8%.
+- Randomized trials still had the higher chance of a paper, by 14.5 points.
+- Two differences between groups fell below p = 0.05. US abstracts became papers less
   often than others, and abstracts with a male first author less often than those with a
   female one. Nothing that was below 0.05 moved above it.
 
 ### A33.4 How far to trust the two new differences
+
+*The 17 rulings of A27 came after this. They took the difference by location back above
+0.05 and made the one by gender larger. The numbers below are from before them.*
 
 Not as far as the trial design. In 500 bootstrap resamples the trial design stayed below
 p = 0.05 in 90.8%, location in 66.6% and the first author's gender in 53.2%. Leaving out

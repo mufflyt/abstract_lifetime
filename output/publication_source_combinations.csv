@@ -7,15 +7,23 @@ PubMed + Semantic Scholar,2,15
 Europe PMC + Semantic Scholar + OpenAlex,3,10
 Europe PMC,1,9
 Semantic Scholar,1,8
+"PubMed + Europe PMC + Reviewer, by hand",3,4
+"PubMed + Europe PMC + Semantic Scholar + OpenAlex + Reviewer, by hand",5,3
 Europe PMC + Semantic Scholar,2,3
-"PubMed + Europe PMC + Semantic Scholar + OpenAlex + Reviewer, by hand",5,2
+"Reviewer, by hand",1,3
 Europe PMC + Semantic Scholar + CrossRef,3,2
 PubMed + Europe PMC + OpenAlex,3,2
+"PubMed + Semantic Scholar + Reviewer, by hand",3,2
+"Europe PMC + Reviewer, by hand",2,2
 PubMed + OpenAlex,2,2
 Semantic Scholar + OpenAlex,2,2
+"Semantic Scholar + Reviewer, by hand",2,2
 Europe PMC + Semantic Scholar + OpenAlex + CrossRef,4,1
+"Europe PMC + Semantic Scholar + OpenAlex + Reviewer, by hand",4,1
+"PubMed + Europe PMC + Semantic Scholar + Reviewer, by hand",4,1
 "PubMed + Semantic Scholar + OpenAlex + Reviewer, by hand",4,1
 Europe PMC + OpenAlex + CrossRef,3,1
+"Europe PMC + Semantic Scholar + Reviewer, by hand",3,1
 PubMed + Semantic Scholar + CrossRef,3,1
 Europe PMC + OpenAlex,2,1
-"Reviewer, by hand",1,1
+"PubMed + Reviewer, by hand",2,1

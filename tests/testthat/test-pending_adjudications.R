@@ -166,3 +166,29 @@ test_that("logging goes to the console only when asked for", {
   expect_silent(project_pending_adjudications(
     mock_rulings(), mock_cohort(), verbose = FALSE))
 })
+
+test_that("a ruling counts for the outcome and not for the agreement", {
+  # 2027-01-01. Seventeen rulings against both reviewers would have read as
+  # seventeen disagreements between reviewers.
+  ruled <- tibble::tibble(
+    abstract_id = "A1", reviewer = c("R01", "R02", "R03"),
+    manual_decision = c("no_match", "no_match", "match"),
+    reviewer_notes = c(NA, "not listed", "PI ruling, 2026-12-25"))
+  expect_equal(keep_independent_reviews(ruled, verbose = FALSE)$reviewer,
+               c("R01", "R02"))
+  expect_equal(keep_independent_reviews(ruled[1:2, ], verbose = FALSE), ruled[1:2, ])
+
+  logged_rulings <- dplyr::filter(
+    decision_log, startsWith(dplyr::coalesce(.data$reviewer_notes, ""), "PI ruling"))
+  expect_setequal(logged_rulings$abstract_id,
+                  rulings$abstract_id[rulings$ruling == "match"])
+  agreement <- read_quiet("output", "interrater_agreement.csv")
+  reviewed_twice <- keep_independent_reviews(decision_log, verbose = FALSE) |>
+    dplyr::filter(.data$reviewer != "AUTO",
+                  .data$abstract_id %in% cohort$abstract_id) |>
+    dplyr::summarise(reviewers = dplyr::n_distinct(.data$reviewer),
+                     .by = "abstract_id") |>
+    dplyr::filter(.data$reviewers > 1)
+  expect_equal(agreement$value[agreement$metric == "n_multi_reviewed"],
+               nrow(reviewed_twice))
+})

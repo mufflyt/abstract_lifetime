@@ -4,8 +4,8 @@ practice_type,practice_type,item-level,957,781,81.6,0,176,18.4
 cited_by_count,cited_by_count,item-level,957,769,80.4,0,188,19.6
 journal_impact_proxy,journal_impact_proxy,item-level,957,769,80.4,0,188,19.6
 first_author_first,first_author_first,item-level,957,764,79.8,0,193,20.2
-months_to_pub,months_to_pub,item-level,957,706,73.8,0,251,26.2
 state_unified,state_unified,item-level,957,695,72.6,0,262,27.4
+months_to_pub,months_to_pub,item-level,957,689,72,0,268,28
 subspecialty_unified,subspecialty_unified,item-level,957,644,67.3,0,313,32.7
 sample_size,sample_size,item-level,957,356,37.2,0,601,62.8
 gender_unified,gender_unified,item-level,957,23,2.4,0,934,97.6

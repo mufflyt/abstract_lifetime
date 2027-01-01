@@ -1,9 +1,9 @@
 metric,value
 total_abstracts,957
 n_evaluated,933
-published,162
-not_published,771
+published,179
+not_published,754
 pending_review,24
-publication_rate,17.4
-ci_lower,15.1
-ci_upper,19.9
+publication_rate,19.2
+ci_lower,16.8
+ci_upper,21.8

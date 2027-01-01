@@ -13,7 +13,7 @@ Until 2026-12-31 the step that merges the search results dropped two kinds of
 papers: every regular JMIG paper of 2012 to 2023, and every paper already listed
 for another abstract. Reviewers later linked papers to 32 abstracts that the
 pipeline had left unmatched, and the searches had found 27 of those papers. The
-code is fixed. The committed results are not re-run, so 17.4% still carries the
+code is fixed. The committed results are not re-run, so 19.2% still carries the
 loss (F20).
 
 **2. The abstracts are the first part of each program, not a random sample.**
@@ -22,8 +22,8 @@ the full supplement: 1,154 of 7,711 items in all. What was captured is the first
 pages in printed order. Two congresses, 2022 and 2023, are complete for oral
 presentations. The other ten stop inside the oral block.
 
-- The rate falls with position in the program (odds ratio 0.523 across the
-  captured pages, p = 0.029, adjusted for year), so a complete program would
+- The rate falls with position in the program (odds ratio 0.557 across the
+  captured pages, p = 0.043, adjusted for year), so a complete program would
   probably give a lower rate. Randomized trials are more frequent in the last
   captured fifth, which works the other way.
 - Read the rate as one for **oral presentations early in the program**.
@@ -37,7 +37,7 @@ query also returns 526 regular articles, which gives 8,237 if they are counted.
 **3. 24 abstracts have no settled outcome.** The matching was not sure of them and no
 person has looked. They are left out of the denominator. All are from 2012 to 2017, so
 they are older than the rest (p = 0.009); nothing else sets them clearly apart. The rate would be
-16.9% if none of them was published and 19.4% if all were
+18.7% if none of them was published and 21.2% if all were
 (`output/unresolved_vs_evaluated.csv`).
 
 **4. Videos may be left from 2012 to 2017.** The study is about oral presentations, and
@@ -46,7 +46,7 @@ oral heading, all from 2018 to 2021, and these were left out on 2027-01-01, afte
 first results were known. For the 572 abstracts of 2012 to 2017, the log holds a person's decision on 9.
 The notes of the two reviewers agree word for word, so the 149 rest on one look (F27).
 
-**5. Two papers are each credited to two abstracts.** The 162 published abstracts
+**5. Two papers are each credited to two abstracts.** The 179 published abstracts
 rest on 160 papers. That can be right, because two abstracts can become one
 paper. They are marked in `final_pmid_shared` and listed in
 `output/shared_publication_matches.csv` (F17).
@@ -74,8 +74,8 @@ the basis of the human review (F14).
 
 **10. The 2022 congress is dated 25 days early** in `config.yml`, 6 November instead
 of 1 December. Its times run about 0.8 months too long. No outcome changes and
-the median stays at 13.7 months, but the lower quartile would move from 5.0 to
-4.8. Apart from 2023, the other years have not been checked (F19, A28).
+the median stays at 13.6 months, but the lower quartile would move from 5.7 to
+5.0. Apart from 2023, the other years have not been checked (F19, A28).
 
 ## The covariates
 
@@ -96,7 +96,7 @@ difference between male and female first authors rests on this.
 **14. 14 abstracts from US hospitals count as foreign,** because "Israel" is found in
 "Beth Israel" and "Mexico" in "New Mexico" (F22). The publication rate does not
 use this variable. With the 14 corrected, the difference between US and other abstracts is
-6.4 points instead of 6.3.
+3.7 points instead of 3.6, and still not clear.
 
 **15. Two tables are not publication rates.** `aim1_by_practice_type.csv` and
 `aim1_by_subspecialty.csv` use the affiliation on the matched paper, which only
@@ -104,9 +104,9 @@ published abstracts have. Columns in both files show this (F4).
 
 ## The models
 
-**16. Two terms do not have a constant effect:** number of authors (p = 0.018) and US
-location (p = 0.008). The reported model stratifies on both, which restores the
-assumption (global p = 0.602). The effect of the number of authors is also given
+**16. Two terms do not have a constant effect:** number of authors (p = 0.041) and US
+location (p = 0.004). The reported model stratifies on both, which restores the
+assumption (global p = 0.613). The effect of the number of authors is also given
 as it changes over time.
 
 **17. One of the ten parts of the matching score never adds a point.** The keyword

@@ -21,41 +21,37 @@ methods follow the
 
 ## The answer so far
 
-**17.4%** of the oral presentations became a full paper: **162 of 933** (95% CI
-15.1 to 19.9). Half of those papers appeared within **13.7 months** of the congress
-(middle half: 5.0 to 22.6 months). Across all specialties, the Cochrane review
+**19.2%** of the oral presentations became a full paper: **179 of 933** (95% CI
+16.8 to 21.8). Half of those papers appeared within **13.6 months** of the congress
+(middle half: 5.7 to 21.8 months). Across all specialties, the Cochrane review
 finds 37.3%.
 
-![Flow chart: 1,154 presentations collected from the first pages of each AAGL congress program. 197 videos left out, 48 that the journal lists as videos and 149 that two reviewers marked as videos. Of the 957 oral presentations, 24 left out because no person has checked the possible paper. Of the 933 with a known answer, 162 became a paper, 17.4 percent, and 771 did not: for 729 no paper was found, and for 42 the paper was older than the congress. STROBE participant-flow chart.](output/figures/figure1_strobe_flowchart.png)
+![Flow chart: 1,154 presentations collected from the first pages of each AAGL congress program. 197 videos left out, 48 that the journal lists as videos and 149 that two reviewers marked as videos. Of the 957 oral presentations, 24 left out because no person has checked the possible paper. Of the 933 with a known answer, 179 became a paper, 19.2 percent, and 754 did not: for 712 no paper was found, and for 42 the paper was older than the congress. STROBE participant-flow chart.](output/figures/figure1_strobe_flowchart.png)
 
-*Figure 1. From 1,154 presentations to 162 published papers.* The study covers
+*Figure 1. From 1,154 presentations to 179 published papers.* The study covers
 957 oral presentations. 24 of them have no settled outcome yet and are left out
 of the percentage.
 
-**Randomized trials were published about twice as often** as other abstracts: 30.8%
-against 16.4%, with the other characteristics held equal (difference 14.5
-percentage points, 95% CI 4.9 to 24.0). They were not published sooner: half of the
+**Randomized trials were published about twice as often** as other abstracts: 34.0%
+against 18.1%, with the other characteristics held equal (difference 15.8
+percentage points, 95% CI 6.0 to 25.7). They were not published sooner: half of the
 papers appeared within about 14 months in both groups.
 
-![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Drawn in blue, a clear difference: randomized trials 30.8 percent against 16.4 for all other study designs, United States 15.2 against other countries 21.5, male first author 15.2 against female 20.6. Drawn in grey, without a clear difference: multicenter 22.8 against all others 17.6, academic centers 19.2 against other institutions 15.7.](output/figures/chances_by_group.png)
+![Dot chart of the chance of a full paper for five pairs of groups, with 95% confidence intervals. Drawn in blue, a clear difference: randomized trials 34.0 percent against 18.1 for all other study designs, male first author 16.3 against female 23.2. Drawn in grey, without a clear difference: multicenter 26.0 against all others 19.4, academic centers 21.2 against other institutions 17.2, United States 18.3 against other countries 21.8.](output/figures/chances_by_group.png)
 
 *Which abstracts became papers.* Each dot is the chance of a full paper for one group.
 All figures and models are in [docs/RESULTS.md](docs/RESULTS.md).
 
 > **The rate is likely to rise.**
 >
-> - On 2026-12-25 the principal investigator ruled on 29 abstracts. 17 are matches
->   that the decision log does not hold yet. With them the result is **179 of 933
->   (19.2%, 95% CI 16.8–21.8)**. See
->   [pending_adjudications.csv](docs/pending_adjudications.csv).
-> - On 2026-12-31 a fault in the search was repaired that had lost papers. The
->   repaired search found more likely matches, which wait for a reviewer. See
->   [failure mode F20](docs/FAILURE_MODES.md).
->
-> Until these are settled, every number here describes the committed data.
+> On 2026-12-31 a fault in the search was repaired that had lost papers. The
+> repaired search found more likely matches, which wait for a reviewer. Until they
+> are settled, every number here describes the committed data. See
+> [failure mode F20](docs/FAILURE_MODES.md).
 
 **It was 16.2% until 2027-01-01.** Then 149 videos that had been counted as oral
-presentations were left out. [What that changed](docs/RESULTS.md#what-leaving-out-the-videos-changed)
+presentations were left out, which gave 162 of 933, or 17.4%. And 17 papers were added
+that the principal investigator had confirmed. [What each step changed](docs/RESULTS.md#what-leaving-out-the-videos-changed)
 
 **Before you quote the rate**, read the first two entries of
 [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The search missed papers, and for ten

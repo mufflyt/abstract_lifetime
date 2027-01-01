@@ -1,8 +1,8 @@
 subspecialty,n,n_published,rate,availability_among_published,availability_among_unpublished,outcome_conditional_stratifier
-FPMRS,8,8,100,79.6,2.5,TRUE
-REI,1,1,100,79.6,2.5,TRUE
-obstetrics,10,10,100,79.6,2.5,TRUE
-general_OBGYN,100,88,88,79.6,2.5,TRUE
-MIGS,24,21,87.5,79.6,2.5,TRUE
-GYN_ONC,4,1,25,79.6,2.5,TRUE
-urology,1,0,0,79.6,2.5,TRUE
+FPMRS,8,8,100,72.1,2.5,TRUE
+REI,1,1,100,72.1,2.5,TRUE
+obstetrics,10,10,100,72.1,2.5,TRUE
+general_OBGYN,100,88,88,72.1,2.5,TRUE
+MIGS,24,21,87.5,72.1,2.5,TRUE
+GYN_ONC,4,1,25,72.1,2.5,TRUE
+urology,1,0,0,72.1,2.5,TRUE

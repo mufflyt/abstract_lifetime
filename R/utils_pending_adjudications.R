@@ -249,3 +249,56 @@ project_pending_adjudications <- function(rulings, cohort, verbose = TRUE) {
               projection$ci_upper_projected)
   projection
 }
+
+#' Keep the decisions that reviewers made on their own
+#'
+#' A ruling of the principal investigator settles an abstract after its
+#' reviewers have decided, and with their decisions in view. It counts for the
+#' outcome. It says nothing about how often two reviewers agree, so the
+#' agreement is measured without it. A ruling is known by its note, which
+#' starts with "PI ruling".
+#'
+#' @param decision_log Data frame. The decision log, one row per decision, with
+#'   the column `reviewer_notes`.
+#' @param verbose Logical flag. `TRUE` tells on the console how many rows go in
+#'   and how many are left.
+#' @return `decision_log` without the rulings. Columns and order stay the same.
+#'
+#' @importFrom assertthat assert_that has_name is.flag
+#' @importFrom dplyr coalesce filter
+#'
+#' @examples
+#' decision_log <- data.frame(
+#'   abstract_id = c("A1", "A1", "A1"), reviewer = c("R01", "R02", "R03"),
+#'   manual_decision = c("no_match", "no_match", "match"),
+#'   reviewer_notes = c(NA, "not listed", "PI ruling, 2026-12-25"))
+#'
+#' # 1. The ruling goes, the two reviews stay.
+#' keep_independent_reviews(decision_log = decision_log,
+#'                          verbose = FALSE)$reviewer
+#' #> [1] "R01" "R02"
+#'
+#' # 2. A review by the same person without the note is a review.
+#' own_review <- transform(decision_log, reviewer_notes = NA_character_)
+#' nrow(keep_independent_reviews(decision_log = own_review, verbose = FALSE))
+#' #> [1] 3
+#'
+#' # 3. A log without rulings comes back as it was.
+#' two_reviews <- decision_log[1:2, ]
+#' identical(keep_independent_reviews(decision_log = two_reviews,
+#'                                    verbose = FALSE), two_reviews)
+#' #> [1] TRUE
+#' @export
+keep_independent_reviews <- function(decision_log, verbose = TRUE) {
+  assertthat::assert_that(is.data.frame(decision_log),
+                          assertthat::has_name(decision_log, "reviewer_notes"),
+                          assertthat::is.flag(verbose))
+  say_pending(verbose, "Input: %d decisions", nrow(decision_log))
+  independent_reviews <- decision_log |>
+    dplyr::filter(!startsWith(
+      dplyr::coalesce(as.character(.data$reviewer_notes), ""), "PI ruling"))
+  say_pending(verbose, "Output: %d decisions, %d rulings left out",
+              nrow(independent_reviews),
+              nrow(decision_log) - nrow(independent_reviews))
+  independent_reviews
+}

@@ -27,7 +27,7 @@
 | [17](#17-which-of-two-text-rules-is-wrong-for-10-abstracts-that-report-significance-but-no-numbers) | Which of two text rules is wrong for 10 abstracts that report significance but no numbers? | a repair |
 | [18](#18-should-pubmed-be-asked-for-the-260-missing-abstract-texts-that-were-never-requested) | Should PubMed be asked for the 260 missing abstract texts that were never requested? | a repair |
 | [19](#19-should-the-list-of-conflicting-genders-be-made-again-to-match-the-data) | Should the list of conflicting genders be made again, to match the data? | a repair |
-| [20](#20-should-the-comparison-of-abstract-and-paper-include-the-16-matches-that-only-a-reviewer-confirmed) | Should the comparison of abstract and paper include the 16 matches that only a reviewer confirmed? | a repair |
+| [20](#20-should-the-comparison-of-abstract-and-paper-include-the-33-matches-that-only-a-reviewer-confirmed) | Should the comparison of abstract and paper include the 33 matches that only a reviewer confirmed? | a repair |
 
 **A ruling** is a decision about the study. **A new search** would bring new candidate papers, which then have to be scored and reviewed. **A repair** is work on the code or the data that changes no result.
 
@@ -43,15 +43,15 @@ The checks stay green while exactly these tests fail. When one starts to pass, t
 
 ## 1. Should the 2022 congress date be corrected, which shortens its times by 25 days?
 
-**What is known.** config.yml has 6 November 2022. The meeting ran from 1 to 4 December 2022 in Aurora, Colorado. So every 2022 time is about 0.8 months too long. No abstract changes its outcome and the rate stays. The median stays at 13.7 months, and the lower quartile would move from 5.0 to 4.8. The 2023 date is right, and the other ten have not been checked.
+**What is known.** config.yml has 6 November 2022. The meeting ran from 1 to 4 December 2022 in Aurora, Colorado. So every 2022 time is about 0.8 months too long. No abstract changes its outcome and the rate stays. The median stays at 13.6 months, and the lower quartile would move from 5.7 to 5.0. The 2023 date is right, and the other ten have not been checked.
 
-**To decide.** Whether to correct the date and run the analysis again. It is best done once, together with the pending rulings, and after the other ten dates are checked.
+**To decide.** Whether to correct the date and run the analysis again. It is best done once, after the other ten dates are checked.
 
 **The test.** "the configured date falls inside the meeting where that is known" in `tests/testthat/test-congress_dates.R`. More in docs/technical_appendix.Rmd A28.
 
 ## 2. Two papers are each credited to two abstracts. Which abstract does each belong to, or is it both?
 
-**What is known.** PMID 32604198 is credited to AAGL2019_036 and AAGL2019_081, two reviews of hidden uterine cancer that may have been published as one. PMID 39490893 is credited to AAGL2022_081 and AAGL2023_027. It is about retained products of conception and fits the second. The 162 published abstracts therefore rest on 160 papers.
+**What is known.** PMID 32604198 is credited to AAGL2019_036 and AAGL2019_081, two reviews of hidden uterine cancer that may have been published as one. PMID 39490893 is credited to AAGL2022_081 and AAGL2023_027. It is about retained products of conception and fits the second. The 179 published abstracts therefore rest on 177 papers.
 
 **To decide.** For each of the two papers: one abstract, or both. The evidence is in output/shared_publication_matches.csv.
 
@@ -75,7 +75,7 @@ The checks stay green while exactly these tests fail. When one starts to pass, t
 
 ## 5. Should what is read from the text count as missing, and not as "no", where there is no text?
 
-**What is known.** 275 of 957 abstracts have no text: all 187 of 2017 and 2018, and 88 of 2012 to 2016. Four of them were withdrawn. For the other 271, every yes/no variable that is read from the text says "no", which means "not seen". The congresses without text do not stand out in the rate: 2017 has the lowest (5.6%) and 2018 one of the highest (26.7%).
+**What is known.** 275 of 957 abstracts have no text: all 187 of 2017 and 2018, and 88 of 2012 to 2016. Four of them were withdrawn. For the other 271, every yes/no variable that is read from the text says "no", which means "not seen". The congresses without text do not stand out in the rate: 2017 has the lowest (5.6%) and 2018 one of the higher ones (30.0%).
 
 **To decide.** Count these values as missing, which takes the abstracts out of models that use them, or keep "no" and say so. Getting the texts would settle it, and needs access to the printed supplements.
 
@@ -193,9 +193,9 @@ The checks stay green while exactly these tests fail. When one starts to pass, t
 
 **The test.** "gender_conflict marks exactly the abstracts in the conflict log" in `tests/testthat/test-cycle20_gender_resolution.R`. More in tests/loop/LEDGER.md cycle 23.
 
-## 20. Should the comparison of abstract and paper include the 16 matches that only a reviewer confirmed?
+## 20. Should the comparison of abstract and paper include the 33 matches that only a reviewer confirmed?
 
-**What is known.** data/processed/fidelity_checks.csv compares 194 abstracts, those with the class definite (123) or probable (71), with their papers. 16 of the 162 published abstracts are not in it: 11 of the class possible and 5 no_match, which a reviewer matched by hand.
+**What is known.** data/processed/fidelity_checks.csv compares 194 abstracts, those with the class definite (123) or probable (71), with their papers. 33 of the 179 published abstracts are not in it: 11 of the class possible and 22 no_match, which a reviewer matched by hand.
 
 **To decide.** Adding them changes no result. It could show that one of these papers is another study, and that would need a ruling.
 

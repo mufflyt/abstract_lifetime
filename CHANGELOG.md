@@ -9,8 +9,26 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 
 ## [Unreleased]
 
-**The headline is 162 of 933 (17.4%).** It was 170 of 1,051 (16.2%) until 2027-01-01, with
-149 videos in the study. The papers that the later searches found still wait for rulings.
+**The headline is 179 of 933 (19.2%).** It was 170 of 1,051 (16.2%) until 2027-01-01, with
+149 videos in the study, and 162 of 933 (17.4%) before 17 rulings were entered the same day.
+The papers that the later searches found still wait for rulings.
+
+### Changed: the 17 matches of 2026-12-25 are entered
+
+- **17 abstracts that the principal investigator ruled published are now counted**
+  (appendix A27). The published go from 162 to 179 and the rate from 17.4% to 19.2% (95% CI
+  16.8 to 21.8). Median time to the paper: 13.6 months (was 13.7).
+- **The difference between US and other abstracts is gone** (−3.6 points, p = 0.20, was −6.3,
+  p = 0.020). The difference by the first author's gender is larger (−7.0 points, p = 0.008,
+  was −5.4, p = 0.034), and is at p = 0.057 with a level for each congress. Randomized trials:
+  +15.8 points (was +14.5).
+- 2018 to 2023 alone gives 30.1%, and 2012 to 2017 gives 11.5%.
+- `keep_independent_reviews()` is new. It leaves the rulings out of the agreement between
+  reviewers, because they were made with the reviewers' answers in view. That result is
+  unchanged.
+- The tables from before the rulings are in `docs/results_before_rulings/`. The comparison
+  with and without the videos uses them, so that it shows one change at a time.
+- Every table, figure, document and both manuscripts are updated.
 
 ### Added: the manuscript has an abstract, a discussion, a conclusion and references
 
@@ -22,7 +40,7 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
   (72 of 205, 35.1%), so "no prior study" is gone. The test against the 50-abstract list is
   replaced by what the reviewers accepted (F26). The data are no longer called deidentified,
   because they hold the names of the abstracts' authors.
-- The rate is also given for 2012 to 2017 (11.5%) and 2018 to 2023 (25.7%), because
+- The rate is also given for 2012 to 2017 (11.5%) and 2018 to 2023 (25.7%, and 30.1% with the rulings above), because
   reviewers looked at 9 of 572 abstracts of the first period and 370 of 385 of the second.
 - The main text went from about 5,000 to 2,800 words. Detail on the searches, the scores and
   the model checks stays in the technical appendix, and nine limitations became five.

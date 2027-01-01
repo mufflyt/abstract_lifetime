@@ -2,21 +2,21 @@ claim_id,claim,value,unit,source_file,source_expr,tolerance,appears_in
 cohort_total,Abstracts in the assembled cohort,957,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""total_abstracts""]",0,README.md; docs/COHORT_ASSEMBLY.md; abstract_results_section.Rmd
 cohort_evaluated,Abstracts evaluated (the denominator),933,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""n_evaluated""]",0,README.md; docs/OUTCOME_DEFINITION.md
 cohort_unresolved,Abstracts whose match was never resolved and are held out of the denominator,24,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""pending_review""]",0,README.md; docs/ADJUDICATION.md
-cohort_not_published,Evaluated abstracts not matched to a publication,771,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""not_published""]",0,docs/COHORT_ASSEMBLY.md
-n_published,Abstracts reaching full publication,162,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""published""]",0,README.md; abstract_results_section.Rmd
-publication_rate,Publication rate among evaluated abstracts,17.4,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""publication_rate""]",0.05,README.md; NEWS.md; abstract_results_section.Rmd
-publication_rate_ci_lower,Wilson lower bound on the publication rate,15.1,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""ci_lower""]",0.05,README.md
-publication_rate_ci_upper,Wilson upper bound on the publication rate,19.9,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""ci_upper""]",0.05,README.md
-ttp_n_with_dates,Published abstracts with a usable interval,162,count,output/aim2_time_to_pub.csv,"d$value[d$metric == ""n_with_dates""]",0,docs/RESULTS_PROVENANCE.md
+cohort_not_published,Evaluated abstracts not matched to a publication,754,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""not_published""]",0,docs/COHORT_ASSEMBLY.md
+n_published,Abstracts reaching full publication,179,count,output/aim1_publication_rate.csv,"d$value[d$metric == ""published""]",0,README.md; abstract_results_section.Rmd
+publication_rate,Publication rate among evaluated abstracts,19.2,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""publication_rate""]",0.05,README.md; NEWS.md; abstract_results_section.Rmd
+publication_rate_ci_lower,Wilson lower bound on the publication rate,16.8,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""ci_lower""]",0.05,README.md
+publication_rate_ci_upper,Wilson upper bound on the publication rate,21.8,percent,output/aim1_publication_rate.csv,"d$value[d$metric == ""ci_upper""]",0.05,README.md
+ttp_n_with_dates,Published abstracts with a usable interval,179,count,output/aim2_time_to_pub.csv,"d$value[d$metric == ""n_with_dates""]",0,docs/RESULTS_PROVENANCE.md
 ttp_n_pre_congress,Published abstracts dated before their congress and excluded from the interval,0,count,output/aim2_time_to_pub.csv,"d$value[d$metric == ""n_pre_congress""]",0,docs/RESULTS_PROVENANCE.md
-ttp_median,Median months from congress to publication,13.7,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""median_months""]",0.05,README.md; abstract_results_section.Rmd
-ttp_q1,First quartile of months to publication,5,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""q1_months""]",0.05,README.md
-ttp_q3,Third quartile of months to publication,22.6,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""q3_months""]",0.05,README.md
-cox_rct_hr,Hazard ratio for randomized design,1.932,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.005,docs/STATISTICAL_ANALYSIS.md
-cox_academic_hr,Hazard ratio for academic affiliation,1.23,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""is_academicTRUE""]",0.005,docs/STATISTICAL_ANALYSIS.md
-cox_nauthors_hr,Hazard ratio per additional author averaged over follow-up,1.035,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""n_authors""]",0.005,docs/STATISTICAL_ANALYSIS.md
-ph_global_p,Global Schoenfeld test for proportional hazards,0.042,p_value,output/cox_ph_assumption.csv,d$p_value[1],5e-4,docs/STATISTICAL_ANALYSIS.md
-ph_remediated_p,Global Schoenfeld test after stratifying on the violating term,0.602,p_value,output/cox_ph_assumption.csv,d$remediated_global_p[1],5e-4,docs/STATISTICAL_ANALYSIS.md
+ttp_median,Median months from congress to publication,13.6,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""median_months""]",0.05,README.md; abstract_results_section.Rmd
+ttp_q1,First quartile of months to publication,5.7,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""q1_months""]",0.05,README.md
+ttp_q3,Third quartile of months to publication,21.8,months,output/aim2_time_to_pub.csv,"d$value[d$metric == ""q3_months""]",0.05,README.md
+cox_rct_hr,Hazard ratio for randomized design,1.962,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.005,docs/STATISTICAL_ANALYSIS.md
+cox_academic_hr,Hazard ratio for academic affiliation,1.24,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""is_academicTRUE""]",0.005,docs/STATISTICAL_ANALYSIS.md
+cox_nauthors_hr,Hazard ratio per additional author averaged over follow-up,1.052,hazard_ratio,output/aim2b_cox_regression.csv,"d$estimate[d$term == ""n_authors""]",0.005,docs/STATISTICAL_ANALYSIS.md
+ph_global_p,Global Schoenfeld test for proportional hazards,0.048,p_value,output/cox_ph_assumption.csv,d$p_value[1],5e-4,docs/STATISTICAL_ANALYSIS.md
+ph_remediated_p,Global Schoenfeld test after stratifying on the violating term,0.613,p_value,output/cox_ph_assumption.csv,d$remediated_global_p[1],5e-4,docs/STATISTICAL_ANALYSIS.md
 sens_definite_only_rate,Publication rate counting definite matches only,12.9,percent,output/sensitivity_analyses.csv,"d$rate[d$scenario == ""Definite only""]",0.05,docs/STATISTICAL_ANALYSIS.md
 sens_definite_probable_rate,Publication rate counting definite and probable matches,20.3,percent,output/sensitivity_analyses.csv,"d$rate[d$scenario == ""Definite + probable""]",0.05,docs/STATISTICAL_ANALYSIS.md
 cox_model_n,Abstracts in the Cox model frame,901,count,output/cox_ph_support.csv,"d$value[d$metric == ""cox_n""]",0,docs/STATISTICAL_ANALYSIS.md
@@ -26,18 +26,18 @@ aic_proportional,AIC of the proportional-hazards Cox fit,2150.6,aic,output/cox_p
 aic_time_varying,AIC of the time-varying Cox fit,2145.9,aic,output/cox_ph_support.csv,"d$value[d$metric == ""aic_time_varying""]",0.05,docs/STATISTICAL_ANALYSIS.md; appendix A16
 schoenfeld_rho_violator,Spearman correlation of the violator Schoenfeld residuals with time,0.159,correlation,output/cox_ph_support.csv,"d$value[d$metric == ""schoenfeld_rho_violator""]",5e-4,docs/STATISTICAL_ANALYSIS.md; appendix A16
 author_ceiling_pct,Share of the Cox model frame at the author-count ceiling,0.1,percent,output/cox_ph_support.csv,"d$value[d$metric == ""violator_pct_at_ceiling""]",0.05,docs/RESULTS.md; docs/STATISTICAL_ANALYSIS.md; appendix A16
-cox_production_rct_hr,Production-model hazard ratio for randomized design,1.934,ratio,output/aim2b_cox_regression_stratified.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,README.md; docs/RESULTS.md; abstract_results_section.Rmd
-logit_rct_or,Odds ratio for randomized design,2.32,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
-logit_nauthors_or,Odds ratio per additional author,1.046,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""n_authors""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
-tv_nauthors_hr_24mo,Hazard ratio per additional author at 24 months,1.087,ratio,output/cox_time_varying_hr.csv,d$hazard_ratio[d$months == 24],0.0005,docs/RESULTS.md; abstract_results_section.Rmd
-retention_rct,Bootstrap retention of randomized design,90.8,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""is_rct""]",0.05,docs/RESULTS.md
-retention_nauthors,Bootstrap retention of author count,22.8,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""n_authors""]",0.05,docs/RESULTS.md
-pending_ruled_matches,PI-ruled matches not yet in the decision log,17,count,docs/pending_adjudications.csv,"sum(d$ruling == ""match"" & d$record_status == ""pending"")",0,README.md; technical_appendix.Rmd A27
-chance_rct_pct,Chance of publication of randomized trials,30.8,percent,output/publication_chances.csv,"d$chance_pct[d$predictor == ""is_rct"" & as.character(d$group) == ""TRUE""]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
-chance_other_pct,Chance of publication of all other designs,16.4,percent,output/publication_chances.csv,"d$chance_pct[d$predictor == ""is_rct"" & as.character(d$group) == ""FALSE""]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
-chance_rct_gap,Difference between randomized trials and all other designs,14.5,percentage_points,output/publication_chances.csv,"stats::na.omit(d$difference_pct[d$predictor == ""is_rct""])[1]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
-months_rct,Median months to publication of randomized trials,13.8,months,output/final_analytical_dataset.csv,stats::median(d$months_to_pub[d$final_published %in% TRUE & d$is_rct]),0.05,docs/RESULTS.md; abstract_results_section.Rmd
-months_other,Median months to publication of all other designs,13.7,months,output/final_analytical_dataset.csv,stats::median(d$months_to_pub[d$final_published %in% TRUE & !d$is_rct]),0.05,docs/RESULTS.md; abstract_results_section.Rmd
-year_model_rct_or,Odds ratio for randomized design with a level per congress,2.508,ratio,output/congress_year_model.csv,"d$odds_ratio[d$term == ""is_rctTRUE""]",0.005,docs/RESULTS.md; abstract_results_section.Rmd
-chance_one_author,Chance of publication with one author,7.4,percent,output/author_count_curve.csv,d$chance_pct[d$n_authors == 1],0.05,docs/RESULTS.md; abstract_results_section.Rmd
-chance_five_authors,Chance of publication with five authors,21.1,percent,output/author_count_curve.csv,d$chance_pct[d$n_authors == 5],0.05,docs/RESULTS.md; abstract_results_section.Rmd
+cox_production_rct_hr,Production-model hazard ratio for randomized design,1.986,ratio,output/aim2b_cox_regression_stratified.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,README.md; docs/RESULTS.md; abstract_results_section.Rmd
+logit_rct_or,Odds ratio for randomized design,2.373,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""is_rctTRUE""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
+logit_nauthors_or,Odds ratio per additional author,1.067,ratio,output/aim3_logistic_regression.csv,"d$estimate[d$term == ""n_authors""]",0.0005,abstract_results_section.Rmd; aagl_abstract_programmatic.Rmd
+tv_nauthors_hr_24mo,Hazard ratio per additional author at 24 months,1.096,ratio,output/cox_time_varying_hr.csv,d$hazard_ratio[d$months == 24],0.0005,docs/RESULTS.md; abstract_results_section.Rmd
+retention_rct,Bootstrap retention of randomized design,94.0,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""is_rct""]",0.05,docs/RESULTS.md
+retention_nauthors,Bootstrap retention of author count,43.8,percent,output/model_predictor_stability.csv,"d$retention_frequency[d$predictor == ""n_authors""]",0.05,docs/RESULTS.md
+pending_ruled_matches,PI-ruled matches not yet in the decision log,0,count,docs/pending_adjudications.csv,"sum(d$ruling == ""match"" & d$record_status == ""pending"")",0,README.md; technical_appendix.Rmd A27
+chance_rct_pct,Chance of publication of randomized trials,34.0,percent,output/publication_chances.csv,"d$chance_pct[d$predictor == ""is_rct"" & as.character(d$group) == ""TRUE""]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
+chance_other_pct,Chance of publication of all other designs,18.1,percent,output/publication_chances.csv,"d$chance_pct[d$predictor == ""is_rct"" & as.character(d$group) == ""FALSE""]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
+chance_rct_gap,Difference between randomized trials and all other designs,15.8,percentage_points,output/publication_chances.csv,"stats::na.omit(d$difference_pct[d$predictor == ""is_rct""])[1]",0.05,README.md; docs/RESULTS.md; abstract_results_section.Rmd
+months_rct,Median months to publication of randomized trials,13.6,months,output/final_analytical_dataset.csv,stats::median(d$months_to_pub[d$final_published %in% TRUE & d$is_rct]),0.05,docs/RESULTS.md; abstract_results_section.Rmd
+months_other,Median months to publication of all other designs,13.6,months,output/final_analytical_dataset.csv,stats::median(d$months_to_pub[d$final_published %in% TRUE & !d$is_rct]),0.05,docs/RESULTS.md; abstract_results_section.Rmd
+year_model_rct_or,Odds ratio for randomized design with a level per congress,2.751,ratio,output/congress_year_model.csv,"d$odds_ratio[d$term == ""is_rctTRUE""]",0.005,docs/RESULTS.md; abstract_results_section.Rmd
+chance_one_author,Chance of publication with one author,8.5,percent,output/author_count_curve.csv,d$chance_pct[d$n_authors == 1],0.05,docs/RESULTS.md; abstract_results_section.Rmd
+chance_five_authors,Chance of publication with five authors,22.9,percent,output/author_count_curve.csv,d$chance_pct[d$n_authors == 5],0.05,docs/RESULTS.md; abstract_results_section.Rmd

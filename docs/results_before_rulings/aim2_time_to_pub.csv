@@ -1,0 +1,11 @@
+metric,value
+n_published,162
+n_with_dates,162
+n_pre_congress,0
+n_undated,0
+median_months,13.7
+q1_months,5
+q3_months,22.6
+mean_months,17
+min_months,0.5
+max_months,149.8

@@ -132,7 +132,7 @@ test_that("the headline predictors survive dropping any single congress", {
               info = "is_rct loses significance when a congress is dropped")
 })
 
-test_that("the author count keeps its direction but is not significant", {
+test_that("the author count keeps its direction but is not a firm finding", {
   skip_if_no_file(LOO)
   # Pins the result that the full counts gave, so that a return of the cut
   # lists (significant in all twelve refits) cannot pass unnoticed.
@@ -140,5 +140,6 @@ test_that("the author count keeps its direction but is not significant", {
     filter(term == "n_authors")
   skip_if(nrow(author_refits) == 0, "n_authors not in this model")
   expect_true(all(author_refits$ratio > 1))
-  expect_true(all(author_refits$p_value >= 0.05))
+  # Since the 17 rulings of appendix A27, two of the twelve refits are below 0.05.
+  expect_lte(sum(author_refits$p_value < 0.05), 2)
 })

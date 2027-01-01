@@ -1,5 +1,5 @@
 term,estimate,std.error,statistic,p.value,conf.low,conf.high
-is_rctTRUE,1.934,0.21,3.145,0.002,1.282,2.918
-is_academicTRUE,1.191,0.18,0.975,0.33,0.838,1.694
-gender_unifiedmale,0.686,0.168,-2.246,0.025,0.493,0.953
-is_multicenterTRUE,1.143,0.299,0.447,0.655,0.636,2.054
+is_rctTRUE,1.986,0.201,3.417,0.001,1.34,2.945
+is_academicTRUE,1.206,0.172,1.09,0.276,0.861,1.69
+gender_unifiedmale,0.648,0.161,-2.696,0.007,0.473,0.888
+is_multicenterTRUE,1.226,0.279,0.73,0.465,0.71,2.118

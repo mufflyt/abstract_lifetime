@@ -12,7 +12,7 @@ The words and file names used throughout this repository.
 | **Cohort** | The oral presentations among them: 957. 197 videos are left out |
 | **Evaluated**, or the denominator | Cohort abstracts with a settled outcome: 933 |
 | **Unresolved** | Cohort abstracts without one: 24 |
-| **Published** | An abstract credited with a full paper that has a PMID and appeared after the congress: 162 |
+| **Published** | An abstract credited with a full paper that has a PMID and appeared after the congress: 179 |
 | **Congress date** | The first day of the meeting, from `config.yml` |
 | **Publication date** | The first day of the month of the printed issue |
 | **Scherer**, or Cochrane MR000005 | The review of how often conference abstracts become papers, whose methods this study follows |

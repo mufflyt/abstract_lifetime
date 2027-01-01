@@ -1,2 +1,2 @@
 test,statistic,df,p_value,n_patterns,n_rows,vars_tested,note
-little_mcar,26.66926500618241,7,3.821781461700313e-4,6,957,sample_size; months_to_pub; cited_by_count; journal_impact_proxy,"non-numeric item vars excluded from test: gender_unified, state_unified, subspecialty_unified, practice_type, subspecialty, first_author_first"
+little_mcar,25.342921332349412,7,6.595562475522065e-4,6,957,sample_size; months_to_pub; cited_by_count; journal_impact_proxy,"non-numeric item vars excluded from test: gender_unified, state_unified, subspecialty_unified, practice_type, subspecialty, first_author_first"

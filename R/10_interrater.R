@@ -2,6 +2,7 @@
 #
 # Uses abstracts of the cohort that at least two people decided, with the
 # latest decision of each. Reports the share on which they agree, and Cohen's kappa.
+# Rulings of the principal investigator, made after the reviews, are left out.
 #
 # Reads:  output/manual_review_decisions.csv,
 #         data/processed/abstracts_cleaned.csv
@@ -13,6 +14,8 @@ suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)
   library(tibble)
 })
+
+source(here("R", "utils_pending_adjudications.R"))
 
 cli_h2("Interrater Agreement")
 
@@ -36,7 +39,7 @@ if (!"reviewer" %in% names(decisions) || !"manual_decision" %in% names(decisions
 } else {
 
 # Deduplicate: latest decision per (abstract_id, reviewer)
-deduped <- decisions |>
+deduped <- keep_independent_reviews(decisions) |>
   filter(!is.na(reviewer), reviewer != "AUTO") |>
   group_by(abstract_id, reviewer) |>
   arrange(desc(review_timestamp)) |>

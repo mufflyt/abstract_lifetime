@@ -102,19 +102,23 @@ test_that("the chart refuses boxes that do not add up", {
   }
 })
 
-test_that("the analysis with the videos is kept, and the comparison is current", {
+test_that("the analysis with the videos is kept, and the comparison matches it", {
   comparison <- read_study_table("docs", "results_with_videos",
                                  "comparison.csv")
   rate <- comparison[comparison$measure == "publication_rate", ]
   expect_equal(rate$value_with_videos, 16.2)
-  current_rate <- read_study_table("output", "aim1_publication_rate.csv")
+  # Both sides are from before the 17 rulings of appendix A27, so that the
+  # comparison shows the videos and nothing else.
+  rate_that_day <- read_study_table("docs", "results_before_rulings",
+                                    "aim1_publication_rate.csv")
   expect_equal(rate$value_without_videos,
-               current_rate$value[current_rate$metric == "publication_rate"])
-  current_chances <- read_study_table("output", "publication_chances.csv") |>
+               rate_that_day$value[rate_that_day$metric == "publication_rate"])
+  chances_that_day <- read_study_table("docs", "results_before_rulings",
+                                       "publication_chances.csv") |>
     filter(!is.na(difference_pct))
   expect_equal(
     comparison$value_without_videos[grepl("^difference", comparison$measure)],
-    round(current_chances$difference_pct, 1))
+    round(chances_that_day$difference_pct, 1))
 })
 
 test_that("no source is said to have found papers for more abstracts than exist", {

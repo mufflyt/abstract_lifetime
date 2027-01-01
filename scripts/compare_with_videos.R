@@ -3,13 +3,16 @@
 #
 # The first analysis counted 149 videos as oral presentations. They were left
 # out on 2027-01-01, after its results were known. Its main tables are kept in
-# docs/results_with_videos/, and this puts them next to the tables of today.
+# docs/results_with_videos/, and this puts them next to the tables of the same
+# day without the videos. Those are kept in docs/results_before_rulings/,
+# because 17 rulings entered later that day changed the results again.
 #
 # Reads:  docs/results_with_videos/aim1_publication_rate.csv,
 #         docs/results_with_videos/aim2_time_to_pub.csv,
 #         docs/results_with_videos/publication_chances.csv,
-#         output/aim1_publication_rate.csv, output/aim2_time_to_pub.csv,
-#         output/publication_chances.csv
+#         docs/results_before_rulings/aim1_publication_rate.csv,
+#         docs/results_before_rulings/aim2_time_to_pub.csv,
+#         docs/results_before_rulings/publication_chances.csv
 # Writes: docs/results_with_videos/comparison.csv
 # Needs:  nothing else
 # Run:    Rscript scripts/compare_with_videos.R
@@ -42,7 +45,7 @@ read_main_results <- function(results_folder) {
 
 comparison <- full_join(
   read_main_results(here("docs", "results_with_videos")),
-  read_main_results(here("output")),
+  read_main_results(here("docs", "results_before_rulings")),
   by = "measure", suffix = c("_with_videos", "_without_videos")) |>
   mutate(below_0.05 = case_when(
     is.na(p_value_with_videos) ~ NA_character_,

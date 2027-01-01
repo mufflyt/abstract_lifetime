@@ -1,5 +1,5 @@
 result_positivity,n,n_published,rate
-negative,48,14,29.2
-neutral,93,17,18.3
-positive,233,48,20.6
-positive_vs_negative_OR,281,NA,0.63
+negative,48,15,31.2
+neutral,93,19,20.4
+positive,233,51,21.9
+positive_vs_negative_OR,281,NA,0.616

@@ -18,10 +18,10 @@ tests on each change.
 | **Eligible oral presentations (the COHORT)** | **957** | `data/processed/abstracts_cleaned.csv` |
 | Unresolved adjudication (removed from the rate) | 24 | `is.na(final_published)` |
 | **Evaluated for publication (the DENOMINATOR)** | **933** | `output/final_analytical_dataset.csv` |
-| Published | 162 | `sum(final_published)` |
-| Not published | 771 | 933 − 162 |
+| Published | 179 | `sum(final_published)` |
+| Not published | 754 | 933 − 179 |
 
-Publication rate **162 / 933 = 17.4%** (95% CI 15.1–19.9, Wilson/`prop.test`
+Publication rate **179 / 933 = 19.2%** (95% CI 16.8–21.8, Wilson/`prop.test`
 without continuity correction).
 
 The **cohort** (957) and the **denominator** (933) are different numbers and
@@ -41,20 +41,20 @@ labels the cohort `total_abstracts` and never labels 933 — see
 | 2015 | 95 | 0 | 0 | 95 | 3 | 92 | 16 | 17.4% |
 | 2016 | 96 | 0 | 0 | 96 | 4 | 92 | 11 | 12.0% |
 | 2017 | 97 | 0 | 0 | 97 | 7 | 90 | 5 | 5.6% |
-| 2018 | 95 | 0 | 5 | 90 | 0 | 90 | 24 | 26.7% |
+| 2018 | 95 | 0 | 5 | 90 | 0 | 90 | 27 | 30.0% |
 | 2019 | 96 | 0 | 44 | 52 | 0 | 52 | 11 | 21.2% |
 | 2020 | 95 | 0 | 43 | 52 | 0 | 52 | 12 | 23.1% |
-| 2021 | 98 | 0 | 57 | 41 | 0 | 41 | 6 | 14.6% |
-| 2022 | 100 | 10 | 0 | 90 | 0 | 90 | 28 | 31.1% |
-| 2023 | 98 | 38 | 0 | 60 | 0 | 60 | 18 | 30.0% |
-| **ALL** | **1,154** | **48** | **149** | **957** | **24** | **933** | **162** | **17.4%** |
+| 2021 | 98 | 0 | 57 | 41 | 0 | 41 | 12 | 29.3% |
+| 2022 | 100 | 10 | 0 | 90 | 0 | 90 | 34 | 37.8% |
+| 2023 | 98 | 38 | 0 | 60 | 0 | 60 | 20 | 33.3% |
+| **ALL** | **1,154** | **48** | **149** | **957** | **24** | **933** | **179** | **19.2%** |
 
 Every transition closes exactly:
 
 ```
 1,154 parsed − 48 videos by heading − 149 videos by two reviewers = 957 cohort
 957 cohort − 24 unresolved                                       = 933 evaluated
-933 evaluated = 162 published + 771 not published
+933 evaluated = 179 published + 754 not published
 ```
 
 There is **no unexplained row loss between parsing and the analytical dataset.**
@@ -79,8 +79,8 @@ ALL PARSED AAGL PRESENTATIONS                       1,154
 = ELIGIBLE ORAL PRESENTATIONS                         957
 
 ELIGIBLE ORAL PRESENTATIONS                           957
-  = confirmed publication                             162
-  + confirmed unpublished                             771
+  = confirmed publication                             179
+  + confirmed unpublished                             754
   + unresolved                                         24
   + explicitly excluded analytical category              0
 ```
@@ -249,8 +249,8 @@ No `Poster` row exists in the parsed data — consistent with
 The algorithm was not sure of any of them, 21 `probable` and 3 `possible`, and no person
 has looked. They come from 2012 to 2017 and need a reviewer.
 
-Treated as unpublished they would give 162/957 = 16.9%; treated as published, 186/957 =
-19.4%. The reported figure removes them from the denominator, which is the standard
+Treated as unpublished they would give 179/957 = 18.7%; treated as published, 203/957 =
+21.2%. The reported figure removes them from the denominator, which is the standard
 available-case treatment and assumes they are missing at random with respect to
 publication status. They are older than the rest (p = 0.009), and nothing else sets them
 clearly apart. See [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md#missing-data).

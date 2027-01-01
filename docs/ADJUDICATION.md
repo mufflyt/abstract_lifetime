@@ -86,15 +86,19 @@ scripted sync. The CSV in git is a snapshot taken on 2026-09-01.
 
 ## 4. Reviewers, blinding, and the AUTO pass
 
-`output/manual_review_decisions.csv` holds **2,372** rows.
+`output/manual_review_decisions.csv` holds **2,389** rows.
 
 | Reviewer | match | no_match | skip | total |
 |---|---:|---:|---:|---:|
 | AUTO | 78 | 828 | 203 | 1,109 |
 | R01 | 135 | 330 | 179 | 644 |
 | R02 | 104 | 275 | 151 | 530 |
-| R03 | 28 | 58 | 3 | 89 |
-| **All** | **345** | **1,491** | **536** | **2,372** |
+| R03 | 45 | 58 | 3 | 106 |
+| **All** | **362** | **1,491** | **536** | **2,389** |
+
+17 of the matches of R03 are rulings of the principal investigator of 2026-12-25, made after
+two reviewers had decided and with their decisions in view. They carry the note "PI ruling".
+They count for the outcome. `R/10_interrater.R` leaves them out.
 
 `AUTO` is not a person. `scripts/prefill_algorithm_decisions.R` writes the
 algorithm's own classification into the sheet as a reviewer row, mapping
@@ -126,7 +130,7 @@ Interrater agreement (`R/10_interrater.R`, `output/interrater_agreement.csv`):
 
 κ was `NA` until 2026-09-03 because the `irr` package was not installed on the
 machine producing the file. `R/10_interrater.R` carries on without it, so the gap was
-invisible in the output. It matters: with 1,491 of 2,372
+invisible in the output. It matters: with 1,491 of 2,389
 decisions being `no_match`, raw agreement is inflated by the base rate and κ is
 the number that should be reported. Three things to know about it:
 
@@ -157,7 +161,7 @@ reviewer, 507 have two, 12 have three.
    `NA` and silently shrink the denominator.
 4. Within what remains, keep the latest `review_timestamp` per `abstract_id`.
 
-2,372 rows → **1,153** rows, one per abstract. 533 are human, 620 are AUTO.
+2,389 rows → **1,153** rows, one per abstract. 533 are human, 620 are AUTO.
 
 ### `assign_final_published(results, decisions_deduped)`
 
@@ -217,17 +221,17 @@ one decision.** No cohort abstract is undecided.
 | definite | 83 | 4 | 36 | 123 |
 | probable | 25 | 25 | 21 | 71 |
 | possible | 11 | 107 | 3 | 121 |
-| no_match | 7 | 590 | 2 | 599 |
+| no_match | 24 | 573 | 2 | 599 |
 | excluded | 4 | 33 | 2 | 39 |
 | no_candidates | 0 | 4 | 0 | 4 |
-| **total** | **130** | **763** | **64** | **957** |
+| **total** | **147** | **746** | **64** | **957** |
 
 ### Final outcome
 
 | Decision | n |
 |---|---:|
-| Confirmed publication (`final_published == TRUE`) | 162 |
-| No publication (`final_published == FALSE`) | 771 |
+| Confirmed publication (`final_published == TRUE`) | 179 |
+| No publication (`final_published == FALSE`) | 754 |
 | Unresolved (`final_published` is `NA`) | 24 |
 | Skipped but still resolved by the cascade | 40 |
 | Explicitly excluded from the analytical cohort | 0 |
@@ -237,16 +241,16 @@ The first three rows sum to 957. "Skipped but resolved" is a subset of the
 first two rows (64 skips − 24 that fall through to `NA` = 40), not an
 additional category.
 
-### Where the 162 come from
+### Where the 179 come from
 
 | Route | n |
 |---|---:|
 | `classification == "definite"`, not overridden | 121 |
-| Non-definite with a reviewer `match` | 41 |
-| **Total published** | **162** |
+| Non-definite with a reviewer `match` | 58 |
+| **Total published** | **179** |
 
-Of the 41: 25 `probable`, 11 `possible` and 5 `no_match`. The five `no_match`
-cases are abstracts the algorithm scored below 3 where a reviewer nevertheless
+Of the 58: 25 `probable`, 11 `possible` and 22 `no_match`. The 22 `no_match`
+cases, 17 of them the rulings above, are abstracts the algorithm scored below 3 where a reviewer nevertheless
 found the publication, a direct measure of the search layer's recall gap.
 
 Two of the 123 `definite` abstracts are not counted. AAGL2015_010 has a paper
@@ -255,9 +259,8 @@ that predates its congress, and AAGL2021_030 carries a human `no_match`. Four
 either, because their papers predate the congress. Both rules date from
 2026-09-05; see [OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md).
 
-**Seventeen more matches are on their way.** The PI ruled on them on 2026-12-25
-and they are not in the decision log yet. They are listed in
-[pending_adjudications.csv](pending_adjudications.csv) and explained in appendix
+**Seventeen of them are rulings of the PI** of 2026-12-25, entered on 2027-01-01. They are
+listed in [pending_adjudications.csv](pending_adjudications.csv) and explained in appendix
 A27.
 
 ### Where the 24 unresolved come from

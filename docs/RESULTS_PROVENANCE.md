@@ -19,35 +19,35 @@ says what to watch out for: ✅ use as it stands · ⚠️ correct, but easy to 
 | **Analytical cohort** | **957** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
 | Unresolved adjudication | 24 | same | `R/utils_decisions.R` | ✅ `sum(is.na(final_published))` |
 | **Publication-rate denominator** | **933** | same | `R/06_analyze_results.R` | ✅ 957 − 24 |
-| **Publications** | **162** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
-| Not published | 771 | same | | ✅ 933 − 162 |
-| **Publication rate** | **17.4%** (17.36%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 162/933; 19.2% once the pending matches are entered |
-| 95% CI | 15.1% – 19.9% | same | `prop.test(162, 933, correct = FALSE)` | ✅ reproduced |
-| Median months to publication | **13.7** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 162; the 2022 congress date is 25 days early, appendix A28 |
-| p25 | **5.0** | same | | ⚠️ would be 4.8 with the 2022 date corrected |
-| p75 | **22.6** | same | | ✅ |
-| RCT → time to publication | HR **1.934** (1.282–2.918), p = 0.002 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 162 events |
-| Academic → time to publication | HR **1.191** (0.838–1.694), p = 0.330 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
-| Male first author → time to publication | HR **0.686** (0.493–0.953), p = 0.025 | same | | ⚠️ 0.729, p = 0.053, while the videos were counted; gender is mostly guessed from a name |
-| Multicenter → time to publication | HR **1.143** (0.636–2.054), p = 0.655 | same | | ✅ not significant |
-| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.702 (0.509–0.969) |
-| Author count → time to publication | HR **1.035** (0.975–1.099), p = 0.256 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.018); do not quote it alone. Full counts since January 2027, appendix A30 |
-| Author count, 3 months | HR **0.932** (0.839–1.036) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
-| Author count, 12 months | HR **1.033** (0.974–1.095) | same | | ✅ |
-| Author count, 24 months | HR **1.087** (1.019–1.159) | same | | ✅ |
-| Cox PH global test | p = **0.042**, violated; **0.602** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
-| RCT → publication | OR **2.320** (1.418–3.736), p = 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 901 |
-| Author count → publication | OR **1.046** (0.974–1.121), p = 0.212 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
-| Multicenter → publication | OR **1.402** (0.720–2.595), p = 0.299 | same | | ✅ not significant |
-| Chance of a paper, trials against other designs | 30.8% against 16.4% (difference 14.5 points, 4.9–24.0) | `output/publication_chances.csv` | `R/06e_publication_models.R` | ✅ the other predictors held equal |
-| Chance of a paper, US against other countries | 15.2% against 21.5% (difference −6.3 points, −11.5 to −1.0), p = 0.020 | same | same | ⚠️ p = 0.051 while the videos were counted; 14 US abstracts are coded as foreign (F22) |
-| Chance of a paper, male against female first author | 15.2% against 20.6% (difference −5.4 points, −10.4 to −0.4), p = 0.034 | same | same | ⚠️ p = 0.068 while the videos were counted, and 0.12 with a level per congress |
-| Trials, allowing for the congress year | OR **2.51** (1.52–4.14) | `output/congress_year_model.csv` | same | ✅ |
-| Papers that PubMed found | 124 of 162 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
+| **Publications** | **179** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`, 17 of them the PI rulings of appendix A27 |
+| Not published | 754 | same | | ✅ 933 − 179 |
+| **Publication rate** | **19.2%** (19.19%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 179/933 |
+| 95% CI | 16.8% – 21.8% | same | `prop.test(179, 933, correct = FALSE)` | ✅ reproduced |
+| Median months to publication | **13.6** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 179; the 2022 congress date is 25 days early, appendix A28 |
+| p25 | **5.7** | same | | ⚠️ would be 5.0 with the 2022 date corrected |
+| p75 | **21.8** | same | | ⚠️ would be 21.4 with the 2022 date corrected |
+| RCT → time to publication | HR **1.986** (1.340–2.945), p = 0.001 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 179 events |
+| Academic → time to publication | HR **1.206** (0.861–1.690), p = 0.276 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
+| Male first author → time to publication | HR **0.648** (0.473–0.888), p = 0.007 | same | | ⚠️ 0.729, p = 0.053, while the videos were counted; gender is mostly guessed from a name |
+| Multicenter → time to publication | HR **1.226** (0.710–2.118), p = 0.465 | same | | ✅ not significant |
+| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.850 (0.626–1.155) |
+| Author count → time to publication | HR **1.052** (0.995–1.112), p = 0.076 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.041); do not quote it alone. Full counts since January 2027, appendix A30 |
+| Author count, 3 months | HR **0.969** (0.880–1.068) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
+| Author count, 12 months | HR **1.052** (0.996–1.111) | same | | ✅ |
+| Author count, 24 months | HR **1.096** (1.030–1.166) | same | | ✅ |
+| Cox PH global test | p = **0.048**, violated; **0.613** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
+| RCT → publication | OR **2.373** (1.471–3.784), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 901 |
+| Author count → publication | OR **1.067** (0.997–1.142), p = 0.060 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
+| Multicenter → publication | OR **1.488** (0.788–2.697), p = 0.203 | same | | ✅ not significant |
+| Chance of a paper, trials against other designs | 34.0% against 18.1% (difference 15.8 points, 6.0–25.7) | `output/publication_chances.csv` | `R/06e_publication_models.R` | ✅ the other predictors held equal |
+| Chance of a paper, US against other countries | 18.3% against 21.8% (difference −3.6 points, −9.0 to 1.9), p = 0.198 | same | same | ✅ not clear; it was −6.3, p = 0.020, before the 17 rulings; 14 US abstracts are coded as foreign (F22) |
+| Chance of a paper, male against female first author | 16.3% against 23.2% (difference −7.0 points, −12.2 to −1.8), p = 0.008 | same | same | ⚠️ p = 0.068 while the videos were counted, and 0.057 with a level per congress |
+| Trials, allowing for the congress year | OR **2.75** (1.67–4.53) | `output/congress_year_model.csv` | same | ✅ |
+| Papers that PubMed found | 133 of 179 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
 | Gold-standard sensitivity, predictive value | 1.00, 0.48 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ **do not quote.** The list of 50 misses papers ([F26](FAILURE_MODES.md)) |
 | Interrater agreement | 97.3% raw, κ = 0.987, over 370 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers saw the algorithm's answer, and κ rests almost only on R01 and R02 |
 | Logistic-model N | 901 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 32 abstracts leave the model through complete-case deletion |
-| Cox-model N / events | 901 / 162 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
+| Cox-model N / events | 901 / 179 | `output/cox_ph_support.csv` | `R/06_analyze_results.R` | ✅ |
 
 ---
 
