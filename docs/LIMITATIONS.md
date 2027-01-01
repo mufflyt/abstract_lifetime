@@ -95,7 +95,8 @@ difference between male and female first authors rests on this.
 
 **14. 14 abstracts from US hospitals count as foreign,** because "Israel" is found in
 "Beth Israel" and "Mexico" in "New Mexico" (F22). The publication rate does not
-use this variable.
+use this variable. With the 14 corrected, the difference between US and other abstracts is
+6.4 points instead of 6.3.
 
 **15. Two tables are not publication rates.** `aim1_by_practice_type.csv` and
 `aim1_by_subspecialty.csv` use the affiliation on the matched paper, which only
@@ -122,6 +123,6 @@ records gives another best score for 14 of the 1,106 abstracts and another class
 two, and no other published abstract (A32).
 
 **19. OpenAlex answered nothing for two congresses.** In April 2026 it returned no
-paper for any abstract of 2016 and 2020, and for only 31 of the 96 of 2019. All
+paper for any abstract of 2016 and 2020, and for only 12 of the 52 of 2019. All
 abstracts were searched there again on 2026-12-31 with another search, and what it
 found waits for a ruling ([FAILURE_MODES.md](FAILURE_MODES.md) F24).

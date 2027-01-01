@@ -571,8 +571,12 @@ if (file.exists(stab_path)) {
     geom_col(width = 0.68) +
     geom_vline(xintercept = c(70, 90), linetype = "dashed",
                colour = "grey40", linewidth = 0.4) +
-    geom_text(aes(label = sprintf("%.1f%%", retention_frequency)),
-              hjust = -0.15, size = 3.4, colour = "grey20") +
+    # Inside the long bars, so that no number lies under a dashed line.
+    geom_text(aes(label = sprintf("%.1f%%", retention_frequency),
+                  hjust = ifelse(retention_frequency > 50, 1.15, -0.15),
+                  colour = retention_frequency > 50), size = 3.4) +
+    scale_colour_manual(values = c("TRUE" = "white", "FALSE" = "grey20"),
+                        guide = "none") +
     scale_x_continuous(limits = c(0, 108), breaks = seq(0, 100, 25),
                        labels = function(x) paste0(x, "%"),
                        expand = expansion(mult = c(0, 0))) +
@@ -587,7 +591,7 @@ if (file.exists(stab_path)) {
       subtitle = sprintf(
         "Share of %s bootstrap refits in which each term stays significant at p < 0.05",
         format(stab$n_boot[1], big.mark = ",")),
-      x = "Retention frequency", y = NULL, fill = NULL,
+      x = "Share of refits in which the predictor stayed significant", y = NULL, fill = NULL,
       caption = "Logistic model of publication. Source: output/model_predictor_stability.csv"
     ) +
     theme_minimal(base_size = 11) +

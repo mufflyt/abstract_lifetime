@@ -453,3 +453,14 @@ test_that("what the videos changed is told with the saved numbers (F27)", {
     expect_match(text_of(path), "149", fixed = TRUE)
   }
 })
+
+test_that("RESULTS.md gives the resampling result of every predictor as it is saved", {
+  # 2027-01-01: these were typed by hand and were missed when the cohort changed.
+  stability <- read_csv(here::here("output", "model_predictor_stability.csv"),
+                        show_col_types = FALSE)
+  described <- stringr::str_extract(text_of(file.path(docs_dir, "RESULTS.md")),
+                                    "!\\[[^\\]]*\\]\\([^)]*figure7_[^)]*\\)")
+  for (share in unique(stability$retention_frequency)) {
+    expect_match(described, paste(format(share, nsmall = 1), "percent"), fixed = TRUE)
+  }
+})

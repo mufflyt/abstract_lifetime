@@ -222,17 +222,18 @@ the curve by number of authors above.
 > [technical appendix A30](technical_appendix.Rmd).
 
 Two cautions. Only one term holds up under resampling: across 500 bootstrap
-refits, `is_rct` is retained 94.2% of the time, `n_authors` 33.4% and
-`is_academic` 11.2%. And `has_funding` is excluded from both models
+refits, `is_rct` is retained 90.8% of the time, `is_us_based` 66.6% and
+`gender_unified` 53.2%. So the differences by US location and by the first author's gender
+are not reliable findings, although both are below p = 0.05. And `has_funding` is excluded from both models
 by a near-zero-variance rule (TRUE for 7 of 933). See
 `output/model_predictor_stability.csv` and `output/model_variable_screen.csv`.
 
 ## How much do those estimates depend on the sample?
 
-![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial at 94.2 percent is shaded green as robust; US-based 49.6 percent, gender 45.6 percent, number of authors 33.4 percent, log sample size and multicenter 27.2 percent each and academic affiliation 11.2 percent are shaded red as unstable.](../output/figures/figure7_predictor_stability.png)
+![Horizontal bar chart of bootstrap retention frequency for each logistic-regression term over 500 refits. Randomized trial at 90.8 percent is shaded green as robust; US-based 66.6 percent, gender 53.2 percent, multicenter 23.2 percent and number of authors, academic affiliation and log sample size 22.8 percent each are shaded red as unstable.](../output/figures/figure7_predictor_stability.png)
 
 The leave-one-congress-out refits say the same thing. `is_rct` is significant in
-all twelve, `is_us_based` in six, gender in three, `log_sample_size` in one, and
+all twelve, `is_us_based` in nine, gender in eight, `log_sample_size` in one, and
 `n_authors`, `is_multicenter` and `is_academic` in none. See
 [docs/STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
