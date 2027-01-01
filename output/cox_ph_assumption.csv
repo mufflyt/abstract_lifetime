@@ -1,2 +1,2 @@
 test,p_value,violating_terms,remediation,remediated_global_p,remediated_global_p_status,violators_dropped_global_p,n_violators,production_model
-cox_zph_global,0.025,is_us_based|n_authors,strata:is_us_based;strata_binned:n_authors,0.451,ok,0.263,2,cox_model_production.rds
+cox_zph_global,0.042,is_us_based|n_authors,strata:is_us_based;strata_binned:n_authors,0.602,ok,0.341,2,cox_model_production.rds

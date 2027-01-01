@@ -21,7 +21,7 @@ current.
 
 Accepted without human review: `definite` (131) and `no_match` /
 `no_candidates` / `excluded` (752). The Shiny app nevertheless presents all
-1,106 abstracts so reviewers can spot-check auto-accepts and auto-rejects,
+957 abstracts so reviewers can spot-check auto-accepts and auto-rejects,
 and in practice they did.
 
 ---
@@ -179,19 +179,18 @@ candidate.
 Rules 1 and 2 are decisions of the principal investigator, both of 2026-09-05. Before
 them a `definite` class came first. Rule 2 changed one abstract, AAGL2021_030. Three
 `definite` abstracts still count as published beside a `no_match`, because that one came
-from AUTO and no person has looked at them. Another 44 `definite` abstracts carry a
-`skip` and count as published too: 36 from AUTO, and 8 from reviewers who marked them as
-videos (F27). Whether they should is still open. [OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md) gives the reasons, and
+from AUTO and no person has looked at them. Another 36 `definite` abstracts carry a
+`skip` from AUTO and count as published too. Whether they should is still open. [OUTCOME_DEFINITION.md](OUTCOME_DEFINITION.md) gives the reasons, and
 `tests/testthat/test-decision_precedence_bva.R` fails when the order changes.
 
 ---
 
 ## 7. Adjudication accounting — the numbers must close
 
-**Coverage.** 1,153 deduplicated decisions. 1,106 join the cohort; **47 are
-orphans** — decisions on video presentations that were later excluded (48 videos
-exist; one never received a decision). **Every one of the 1,106 cohort abstracts
-has exactly one decision.** No cohort abstract is undecided.
+**Coverage.** 1,153 deduplicated decisions. 957 join the cohort, and **196 are
+on videos** that were later left out: 47 of the 48 that the journal lists as videos, and
+the 149 that two reviewers marked. **Every one of the 957 cohort abstracts has exactly
+one decision.** No cohort abstract is undecided.
 
 ### Deduplicated decisions, all 1,153
 
@@ -202,55 +201,55 @@ has exactly one decision.** No cohort abstract is undecided.
 | skip | 212 |
 | **Total** | **1,153** |
 
-### Restricted to the 1,106-abstract cohort
+### Restricted to the 957-abstract cohort
 
 | Decision | n |
 |---|---:|
 | match | 130 |
-| no_match | 764 |
-| skip | 212 |
-| **Total** | **1,106** |
+| no_match | 763 |
+| skip | 64 |
+| **Total** | **957** |
 
 ### Algorithm classification × reviewer decision (cohort)
 
 | classification | match | no_match | skip | total |
 |---|---:|---:|---:|---:|
-| definite | 83 | 4 | 44 | 131 |
-| probable | 25 | 25 | 31 | 81 |
-| possible | 11 | 107 | 24 | 142 |
-| no_match | 7 | 591 | 111 | 709 |
+| definite | 83 | 4 | 36 | 123 |
+| probable | 25 | 25 | 21 | 71 |
+| possible | 11 | 107 | 3 | 121 |
+| no_match | 7 | 590 | 2 | 599 |
 | excluded | 4 | 33 | 2 | 39 |
 | no_candidates | 0 | 4 | 0 | 4 |
-| **total** | **130** | **764** | **212** | **1,106** |
+| **total** | **130** | **763** | **64** | **957** |
 
 ### Final outcome
 
 | Decision | n |
 |---|---:|
-| Confirmed publication (`final_published == TRUE`) | 170 |
-| No publication (`final_published == FALSE`) | 881 |
-| Unresolved (`final_published` is `NA`) | 55 |
-| Skipped by a reviewer but still resolved by the cascade | 157 |
+| Confirmed publication (`final_published == TRUE`) | 162 |
+| No publication (`final_published == FALSE`) | 771 |
+| Unresolved (`final_published` is `NA`) | 24 |
+| Skipped but still resolved by the cascade | 40 |
 | Explicitly excluded from the analytical cohort | 0 |
-| **Cohort total** | **1,106** |
+| **Cohort total** | **957** |
 
-The first three rows sum to 1,106. "Skipped but resolved" is a subset of the
-first two rows (212 skips − 55 that fall through to `NA` = 157), not an
+The first three rows sum to 957. "Skipped but resolved" is a subset of the
+first two rows (64 skips − 24 that fall through to `NA` = 40), not an
 additional category.
 
-### Where the 170 come from
+### Where the 162 come from
 
 | Route | n |
 |---|---:|
-| `classification == "definite"`, not overridden | 129 |
+| `classification == "definite"`, not overridden | 121 |
 | Non-definite with a reviewer `match` | 41 |
-| **Total published** | **170** |
+| **Total published** | **162** |
 
 Of the 41: 25 `probable`, 11 `possible` and 5 `no_match`. The five `no_match`
 cases are abstracts the algorithm scored below 3 where a reviewer nevertheless
 found the publication, a direct measure of the search layer's recall gap.
 
-Two of the 131 `definite` abstracts are not counted. AAGL2015_010 has a paper
+Two of the 123 `definite` abstracts are not counted. AAGL2015_010 has a paper
 that predates its congress, and AAGL2021_030 carries a human `no_match`. Four
 `excluded` and two `no_match` abstracts with a reviewer `match` are not counted
 either, because their papers predate the congress. Both rules date from
@@ -261,17 +260,15 @@ and they are not in the decision log yet. They are listed in
 [pending_adjudications.csv](pending_adjudications.csv) and explained in appendix
 A27.
 
-### Where the 55 unresolved come from
+### Where the 24 unresolved come from
 
 | classification | manual_decision | n |
 |---|---|---:|
-| probable | skip | 31 |
-| possible | skip | 24 |
+| probable | skip, from AUTO | 21 |
+| possible | skip, from AUTO | 3 |
 
-**Nobody has looked at 24 of them.** Their `skip` comes from AUTO, 21 on `probable` and
-3 on `possible` matches. **The other 31 are videos, say two reviewers,** who wrote that in
-the notes and chose `skip`. They did the same for 148 abstracts in all
-([FAILURE_MODES.md](FAILURE_MODES.md) F27).
+**Nobody has looked at any of them.** Until 2027-01-01 there were 31 more, which two
+reviewers had skipped because they were videos ([FAILURE_MODES.md](FAILURE_MODES.md) F27).
 
 This is the **only** route to `NA`, and
 `tests/testthat/test-decision_precedence_bva.R` checks it.
@@ -283,12 +280,12 @@ This is the **only** route to `NA`, and
 If `output/manual_review_decisions.csv` is absent, `R/06_analyze_results.R` warns and sets `final_published = (classification ==
 "definite")`. Every `probable`, `possible`, `no_match`, `excluded` and
 `no_candidates` abstract becomes `FALSE`, no row is `NA`, and the reported rate
-becomes 131/1,106 = 11.8% with a denominator of 1,106. A fresh checkout without
+becomes 123/957 = 12.9% with a denominator of 957. A fresh checkout without
 the decisions CSV therefore silently produces a different headline number with
 no warning in the output files. The CSV **is** tracked in git, so this path only
 fires if it is deleted.
 
 If a decision exists for an abstract that is not in the cohort, the
-`left_join` simply drops it — the 47 video orphans.
+`left_join` simply drops it — the 196 on videos.
 
 If an abstract has no decision at all, its class alone settles it (rules 3, 6 and 7).

@@ -9,10 +9,10 @@ The words and file names used throughout this repository.
 | **AAGL** | The society whose yearly Global Congress on minimally invasive gynecology the abstracts come from |
 | **JMIG** | *Journal of Minimally Invasive Gynecology*, AAGL's journal. It prints the congress abstracts in a supplement |
 | **Presentation** | One item of a supplement that was read: 1,154 |
-| **Cohort** | The oral presentations among them: 1,106. Videos are left out |
-| **Evaluated**, or the denominator | Cohort abstracts with a settled outcome: 1,051 |
-| **Unresolved** | Cohort abstracts without one: 55 |
-| **Published** | An abstract credited with a full paper that has a PMID and appeared after the congress: 170 |
+| **Cohort** | The oral presentations among them: 957. 197 videos are left out |
+| **Evaluated**, or the denominator | Cohort abstracts with a settled outcome: 933 |
+| **Unresolved** | Cohort abstracts without one: 24 |
+| **Published** | An abstract credited with a full paper that has a PMID and appeared after the congress: 162 |
 | **Congress date** | The first day of the meeting, from `config.yml` |
 | **Publication date** | The first day of the month of the printed issue |
 | **Scherer**, or Cochrane MR000005 | The review of how often conference abstracts become papers, whose methods this study follows |

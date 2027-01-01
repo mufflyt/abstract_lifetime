@@ -1,5 +1,5 @@
 model,aic,n_terms,delta_aic_vs_original
-original,2300.99,6,0
-production,1344.66,6,-956.33
-violators_dropped,2303.12,4,2.13
-time_varying,2296.48,7,-4.51
+original,2150.64,6,0
+production,1235.84,6,-914.8
+violators_dropped,2153.5,4,2.86
+time_varying,2145.91,7,-4.73

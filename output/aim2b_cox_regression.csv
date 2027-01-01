@@ -1,7 +1,7 @@
 term,estimate,std.error,statistic,p.value,conf.low,conf.high
-is_rctTRUE,2.088,0.204,3.614,0,1.4,3.112
-is_academicTRUE,1.148,0.17,0.812,0.417,0.822,1.604
-is_us_basedTRUE,0.753,0.161,-1.757,0.079,0.549,1.033
-n_authors,1.044,0.03,1.422,0.155,0.984,1.108
-gender_unifiedmale,0.746,0.159,-1.837,0.066,0.546,1.02
-is_multicenterTRUE,1.354,0.28,1.083,0.279,0.783,2.343
+is_rctTRUE,1.932,0.204,3.227,0.001,1.295,2.883
+is_academicTRUE,1.23,0.177,1.168,0.243,0.869,1.74
+is_us_basedTRUE,0.702,0.164,-2.153,0.031,0.509,0.969
+n_authors,1.035,0.031,1.136,0.256,0.975,1.099
+gender_unifiedmale,0.71,0.164,-2.096,0.036,0.515,0.978
+is_multicenterTRUE,1.273,0.28,0.862,0.389,0.736,2.202

@@ -1,8 +1,8 @@
 term,chisq,df,p
-is_rct,2.1605,1,0.1416
-is_academic,3.4225,1,0.0643
-is_us_based,7.9176,1,0.0049
-n_authors,5.762,1,0.0164
-gender_unified,0,1,0.9955
-is_multicenter,0.3435,1,0.5578
-GLOBAL,14.4917,6,0.0246
+is_rct,1.6818,1,0.1947
+is_academic,3.067,1,0.0799
+is_us_based,6.9967,1,0.0082
+n_authors,5.5961,1,0.018
+gender_unified,0.0225,1,0.8808
+is_multicenter,0.2558,1,0.613
+GLOBAL,13.0535,6,0.0422

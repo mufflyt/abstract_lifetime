@@ -43,7 +43,12 @@ test_that("the manuscript's video exclusion count is the real one", {
   txt <- rmd(P_RMD)
   claimed <- unique(as.integer(gsub("\\D", "", regmatches(txt,
                gregexpr("Video presentations \\(n=\\d+", txt))[[1]])))
-  skip_if(length(claimed) == 0, "no hardcoded video count found")
+  # Since 2027-01-01 the text takes the count from output/flow_counts.csv.
+  flow_counts <- readr::read_csv(here::here("output", "flow_counts.csv"),
+                                 show_col_types = FALSE)
+  expect_equal(flow_counts$n[flow_counts$box == "video"], n_video)
+  expect_match(paste(txt, collapse = "\n"),
+               'n_video_all <- flow_box("video")', fixed = TRUE)
   expect_true(all(claimed == n_video),
               label = paste("prose claims n =", paste(claimed, collapse = "/"),
                             "video exclusions; the data has", n_video))
@@ -113,16 +118,22 @@ test_that("the time-to-publication sentence names the population it summarises",
 # ============================================================
 test_that("videos appear only in the congress years the prose names", {
   need(P_RMD, P_PARSE)
-  p <- readr::read_csv(P_PARSE, show_col_types = FALSE)
-  skip_if(!"session_type" %in% names(p), "session_type absent")
-  actual <- sort(unique(p$congress_year[p$session_type == "Video"]))
-  txt <- rmd(P_RMD)
-  m <- regmatches(txt, regexpr("appearing only in (\\d{4})-(\\d{4})", txt))
-  skip_if(length(m) == 0, "no video-year claim in prose")
-  said <- as.integer(unlist(regmatches(m, gregexpr("\\d{4}", m))))
-  expect_equal(range(actual), said,
-               label = paste("prose says videos appear only in", paste(said, collapse = "-"),
-                             "but the data has", paste(range(actual), collapse = "-")))
+  prose <- rmd(P_RMD)
+  years_after <- function(claim) {
+    sentence <- regmatches(prose, regexpr(paste0(claim, "[^.]*"), prose))
+    expect_length(sentence, 1)
+    as.integer(unlist(regmatches(sentence, gregexpr("\\b20\\d{2}\\b", sentence))))
+  }
+  presentations <- readr::read_csv(P_PARSE, show_col_types = FALSE)
+  listed_videos <- presentations$congress_year[presentations$session_type == "Video"]
+  expect_equal(years_after("of them as videos"), range(listed_videos))
+
+  # The other videos were marked by reviewers and stand under an oral heading.
+  marked_videos <- readr::read_csv(
+    here::here("data", "saved_inputs", "video_presentations.csv"),
+    show_col_types = FALSE)
+  expect_equal(years_after("The other `r n_video_marked`"),
+               range(marked_videos$congress_year))
 })
 
 # ============================================================

@@ -330,7 +330,11 @@ test_that("the bundle review queue matches what 05_adjudicate.R emitted", {
   skip_if_not(file.exists(scores_path))
 
   q <- read_csv(bun, show_col_types = FALSE)
-  scores <- read_csv(scores_path, show_col_types = FALSE)
+  # The scores still cover the videos, which left the cohort on 2027-01-01 (F27).
+  cohort <- read_csv(here("data", "processed", "abstracts_cleaned.csv"),
+                     show_col_types = FALSE)
+  scores <- read_csv(scores_path, show_col_types = FALSE) |>
+    filter(abstract_id %in% cohort$abstract_id)
   expected <- scores |>
     filter(classification %in% c("probable", "possible") | has_tie)
 

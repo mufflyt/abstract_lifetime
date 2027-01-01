@@ -23,18 +23,18 @@ The steps marked ● are the ones that `reproduce.R` runs.
 |---|---|---|---|
 | 1 | `01b_parse_web.R` | Reads the supplements | 1,154 presentations |
 | 1d | `01d_tag_session_type.R` | Tells orals from videos | |
-| 2 ● | `02_clean_abstracts.R` | Leaves out 48 videos, cleans titles and authors | **1,106 abstracts, the cohort** |
+| 2 ● | `02_clean_abstracts.R` | Leaves out 197 videos, cleans titles and authors | **957 abstracts, the cohort** |
 | 2b, 2c | `02b_backfill_abstract_text.R`, `backfill_sciencedirect_snippets.R` | Fetch missing abstract text | |
 | 2f ● | `02f_restore_fetched_fields.R` | Puts the saved texts back where they cannot be fetched today | |
-| 2d ● | `02d_rederive_predictors.R` | Works out design, sample size, location and so on | 826 abstracts with text, 50 columns each |
+| 2d ● | `02d_rederive_predictors.R` | Works out design, sample size, location and so on | 682 abstracts with text, 50 columns each |
 | 2e | `02e_full_author_counts.R` | Counts all authors, because the listing stops at five | |
 | 3, 3b, 3c | `03_search_pubmed.R`, `03b_search_crossref.R`, `03c_doi_chain_search.R` | Search five indexes for papers | 65,697 pairs of abstract and paper |
 | 4 | `04_score_matches.R` | Scores every pair and picks the best | one class per abstract |
-| 5 ● | `05_adjudicate.R` | Attaches the chosen paper, lists what people must review | 285 abstracts to review |
+| 5 ● | `05_adjudicate.R` | Attaches the chosen paper, lists what people must review | 243 abstracts to review |
 | review | the [review app](https://mufflyt.shinyapps.io/aagl-adjudication/) | People decide. Not part of any run | the decision log |
 | 5b to 5h8 | `09*.R` and `10*.R`, [listed below](#5b-to-5h8-authors-and-papers) | Add publication types, citations and author details | 88 columns per abstract |
 | 5i ● | `09e_fidelity_checks.R` | Compares each abstract with its paper | a description that nothing else uses |
-| 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **170 of 1,051 published** |
+| 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **162 of 933 published** |
 | 6a2 to 6c ● | `06d_model_stability.R`, `06e_publication_models.R`, `06f_publication_sources.R`, `06b_missingness.R`, `validation_gold_standard.R`, `10_interrater.R` | Chances, robustness, sources, missing data, validation, agreement | tables in `output/` |
 | 7, 8, 8b ● | `07_make_tables.R`, `08_make_figures.R`, `strobe_flowchart.R` | Tables, figures and the flow chart | `output/tables/`, `output/figures/` |
 | 9 | `deploy.R` | Refreshes the review app's data | |
@@ -48,18 +48,18 @@ git that `reproduce.R` starts from.
 ```mermaid
 flowchart TD
   SD["ScienceDirect<br/>12 congress supplements"] --> S1["Read<br/>1,154 presentations"]
-  S1 --> S2["Clean<br/>1,106 oral presentations"]
+  S1 --> S2["Clean<br/>957 oral presentations"]
   S2 --> S3["Search PubMed, CrossRef, Europe PMC,<br/>OpenAlex and Semantic Scholar"]
   S3 --> S4["Score<br/>65,697 pairs of abstract and paper"]
   S4 --> SAVED[("Saved scores and papers<br/>match_scores.csv<br/>data/saved_inputs/")]
-  SAVED --> S5["Attach the best paper<br/>285 abstracts to review"]
+  SAVED --> S5["Attach the best paper<br/>243 abstracts to review"]
   S5 --> REV["People decide<br/>in the review app"]
   REV --> LOG[("Decision log<br/>manual_review_decisions.csv")]
   S5 --> ENR["Add author details<br/>ORCID, NPPES, genderize.io and others"]
-  ENR --> ACC[("abstracts_with_matches.csv<br/>1,106 x 88")]
-  ACC --> S6["Analyze<br/>170 of 1,051 published"]
+  ENR --> ACC[("abstracts_with_matches.csv<br/>957 x 88")]
+  ACC --> S6["Analyze<br/>162 of 933 published"]
   LOG --> S6
-  S6 --> FIN[("final_analytical_dataset.csv<br/>1,106 x 93")]
+  S6 --> FIN[("final_analytical_dataset.csv<br/>957 x 93")]
   FIN --> OUT["Tables, figures, sentences"]
 
   classDef net fill:#dbeafe,stroke:#1d4ed8,color:#111827;
@@ -125,16 +125,20 @@ For every step: what goes **in**, what happens to it, and what comes **out**.
 
 ### 2. `R/02_clean_abstracts.R`: define the cohort
 
-- **In**: `abstracts_parsed.csv`.
+- **In**: `abstracts_parsed.csv`, `data/saved_inputs/video_presentations.csv`.
 - **Transformation**, in order: impute `NA` session type to `Oral` and drop
-  `Video` (**1,154 → 1,106**); strip `^\d+\s+[-–]\s*` session-number title
+  `Video` (**1,154 → 1,106**); drop the 149 that two reviewers marked as videos
+  (**1,106 → 957**), with `exclude_videos()`; strip `^\d+\s+[-–]\s*` session-number title
   prefixes; split and normalise author names (`normalize_author()`), setting the
   last author to `NA` when the ScienceDirect list was ellipsis-truncated; build
   `abstract_text` by concatenating the structured sections, falling back to
   `abstract_full_text`; extract 10 TF keywords; derive ~20 predictor variables
   by regex over `search_text = coalesce(abstract_full_text, abstract_text, title)`;
   classify `result_positivity`; compute an MD5 `abstract_hash`.
-- **Out**: `data/processed/abstracts_cleaned.csv`, 1,106 × 50.
+- **Out**: `data/processed/abstracts_cleaned.csv`, 957 × 50.
+- **Later steps** still hold the 149 in tables that were made before 2027-01-01, such as
+  the scores and the author details. Each analysis step keeps only the abstracts of this
+  file.
 - **Caveat**: for 2012 to 2018 only the title is available here. Stage 2d works
   the predictors out again once the text has arrived.
 
@@ -203,7 +207,9 @@ Output merged into the pool by stage 3b on the next run.
 - **Functions**: `score_abstract_candidates()` → `score_match()` →
   `classify_match()`.
 - **Out**: `match_scores.csv` (1,106 × 17, the best candidate of each abstract) and
-  `match_scores_detailed.rds` (all 64,718 scored pairs).
+  `match_scores_detailed.rds` (all 64,718 scored pairs). Both were made before the 149
+  marked videos were left out, and 57,157 of the pairs belong to the 957 abstracts of the
+  study.
 - Step 4b, `scripts/update_saved_inputs.R`, then adds the details of papers that are
   new to `data/saved_inputs/linked_papers.csv`. Later steps read them from there.
 - See [MATCHING_ALGORITHM.md](MATCHING_ALGORITHM.md).
@@ -218,7 +224,7 @@ Output merged into the pool by stage 3b on the next run.
   fields for `no_match`/`no_candidates`/`possible`; retain `excluded`
   abstracts in the cohort.
 - **Out**: `output/abstracts_with_matches.csv`,
-  `output/manual_review_queue.csv` (285 rows: `probable`, `possible` or any tie).
+  `output/manual_review_queue.csv` (243 rows: `probable`, `possible` or any tie).
 
 ### 5b to 5h8: authors and papers
 
@@ -252,7 +258,7 @@ far each value can be trusted.
   `output/manual_review_decisions.csv`.
 - **Functions**: `dedup_decisions_for_analysis()`, `assign_final_published()`
   (both in `R/utils_decisions.R`).
-- **Out**: `output/final_analytical_dataset.csv` (1,106 × 93), the tables for each
+- **Out**: `output/final_analytical_dataset.csv` (957 × 93), the tables for each
   aim, and the fitted models. See
   [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md).
 
@@ -264,7 +270,7 @@ far each value can be trusted.
 | 6a3 | `R/06e_publication_models.R` | What is the chance of a paper in each group? | `publication_chances.csv`, `congress_year_model.csv`, `author_count_curve.csv`, `results_sentences.csv`, two figures |
 | 6a4 | `R/06f_publication_sources.R` | Which searches found the papers? | `publication_sources.csv`, `publication_source_combinations.csv`, the UpSet chart |
 | 6b0 | `R/06b_missingness.R` | What is missing, and do the unresolved abstracts differ? | `missingness_*`, `unresolved_vs_evaluated.csv` |
-| 6b | `R/validation_gold_standard.R` | How does the matching compare with another search, on 50 abstracts? | `validation_metrics.csv` |
+| 6b | `R/validation_gold_standard.R` | How does the matching compare with another search, on 50 abstracts, 44 of them in the study? | `validation_metrics.csv` |
 | 6c | `R/10_interrater.R` | How often do two reviewers agree? | `interrater_agreement.csv` |
 
 ### 7, 8 and 8b. Tables and figures
@@ -276,7 +282,7 @@ published. Until 2026-09-03 each had its own copy of the rules
 ([FAILURE_MODES.md](FAILURE_MODES.md) F9).
 
 `R/strobe_flowchart.R` draws Figure 1. It checks its own arithmetic and stops when the
-boxes do not add up.
+boxes do not add up. It saves every number of the chart in `output/flow_counts.csv`.
 
 ### 9 and 10. The app and the record
 

@@ -1,7 +1,8 @@
 # 02_clean_abstracts.R - define the cohort and clean titles and authors
 #
-# The only step that removes abstracts from the study: 48 videos, which takes
-# 1,154 presentations to the cohort of 1,106. It then
+# The only step that removes abstracts from the study: 197 videos, which takes
+# 1,154 presentations to the cohort of 957. The journal lists 48 of them as
+# videos, and reviewers marked the other 149. It then
 #   1. removes session numbers from titles and normalizes them for comparison
 #   2. splits the author list, and leaves the last author empty when ScienceDirect cut the list short
 #   3. builds `abstract_text` and picks ten keywords from it
@@ -10,7 +11,8 @@
 # For 2012 to 2018 the text arrives later, in steps 2b and 2c, so
 # R/02d_rederive_predictors.R repeats part 4 once it is there.
 #
-# Reads:  config.yml, data/processed/abstracts_parsed.csv
+# Reads:  config.yml, data/processed/abstracts_parsed.csv,
+#         data/saved_inputs/video_presentations.csv
 # Writes: data/processed/abstracts_cleaned.csv
 # Needs:  nothing else
 # Run:    Rscript R/02_clean_abstracts.R
@@ -24,6 +26,7 @@ library(cli)
 library(digest)
 
 source(here("R", "utils_text.R"))
+source(here("R", "utils_videos.R"))
 
 cfg <- config::get(file = here("config.yml"))
 #' Use `b` when `a` is NULL or empty
@@ -43,17 +46,14 @@ if (!file.exists(parsed_path)) {
 abstracts <- read_csv(parsed_path, show_col_types = FALSE)
 cli_alert_info("Loaded {nrow(abstracts)} abstracts")
 
-# --- Filter out video presentations ---
-# Study focuses on oral presentations only. Video abstracts (2022: 10, 2023: 38)
-# are a different presentation format and excluded per study protocol.
-# NAs (e.g., 2018 where tagger failed) are assumed Oral since pre-2022
-# congresses had no video section.
-if ("session_type" %in% names(abstracts)) {
-  abstracts <- abstracts |>
-    mutate(session_type = if_else(is.na(session_type), "Oral", session_type)) |>
-    filter(session_type != "Video")
-  cli_alert_info("After excluding video presentations: {nrow(abstracts)} abstracts")
-}
+# --- Take the videos out ---
+# The study is about oral presentations. The journal lists 48 videos (2022: 10,
+# 2023: 38). Reviewers marked 149 more, which the journal lists as orals. The
+# PI excluded those on 2027-01-01. Abstracts without a session are orals.
+abstracts <- exclude_videos(
+  abstracts,
+  read_csv(here("data", "saved_inputs", "video_presentations.csv"),
+           show_col_types = FALSE))
 
 # --- Normalize titles ---
 cli_alert_info("Normalizing titles...")

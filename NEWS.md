@@ -1,5 +1,23 @@
 # NEWS
 
+## 2027-01-01 - the videos are out, and the rate is 17.4%
+
+This study is about talks, and 149 of the abstracts in it were videos. The journal prints
+them among the talks. Two reviewers had noted it, and our code never read the notes. They
+are now left out. Of the 933 talks with a known answer, 162 became a paper: 17.4%, and not
+16.2%.
+
+Most findings are the same. Randomized trials still do best, with 31 papers from every 100
+against 16. Two smaller differences have crossed the usual line for significance: US
+abstracts and abstracts with a male first author became papers a little less often. They
+were just short of it before, and they don't hold up when we leave out a congress or draw
+the sample again. We report them and do not build on them.
+
+We decided this after seeing the first result, so the first result is kept beside the new
+one, and the Methods say so. Nobody has looked through 2012 to 2017 for videos yet.
+
+There is a new flow chart of who was left out, and why.
+
 ## 2027-01-01 - every document read again, and two things found
 
 Reading all the documents in one go, as somebody new would, turned up two findings that

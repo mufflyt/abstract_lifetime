@@ -266,12 +266,12 @@ assign_final_published <- function(results, decisions_deduped) {
 #' round(rate_table$publication_rate, 3)
 #' #> [1] 0.667
 #'
-#' # 2. The committed headline: 170 of 1,051, with 55 unresolved.
+#' # 2. The committed headline: 162 of 933, with 24 unresolved.
 #' headline <- data.frame(final_published = rep(c(TRUE, FALSE, NA),
-#'                                              times = c(170, 881, 55)))
+#'                                              times = c(162, 771, 24)))
 #' round(100 * publication_rate_summary(
 #'   results_with_fp = headline)$publication_rate, 1)
-#' #> [1] 16.2
+#' #> [1] 17.4
 #'
 #' # 3. Nothing evaluated yet: the rate is NA, not zero.
 #' unsettled <- data.frame(final_published = NA)

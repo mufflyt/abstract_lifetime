@@ -130,7 +130,12 @@ test_that("candidate rows reference known abstracts, and cohort orphans are excl
   # candidates legitimately survive for abstracts the video filter later removes
   # at R/02_clean_abstracts.R:54. Those rows are never consumed. What must hold
   # is that no candidate references an id the pipeline has never seen, and that
-  # every cohort orphan is explained by the documented exclusion.
+  # every cohort orphan is explained by the documented exclusion: a video by the
+  # journal's list, or by the ruling of 2027-01-01 (F27).
+  ruled <- readr::read_csv(
+    here::here("data", "saved_inputs", "video_presentations.csv"),
+    show_col_types = FALSE)
+  pa$session_type[pa$abstract_id %in% ruled$abstract_id] <- "Video"
   unknown_total <- 0L
   unexplained   <- character(0)
   for (p in list.files(here::here("data", "processed"),

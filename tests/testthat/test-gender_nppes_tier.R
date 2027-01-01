@@ -127,6 +127,7 @@ test_that("adding a registry tier did not reduce gender coverage", {
   skip_if_no_file(AWM)
   d <- read_csv(AWM, show_col_types = FALSE)
   # 1,066 of 1,106 as of 2026-09-04, up from 1,065 before the tier was added.
-  expect_gte(sum(!is.na(d$gender_unified)), 1065L)
-  expect_gt(sum(d$gender_source == "nppes", na.rm = TRUE), 200L)
+  # Shares and not counts, since 149 videos left the cohort on 2027-01-01.
+  expect_gte(mean(!is.na(d$gender_unified)), 1065 / 1106)
+  expect_gt(mean(d$gender_source %in% "nppes"), 200 / 1106)
 })

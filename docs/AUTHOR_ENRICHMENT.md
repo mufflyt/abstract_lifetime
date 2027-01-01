@@ -12,12 +12,16 @@ matters for how the results should be read.
 
 **Before you use any of it:**
 
-- Gender is known for 1,082 of 1,106 abstracts. A registry gave it for 267, the rest is a
-  guess from a name, and 179 of those guesses rest on one initial.
+- Gender is known for 934 of 957 abstracts. A registry gave it for 203, the rest is a
+  guess from a name, and 155 of those guesses rest on one initial.
 - Practice type, subspecialty, state and country come mostly from the *paper*, so they
   are missing for abstracts without one. Don't compare publication rates by them.
-- The other details have gaps of 65% or more. See [the table at the
+- The other details have gaps of 67% or more. See [the table at the
   end](#6-coverage-summary).
+
+The tables under `data/processed/` were made before the videos were left out of the study
+on 2027-01-01, so they still hold 1,106 abstracts. The counts on this page are for the
+957 of the study, unless a line says otherwise.
 
 Technical appendix A10 tells how the NPI matching was built. Where it differs from this
 page, this page is current.
@@ -28,12 +32,12 @@ page, this page is current.
 
 | Stage | Field | Produced by | Note |
 |---|---|---|---|
-| Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 336 of 1,106 abstracts. |
+| Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 317 of 957 abstracts. |
 | Full author count | `n_authors` (from `06` on) | `use_full_author_counts()`, `R/utils_author_counts.R` | Taken from OpenAlex, by the abstract's DOI, for the cut lists only. `R/02e_full_author_counts.R` saves the counts. |
 | Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
 | Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()` in `R/utils_text.R` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
 | Publication author names | `pub_first_author`, `pub_last_author`, `pub_all_authors` | `parse_pubmed_xml()` | `"LastName Initials"` from PubMed `<Author>`. |
-| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R`, step 5h7 | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
+| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R`, step 5h7 | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 193 of 957. |
 
 The congress programme gives **initials only**. Every full given name in this
 project was recovered from an external source, which is why so much machinery
@@ -80,9 +84,10 @@ one-to-one contest.
 
 **Manual verification.** None. No human has adjudicated NPI matches.
 
-**What it gave.** 689 abstracts were scored (`data/processed/npi_matches.csv`). In the
-final dataset, 265 have an `npi_number`, 272 an `npi_state`, 253 an
-`npi_subspecialty` and 256 an `npi_gender` in the final dataset.
+**What it gave.** 547 abstracts of the study were scored
+(`data/processed/npi_matches.csv`, which holds 689 with the videos). In the final dataset,
+202 have an `npi_number`, 205 an `npi_state`, 189 an `npi_subspecialty` and 192 an
+`npi_gender`.
 `npi_match_strategy` records which pool won: `exact`, `initial`, or
 `fallback_nppes_taxonomy`.
 
@@ -90,15 +95,15 @@ final dataset, 265 have an `npi_number`, 272 an `npi_state`, 253 an
 
 ## 3. Identity resolution — the other sources
 
-| Source | Script | What it resolves | Cache | Yield in the final dataset |
+| Source | Script | What it resolves | Cache | Yield |
 |---|---|---|---|---|
-| OpenAlex works-by-DOI | `10b_resolve_names_openalex.R` | Full given name from the abstract's own supplement DOI record | `data/cache/openalex_author/` (369) | `openalex_author_names.csv`, 1,106 rows |
-| PubMed author + affiliation search | `09f_enrich_gender_from_pubmed.R` | Full given name by searching the surname with an institutional anchor | `data/cache/pubmed_author/` (204) | 132 rows |
-| ORCID person records | `09g_gender_from_orcid.R`, `10d_orcid_demographics.R`, `09e_enrich_orcid.R` | ORCID iD, given name, country, institution, role, department, works count | `data/cache/orcid/` (3,312) | `orcid_id` on 198 abstracts |
-| OB/GYN journal author search | `09h_gender_from_obgyn_pubs.R` | Full given name from any OB/GYN publication by the same surname | `data/cache/pubmed_obgyn/` (684) | 380 rows |
-| OpenAlex works search | `09i_gender_from_openalex.R` | Same idea, different index, journal-ISSN filtered | `data/cache/openalex_author/` | 157 rows |
-| CMS Open Payments | `09j_gender_from_open_payments.R` | Full given name from Sunshine Act physician records in the congress window | `data/cache/open_payments/` (232) | 16 rows |
-| Senior-coauthor triangulation | `10f_senior_author_triangulation.R` | First author's name via a co-publication with the senior author | — | 2 rows |
+| OpenAlex works-by-DOI | `10b_resolve_names_openalex.R` | Full given name from the abstract's own supplement DOI record | `data/cache/openalex_author/` (369) | `openalex_author_names.csv`, 1,106 rows with the videos |
+| PubMed author + affiliation search | `09f_enrich_gender_from_pubmed.R` | Full given name by searching the surname with an institutional anchor | `data/cache/pubmed_author/` (204) | 132 abstracts |
+| ORCID person records | `09g_gender_from_orcid.R`, `10d_orcid_demographics.R`, `09e_enrich_orcid.R` | ORCID iD, given name, country, institution, role, department, works count | `data/cache/orcid/` (3,312) | `orcid_id` on 171 abstracts |
+| OB/GYN journal author search | `09h_gender_from_obgyn_pubs.R` | Full given name from any OB/GYN publication by the same surname | `data/cache/pubmed_obgyn/` (684) | 326 abstracts |
+| OpenAlex works search | `09i_gender_from_openalex.R` | Same idea, different index, journal-ISSN filtered | `data/cache/openalex_author/` | 132 abstracts |
+| CMS Open Payments | `09j_gender_from_open_payments.R` | Full given name from Sunshine Act physician records in the congress window | `data/cache/open_payments/` (232) | 16 abstracts |
+| Senior-coauthor triangulation | `10f_senior_author_triangulation.R` | First author's name via a co-publication with the senior author | — | 2 abstracts |
 | Second-coauthor triangulation | `10g_second_author_triangulation.R` | Same via the second author | — | **0 rows — contributes nothing** |
 
 `orcid_false_positive` records ORCID resolutions that failed a name/affiliation
@@ -133,7 +138,7 @@ number, is what should qualify any gender-stratified estimate.
 
 ### Why NPPES outranks ABOG
 
-Not accuracy — they agree on **251 of 252** shared abstracts (99.6%). Two other
+Not accuracy — they agreed on **251 of 252** shared abstracts (99.6%) when NPPES was added. Two other
 reasons:
 
 1. **Reproducibility.** The ABOG export's `LATEST` symlink was repointed
@@ -141,9 +146,9 @@ reasons:
    used but not rebuilt on another machine
    ([FAILURE_MODES.md](FAILURE_MODES.md) F16). NPPES is a public registry keyed
    on an NPI the pipeline already resolved, so tier 1 is regenerable.
-2. **Coverage over the same population.** Of the 265 high-confidence NPIs,
-   NPPES resolves **263** against ABOG's 252. Putting NPPES first gains 11
-   abstracts and loses none, because tier 2 still covers the four NPPES leaves
+2. **Coverage over the same population.** Of the 265 high-confidence NPIs
+   at that time, NPPES resolved **263** against ABOG's 252. Putting NPPES first gained 11
+   abstracts and lost none, because tier 2 still covers the ones NPPES leaves
    blank.
 
 Produced by `R/09k_gender_from_nppes.R` via
@@ -170,45 +175,44 @@ disagreement and is logged to
 **Disagreement handling.** `R/10e_merge_demographics.R` computes, per
 abstract, the set of distinct non-`NA` values across all eleven columns. An
 abstract with more than one distinct value is written to
-`data/processed/gender_conflicts.csv` (231 abstracts in the committed copy, which
-predates the current dataset) and flagged
+`data/processed/gender_conflicts.csv` (231 abstracts in the committed copy, 190 of them in the study) and flagged
 `gender_conflict = TRUE`. The conflict is **resolved by priority, not
 adjudicated** — the highest-ranked source simply wins.
 
 **`gender_n_sources`** counts how many of the eleven columns returned any value
-(0–4 in the current data). It is a confidence proxy: a value of 1 means the
+(0–6 in the current data). It is a confidence proxy: a value of 1 means the
 result rests on a single source with no corroboration.
 
-**Current coverage.** `gender_unified` is non-`NA` for **1,082 of 1,106
-(97.8%)**. By source:
+**Current coverage.** `gender_unified` is non-`NA` for **934 of 957
+(97.6%)**. By source:
 
 | `gender_source` | n |
 |---|---:|
-| `openalex` (tier 3) | 452 |
-| `nppes` (tier 1, **registry**) | 263 |
-| `ssa` (tier 11, **initial only**) | 179 |
-| `obgyn_pubs` (tier 5) | 86 |
-| `openalex_search` (tier 6) | 47 |
+| `openalex` (tier 3) | 408 |
+| `nppes` (tier 1, **registry**) | 200 |
+| `ssa` (tier 11, **initial only**) | 155 |
+| `obgyn_pubs` (tier 5) | 73 |
+| `openalex_search` (tier 6) | 45 |
 | `pubmed_fullname` (tier 4) | 39 |
 | `open_payments` (tier 8) | 6 |
-| `orcid` (tier 7) | 5 |
-| `npi` (tier 2, **registry**) | 4 |
+| `orcid` (tier 7) | 4 |
+| `npi` (tier 2, **registry**) | 3 |
 | `senior_triangulation` (tier 9) | 1 |
 | `second_triangulation` (tier 10) | 0 |
-| unresolved | 24 |
+| unresolved | 23 |
 
-**267 of the 1,082 resolved genders (24.7%) come from a registry** rather than
-from a name. **179 (16.5%) still rest on tier 11 — a single first initial** —
+**203 of the 934 resolved genders (21.7%) come from a registry** rather than
+from a name. **155 (16.6%) still rest on tier 11 — a single first initial** —
 which is the main reason to treat gender-stratified estimates cautiously.
 
-**24 abstracts have no gender at all.** 282 of the 1,082 resolved values (26.1%)
+**23 abstracts have no gender at all.** 228 of the 934 resolved values (24.4%)
 rest on a cross-source disagreement.
 
 ### The required statement
 
 **Inferred gender is not self-reported gender.** Every value in
-`gender_unified` except the two registry tiers (`nppes`, `npi` — 267 of 1,082)
-is a probabilistic inference from a given name, and 179 of them from a single
+`gender_unified` except the two registry tiers (`nppes`, `npi` — 203 of 934)
+is a probabilistic inference from a given name, and 155 of them from a single
 initial. Name-based inference is
 known to perform worse for non-Western names, which are heavily represented in
 this international cohort. Any estimate stratified by `gender_unified` —
@@ -217,7 +221,8 @@ including the Cox term reported in
 misclassification at minimum, and possibly differential misclassification if
 name-inference accuracy correlates with the outcome through country of origin.
 
-The Cox gender estimate should be checked on the abstracts whose sources agree.
+The Cox gender estimate has been below p = 0.05 since the videos were left out. It should
+be checked on the abstracts whose sources agree.
 That has **not** been done.
 
 ---
@@ -226,16 +231,16 @@ That has **not** been done.
 
 | Variable | Function | File | Coverage |
 |---|---|---|---:|
-| `first_author_state` | `parse_us_state()` | `R/utils_states.R` | 108 |
-| `first_author_country` | `parse_country()` | `R/utils_states.R` | 197 |
-| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R` | 197 |
-| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R` | 193 |
-| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R` | 179 |
+| `first_author_state` | `parse_us_state()` | `R/utils_states.R` | 94 |
+| `first_author_country` | `parse_country()` | `R/utils_states.R` | 179 |
+| `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R` | 179 |
+| `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R` | 176 |
+| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R` | 162 |
 | `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R` | 3 |
 
 All six are parsed from the **matched publication's** PubMed affiliation string,
 so they exist only where a publication was matched. That is why they are known for 10%
-to 18% of the abstracts (`career_stage` for 3 abstracts only). `classify_practice_type()` also
+to 19% of the abstracts (`career_stage` for 3 abstracts only). `classify_practice_type()` also
 consults `data/validation/teaching_hospital_names.txt` (2,754 ACGME names) via
 `is_teaching_hospital()`.
 
@@ -259,20 +264,20 @@ it does not know is passed on unchanged, so that it is noticed.
 
 ## 6. Coverage summary
 
-| Quantity | n | % of 1,106 |
+| Quantity | n | % of 957 |
 |---|---:|---:|
-| Full given name recovered for the first author | 211 | 19.1% |
-| Gender resolved | 1,082 | 97.8% |
-| Gender from a registry rather than a name | 267 | 24.1% |
-| Gender with a cross-source disagreement | 282 | 25.5% |
-| NPI number assigned | 265 | 24.0% |
-| ORCID iD resolved | 198 | 17.9% |
-| Practice type classified | 193 | 17.5% |
-| Subspecialty classified (either source) | 387 | 35.0% |
-| US state (either source) | 336 | 30.4% |
+| Full given name recovered for the first author | 193 | 20.2% |
+| Gender resolved | 934 | 97.6% |
+| Gender from a registry rather than a name | 203 | 21.2% |
+| Gender with a cross-source disagreement | 228 | 23.8% |
+| NPI number assigned | 202 | 21.1% |
+| ORCID iD resolved | 171 | 17.9% |
+| Practice type classified | 176 | 18.4% |
+| Subspecialty classified (either source) | 313 | 32.7% |
+| US state (either source) | 262 | 27.4% |
 
-Note the tension between rows 1 and 2: **gender is resolved for 1,082 abstracts
-but a full given name is recorded for only 211.** The gap is the SSA/genderize
+Note the tension between rows 1 and 2: **gender is resolved for 934 abstracts
+but a full given name is recorded for only 193.** The gap is the SSA/genderize
 tier working from initials, the registry tiers that need no name at all, and the
 sidecar sources that returned a gender without their given name surviving into
 the final dataset. Read `gender_source` before using `gender_unified`.

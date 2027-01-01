@@ -9,20 +9,40 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 
 ## [Unreleased]
 
-The headline stays 170 of 1,051 (16.2%) until the search merge, scoring and
-analysis are re-run. The models changed on 2027-01-01, because the number of authors
-is now counted in full.
+**The headline is 162 of 933 (17.4%).** It was 170 of 1,051 (16.2%) until 2027-01-01, with
+149 videos in the study. The papers that the later searches found still wait for rulings.
+
+### Changed: the videos are left out
+
+- **149 abstracts that two reviewers marked as videos are out of the cohort**, on the
+  principal investigator's ruling of 2027-01-01 (F27, appendix A33). The cohort goes from
+  1,106 to 957, the denominator from 1,051 to 933, and the published from 170 to 162.
+- Two differences between groups are newly below p = 0.05: US against other countries
+  (−6.3 points, p = 0.020, was 0.051) and male against female first authors (−5.4 points,
+  p = 0.034, was 0.068). Neither holds up in the stability checks. Nothing lost
+  significance. Randomized trials: +14.5 points (was +15.6).
+- `data/saved_inputs/video_presentations.csv` names the 149. `exclude_videos()` in
+  `R/utils_videos.R` takes them out in `02`.
+- The results with the videos are kept in `docs/results_with_videos/`, and
+  `scripts/compare_with_videos.R` compares them with the present ones.
+- Figure 1 is drawn again by `draw_inclusion_flow()` in `R/utils_flow_chart.R`. It gives
+  a reason for every exclusion, and its numbers are saved in `output/flow_counts.csv`. The
+  chart of match classes is drawn with ggplot2. The packages `flowchart`, `DiagrammeR` and
+  `webshot2` are no longer needed.
+- Aim 4 counts only abstracts of the study. The PubMed rows had held 636 of an older cohort
+  and the videos.
+- The models saved in `data/processed/` are made again with the tables.
+- The data of the review app no longer hold the videos. The live app needs a deploy.
+- `tests/testthat/test-video_exclusion.R` guards all of this.
 
 ### Found, not changed yet
 
-- **Two reviewers marked 149 abstracts of 2018 to 2021 as videos.** The analysis never
-  read their notes, so the abstracts are still in the cohort. 31 of them are among the 55
-  without an outcome. Without the 149 the rate is 162 of 933 (17.4%). Needs a ruling
-  (F27).
-- **The gold standard was made by a computer search, and it misses papers.** 11 of its 13
+- **Videos of 2012 to 2017 may still be in the study.** A person has decided on 9 of those
+  572 abstracts, and the title of AAGL2012_063 suggests a video (F27).
+- **The gold standard was made by a computer search, and it misses papers.** 10 of its 12
   "false" matches have a credited paper. The sensitivity, specificity and predictive
   values should not be quoted. The manuscript still calls it "manually verified" (F26).
-- 24 of the 55 abstracts without an outcome have not been seen by any person.
+- None of the 24 abstracts without an outcome has been seen by any person.
 
 ### Documentation
 

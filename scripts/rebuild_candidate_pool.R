@@ -32,7 +32,7 @@
 # In a fresh clone there is no pubmed_candidates.csv. Then the list of pairs comes
 # from output/candidate_pool_index.csv, and the script makes the whole file: about
 # 500 requests and 130 MB. On 2027-01-01 PubMed still had 49,675 of the 49,707
-# papers. The results do not need the file, only a new search or scoring does.
+# papers, and the others keep a row that says so. The results do not need the file, only a new search or scoring does.
 #
 # Resumable: refetched metadata is checkpointed after every batch.
 #
@@ -167,7 +167,15 @@ recovered_rows <- missing_pairs |>
   mutate(strategies = "unrecovered", n_strategies = NA_character_,
          first_query = NA_character_)
 
-pool_new <- bind_rows(pool_old, recovered_rows) |>
+# PubMed has withdrawn a few papers since the search. They were scored, so the
+# review app has to show that they were candidates, if without their details.
+withdrawn_rows <- missing_pairs |>
+  anti_join(recovered, by = "pmid") |>
+  mutate(pub_title = "(PubMed no longer holds this record)",
+         strategies = "unrecovered")
+cli_alert_info("Pairs whose paper PubMed no longer holds: {nrow(withdrawn_rows)}")
+
+pool_new <- bind_rows(pool_old, recovered_rows, withdrawn_rows) |>
   filter(abstract_id %in% parsed$abstract_id) |>
   distinct(abstract_id, pmid, .keep_all = TRUE)
 if (nrow(pool_old) > 0) pool_new <- select(pool_new, any_of(names(pool_old)))

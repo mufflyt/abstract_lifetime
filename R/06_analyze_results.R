@@ -282,7 +282,7 @@ subgroup_rate <- function(data, var) {
 # The near-zero-variance rule is the conventional one (Kuhn's, as used by
 # caret::nearZeroVar): a variable is near-zero-variance when the ratio of its
 # most to second-most common value exceeds `freq_cut` AND its share of distinct
-# values is below `unique_cut`. `has_funding` is TRUE for 7 of 1,051 evaluated
+# values is below `unique_cut`. `has_funding` is TRUE for 7 of the evaluated
 # abstracts - a frequency ratio of 149:1 - and its interval spans an order of
 # magnitude in both models. "Not significant" and "not estimable" are different
 # claims, and the screen now makes that call by rule rather than by judgement.
@@ -795,7 +795,8 @@ accepted_pmids <- results |>
 # pubmed_search_hits.csv, which scripts/update_saved_inputs.R extends.
 strategy_results <- read_csv(
   here("data", "processed", "pubmed_strategy_results.csv"),
-  show_col_types = FALSE)
+  show_col_types = FALSE) |>
+  semi_join(results, by = "abstract_id")   # the searches also covered the videos
 pubmed_hits <- read_csv(
   here("data", "saved_inputs", "pubmed_search_hits.csv"),
   show_col_types = FALSE) |>
@@ -839,7 +840,8 @@ supp_apis <- list(
 aim4_supp <- purrr::map(supp_apis, function(api) {
   fpath <- here("data", "processed", api$file)
   if (!file.exists(fpath)) return(NULL)
-  cands <- read_csv(fpath, show_col_types = FALSE)
+  cands <- read_csv(fpath, show_col_types = FALSE) |>
+    semi_join(results, by = "abstract_id")
 
   n_total <- nrow(results)
   n_abstracts_with_hits <- length(unique(cands$abstract_id))

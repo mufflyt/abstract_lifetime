@@ -51,8 +51,8 @@ expected_failures:
       PMID 32604198 is credited to AAGL2019_036 and AAGL2019_081, two reviews
       of hidden uterine cancer that may have been published as one. PMID
       39490893 is credited to AAGL2022_081 and AAGL2023_027. It is about
-      retained products of conception and fits the second. The 170 published
-      abstracts therefore rest on 168 papers.
+      retained products of conception and fits the second. The 162 published
+      abstracts therefore rest on 160 papers.
     decision_needed: >
       For each of the two papers: one abstract, or both. The evidence is in
       output/shared_publication_matches.csv.
@@ -93,16 +93,16 @@ expected_failures:
       Should US hospitals that are coded as foreign be corrected?
     waits_on: a ruling
     reason: >
-      The two columns disagree for 18 of 167 abstracts. Most of that is no
+      The two columns disagree for 18 of 159 abstracts. Most of that is no
       fault: one looks at the affiliations on the abstract and the other at
       the first author's affiliation on the paper, which can differ. But
       hospitals such as Beth Israel in Boston count as foreign, 14 in all
       (docs/FAILURE_MODES.md F22). Until 2026-09-04 US states also stood in
       the country column. That is repaired.
     decision_needed: >
-      Whether to correct the 14 and run the models again. An abstract's chance
-      of a paper by location would stay at about 5 points lower for the US,
-      still at the edge of chance. The test should then compare only what has
+      Whether to correct the 14 and run the models again. The chance of a paper
+      would be 6.4 points lower for US abstracts instead of 6.3, so the
+      finding would stay. The test should then compare only what has
       to agree.
     documented_in: tests/loop/LEDGER.md cycle 12
 
@@ -113,14 +113,14 @@ expected_failures:
     waits_on: a ruling
     reason: >
       The sample size is unknown for 13% of the evaluated abstracts of 2013
-      and 93% of those of 2018, because 2017 and 2018 have no text to read it
+      and 92% of those of 2018, because 2017 and 2018 have no text to read it
       from. The logistic model does not leave these abstracts out. It sets a
       missing sample size to 0, so all congresses take part, and for 2017 and
       2018 the term says little more than that the text is missing.
     decision_needed: >
       Keep the term and name the limitation, mark a missing size with a term
-      of its own, or drop it. It has no clear effect today (OR 0.95, p =
-      0.17).
+      of its own, or drop it. It has no clear effect today (OR 0.96, p =
+      0.22).
     documented_in: tests/loop/LEDGER.md cycle 12
 
   - file: test-cycle13_enrichment_quality.R
@@ -142,7 +142,7 @@ expected_failures:
     waits_on: a repair
     reason: >
       orcid_false_positive is meant to mark ORCID records of another person
-      with the same name. It is FALSE for all 1,102 abstracts it covers, so it
+      with the same name. It is FALSE for all 953 abstracts it covers, so it
       has never marked one.
     decision_needed: >
       Find out whether the check works, then repair it or remove the column.
@@ -155,7 +155,7 @@ expected_failures:
     waits_on: a repair
     reason: >
       career_stage is read from the affiliation on the paper and is known for
-      3 of 1,106 abstracts.
+      3 of 957 abstracts.
     decision_needed: >
       Remove it, or find a better source. Nothing in the results uses it.
     documented_in: tests/loop/LEDGER.md cycle 13
@@ -166,7 +166,7 @@ expected_failures:
       Should columns that hold a single value be removed from the data?
     waits_on: a repair
     reason: >
-      orcid_subspecialty is "obstetrics" for both abstracts where it is known,
+      orcid_subspecialty is known for one abstract ("obstetrics"),
       and orcid_false_positive is always FALSE. Neither says anything, and
       both are in the published data.
     decision_needed: >
@@ -181,11 +181,11 @@ expected_failures:
       Should what is read from the text count as missing, and not as "no", where there is no text?
     waits_on: a ruling
     reason: >
-      280 of 1,106 abstracts have no text: all 192 of 2017 and 2018, and 88 of
-      2012 to 2016. Four of them were withdrawn. For the other 276, every
+      275 of 957 abstracts have no text: all 187 of 2017 and 2018, and 88 of
+      2012 to 2016. Four of them were withdrawn. For the other 271, every
       yes/no variable that is read from the text says "no", which means "not
       seen". The congresses without text do not stand out in the rate: 2017
-      has the lowest (5.6%) and 2018 one of the highest (25.3%).
+      has the lowest (5.6%) and 2018 one of the highest (26.7%).
     decision_needed: >
       Count these values as missing, which takes the abstracts out of models
       that use them, or keep "no" and say so. Getting the texts would settle
@@ -195,10 +195,10 @@ expected_failures:
   - file: test-cycle14_text_flags_and_tables.R
     test: stat_sig_reported implies has_numeric_results
     question: >
-      Which of two text rules is wrong for 11 abstracts that report significance but no numbers?
+      Which of two text rules is wrong for 10 abstracts that report significance but no numbers?
     waits_on: a repair
     reason: >
-      11 abstracts are marked as reporting statistical significance and as
+      10 abstracts are marked as reporting statistical significance and as
       giving no numbers. One of the two rules misreads them.
     decision_needed: >
       None for the study. Neither variable is in a model.
@@ -209,11 +209,11 @@ expected_failures:
   - file: test-cycle15_backfill_contract.R
     test: every eligible abstract was at least attempted by the backfill
     question: >
-      Should PubMed be asked for the 265 missing abstract texts that were never requested?
+      Should PubMed be asked for the 260 missing abstract texts that were never requested?
     waits_on: a repair
     reason: >
-      280 abstracts have no text, and R/02b_backfill_abstract_text.R asked
-      PubMed for 15 of them. None of the 15 had a text there, so the other 265
+      275 abstracts have no text, and R/02b_backfill_abstract_text.R asked
+      PubMed for 15 of them. None of the 15 had a text there, so the other 260
       may bring little.
     decision_needed: >
       None for the study. Run the step to the end and write down how many
@@ -243,7 +243,7 @@ expected_failures:
       AAGL2022_077 became a paper that was online before the search ended on
       2026-04-01 and is dated by its printed issue, August 2026. The time to
       publication is therefore 44.8 months, where an unpublished abstract of
-      that year is followed for 40.8. It is one of 269 dated papers. That the
+      that year is followed for 40.8. It is one of 251 dated papers. That the
       printed issue gives the date was decided on 2026-09-05.
     decision_needed: >
       Leave it, or count such a paper as published on the last day of the
@@ -253,12 +253,12 @@ expected_failures:
   - file: test-cycle21_id_integrity.R
     test: no artefact references an abstract the parse never produced
     question: >
-      Should the saved search record be replaced, since it holds 588 abstracts that are not in the study?
+      Should the saved search record be replaced, since it holds 785 abstracts that are not in the study?
     waits_on: a new search
     reason: >
       data/processed/pubmed_strategy_results.csv covers 1,742 abstracts. 588
       of them come from an earlier reading of the 2023 supplement that held
-      each item several times.
+      each item several times, and 197 are videos, which are not in the study.
     decision_needed: >
       None on its own. A new search would replace the file, so this goes with
       the question on the title search.
@@ -270,12 +270,12 @@ expected_failures:
       Should people review the 156 unclear abstracts that nobody has looked at?
     waits_on: a ruling
     reason: >
-      The pipeline listed 285 abstracts for people to review. For 156 of them
+      The pipeline listed 243 abstracts for people to review. For 156 of them
       the only decision in the log is the algorithm's own.
     decision_needed: >
       Review them, or say in the methods that the algorithm settled more than
-      half of the unclear cases. 24 of them are among the 55 abstracts that
-      are left out of the rate.
+      half of the unclear cases. 24 of them are the abstracts that are left
+      out of the rate.
     documented_in: tests/loop/LEDGER.md cycle 22
 
   - file: test-cycle23_validation_fidelity.R
@@ -284,9 +284,9 @@ expected_failures:
       Should the comparison of abstract and paper include the 16 matches that only a reviewer confirmed?
     waits_on: a repair
     reason: >
-      data/processed/fidelity_checks.csv compares 212 abstracts, those with
-      the class definite (131) or probable (81), with their papers. 16 of the
-      170 published abstracts are not in it: 11 of the class possible and 5
+      data/processed/fidelity_checks.csv compares 194 abstracts, those with
+      the class definite (123) or probable (71), with their papers. 16 of the
+      162 published abstracts are not in it: 11 of the class possible and 5
       no_match, which a reviewer matched by hand.
     decision_needed: >
       Adding them changes no result. It could show that one of these papers is
@@ -300,8 +300,8 @@ expected_failures:
     waits_on: a repair
     reason: >
       data/processed/gender_conflicts.csv lists 231 abstracts whose gender
-      sources disagree, and the final data mark 282. The list was not saved
-      with the last run.
+      sources disagree, 190 of them in the study, and the final data mark 228.
+      The list was not saved with the last run.
     decision_needed: >
       None for the study. Run R/10e_merge_demographics.R and save the list.
     documented_in: tests/loop/LEDGER.md cycle 23
@@ -315,7 +315,7 @@ expected_failures:
       config.yml has 6 November 2022. The meeting ran from 1 to 4 December
       2022 in Aurora, Colorado. So every 2022 time is about 0.8 months too
       long. No abstract changes its outcome and the rate stays. The median
-      stays at 13.6 months, and the lower quartile would move from 5.7 to 5.0.
+      stays at 13.7 months, and the lower quartile would move from 5.0 to 4.8.
       The 2023 date is right, and the other ten have not been checked.
     decision_needed: >
       Whether to correct the date and run the analysis again. It is best done

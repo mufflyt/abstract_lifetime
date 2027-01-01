@@ -1,13 +1,13 @@
 combination,n_sources,n_papers
-PubMed + Europe PMC + Semantic Scholar + OpenAlex,4,34
+PubMed + Europe PMC + Semantic Scholar + OpenAlex,4,31
 PubMed,1,31
-PubMed + Europe PMC + Semantic Scholar,3,22
-PubMed + Europe PMC,2,19
+PubMed + Europe PMC + Semantic Scholar,3,21
+PubMed + Europe PMC,2,18
 PubMed + Semantic Scholar,2,15
-Europe PMC + Semantic Scholar + OpenAlex,3,12
+Europe PMC + Semantic Scholar + OpenAlex,3,10
 Europe PMC,1,9
 Semantic Scholar,1,8
-Europe PMC + Semantic Scholar,2,4
+Europe PMC + Semantic Scholar,2,3
 "PubMed + Europe PMC + Semantic Scholar + OpenAlex + Reviewer, by hand",5,2
 Europe PMC + Semantic Scholar + CrossRef,3,2
 PubMed + Europe PMC + OpenAlex,3,2

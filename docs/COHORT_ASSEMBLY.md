@@ -13,53 +13,56 @@ tests on each change.
 | Quantity | n | Where it comes from |
 |---|---:|---|
 | Presentations parsed from the JMIG AAGL supplements, 2012–2023 | 1,154 | `data/processed/abstracts_parsed_web.csv` |
-| Video presentations excluded | 48 | `session_type == "Video"` |
-| **Eligible oral presentations (the COHORT)** | **1,106** | `data/processed/abstracts_cleaned.csv` |
-| Unresolved adjudication (removed from the rate) | 55 | `is.na(final_published)` |
-| **Evaluated for publication (the DENOMINATOR)** | **1,051** | `output/final_analytical_dataset.csv` |
-| Published | 170 | `sum(final_published)` |
-| Not published | 881 | 1,051 − 170 |
+| Videos, by the journal's heading | 48 | `session_type == "Video"` |
+| Videos, by two reviewers, under an oral heading | 149 | `data/saved_inputs/video_presentations.csv` |
+| **Eligible oral presentations (the COHORT)** | **957** | `data/processed/abstracts_cleaned.csv` |
+| Unresolved adjudication (removed from the rate) | 24 | `is.na(final_published)` |
+| **Evaluated for publication (the DENOMINATOR)** | **933** | `output/final_analytical_dataset.csv` |
+| Published | 162 | `sum(final_published)` |
+| Not published | 771 | 933 − 162 |
 
-Publication rate **170 / 1,051 = 16.2%** (95% CI 14.1–18.5, Wilson/`prop.test`
+Publication rate **162 / 933 = 17.4%** (95% CI 15.1–19.9, Wilson/`prop.test`
 without continuity correction).
 
-The **cohort** (1,106) and the **denominator** (1,051) are different numbers and
+The **cohort** (957) and the **denominator** (933) are different numbers and
 must not be interchanged. `output/aim1_publication_rate.csv` reports both, but
-labels the cohort `total_abstracts` and never labels 1,051 — see
+labels the cohort `total_abstracts` and never labels 933 — see
 [RESULTS_PROVENANCE.md](RESULTS_PROVENANCE.md).
 
 ---
 
 ## 2. Per-congress reconciliation
 
-| Year | Parsed | Oral | Video excluded | Other excluded | Search cohort | Final cohort | Unresolved | Evaluated | Published | Rate |
-|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 2012 | 95 | 95 | 0 | 0 | 95 | 95 | 1 | 94 | 13 | 13.8% |
-| 2013 | 96 | 96 | 0 | 0 | 96 | 96 | 6 | 90 | 8 | 8.9% |
-| 2014 | 93 | 93 | 0 | 0 | 93 | 93 | 3 | 90 | 10 | 11.1% |
-| 2015 | 95 | 95 | 0 | 0 | 95 | 95 | 3 | 92 | 16 | 17.4% |
-| 2016 | 96 | 96 | 0 | 0 | 96 | 96 | 4 | 92 | 11 | 12.0% |
-| 2017 | 97 | 97 | 0 | 0 | 97 | 97 | 7 | 90 | 5 | 5.6% |
-| 2018 | 95 | 95 | 0 | 0 | 95 | 95 | 0 | 95 | 24 | 25.3% |
-| 2019 | 96 | 96 | 0 | 0 | 96 | 96 | 9 | 87 | 12 | 13.8% |
-| 2020 | 95 | 95 | 0 | 0 | 95 | 95 | 10 | 85 | 14 | 16.5% |
-| 2021 | 98 | 98 | 0 | 0 | 98 | 98 | 12 | 86 | 11 | 12.8% |
-| 2022 | 100 | 90 | 10 | 0 | 90 | 90 | 0 | 90 | 28 | 31.1% |
-| 2023 | 98 | 60 | 38 | 0 | 60 | 60 | 0 | 60 | 18 | 30.0% |
-| **ALL** | **1,154** | **1,106** | **48** | **0** | **1,106** | **1,106** | **55** | **1,051** | **170** | **16.2%** |
+| Year | Parsed | Videos by heading | Videos by two reviewers | Cohort | Unresolved | Evaluated | Published | Rate |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2012 | 95 | 0 | 0 | 95 | 1 | 94 | 13 | 13.8% |
+| 2013 | 96 | 0 | 0 | 96 | 6 | 90 | 8 | 8.9% |
+| 2014 | 93 | 0 | 0 | 93 | 3 | 90 | 10 | 11.1% |
+| 2015 | 95 | 0 | 0 | 95 | 3 | 92 | 16 | 17.4% |
+| 2016 | 96 | 0 | 0 | 96 | 4 | 92 | 11 | 12.0% |
+| 2017 | 97 | 0 | 0 | 97 | 7 | 90 | 5 | 5.6% |
+| 2018 | 95 | 0 | 5 | 90 | 0 | 90 | 24 | 26.7% |
+| 2019 | 96 | 0 | 44 | 52 | 0 | 52 | 11 | 21.2% |
+| 2020 | 95 | 0 | 43 | 52 | 0 | 52 | 12 | 23.1% |
+| 2021 | 98 | 0 | 57 | 41 | 0 | 41 | 6 | 14.6% |
+| 2022 | 100 | 10 | 0 | 90 | 0 | 90 | 28 | 31.1% |
+| 2023 | 98 | 38 | 0 | 60 | 0 | 60 | 18 | 30.0% |
+| **ALL** | **1,154** | **48** | **149** | **957** | **24** | **933** | **162** | **17.4%** |
 
 Every transition closes exactly:
 
 ```
-1,154 parsed − 48 video − 0 other exclusions + 0 restorations = 1,106 cohort
-1,106 cohort − 55 unresolved                                  = 1,051 evaluated
-1,051 evaluated = 170 published + 881 not published
+1,154 parsed − 48 videos by heading − 149 videos by two reviewers = 957 cohort
+957 cohort − 24 unresolved                                       = 933 evaluated
+933 evaluated = 162 published + 771 not published
 ```
 
 There is **no unexplained row loss between parsing and the analytical dataset.**
-`data/processed/abstracts_cleaned.csv`, `output/abstracts_with_matches.csv`,
-`data/processed/match_scores.csv` and `output/final_analytical_dataset.csv` all
-carry exactly the same 1,106 `abstract_id` values, each appearing once.
+`data/processed/abstracts_cleaned.csv`, `output/abstracts_with_matches.csv` and
+`output/final_analytical_dataset.csv` carry exactly the same 957 `abstract_id` values,
+each appearing once. The scores in `data/processed/match_scores.csv` and the saved
+searches also hold the 149 videos, because they were made before these were left out.
+Nothing reads those rows.
 
 ---
 
@@ -68,16 +71,17 @@ carry exactly the same 1,106 `abstract_id` values, each appearing once.
 ```
 ALL PARSED AAGL PRESENTATIONS                       1,154
   − non-oral presentations (none other than video)      0
-  − videos                                             48
+  − videos by the journal's heading                    48
+  − videos by two reviewers                           149
   − duplicates (removed inside the parser, see §5)      0
   − explicit exclusions                                 0
   ± documented parsing corrections                      0
-= ELIGIBLE ORAL PRESENTATIONS                       1,106
+= ELIGIBLE ORAL PRESENTATIONS                         957
 
-ELIGIBLE ORAL PRESENTATIONS                         1,106
-  = confirmed publication                             170
-  + confirmed unpublished                             881
-  + unresolved                                         55
+ELIGIBLE ORAL PRESENTATIONS                           957
+  = confirmed publication                             162
+  + confirmed unpublished                             771
+  + unresolved                                         24
   + explicitly excluded analytical category              0
 ```
 
@@ -95,11 +99,11 @@ in the cohort and counted as unpublished. See
 |---|---:|---|
 | Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R` |
 | Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R` |
-| Video presentations dropped | 48 | `R/02_clean_abstracts.R` |
-| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R` (`n_evaluated <- n_total - n_pending`) |
+| Videos dropped | 197 | `exclude_videos()` in `R/02_clean_abstracts.R` |
+| Unresolved adjudication removed from the rate | 24 | `R/06_analyze_results.R` (`n_evaluated <- n_total - n_pending`) |
 
-`R/strobe_flowchart.R` renders this chain and asserts the arithmetic with
-`stopifnot()` before drawing, so the diagram cannot drift from the data.
+`R/strobe_flowchart.R` renders this chain and stops when the
+boxes do not add up, so the diagram cannot drift from the data.
 
 ---
 
@@ -141,8 +145,8 @@ listing simply stops.
 programme section. In 2022 and 2023 the fetched window crosses the Oral → Video
 boundary (2022: items 1–90 Oral, 91–100 Video; 2023: items 1–60 Oral, 61–98
 Video), so the oral block for those two congresses is complete. In **2012–2021
-every captured item is tagged Oral and the window ends before any section
-change**, which means the oral block was still running when the listing stopped.
+every captured item stands under an oral heading and the window ends before any
+section change**, which means the oral block was still running when the listing stopped.
 Reading the Crossref titles immediately past the cutoff confirms that at least
 some are oral-format research abstracts, not videos or posters:
 
@@ -170,8 +174,8 @@ of all supplement items (18% and 15%) as a guide, puts the true oral count for
 oral ones were retained"* rather than *"all oral presentations at the AAGL
 Global Congress"*. Because the truncation point is a fixed listing position
 rather than a scientific criterion, whether it induces bias depends on whether the
-order within the oral block goes with the chance of publication. It does, weakly: the
-rate falls towards the end of the captured pages (odds ratio 0.607, p = 0.080,
+order within the oral block goes with the chance of publication. It does: the
+rate falls towards the end of the captured pages (odds ratio 0.523, p = 0.029,
 adjusted for year). A complete program would probably give a lower rate.
 
 This is **not** repaired. What it does to the rate was examined later:
@@ -218,33 +222,37 @@ joined back onto the pipeline CSVs by ScienceDirect PII.
 `R/02_clean_abstracts.R` then imputes `NA` session types to `Oral` before
 filtering out `Video`. In the current data no row is `NA`, so the imputation is
 inert, but it would silently admit an untagged video if the TOC scrape were to
-fail for a congress. **Two reviewers disagree with the headings.** They marked 149 abstracts of 2018 to 2021,
-all under an oral heading, as videos. They are still in the cohort
-([FAILURE_MODES.md](FAILURE_MODES.md) F27).
+fail for a congress.
+
+**The headings miss videos.** Two reviewers wrote "video" beside 149 abstracts that stand
+under an oral heading: 5 of 2018, 44 of 2019, 43 of 2020 and 57 of 2021. The principal
+investigator ruled on 2027-01-01 that they are not part of the study.
+`exclude_videos()` takes them out by the list in
+`data/saved_inputs/video_presentations.csv`, which also says what each had counted as: 8
+published, 110 not published, 31 without an outcome.
+
+That came after the first results were known, so the change is reported with both
+results: [RESULTS.md](RESULTS.md#what-leaving-out-the-videos-changed). Two things remain
+uncertain. The notes of the two reviewers are the same word for word, so they are one
+look rather than two. And the log holds a person's decision on only 9 of the 572
+abstracts of 2012 to 2017, so a video of those years would not have been noticed. One title points to
+one: AAGL2012_063, "Case Report, Surgical Video and Discussion". When a new note says
+"video", `tests/testthat/test-video_exclusion.R` fails until it is ruled on.
 
 No `Poster` row exists in the parsed data — consistent with
 §5, the listing never reaches the poster sections.
 
 ---
 
-## 8. The 55 unresolved abstracts
+## 8. The 24 unresolved abstracts
 
-The algorithm was not sure of any of them, and the log holds no decision:
+The algorithm was not sure of any of them, 21 `probable` and 3 `possible`, and no person
+has looked. They come from 2012 to 2017 and need a reviewer.
 
-| Algorithm classification | Two reviewers noted "video" | No person has looked |
-|---|---:|---:|
-| probable | 10 | 21 |
-| possible | 21 | 3 |
-| **together** | **31** | **24** |
-
-They are spread across nine congress years (2012–2021; none in 2018, 2022 or
-2023). The 24 need a
-reviewer. The 31 need a ruling on whether they belong in the study
-([FAILURE_MODES.md](FAILURE_MODES.md) F27). Treated as unpublished they would give 170/1,106 =
-15.4%; treated as published, 225/1,106 = 20.3%. The reported figure removes
-them from the denominator, which is the standard available-case treatment and
-assumes they are missing at random with respect to publication status. They are not
-quite: they differ from the rest in study design (p = 0.0004) and number of authors
-(p = 0.020). See [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md#missing-data).
+Treated as unpublished they would give 162/957 = 16.9%; treated as published, 186/957 =
+19.4%. The reported figure removes them from the denominator, which is the standard
+available-case treatment and assumes they are missing at random with respect to
+publication status. They are older than the rest (p = 0.009), and nothing else sets them
+clearly apart. See [STATISTICAL_ANALYSIS.md](STATISTICAL_ANALYSIS.md#missing-data).
 
 See [ADJUDICATION.md](ADJUDICATION.md) for the full decision accounting.

@@ -2,11 +2,12 @@
 #
 # Compares the class from 04_score_matches.R with 50 abstracts whose papers
 # were looked up by another search, and reports sensitivity, specificity and
-# predictive values. That search misses papers (docs/FAILURE_MODES.md F26). When sensitivity misses the target in config.yml, it
-# also tries other thresholds.
+# predictive values. That search misses papers (docs/FAILURE_MODES.md F26). When
+# sensitivity misses the target in config.yml, it also tries other thresholds.
 #
 # Reads:  config.yml, data/validation/gold_standard.csv,
-#         data/processed/match_scores.csv
+#         data/processed/match_scores.csv,
+#         data/processed/abstracts_cleaned.csv
 # Writes: output/validation_metrics.csv,
 #         data/validation/gold_standard_results.csv,
 #         output/validation_threshold_tuning.csv (only below the target)
@@ -49,7 +50,10 @@ scores_path <- here("data", "processed", "match_scores.csv")
 if (!file.exists(scores_path)) {
   stop("Match scores not found. Run 04_score_matches.R first.")
 }
-predictions <- read_csv(scores_path, show_col_types = FALSE)
+# Only abstracts of the cohort count: six of the 50 are videos.
+predictions <- read_csv(scores_path, show_col_types = FALSE) |>
+  semi_join(read_csv(here("data", "processed", "abstracts_cleaned.csv"),
+                     show_col_types = FALSE), by = "abstract_id")
 
 # Join
 validation <- gold |>

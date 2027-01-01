@@ -83,7 +83,7 @@ test_that("abstracts_cleaned.csv has expected columns and row count", {
   for (col in required_cols) {
     expect_true(col %in% names(abs), info = paste("Missing column:", col))
   }
-  expect_gte(nrow(abs), 1000L, label = "row count >= 1000")
+  expect_equal(nrow(abs), 957L, label = "abstracts in the cohort")
 })
 
 test_that("abstracts_cleaned.csv has abstract_text for 2019-2023 cohorts", {

@@ -1,4 +1,4 @@
 metric,value
-n_multi_reviewed,519
-pct_agreement,98.1
-cohens_kappa,0.994
+n_multi_reviewed,370
+pct_agreement,97.3
+cohens_kappa,0.987

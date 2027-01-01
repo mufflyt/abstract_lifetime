@@ -1,14 +1,14 @@
 variable,type,unresolved,evaluated,test,p_value,interpretation
-best_score,numeric,4.717,3.231,wilcoxon,0,definitional - unresolved are the mid-score band by construction
-study_design,categorical,NA,NA,chi-square,4e-4,substantive
-n_authors,numeric,3.945,4.647,wilcoxon,0.0197,substantive
-sample_size,numeric,331.97,3081.853,wilcoxon,0.1266,substantive
-is_rct,numeric,0.036,0.091,wilcoxon,0.1622,substantive
-congress_year,numeric,2017.873,2017.287,wilcoxon,0.1933,substantive
-n_candidates,numeric,94.6,56.627,wilcoxon,0.2218,definitional - unresolved are the mid-score band by construction
-gender_unified,categorical,NA,NA,chi-square,0.3284,substantive
-is_multicenter,numeric,0.036,0.06,wilcoxon,0.4691,substantive
-has_funding,numeric,0,0.007,wilcoxon,0.545,substantive
-is_academic,numeric,0.667,0.635,wilcoxon,0.6362,substantive
-abstract_word_count,numeric,179.073,178.657,wilcoxon,0.92490000000000006,substantive
-is_us_based,numeric,0.574,0.576,wilcoxon,0.9767,substantive
+best_score,numeric,5.174,3.357,wilcoxon,0,definitional - unresolved are the mid-score band by construction
+congress_year,numeric,2015,2016.944,wilcoxon,0.0086,substantive
+abstract_word_count,numeric,124.833,175.137,wilcoxon,0.0766,substantive
+gender_unified,categorical,NA,NA,chi-square,0.1124,substantive
+n_candidates,numeric,134.417,57.804,wilcoxon,0.15,definitional - unresolved are the mid-score band by construction
+is_us_based,numeric,0.435,0.56,wilcoxon,0.2337,substantive
+study_design,categorical,NA,NA,chi-square,0.3013,substantive
+has_funding,numeric,0,0.008,wilcoxon,0.6722,substantive
+is_rct,numeric,0.083,0.103,wilcoxon,0.7556,substantive
+n_authors,numeric,4.917,4.77,wilcoxon,0.7567,substantive
+is_multicenter,numeric,0.083,0.068,wilcoxon,0.762,substantive
+is_academic,numeric,0.609,0.638,wilcoxon,0.7729,substantive
+sample_size,numeric,738.5,3470.212,wilcoxon,0.9498,substantive

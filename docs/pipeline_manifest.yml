@@ -9,11 +9,11 @@
 meta:
   repository: abstract_lifetime
   verified: 2027-01-01
-  cohort_n: 1106
-  denominator_n: 1051
-  published_n: 170
-  unresolved_n: 55
-  publication_rate: 0.1618
+  cohort_n: 957
+  denominator_n: 933
+  published_n: 162
+  unresolved_n: 24
+  publication_rate: 0.1736
 
 stages:
 
@@ -114,15 +114,16 @@ stages:
     script: R/02_clean_abstracts.R
     in_run_all: true
     functions: [normalize_title, normalize_author, normalize_authors,
-                extract_keywords, classify_result_positivity]
+                extract_keywords, classify_result_positivity, exclude_videos]
     inputs:
       - data/processed/abstracts_parsed.csv
+      - data/saved_inputs/video_presentations.csv
       - config.yml
     outputs:
       - data/processed/abstracts_cleaned.csv
     external_sources: []
     grain_in: one congress presentation (1154)
-    grain_out: one eligible oral presentation (1106)
+    grain_out: one eligible oral presentation (957)
     primary_key: abstract_id
     cache: null
     manual_step: false
@@ -132,8 +133,10 @@ stages:
       - tests/testthat/test-utils_text.R
       - tests/testthat/test-utils_classify.R
       - tests/testthat/test-utils_positivity.R
+      - tests/testthat/test-video_exclusion.R
     notes: >
-      Applies the only cohort exclusion (48 videos). Derives the covariates from
+      Applies the only cohort exclusion: 197 videos, of which the journal lists 48
+      and reviewers marked 149 (F27). Derives the covariates from
       search_text, which is the title alone for 2012-2018 because the text arrives
       in 02b and 02c; 02d derives them again afterwards (F3, fixed).
 
@@ -1320,6 +1323,7 @@ stages:
     inputs:
       - data/validation/gold_standard.csv
       - data/processed/match_scores.csv
+      - data/processed/abstracts_cleaned.csv
       - config.yml
     outputs:
       - data/validation/gold_standard_results.csv
@@ -1342,6 +1346,7 @@ stages:
     functions: []
     inputs:
       - output/manual_review_decisions.csv
+      - data/processed/abstracts_cleaned.csv
     outputs:
       - output/interrater_agreement.csv
     external_sources: []
@@ -1395,6 +1400,7 @@ stages:
     in_run_all: true
     functions: []
     inputs:
+      - data/processed/abstracts_parsed.csv
       - output/abstracts_with_matches.csv
       - output/manual_review_decisions.csv
       - output/aim2b_cox_regression.csv
@@ -1434,12 +1440,14 @@ stages:
     name: STROBE cohort flow chart
     script: R/strobe_flowchart.R
     in_run_all: true
-    functions: []
+    functions: [derive_flow_counts, draw_inclusion_flow]
     inputs:
       - data/processed/abstracts_parsed.csv
       - data/processed/abstracts_cleaned.csv
+      - data/saved_inputs/video_presentations.csv
       - output/final_analytical_dataset.csv
     outputs:
+      - output/flow_counts.csv
       - output/figures/figure1_strobe_flowchart.png
       - output/figures/figure1_strobe_flowchart.pdf
     external_sources: []
@@ -1449,10 +1457,11 @@ stages:
     cache: null
     manual_step: false
     reproducible: true
-    tests: []
+    tests:
+      - tests/testthat/test-figure1_flow_contract.R
+      - tests/testthat/test-video_exclusion.R
     notes: >
-      Derives every count from the data and asserts the arithmetic with
-      stopifnot() before drawing. Superseded and replaced R/strobe_flow_diagram.R, deleted 2026-09-05.
+      Derives every count from the data and stops when the boxes do not add up. Superseded and replaced R/strobe_flow_diagram.R, deleted 2026-09-05.
 
   - id: deploy
     name: Shiny bundle and deploy
