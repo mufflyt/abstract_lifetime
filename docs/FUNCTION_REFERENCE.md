@@ -639,7 +639,7 @@ Returns `TRUE` if the affiliation string contains the name of one of 2,754 ACGME
 Returns a single category label describing the institutional setting of a PubMed affiliation.
 
 - **Returns:** Character scalar. One of `"academic"`, `"community"`, `"private_practice"`, `"research_institute"`, `"military_va"`, or `NA_character_` if no signal is found.
-- **Used by:** `R/09c_author_characteristics.R`, `docs/abstract_results_section.Rmd`
+- **Used by:** `R/09c_author_characteristics.R`
 - **Source:** `R/utils_affiliation.R`, with 5 worked examples
 
 **`classify_subspecialty(aff)`**
