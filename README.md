@@ -31,8 +31,11 @@ finds 37.3%.
 1,106 oral presentations. 55 of them have no settled outcome yet and are left out
 of the percentage.
 
-Randomized trials were published sooner (hazard ratio 1.99, 95% CI 1.33 to 2.98).
-All figures and models are in [docs/RESULTS.md](docs/RESULTS.md).
+**Randomized trials were published about twice as often** as other abstracts: 30.8%
+against 15.2%, with the other characteristics held equal (difference 15.6
+percentage points, 95% CI 6.1 to 25.2). They were not published sooner: half of the
+papers appeared within about 14 months in both groups. All figures and models are in
+[docs/RESULTS.md](docs/RESULTS.md).
 
 > **The rate is likely to rise.**
 >
@@ -154,7 +157,7 @@ before you use a number.
 | Where do gender and affiliation come from? | [AUTHOR_ENRICHMENT](docs/AUTHOR_ENRICHMENT.md) |
 | Which models were fitted? | [STATISTICAL_ANALYSIS](docs/STATISTICAL_ANALYSIS.md) |
 | Which file does a number come from? | [RESULTS_PROVENANCE](docs/RESULTS_PROVENANCE.md) |
-| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A29 |
+| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A31 |
 
 **The code and the data**
 
@@ -185,10 +188,10 @@ before you use a number.
 ## Tests
 
 The tests run on every pull request. **Green does not mean that every test passes:**
-<!--manifest-count-->22<!--/manifest-count--> fail on purpose, each marking a
+<!--manifest-count-->20<!--/manifest-count--> fail on purpose, each marking a
 decision that a person still has to make, and up to
 <!--skip-count-->14<!--/skip-count--> may be skipped. The run is red as soon as any
-other test fails or is skipped, or one of the 22 starts to pass.
+other test fails or is skipped, or one of the 20 starts to pass.
 [docs/DECISIONS_PENDING.md](docs/DECISIONS_PENDING.md) lists the decisions.
 
 ```bash

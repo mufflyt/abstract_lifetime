@@ -1,5 +1,25 @@
 # NEWS
 
+## 2027-01-01 - team size counted in full, and results in plain words
+
+For years our author counts stopped at five, because the website we read them from
+shows five names and then three dots. OpenAlex has the full lists, and we now use
+them. The longest has 22 authors.
+
+That takes back a finding. We had reported that each further author raised the
+chance of a paper. It came from the cut lists. With everyone counted, one more author
+makes no clear difference. What remains is simpler: the smallest teams publish less,
+and from about five authors on the chance stays the same.
+
+Randomized trials are still published more, and the README now says it in words that
+hold: 31 of every 100 trials became a paper, against 15 of every 100 other abstracts.
+It used to say "sooner". The trials that were published took as long as the rest.
+
+A new function, `report_publication_chances()`, writes such sentences and draws the
+figures, so the manuscript and the tables cannot drift apart.
+
+The publication rate is still 16.2%, and still not final.
+
 ## 2027-01-01 - documentation for somebody who has never seen this project
 
 The README used to assume that you knew the study. It now starts with the

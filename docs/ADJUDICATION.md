@@ -145,7 +145,7 @@ reviewer, 507 have two, 12 have three.
 
 ## 6. From the sheet to the analysis
 
-`R/06_analyze_results.R:74-76` calls two pure functions in
+`R/06_analyze_results.R:83-85` calls two pure functions in
 `R/utils_decisions.R`:
 
 ### `dedup_decisions_for_analysis(decisions)`
@@ -272,7 +272,7 @@ This is the **only** route to `NA`, and
 
 ## 8. What happens when no human decision exists
 
-`R/06_analyze_results.R:77-84`: if `output/manual_review_decisions.csv` is
+`R/06_analyze_results.R:86-93`: if `output/manual_review_decisions.csv` is
 absent, the script warns and sets `final_published = (classification ==
 "definite")`. Every `probable`, `possible`, `no_match`, `excluded` and
 `no_candidates` abstract becomes `FALSE`, no row is `NA`, and the reported rate

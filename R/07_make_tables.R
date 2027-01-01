@@ -7,7 +7,8 @@
 # Reads:  config.yml, output/abstracts_with_matches.csv,
 #         output/manual_review_decisions.csv,
 #         output/aim3_logistic_regression.csv,
-#         output/aim4_strategy_performance.csv
+#         output/aim4_strategy_performance.csv,
+#         data/processed/openalex_author_counts.csv
 # Writes: in output/tables/: table1_characteristics.csv,
 #         table1_column_ns.csv, table2_pub_rate_subgroups.csv,
 #         table3_logistic_regression.csv, table4_search_strategies.csv
@@ -23,6 +24,7 @@ library(cli)
 library(config)
 
 source(here("R", "utils_decisions.R"))
+source(here("R", "utils_author_counts.R"))
 
 cfg <- config::get(file = here("config.yml"))
 
@@ -31,6 +33,13 @@ dir.create(here("output", "tables"), showWarnings = FALSE, recursive = TRUE)
 cli_h2("Generating Tables")
 
 results <- read_csv(here("output", "abstracts_with_matches.csv"), show_col_types = FALSE)
+
+# The listing cuts author lists to five names. Take the full count, so that
+# "each additional author" means what it says. See R/02e_full_author_counts.R.
+results <- use_full_author_counts(
+  results,
+  read_csv(here("data", "processed", "openalex_author_counts.csv"),
+           show_col_types = FALSE))
 
 # Determine final published status.
 # Precedence and the outcome cascade live in R/utils_decisions.R so that this

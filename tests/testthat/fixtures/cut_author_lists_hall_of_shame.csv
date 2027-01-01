@@ -1,0 +1,7 @@
+abstract_id,authors_raw,authors_truncated,n_authors_listed,n_authors_openalex,n_authors_expected
+AAGL2012_001,"R.S. Guido, D.J. Levine, D.I. Galen, J.A. Macer, ... S.G. Chudnoff",TRUE,5,7,7
+AAGL2018_036,"A. Fazel, M. Boukerrou, J. Bouquet de la Jolinière, S. Brucker, ... J. Benifla",TRUE,5,22,22
+AAGL2013_067,"M.P.H. Vleugels, H.W.F.. van Eindhoven",TRUE,2,2,2
+AAGL2014_043,"E. Saridogan, G. Dunselman, A. Nap, Endometriosis Guideline Development Group, N. Vermeulen",FALSE,5,4,5
+AAGL2013_051,NA,FALSE,NA,0,NA
+AAGL2012_002,"E. Banks, M. Harris, J Garza-Leal, R. Robles Pemueller, ... J.M. Berman",TRUE,5,7,7

@@ -1,7 +1,7 @@
 variable,type,unresolved,evaluated,test,p_value,interpretation
 best_score,numeric,4.717,3.231,wilcoxon,0,definitional - unresolved are the mid-score band by construction
 study_design,categorical,NA,NA,chi-square,4e-4,substantive
-n_authors,numeric,3.509,3.898,wilcoxon,0.0131,substantive
+n_authors,numeric,3.945,4.647,wilcoxon,0.0197,substantive
 sample_size,numeric,331.97,3081.853,wilcoxon,0.1266,substantive
 is_rct,numeric,0.036,0.091,wilcoxon,0.1622,substantive
 congress_year,numeric,2017.873,2017.287,wilcoxon,0.1933,substantive

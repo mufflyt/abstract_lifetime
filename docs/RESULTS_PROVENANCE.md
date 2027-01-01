@@ -20,7 +20,7 @@ misread · ❌ stale or wrong.
 | Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:51-56` | ✅ |
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
 | Unresolved adjudication | 55 | same | `R/utils_decisions.R:164-170` | ✅ `sum(is.na(final_published))` |
-| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:100` | ✅ 1,106 − 55 |
+| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:109` | ✅ 1,106 − 55 |
 | **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
 | Not published | 881 | same | | ✅ 1,051 − 170 |
 | **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
@@ -28,19 +28,19 @@ misread · ❌ stale or wrong.
 | Median months to publication | **13.6** | `output/aim2_time_to_pub.csv` | `R/06_analyze_results.R` | ✅ on all 170; the 2022 congress date is 25 days early, appendix A28 |
 | p25 | **5.7** | same | | ⚠️ would be 5.0 with the 2022 date corrected |
 | p75 | **22.4** | same | | ✅ |
-| RCT → time to publication | HR **1.991** (1.331–2.980), p = 0.001 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 170 events |
-| Academic → time to publication | HR **1.103** (0.789–1.541), p = 0.566 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
-| Male first author → time to publication | HR **0.748** (0.546–1.023), p = 0.069 | same | | ✅ not significant |
-| Multicenter → time to publication | HR **1.332** (0.773–2.297), p = 0.302 | same | | ✅ not significant |
-| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.787 (0.574–1.078) |
-| Author count → time to publication | HR **1.218** (1.058–1.401), p = 0.006 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.003); do not quote it alone. Also censored at 5 |
-| Author count, 3 months | HR **0.982** (0.816–1.183) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
-| Author count, 12 months | HR **1.279** (1.100–1.487) | same | | ✅ |
-| Author count, 24 months | HR **1.460** (1.201–1.775) | same | | ✅ |
-| Cox PH global test | p = **0.010**, violated; **0.607** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
-| RCT → publication | OR **2.441** (1.496–3.920), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,018 |
-| Author count → publication | OR **1.262** (1.087–1.477), p = 0.003 | same | | ⚠️ censored at 5 |
-| Multicenter → publication | OR **1.558** (0.806–2.866), p = 0.168 | same | | ✅ not significant |
+| RCT → time to publication | HR **2.090** (1.388–3.149), p < 0.001 | `output/aim2b_cox_regression_stratified.csv` | `coxph`, production model | ✅ 170 events |
+| Academic → time to publication | HR **1.102** (0.787–1.544), p = 0.571 | same | | ✅ not significant; the earlier 0.621 was an artefact, appendix A21 |
+| Male first author → time to publication | HR **0.729** (0.529–1.004), p = 0.053 | same | | ✅ not significant |
+| Multicenter → time to publication | HR **1.222** (0.680–2.197), p = 0.502 | same | | ✅ not significant |
+| US-based → time to publication | none | same | | ✅ stratified, so no hazard ratio. Original fit: 0.753 (0.549–1.033) |
+| Author count → time to publication | HR **1.044** (0.984–1.108), p = 0.155 | `output/aim2b_cox_regression.csv` | original fit | ⚠️ **an average over follow-up, not a constant.** Violates proportional hazards (p = 0.016); do not quote it alone. Full counts since January 2027, appendix A30 |
+| Author count, 3 months | HR **0.944** (0.851–1.047) | `output/cox_time_varying_hr.csv` | `coxph(+ tt())` | ✅ no detectable early effect |
+| Author count, 12 months | HR **1.043** (0.984–1.105) | same | | ✅ |
+| Author count, 24 months | HR **1.096** (1.027–1.168) | same | | ✅ |
+| Cox PH global test | p = **0.025**, violated; **0.451** in the production model | `output/cox_ph_assumption.csv`, `output/cox_ph_terms.csv` | `cox.zph` | ✅ two violators, both remediated |
+| RCT → publication | OR **2.532** (1.551–4.069), p < 0.001 | `output/aim3_logistic_regression.csv` | `glm` | ✅ n = 1,018 |
+| Author count → publication | OR **1.056** (0.985–1.131), p = 0.121 | same | | ✅ not significant; the earlier 1.262 came from cut lists, appendix A30 |
+| Multicenter → publication | OR **1.516** (0.779–2.806), p = 0.200 | same | | ✅ not significant |
 | Gold-standard sensitivity | 1.00 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ n = 50, of which **49 classified** (`n_classified`); PPV is **0.50** and accuracy 0.735 |
 | Interrater agreement | 98.1% raw, κ = 0.994, over 519 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers were not blinded to the algorithm's answer |
 | Logistic-model N | 1,018 | `output/aim3_logistic_regression.csv` (`n_obs`) | `R/06_analyze_results.R` | ✅ 33 abstracts leave the model through complete-case deletion |

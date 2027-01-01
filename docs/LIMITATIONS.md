@@ -1,7 +1,7 @@
 # Known limitations
 
 What to know before using a number from this study. Ordered by what it affects.
-The tags F1 to F23 refer to [FAILURE_MODES.md](FAILURE_MODES.md), and A13 to A29
+The tags F1 to F23 refer to [FAILURE_MODES.md](FAILURE_MODES.md), and A13 to A31
 to the [technical appendix](technical_appendix.Rmd).
 
 ---
@@ -36,7 +36,7 @@ query also returns 526 regular articles, which gives 8,237 if they are counted.
 
 **3. 55 abstracts have no settled outcome, and they differ from the rest.** They
 are left out of the denominator. They differ in study design (p = 0.0004) and
-number of authors (p = 0.013), so they are not missing at random. The rate would
+number of authors (p = 0.020), so they are not missing at random. The rate would
 be 15.4% if none of them was published and 20.3% if all were
 (`output/unresolved_vs_evaluated.csv`).
 
@@ -69,11 +69,14 @@ the median stays at 13.6 months, but the lower quartile would move from 5.7 to
 ## The covariates
 
 **9. 2017 and 2018 have no abstract text** (1 of 97 and 0 of 95). Everything derived
-from the text is near zero for them, and the models do not include the year (F3).
+from the text is near zero for them. The main models do not include the year (F3).
+The model that does gives the same answer for randomized trials (A31).
 
-**10. The number of authors stops at 5,** because ScienceDirect cuts longer lists.
-49.0% of the abstracts in the models sit at that limit. The variable matters in
-both models.
+**10. The number of authors comes from two sources.** ScienceDirect cuts a list at
+five names. For the 335 lists it cut, the count comes from OpenAlex, which agrees
+with every list that was not cut apart from one that names a guideline group. The
+earlier result, that larger teams publish more with each author, came from the cut
+lists and does not hold with the full counts (A30).
 
 **11. Gender is mostly inferred from names.** It comes from a registry for 267 of
 1,082 abstracts. 179 rest on a single initial, and the sources disagree for 282.
@@ -88,9 +91,9 @@ published abstracts have. Columns in both files show this (F4).
 
 ## The models
 
-**14. Two terms do not have a constant effect:** number of authors (p = 0.003) and US
+**14. Two terms do not have a constant effect:** number of authors (p = 0.016) and US
 location (p = 0.005). The reported model stratifies on both, which restores the
-assumption (global p = 0.607). The effect of the number of authors is also given
+assumption (global p = 0.451). The effect of the number of authors is also given
 as it changes over time.
 
 **15. One of the ten parts of the matching score never adds a point.** The keyword

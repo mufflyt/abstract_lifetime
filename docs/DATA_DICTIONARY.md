@@ -98,8 +98,8 @@ rather than a data-quality problem — the `missing_meaning` column says which.
 
 | variable | type | meaning | derivation | producer | allowed values | missing means | n | % | role | notes |
 |---|---|---|---|---|---|---|---:|---:|---|---|
-| `n_authors` | numeric | Author count used in the models | Copied from the AAGL listing count (not the matched publication) | R/09c_author_characteristics.R | [1, 5] | author string unparseable | 1102 | 99.6 | predictor (Aim 2 and Aim 3) | CENSORED AT 5 - see author_count. |
-| `n_authors_aagl` | numeric | Author count from the AAGL listing | Same as n_authors | R/09c_author_characteristics.R | [1, 5] | author string unparseable | 1102 | 99.6 | QC | Retained to make the provenance of n_authors explicit. |
+| `n_authors` | numeric | Author count used in the models | The listed count. Where authors_truncated is TRUE the count comes from OpenAlex | R/utils_author_counts.R (called by R/06_analyze_results.R) | [1, 22] | withdrawn abstract without authors | 1102 | 99.6 | predictor (Aim 2 and Aim 3) | Full count since January 2027. In output/abstracts_with_matches.csv this column is still the listed count. See appendix A30. |
+| `n_authors_aagl` | numeric | Author count from the AAGL listing | Names visible in the listing | R/09c_author_characteristics.R | [1, 5] | author string unparseable | 1102 | 99.6 | QC | STOPS AT 5 - see author_count. The listed count that n_authors starts from. |
 | `n_unique_affiliations` | numeric | Distinct affiliations among the matched publication's authors | n_distinct of affiliation strings | R/09c_author_characteristics.R | [0, 17] | no matched publication with affiliations | 211 | 19.1 | descriptive |  |
 | `first_author_last` | character | First author surname | LastName of author 1 of the matched publication | R/09c_author_characteristics.R | 192 distinct values | no matched publication | 211 | 19.1 | identity |  |
 | `first_author_first` | character | First author given name | coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics) | 00_run_all.R step 5h7 | 188 distinct values | no source returned a given name | 211 | 19.1 | identity / gender input |  |
@@ -162,7 +162,7 @@ rather than a data-quality problem — the `missing_meaning` column says which.
 
 | Variable | Problem |
 |---|---|
-| `author_count`, `n_authors`, `n_authors_aagl` | Censored at 5 by ScienceDirect's author-list truncation (336 of 1,106 lists end in an ellipsis). `n_authors` is nevertheless a predictor in both the Cox and logistic models. |
+| `author_count`, `n_authors_aagl` | Stop at 5, because ScienceDirect cuts longer lists (336 of 1,106 end in an ellipsis). Use `n_authors`, which takes the full count from OpenAlex for the cut lists. |
 | `keyword_pts` | Zero for every scored abstract. The score is functionally nine-component. |
 | `abstract_word_count` | Was zero for all 700 abstracts from 2012–2018; recomputed after the text backfill by `R/02d_rederive_predictors.R`. |
 | `has_numeric_results`, `has_irb_statement`, `has_trial_registration` | Were zero for all of 2012–2018 because they read only the structured section columns. `02d` now falls back to `abstract_text`. Still zero for 2017 and 2018, which have no recoverable text at all. |

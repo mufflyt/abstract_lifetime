@@ -1289,7 +1289,7 @@ Two reductions occur, and they are different in kind. The video exclusion is a p
 
 ### A13.2 Where the `r n_pending_a13` unresolved abstracts come from
 
-`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:83`:
+`final_published` is assigned by a single `case_when` in `R/06_analyze_results.R:92`:
 
 ```r
 final_published = case_when(
@@ -1311,7 +1311,7 @@ final_a13 |>
   kable(col.names = c("Algorithm classification", "Reviewer decision", "n"))
 ```
 
-These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:116` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
+These are not unreviewable records. They are cases where the algorithm found a plausible but not certain candidate and the reviewer passed. They require adjudication, not a methodological ruling. `R/06_analyze_results.R:125` then removes them with `n_evaluated <- n_total - n_pending`, so they leave the denominator silently.
 
 ### A13.3 Reviewer skips are not the same population as unresolved abstracts
 
@@ -1863,6 +1863,10 @@ if (file.exists(f8)) knitr::include_graphics(f8)
 
 ### A16.4 The limitation that remains
 
+> **Settled in January 2027.** The full author counts are in, and the paragraph
+> below was wrong about their effect: the cut made the estimate too large, not
+> too small. See A30.
+
 `n_authors` is **censored at 5**: 499 of the 1,020 abstracts in the model frame
 (48.9%) sit at that ceiling, an artefact of the ScienceDirect ingest recording
 at most five authors. A ceiling of this size compresses the covariate and biases
@@ -2384,7 +2388,8 @@ with the construct 54% of the time. It should be reported as no evidence of an
 association.
 
 `is_rct` and `n_authors` survive, at 93.2% and 88.6% bootstrap retention. They
-were never affiliation-derived and they do not move.
+were never affiliation-derived and they do not move. (`n_authors` did not survive
+the full author counts of January 2027, see A30.)
 
 ### A21.4 A second proportional-hazards violator
 
@@ -2752,15 +2757,20 @@ estimable.
 
 | model | role | global PH p | ΔAIC |
 |---|---|---|---|
-| Original | as fitted; violates PH | 0.010 | 0 |
-| **Production** | each violator remediated by its registered rule | **0.607** | −617.8 |
-| Violators dropped | diagnostic only, never quoted | 0.263 | +8.4 |
-| Time-varying | sensitivity; keeps the effect estimable | not defined | −7.4 |
+| Original | as fitted; violates PH | 0.025 | 0 |
+| **Production** | each violator remediated by its registered rule | **0.451** | not comparable |
+| Violators dropped | diagnostic only, never quoted | 0.263 | +2.1 |
+| Time-varying | sensitivity; keeps the effect estimable | not defined | −4.5 |
+
+These are the values with full author counts (A30). Until January 2027 the table
+also gave an AIC difference for the production model. A stratified model compares
+each publication only with abstracts in its own stratum, so its likelihood, and
+with it its AIC, is on another scale and says nothing about fit here.
 
 The production model is what the manuscript reports. Dropping the violators is
 kept only so the remediation can be compared against simply deleting the
-problem, and it is worse on both counts: it fits less well and it does not
-recover proportional hazards as convincingly.
+problem, and it is worse on both counts: it fits slightly less well than the
+original and it does not recover proportional hazards as convincingly.
 
 ### A26.4 The rules are a registry, and it fails closed
 
@@ -2963,3 +2973,147 @@ was false and has been corrected in the README and in `REPRODUCIBILITY.md`. The
 sturdier repair is to track a small file of dates for the credited PMIDs, or to
 have `06` stop when a credited PMID has no date. Neither is done here, because
 both change the analysis code.
+
+## A30. Team Size, Counted in Full
+
+### A30.1 What was wrong
+
+ScienceDirect's listing shows at most five author names and then an ellipsis. The
+pipeline counted the names it could see, so `n_authors` stopped at 5 and 49.0% of
+the abstracts in the models sat there. Two registered test failures had said since
+cycle 11 that no per-author effect should be reported from such a variable.
+
+### A30.2 Where the full counts come from
+
+OpenAlex holds all 1,106 abstracts under their own DOIs, with their author lists.
+`R/02e_full_author_counts.R` fetched the counts and saved them in
+`data/processed/openalex_author_counts.csv`. `use_full_author_counts()` then takes
+that count for the lists the listing cut, and leaves every other count alone.
+
+```{r a30-counts, echo=FALSE, message=FALSE}
+listed_a30 <- read_csv(here("output", "abstracts_with_matches.csv"),
+                       show_col_types = FALSE)
+openalex_a30 <- read_csv(
+  here("data", "processed", "openalex_author_counts.csv"),
+  show_col_types = FALSE)
+both_a30 <- dplyr::inner_join(
+  dplyr::select(listed_a30, abstract_id, n_authors, authors_truncated),
+  openalex_a30, by = "abstract_id")
+uncut_a30 <- dplyr::filter(both_a30, !authors_truncated, !is.na(n_authors))
+```
+
+The check is the lists that were not cut. `r sum(uncut_a30$n_authors == uncut_a30$n_authors_openalex)`
+of `r nrow(uncut_a30)` have the same count in both sources. Among the cut lists,
+the first and the last author agreed in all 335 that could be compared. Four
+withdrawn abstracts have no authors in either source and stay missing.
+
+`output/abstracts_with_matches.csv` keeps the listed count, because the review app
+and its checksum rest on that file. The full count is in
+`output/final_analytical_dataset.csv`, and `authors_truncated` says which rows it
+replaced.
+
+### A30.3 What changed
+
+| result | lists cut at five | full counts |
+|---|---|---|
+| Odds ratio per additional author | 1.262 (1.087–1.477), p = 0.003 | 1.056 (0.985–1.131), p = 0.121 |
+| Hazard ratio per additional author | 1.218 (1.058–1.401), p = 0.006 | 1.044 (0.984–1.108), p = 0.155 |
+| Hazard ratio at 3 months | 0.982 (0.816–1.183) | 0.944 (0.851–1.047) |
+| Hazard ratio at 24 months | 1.460 (1.201–1.775) | 1.096 (1.027–1.168) |
+| Kept in bootstrap refits | 88.6% | 33.4% |
+| Significant with one congress left out | 12 of 12 | 0 of 12 |
+| Randomized trial, hazard ratio | 1.991 (1.331–2.980) | 2.090 (1.388–3.149) |
+
+The publication rate is not touched: 170 of 1,051, 16.2%.
+
+### A30.4 Why the effect was there
+
+```{r a30-groups, echo=FALSE, message=FALSE}
+final_a30 <- read_csv(here("output", "final_analytical_dataset.csv"),
+                      show_col_types = FALSE)
+groups_a30 <- final_a30 |>
+  dplyr::filter(!is.na(final_published), !is.na(n_authors)) |>
+  dplyr::mutate(authors = cut(n_authors, c(0, 3, 5, 7, Inf),
+                              labels = c("1 to 3", "4 or 5", "6 or 7",
+                                         "8 or more"))) |>
+  dplyr::group_by(authors) |>
+  dplyr::summarise(abstracts = dplyr::n(), published = sum(final_published),
+                   percent = round(100 * published / abstracts, 1))
+kable(groups_a30, caption = "Published abstracts by number of authors")
+```
+
+The rate rises from the smallest teams and then levels off. With everything above
+five recorded as five, the model saw only the rise. Counted in full, the long flat
+part pulls the per-author estimate down to almost nothing. Earlier versions of this
+appendix, of `STATISTICAL_ANALYSIS.md` and of `LIMITATIONS.md` said that the limit
+pulled the effect toward zero. It did the opposite.
+
+The groups were chosen after seeing the data. They describe the pattern and do not
+test it. A31 tests the curve.
+
+### A30.5 What to report
+
+- No steady gain for each further author.
+- A lower chance of a paper for the smallest teams, which levels off at about five
+  authors (A31).
+- A small association per author that appears about two years after the congress.
+- The trial design as the only predictor that holds up in every check.
+
+## A31. Chances, the Congress Year and a Curve for Team Size
+
+### A31.1 Why
+
+Three weaknesses of the logistic model, and one of its wording.
+
+- **Odds ratios are hard to read.** An odds ratio of 2.5 is easily read as "2.5 times
+  as likely". Here it stands for a chance that is twice as high.
+- **The congress year was left out,** although the rate runs from 5.6% to 31.1%.
+- **The number of authors was a straight line,** which A30 shows it is not.
+- **"Sooner" was wrong.** The README said that randomized trials were published
+  sooner, because their hazard ratio is above 1. Where most abstracts never become a
+  paper, a hazard ratio above 1 mostly says that more of them do.
+
+```{r a31-time, echo=FALSE, message=FALSE}
+final_a30 |>
+  dplyr::filter(!is.na(final_published)) |>
+  dplyr::group_by(design = ifelse(is_rct, "Randomized trial", "Other")) |>
+  dplyr::summarise(
+    abstracts = dplyr::n(), published = sum(final_published),
+    percent = round(100 * published / abstracts, 1),
+    median_months = round(median(months_to_pub[final_published]), 1)) |>
+  kable(caption = "Published more often, not sooner")
+```
+
+### A31.2 What was added
+
+`R/06e_publication_models.R` fits the three models and writes their tables.
+`report_publication_chances()` in `R/utils_chance_report.R` turns the first and the
+third into sentences and figures for the Results section. The wording follows
+`mysterycall_abstract_numbers()` and the look of the figures follows
+`mysterycall_theme_green_journal()`, both from the mysterycall package. That package
+words odds ratios as "percent more likely". Those sentences are not reused here,
+because an odds ratio overstates the change in the chance.
+
+```{r a31-chances, echo=FALSE, message=FALSE}
+read_csv(here("output", "publication_chances.csv"), show_col_types = FALSE) |>
+  dplyr::select(predictor, group, chance_pct, conf_low_pct, conf_high_pct,
+                difference_pct, p_value) |>
+  dplyr::mutate(dplyr::across(dplyr::ends_with("pct"), \(x) round(x, 1)),
+                p_value = signif(p_value, 2)) |>
+  kable(caption = "Chance of publication in percent")
+read_csv(here("output", "congress_year_model.csv"), show_col_types = FALSE) |>
+  dplyr::select(term, odds_ratio, conf_low, conf_high, p_value,
+                odds_ratio_without_year) |>
+  dplyr::mutate(dplyr::across(dplyr::where(is.numeric), \(x) signif(x, 3))) |>
+  kable(caption = "Odds ratios with a level for each congress")
+```
+
+### A31.3 What was tried and left out
+
+- **A cure model** (`smcure`), which separates "ever published" from "how soon". It
+  asks the right question, but with 170 papers its intervals are too wide to use:
+  the odds ratio for trials was 4.4 (0.6 to 30).
+- **Firth's correction** for rare events (`logistf`). It changed no odds ratio by more
+  than 0.03.
+- **Corrections for wrong links** (`postlink`). It handles papers matched to the wrong
+  abstract. The problem of this study is papers that were missed.

@@ -44,10 +44,10 @@ datasets:
       n_authors:
         type: numeric
         min: 1
-        # Truncated at 5 by the source ingest, not a real maximum. A value
-        # above 5 would mean the ingest changed and every author-count result
-        # needs revisiting.
-        max: 5
+        # The listing stops at five names. 06 and 07 take the full count from
+        # OpenAlex for the lists it cuts, and the longest has 22 authors. A
+        # value above 30 is more likely a parsing fault than a real team.
+        max: 30
         allow_na: true
 
       months_to_pub:
@@ -95,8 +95,8 @@ datasets:
           authors_truncated must retain both values. It was computed and then
           dropped from the R/05_adjudicate.R select once already, and with it
           gone nothing downstream could tell a censored author list from a
-          genuinely short one -- author_count and n_authors read as real
-          distributions rather than values capped by the source listing. A
+          genuinely short one, and use_full_author_counts() would not know which
+          lists to replace. A
           column that silently collapses to a single value is the same defect
           wearing a different hat, so a constant flag fails here.
 

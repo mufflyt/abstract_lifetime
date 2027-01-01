@@ -210,6 +210,31 @@ stages:
       "*: Corresponding author." written into every 2018 row by the snippet
       backfill). Fixes docs/FAILURE_MODES.md F3.
 
+  - id: "02e"
+    name: Full author counts from OpenAlex
+    script: R/02e_full_author_counts.R
+    in_run_all: true
+    functions: [fetch_author_counts]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/processed/openalex_author_counts.csv
+    outputs:
+      - data/processed/openalex_author_counts.csv
+    external_sources: [OpenAlex]
+    grain_in: one eligible oral presentation
+    grain_out: one eligible oral presentation
+    primary_key: abstract_id
+    cache: data/processed/openalex_author_counts.csv
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-author_counts.R]
+    notes: >
+      The ScienceDirect listing shows five names at most and cuts 335 of the
+      1,106 author lists. OpenAlex holds the full list under each abstract's
+      DOI. 06 and 07 take the full count for the cut lists only; the listed
+      count stays in abstracts_with_matches.csv. The committed file covers the
+      cohort, so a rerun asks OpenAlex nothing. Delete it to count again.
+
   - id: "03"
     name: Six-strategy PubMed search
     script: R/03_search_pubmed.R
@@ -955,6 +980,7 @@ stages:
       - data/processed/europmc_candidates.csv
       - data/processed/openalex_candidates.csv
       - data/processed/semantic_scholar_candidates.csv
+      - data/processed/openalex_author_counts.csv
     outputs:
       - output/final_analytical_dataset.csv
       - output/aim1_publication_rate.csv
@@ -1026,9 +1052,42 @@ stages:
     tests: [tests/testthat/test-model_stability.R]
     notes: >
       Reads the specification from model_variable_screen.csv, so it cannot drift
-      from the model it describes. In 500 bootstrap refits is_rct is kept in 93.2%
-      and n_authors in 88.6%; is_academic in 5.6%. Seeded from config.yml
+      from the model it describes. In 500 bootstrap refits is_rct is kept in 94.2%
+      and n_authors in 33.4%; is_academic in 11.2%. Seeded from config.yml
       pipeline$seed. Does nothing without mysterycall.
+
+  - id: "06e"
+    name: Chances, congress year, a curve for team size, and the Results text
+    script: R/06e_publication_models.R
+    in_run_all: true
+    functions:
+      - report_publication_chances
+      - fit_congress_year_model
+      - aagl_group_names
+    inputs:
+      - output/final_analytical_dataset.csv
+      - output/model_variable_screen.csv
+    outputs:
+      - output/publication_chances.csv
+      - output/author_count_curve.csv
+      - output/results_sentences.csv
+      - output/congress_year_model.csv
+      - "output/figures/chances_by_group.{png,pdf,tiff}"
+      - "output/figures/chances_by_team_size.{png,pdf,tiff}"
+    external_sources: []
+    grain_in: one evaluated abstract
+    grain_out: one group, one author count, one sentence or one model term
+    primary_key: predictor + group
+    cache: null
+    manual_step: false
+    reproducible: true
+    tests:
+      - tests/testthat/test-publication_models.R
+      - tests/testthat/test-chance_report.R
+    notes: >
+      Same predictors as the logistic model of 06. Needs marginaleffects, lme4 and
+      rms and stops without them. The manuscript takes its sentences from
+      results_sentences.csv, so that text and tables cannot drift apart.
 
   - id: "06b"
     name: Missing-data analysis and the MAR assumption for the unresolved
@@ -1193,6 +1252,7 @@ stages:
       - output/manual_review_decisions.csv
       - output/aim3_logistic_regression.csv
       - output/aim4_strategy_performance.csv
+      - data/processed/openalex_author_counts.csv
       - config.yml
     outputs:
       - output/tables/table1_characteristics.csv
@@ -1228,6 +1288,7 @@ stages:
       - config.yml
       - output/model_predictor_stability.csv
       - output/cox_time_varying_hr.csv
+      - output/cox_ph_terms.csv
     outputs:
       - output/figures/classification_tiers.png
       - output/figures/classification_tiers.csv

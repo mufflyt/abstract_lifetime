@@ -110,6 +110,25 @@ measured <- map_dfr(present, measure_file, tracked = tracked)
 
 meta_inv <- read_csv(META_INV, show_col_types = FALSE)
 
+# Large and machine-made files are not in git, so a fresh copy lacks them. Their
+# last measurement is kept. The same goes for the date of a file whose size has
+# not changed, because git sets every date to the day of the checkout.
+recorded <- read_csv(here("docs", "data_inventory.csv"), show_col_types = FALSE,
+                     col_types = cols(file_mtime = col_character(),
+                                      .default = col_guess())) |>
+  rename(n_cols = n_columns) |>
+  select(all_of(names(measured)))
+not_here <- recorded |>
+  filter(!path %in% measured$path, path %in% meta_inv$path, tracked == "no")
+if (nrow(not_here) > 0) {
+  cli_alert_info("{nrow(not_here)} file{?s} not in git and not here: kept as recorded")
+}
+measured <- measured |>
+  rows_update(recorded |>
+                semi_join(measured, by = c("path", "file_bytes")) |>
+                select(path, file_mtime), by = "path") |>
+  bind_rows(not_here)
+
 undocumented <- setdiff(measured$path, meta_inv$path)
 missing_file <- setdiff(meta_inv$path, measured$path)
 if (length(undocumented) > 0) {

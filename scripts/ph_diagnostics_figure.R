@@ -42,6 +42,14 @@ pal <- c(`TRUE` = "#1B3A4B", `FALSE` = "#B8654F")
 both <- bind_rows(
   d |> transmute(model_label, panel = "Global Schoenfeld p", value = ph_global_p, is_production),
   d |> transmute(model_label, panel = "Delta AIC vs original", value = delta_aic_vs_original, is_production))
+# The likelihood of a stratified model is on another scale, so its AIC cannot be
+# compared with the other three. Leave the bar out and say why.
+stratified_aic <- both$is_production & both$panel == "Delta AIC vs original"
+both$value[stratified_aic] <- NA_real_
+both$why_absent <- ifelse(
+  stratified_aic,
+  "not comparable:\na stratified model's AIC\nis on another scale",
+  "not defined:\ncox.zph rejects tt() terms")
 both$panel <- factor(both$panel, levels = c("Global Schoenfeld p", "Delta AIC vs original"))
 
 pp <- ggplot(both, aes(model_label, value, fill = is_production)) +
@@ -49,8 +57,8 @@ pp <- ggplot(both, aes(model_label, value, fill = is_production)) +
   geom_hline(data = data.frame(panel = factor("Global Schoenfeld p", levels = levels(both$panel)),
                                y = alpha),
              aes(yintercept = y), linetype = "22", colour = "#8A5A44") +
-  # Labels sit OUTSIDE the bar in whichever direction it points; a -617 label
-  # drawn with a fixed vjust lands inside the bar and disappears.
+  # Labels sit OUTSIDE the bar in whichever direction it points; a negative
+  # label drawn with a fixed vjust lands inside the bar and disappears.
   geom_text(aes(label = ifelse(is.na(value), "",
                                ifelse(panel == "Global Schoenfeld p",
                                       sprintf("%.3f", value), sprintf("%+.1f", value))),
@@ -59,8 +67,8 @@ pp <- ggplot(both, aes(model_label, value, fill = is_production)) +
   # An absent bar needs to say why it is absent, on the plot and not only in
   # the subtitle, or it reads as a model that failed.
   geom_text(data = both[is.na(both$value), ],
-            aes(y = 0, label = "not defined:\ncox.zph rejects tt() terms"),
-            vjust = -0.25, size = 2.8, colour = "#7A8287", lineheight = 1.05) +
+            aes(y = ifelse(is_production, 0, alpha), label = why_absent),
+            vjust = -0.35, size = 2.8, colour = "#7A8287", lineheight = 1.05) +
   facet_wrap(~panel, ncol = 1, scales = "free_y") +
   scale_fill_manual(values = pal, guide = "none") +
   scale_y_continuous(expand = expansion(mult = c(0.14, 0.20))) +

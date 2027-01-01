@@ -147,9 +147,21 @@
       "Source": "Repository",
       "Repository": "CRAN"
     },
+    "lme4": {
+      "Package": "lme4",
+      "Version": "1.1.35.1",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
     "lubridate": {
       "Package": "lubridate",
       "Version": "1.9.5",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
+    "marginaleffects": {
+      "Package": "marginaleffects",
+      "Version": "0.18.0",
       "Source": "Repository",
       "Repository": "CRAN"
     },
@@ -214,6 +226,12 @@
     "rmarkdown": {
       "Package": "rmarkdown",
       "Version": "2.31",
+      "Source": "Repository",
+      "Repository": "CRAN"
+    },
+    "rms": {
+      "Package": "rms",
+      "Version": "6.7.1",
       "Source": "Repository",
       "Repository": "CRAN"
     },

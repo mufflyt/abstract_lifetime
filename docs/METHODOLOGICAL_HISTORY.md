@@ -250,6 +250,9 @@ in the decision log (appendix A27). Nothing about the method changed.
 | 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 16.2% against 1,051 |
 | 55 "skipped" records | correct as the count of **unresolved** abstracts; **212** abstracts carry a reviewer `skip`, of which 157 are resolved by the cascade | both, distinguished |
 | 277, 228 or 231 gender conflicts | earlier runs; the committed log still lists 231 | **282** flagged in the dataset |
+| OR 1.262 and HR 1.218 per author; 88.6% retention | author lists cut at five names, until 2027-01-01 | 1.056, 1.044 and 33.4% with full counts (A30) |
+| HR 1.991, OR 2.441 for randomized design | the same models | **2.090**, **2.532** |
+| "Trials were published sooner" | a reading of the hazard ratio | more often, not sooner (A31) |
 | 1,738 abstracts searched | `search_strategy_efficacy.csv`, contaminated by the superseded 2023 ID scheme | not currently measurable |
 
 ---

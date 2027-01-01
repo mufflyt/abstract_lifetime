@@ -2,7 +2,7 @@
 #
 # Target: congress date resolution, R/utils_congresses.R. Every
 # time-to-publication quantity in the study is measured FROM a congress date:
-# months_to_pub at 06_analyze_results.R:141, the survival censoring time at :467,
+# months_to_pub at 06_analyze_results.R:150, the survival censoring time at :467,
 # the figures at 08_make_figures.R:176, and the date component of the match
 # score at utils_scoring.R:251. If a row resolves to the wrong congress date,
 # it does not error, it just measures from the wrong origin, and the abstract
@@ -137,7 +137,7 @@ test_that("the search end date lies after the last congress it censors at", {
   lkp <- congress_date_lookup(CFG)
   end <- as.Date(CFG$pubmed$date_end, "%Y/%m/%d")
   skip_if(is.na(end), "date_end not parseable with the format 06 uses")
-  # 06_analyze_results.R:522 computes censor_time as date_end minus the congress
+  # 06_analyze_results.R:531 computes censor_time as date_end minus the congress
   # date. If date_end preceded a congress, that abstract's censoring time would
   # be negative and it would enter the survival model as a subject observed for
   # less than no time.
@@ -162,7 +162,7 @@ test_that("no publication event falls outside its own censoring horizon", {
            over   = months_to_pub - censor)
   skip_if(nrow(d) == 0, "no publication times")
 
-  # 06_analyze_results.R:522 censors non-events at date_end minus the congress
+  # 06_analyze_results.R:531 censors non-events at date_end minus the congress
   # date. An EVENT recorded after that same horizon is internally inconsistent:
   # the subject is credited with an event at a time when an identical
   # unpublished subject would already have left the risk set.

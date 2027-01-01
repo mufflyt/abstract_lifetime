@@ -72,6 +72,10 @@ source(here("scripts", "backfill_sciencedirect_snippets.R"))
 cli_h2("Step 2d: Re-derive Study Characteristics")
 source(here("R", "02d_rederive_predictors.R"))
 
+# Step 2e: Count all authors. The listing shows five at most.
+cli_h2("Step 2e: Full Author Counts (OpenAlex)")
+source(here("R", "02e_full_author_counts.R"))
+
 # Step 3: Search PubMed
 cli_h2("Step 3: PubMed Search")
 source(here("R", "03_search_pubmed.R"))
@@ -201,6 +205,11 @@ source(here("R", "06_analyze_results.R"))
 # how much they depend on the particular sample and the particular congresses.
 cli_h2("Step 6a2: Model Stability")
 source(here("R", "06d_model_stability.R"))
+
+# Step 6a3: Chances in percent, a model that allows for the congress year, a
+# curve for the number of authors, and the sentences and figures for the Results.
+cli_h2("Step 6a3: Chances, Congress Year and Team Size")
+source(here("R", "06e_publication_models.R"))
 
 # Step 6b0: Missing-data analysis. Reports item-level missingness, Little's
 # MCAR test, and whether the 55 unresolved abstracts differ from the evaluated

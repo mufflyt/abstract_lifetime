@@ -61,31 +61,6 @@ expected_failures:
 
   # ── Added by the test-generation loop, cycles 11-13 ──────────────────────────
 
-  - file: test-cycle11_authors_and_queue.R
-    test: no author variable piles up at a hard ceiling
-    reason: >
-      n_authors caps at 5 with 532 of 1,106 rows (48.1%) sitting exactly at the
-      cap; author_count caps at 5 with 197 (17.8%). Half the mass on the maximum
-      is the signature of a display cap, not a distribution. authors_truncated
-      confirms the mechanism: the ScienceDirect listing elides long author lists
-      and the parser counts only what is visible.
-    decision_needed: >
-      Recover full author lists at ingestion, model team size as censored, or
-      stop reporting a per-author effect. All three change what the manuscript
-      may claim.
-    documented_in: tests/loop/LEDGER.md cycle 11
-
-  - file: test-cycle11_authors_and_queue.R
-    test: the team-size predictor spans a usable range
-    reason: >
-      Same censoring as above, stated against the reported coefficient.
-      aim3_logistic_regression.csv reports n_authors at OR 1.325 per author,
-      p < 0.001, and the draft abstract calls that a significant team-size
-      effect. The coefficient is estimated over a variable that cannot exceed 5.
-      Unlike the funding term, this one is significant and headline-reported.
-    decision_needed: Same decision as the entry above; both clear together.
-    documented_in: tests/loop/LEDGER.md cycle 11
-
   - file: test-cycle12_covariate_integrity.R
     test: every aim3 term maps to a column in the exported dataset
     reason: >
