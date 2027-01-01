@@ -25,6 +25,7 @@ is now counted in full.
   100 of 170. Author anywhere: 59 becomes 95. Last author: 31 becomes 41. CrossRef and
   OpenAlex now also count papers by DOI.
 - `fidelity_checks.csv` has all 212 matched pairs. It had 210.
+  The share of titles that changed becomes 65.6%, from 65.2%.
 - `scripts/rebuild_candidate_pool.R` works in a fresh copy.
 - `build_date_filter()` joined its exclusions with `AND NOT`. PubMed ignores that
   `NOT`, so a new search would have returned only letters, comments, editorials
