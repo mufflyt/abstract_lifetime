@@ -1,7 +1,21 @@
-# 01b_parse_web.R — Web scraping from JMIG/ScienceDirect (preferred approach)
-# Parses the ScienceDirect supplement listing page which provides:
-#   - Title, authors, page range, DOI, article subtype per item
-# Then fetches individual article pages for structured abstract sections.
+# 01b_parse_web.R - read the congress supplements from ScienceDirect
+#
+# Takes title, authors, pages, DOI and type of each item from the
+# supplement's listing page, then the structured abstract from each article
+# page. Conference abstracts are kept, and each gets an `abstract_id`.
+#
+# Does nothing when the parsed table already covers every congress in
+# config.yml, which is the case in this repository. The listing shows about
+# 100 items per congress, so the rest of each supplement was never read: see
+# docs/FAILURE_MODES.md F1.
+#
+# Reads:  config.yml, data/processed/abstracts_parsed_web.csv
+# Writes: data/processed/abstracts_parsed_web.csv,
+#         data/processed/abstracts_parsed.csv (the same table)
+# Needs:  network access to sciencedirect.com, which now refuses it (HTTP
+#         403)
+# Cache:  data/cache/sd_html/<PII>.html, one page per article
+# Run:    Rscript R/01b_parse_web.R
 
 library(here)
 library(rvest)
@@ -15,11 +29,16 @@ library(cli)
 cfg <- config::get(file = here("config.yml"))
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 
-#' Scrape one page of the supplement listing
-#' Returns a list: items (XML nodesets), has_next (logical), next_url (character)
+#' Download one page of the supplement listing and split it into articles
+#' @param url Address of the listing page.
+#' @return A list: `items` (the article nodes), `has_next` (TRUE when the page
+#'   links to another) and `next_url`. A refused request gives no items.
 #' @noRd
 scrape_listing_page <- function(url) {
   cli_alert_info("Fetching: {url}")
@@ -48,6 +67,10 @@ scrape_listing_page <- function(url) {
 }
 
 #' Parse a single article list item from ScienceDirect
+#' @param element One `li.js-article-list-item` node.
+#' @return A one-row tibble: `subtype`, `title`, `authors_raw`, `page_range`,
+#'   `doi`, `article_url` and `pdf_url`. Missing text is "", missing links are
+#'   NA.
 #' @noRd
 parse_sd_item <- function(element) {
   # Subtype (Conference abstract, Contents list, etc.)
@@ -105,7 +128,10 @@ parse_sd_item <- function(element) {
   )
 }
 
-#' Extract ScienceDirect PII from article URL for cache keying
+#' Read the ScienceDirect article number (PII) from a link, to name its cache
+#' file
+#' @param article_url Address that contains `/pii/`.
+#' @return The article number, or NA when the link has none.
 #' @noRd
 sd_pii_from_url <- function(article_url) {
   if (is.na(article_url)) return(NA_character_)
@@ -114,7 +140,14 @@ sd_pii_from_url <- function(article_url) {
   m[1, 2]
 }
 
-#' Fetch HTML with disk caching + retry/backoff. Returns HTML text or NA.
+#' Article page from the cache, or downloaded with retries and then cached
+#' @param article_url Address of the article page.
+#' @param cache_dir Folder of the cache, with one `<PII>.html` per article.
+#' @param polite_sleep Seconds to wait before each request.
+#' @param max_retries Requests to make before giving up. The wait doubles each
+#'   time.
+#' @return The page source as one string, or NA when it could not be fetched.
+#'   Pages that ask for proof of being human count as not fetched.
 #' @noRd
 fetch_sd_html_cached <- function(article_url, cache_dir, polite_sleep = 2,
                                  max_retries = 3) {
@@ -172,6 +205,11 @@ fetch_sd_html_cached <- function(article_url, cache_dir, polite_sleep = 2,
 }
 
 #' Fetch structured abstract text from an individual article page
+#' @param article_url Address of the article page.
+#' @param cache_dir Folder of the page cache.
+#' @return A list: `sections` (text named by its heading, such as "Objective")
+#'   and `abstract_full` (the whole text, or NA). For a page behind the paywall
+#'   the text comes from its public preview.
 #' @noRd
 fetch_article_abstract <- function(article_url, cache_dir = here::here("data", "cache", "sd_html")) {
   if (is.na(article_url)) return(list(sections = list(), abstract_full = NA_character_))

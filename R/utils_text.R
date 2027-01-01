@@ -1,4 +1,4 @@
-# utils_text.R — Text normalization and keyword extraction utilities
+# utils_text.R - clean titles and author names, and compare them
 
 library(stringr)
 library(stringdist)

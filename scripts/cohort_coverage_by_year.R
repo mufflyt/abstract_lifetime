@@ -11,14 +11,21 @@
 # journal content published that month -- 526 records across the twelve years --
 # and counting those gives 8,237 rather than 7,711.
 #
-# Usage: Rscript scripts/cohort_coverage_by_year.R
-# Needs the Crossref cache; run scripts/audit_cohort_completeness.R first.
+# Reads:  data/processed/abstracts_parsed.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/cache/crossref_supplements/
+# Writes: output/cohort_coverage_by_year.csv
+# Needs:  the cache that scripts/audit_cohort_completeness.R fills
+# Run:    Rscript scripts/cohort_coverage_by_year.R
 
 suppressPackageStartupMessages({
   library(dplyr); library(readr); library(here); library(jsonlite)
 })
 
 #' Use `b` when `a` is NULL
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a
 

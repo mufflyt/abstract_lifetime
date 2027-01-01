@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# backfill_sciencedirect_snippets.R
+# backfill_sciencedirect_snippets.R - abstract text from public previews
 #
 # Fetches "Section snippets" from ScienceDirect /abs/pii/ pages for 2012-2018
 # abstracts that are missing abstract_text. These snippets are publicly visible
@@ -11,6 +11,13 @@
 #   3. Fetch https://www.sciencedirect.com/science/article/abs/pii/{PII}
 #   4. Parse Section snippets from HTML
 #   5. Patch abstracts_cleaned.csv in place
+#
+# Reads:  data/processed/abstracts_cleaned.csv
+# Writes: data/processed/abstracts_cleaned.csv (`abstract_text` only)
+# Needs:  network access to CrossRef and sciencedirect.com for pages not in
+#         the cache
+# Cache:  data/cache/sd_html/<PII>.html
+# Run:    Rscript scripts/backfill_sciencedirect_snippets.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(stringr)
@@ -33,6 +40,9 @@ if (nrow(missing) == 0) { cli_alert_success("Nothing to do"); invisible(NULL) }
 
 # ── Step 1: Resolve DOI → PII via CrossRef ────────────────────────────────────
 #' Ask CrossRef for the ScienceDirect article number (PII) of a DOI, or NA
+#' @param doi DOI, with or without `https://doi.org/`.
+#' @return The article number, or NA when CrossRef did not answer or does not
+#'   hold it.
 #' @noRd
 get_pii_from_crossref <- function(doi) {
   doi_bare <- str_replace(doi, "^https?://doi\\.org/", "")
@@ -61,6 +71,9 @@ get_pii_from_crossref <- function(doi) {
 }
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
@@ -74,6 +87,8 @@ ua_pool <- c(
 #' Get the abstract text of one ScienceDirect article
 #'
 #' Reads the cached page when there is one, and downloads it otherwise.
+#' @param pii ScienceDirect article number.
+#' @return The abstract text, or NA.
 #' @noRd
 fetch_snippets <- function(pii) {
   if (is.na(pii)) return(NA_character_)
@@ -106,6 +121,8 @@ fetch_snippets <- function(pii) {
 }
 
 #' Abstract text of a downloaded page, or its preview when that is all
+#' @param html_txt Page source, as one string.
+#' @return One string with the section headings left in, or NA.
 #' @noRd
 parse_snippets <- function(html_txt) {
   if (is.na(html_txt) || nchar(html_txt) < 500) return(NA_character_)

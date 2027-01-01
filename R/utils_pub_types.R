@@ -1,4 +1,4 @@
-# utils_pub_types.R — PubMed publication-type normalization.
+# utils_pub_types.R - one label for PubMed's publication types
 
 #' @title Collapse PubMed Publication-Type Tags to a Canonical Label
 #'

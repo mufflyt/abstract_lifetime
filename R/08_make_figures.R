@@ -1,6 +1,26 @@
-# 08_make_figures.R - Generate publication-quality figures
-# Main manuscript: Figures 1-6
-# Supplementary: Figures S1-S4 (matching strategy details)
+# 08_make_figures.R - draw the manuscript's figures, except the flow chart
+#
+# Figures 2 to 8 are for the main text and S1 to S4 for the supplement.
+# Figure 1, the flow chart, comes from R/strobe_flowchart.R. Uses the outcome
+# that 06_analyze_results.R settled.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv,
+#         output/aim2b_cox_regression.csv,
+#         output/aim4_strategy_performance.csv,
+#         output/model_predictor_stability.csv,
+#         output/cox_time_varying_hr.csv
+# Writes: in output/figures/: classification_tiers.{csv,png},
+#         figure2_km_curve.{png,pdf}, figure3_km_by_year.{png,pdf},
+#         figure4_subgroup_rates.{png,pdf}, figure5_cox_forest.{png,pdf},
+#         figure6_time_to_pub.{png,pdf},
+#         figure7_predictor_stability.{png,pdf},
+#         figure8_timevarying_*.{png,pdf},
+#         figureS1_pub_rate_by_year.{png,pdf},
+#         figureS2_strategy_perf.{png,pdf}, figureS3_score_dist.{png,pdf},
+#         figureS4_class_by_year.{png,pdf}
+# Needs:  nothing else
+# Run:    Rscript R/08_make_figures.R
 
 library(here)
 library(readr)

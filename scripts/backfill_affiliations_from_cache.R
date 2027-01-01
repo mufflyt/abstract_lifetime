@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# backfill_affiliations_from_cache.R
+# backfill_affiliations_from_cache.R - affiliations from cached pages
 #
 # Extracts author given-names, surnames, and affiliations from the JSON blob
 # embedded in cached ScienceDirect HTML files. Populates affiliation_raw in
@@ -9,6 +9,14 @@
 # The ScienceDirect HTML contains a JSON data island with structure:
 #   "affiliations": { "aff1": { "$$": [{"#name":"textfn","_":"University of..."}] } }
 #   "authors": [ { "given-name": "R.S.", "surname": "Guido", cross-refs to aff ids } ]
+#
+# Reads:  data/processed/abstracts_cleaned.csv, data/cache/sd_html/<PII>.html
+# Writes: data/processed/abstracts_cleaned.csv (`affiliation_raw`),
+#         data/processed/abstract_author_affiliations.csv,
+#         data/processed/abstract_affiliations.csv
+# Needs:  the ScienceDirect cache, which is not in git and cannot be
+#         downloaded again
+# Run:    Rscript scripts/backfill_affiliations_from_cache.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(stringr); library(purrr); library(cli)
@@ -25,6 +33,9 @@ cli_alert_info("Parsing {length(html_files)} cached HTML files")
 
 # ── Extract affiliations JSON block ────────────────────────────────────────────
 #' Affiliations of one ScienceDirect page, as a list named by affiliation ID
+#' @param html_txt Page source, as one string.
+#' @return A named list of affiliations. Empty when the page has none that can
+#'   be read.
 #' @noRd
 parse_affiliations <- function(html_txt) {
   # The affiliations block spans multiple nested braces — extract via fixed markers
@@ -84,6 +95,9 @@ parse_affiliations <- function(html_txt) {
 # Both tables are written. The per-author one remains the source for
 # author-level work; this one is the source for covariates.
 #' Every distinct affiliation on one page, in printed order
+#' @param html_txt Page source, as one string.
+#' @return Character vector of affiliations, each once. Empty when there are
+#'   none.
 #' @noRd
 parse_affiliations_union <- function(html_txt) {
   start <- regexpr('"affiliations":\\{', html_txt, fixed = FALSE)
@@ -104,6 +118,8 @@ parse_affiliations_union <- function(html_txt) {
 #'
 #' @param html_txt Page source, as one string.
 #' @param aff_map Result of `parse_affiliations()` for the same page.
+#' @return A tibble, one row per author: `position`, `given_name`, `surname`
+#'   and `affiliation` (several joined with " | ", or NA).
 #' @noRd
 parse_authors_json <- function(html_txt, aff_map) {
   # Strategy: find the ordered author list block. ScienceDirect places all authors
@@ -147,9 +163,14 @@ parse_authors_json <- function(html_txt, aff_map) {
 }
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 #' Is a value NULL, empty or a single NA?
+#' @param x Any value.
+#' @return TRUE or FALSE.
 #' @noRd
 null_or_na <- function(x) is.null(x) || length(x) == 0 || (length(x) == 1 && is.na(x))
 
@@ -186,6 +207,8 @@ cli_alert_info("Authors with affiliation: {sum(!is.na(author_aff$affiliation))} 
 #' Read the ScienceDirect article number (PII) from a link
 #'
 #' Needs a link that contains `pii/`. A plain DOI gives NA.
+#' @param doi Link to the article.
+#' @return The article number, or NA.
 #' @noRd
 pii_from_doi <- function(doi) {
   m <- str_match(doi, "pii/([A-Za-z0-9]+)")

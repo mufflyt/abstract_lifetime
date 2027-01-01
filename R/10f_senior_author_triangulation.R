@@ -1,13 +1,16 @@
-# 10f_senior_author_triangulation.R — Resolve first author full names via
-# PubMed co-author search with the senior (last listed) author.
+# 10f_senior_author_triangulation.R - full names through the last author
 #
-# For 300 authors missing gender where we have a senior author name:
-# Search PubMed for "FirstAuthorLastName[AU] AND SeniorAuthorLastName[AU]"
-# Extract the first author's full first name from the PubMed XML result.
-# Then run gender inference on that name.
+# The program gives initials. For a first author without a known gender,
+# searches PubMed for papers by both the first and the last author, takes the
+# given name from them and looks up its gender. 10e_merge_demographics.R
+# joins the result.
 #
+# Reads:  output/abstracts_with_matches.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/validation/international_gender_lookup.csv
 # Writes: data/processed/senior_triangulation.csv
-# Updates: output/abstracts_with_matches.csv (gender_unified)
+# Needs:  network access to PubMed, and the gender package
+# Run:    Rscript R/10f_senior_author_triangulation.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)

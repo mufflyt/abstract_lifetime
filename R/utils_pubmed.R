@@ -1,4 +1,4 @@
-# utils_pubmed.R — PubMed search utilities with multi-strategy support
+# utils_pubmed.R - build and run the PubMed searches
 
 library(rentrez)
 library(httr)
@@ -8,6 +8,9 @@ library(stringr)
 library(cli)
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

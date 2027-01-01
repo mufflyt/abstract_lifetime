@@ -8,6 +8,10 @@
 # docs/FAILURE_MODES.md F20 and tests/testthat/test-candidate_merge.R.
 
 #' Print one line to the console
+#' @param verbose TRUE to print.
+#' @param template Text for `sprintf()`.
+#' @param ... Values for the template.
+#' @return NULL, invisibly.
 #' @noRd
 say_merge <- function(verbose, template, ...) {
   if (verbose) message("[candidate merge] ", sprintf(template, ...))
@@ -15,6 +19,9 @@ say_merge <- function(verbose, template, ...) {
 }
 
 #' Give an empty pool the two key columns, and store every column as text
+#' @param candidate_pool Candidate pool, possibly without rows or columns.
+#' @return The pool with text columns, or an empty one with `abstract_id` and
+#'   `pmid`.
 #' @noRd
 standardise_pool <- function(candidate_pool) {
   if (nrow(candidate_pool) == 0 && !"pmid" %in% names(candidate_pool)) {
@@ -28,6 +35,11 @@ standardise_pool <- function(candidate_pool) {
 #'
 #' The comparison is on the PAIR. The same paper can be a candidate for several
 #' abstracts, and must be offered to each of them.
+#' @param source_candidates Results of one search, with `abstract_id` and
+#'   `pmid`.
+#' @param candidate_pool Pool from `standardise_pool()`.
+#' @return A tibble of distinct `abstract_id` and `pmid` pairs, without blank
+#'   PMIDs.
 #' @noRd
 find_new_pairs <- function(source_candidates, candidate_pool) {
   source_candidates |>
@@ -39,6 +51,12 @@ find_new_pairs <- function(source_candidates, candidate_pool) {
 }
 
 #' Remove records of the congress supplement itself
+#' @param publication_details One row per paper, as PubMed describes it.
+#' @param cfg Settings from `config.yml`.
+#' @param is_supplement Function that takes one row and `cfg` and returns TRUE
+#'   for a supplement record.
+#' @return The rows that are not supplement records. All of them when there are
+#'   none.
 #' @noRd
 drop_supplement_records <- function(publication_details, cfg, is_supplement) {
   if (nrow(publication_details) == 0) return(publication_details)

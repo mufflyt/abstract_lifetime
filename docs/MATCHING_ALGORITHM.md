@@ -45,7 +45,7 @@ and MeSH-style multi-word phrases. The two vocabularies effectively never
 intersect at the required threshold of 3. The score is functionally
 nine-component. This is a defect of no consequence for the current results
 (adding at most 1 point, and only where 3 keywords already agreed), but the
-"10-component score" description in the README and manuscript overstates what
+"10-component score" description in the manuscript overstates what
 runs.
 
 ### Component 7 gives every candidate free points
@@ -97,7 +97,7 @@ this order:
 5. otherwise                                        -> "no_match"
 ```
 
-`no_candidates` is assigned upstream in `R/04_score_matches.R:41-51` when the
+`no_candidates` is assigned upstream in `R/04_score_matches.R:54-64` when the
 abstract has zero candidates and never reaches `classify_match()`.
 
 `auto_reject_below: 3` in `config.yml` is **not read by any code**; the effective
@@ -127,7 +127,7 @@ A pre-conference best candidate produces two effects, and they are independent:
 
 `"excluded"` is a statement about the **candidate**, not the abstract. The
 abstract stays in the cohort and is counted unpublished
-(`R/05_adjudicate.R:58-88`). A reviewer can still override it: 4 of the 39
+(`R/05_adjudicate.R:74-104`). A reviewer can still override it: 4 of the 39
 carry `manual_decision == "match"` and are counted as published.
 
 The technical appendix (A13.6) audits these 39 and finds 10 misclassified: six
@@ -142,9 +142,9 @@ acted on.
 
 **The date used is the first day of the PubMed `JournalIssue/PubDate` month.**
 
-`parse_pubmed_xml()` (`R/utils_pubmed.R:276-278`) reads
+`parse_pubmed_xml()` (`R/utils_pubmed.R:279-281`) reads
 `.//JournalIssue/PubDate/Year`, `/Month` and `/Day`, defaulting month and day to
-`"01"` when absent. `score_match()` and `R/05_adjudicate.R:34-45` then assemble
+`"01"` when absent. `score_match()` and `R/05_adjudicate.R:50-61` then assemble
 `as.Date(sprintf("%s-%02d-%s", year, month, day))`.
 
 This is the **print/issue date**, not:

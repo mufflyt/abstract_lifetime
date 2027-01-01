@@ -1,11 +1,16 @@
-# ============================================================
-# STROBE participant-flow diagram: how 1,154 parsed abstracts
-# become the 1,051 that form the publication-rate denominator.
+# strobe_flowchart.R - draw Figure 1, the flow of abstracts through the study
 #
-# Built with the 'flowchart' package. Every count is derived
-# from the pipeline outputs, never typed in, so the diagram
-# cannot drift from the data the way the prose numbers did.
-# ============================================================
+# How 1,154 presentations become the 1,051 that form the denominator of the
+# publication rate. Every count comes from the pipeline's files, and the
+# arithmetic is checked before drawing, so the chart cannot drift from the
+# data the way the numbers in the text once did.
+#
+# Reads:  data/processed/abstracts_parsed.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         output/final_analytical_dataset.csv
+# Writes: output/figures/figure1_strobe_flowchart.{png,pdf}
+# Needs:  the flowchart package
+# Run:    Rscript R/strobe_flowchart.R
 
 suppressPackageStartupMessages({
   library(flowchart)

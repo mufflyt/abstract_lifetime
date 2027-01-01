@@ -11,8 +11,8 @@
 # checked, and the fidelity table had never been tested at all.
 #
 # Contracts read from the source and the artefacts:
-#   validation_gold_standard.R:74  sensitivity = tp / (tp + fn), etc.
-#   09e_fidelity_checks.R:48       title_changed is title_jaccard < 0.7
+#   validation_gold_standard.R:87  sensitivity = tp / (tp + fn), etc.
+#   09e_fidelity_checks.R:55       title_changed is title_jaccard < 0.7
 #   Jaccard is a similarity in [0, 1]
 
 library(testthat)
@@ -100,7 +100,7 @@ test_that("title_changed is exactly title_jaccard below 0.7", {
   ev <- d |> filter(!is.na(title_jaccard))
   skip_if(nrow(ev) == 0, "nothing evaluable")
   is_true <- function(x) x %in% c(TRUE, "TRUE")
-  # 09e_fidelity_checks.R:48 defines the flag as jaccard < 0.7. A flag that
+  # 09e_fidelity_checks.R:55 defines the flag as jaccard < 0.7. A flag that
   # drifted from its own threshold would misreport how many matched papers are
   # a different piece of work from the abstract.
   disagree <- sum(is_true(ev$title_changed) != (ev$title_jaccard < 0.7))
@@ -168,7 +168,7 @@ test_that("gold-standard abstracts outside the cohort do not enter the metrics",
 
   orphans <- setdiff(g$abstract_id, f$abstract_id)
   # AAGL2023_081 is in the gold standard and not in the cohort because it is a
-  # Video presentation, excluded by 02_clean_abstracts.R:36. My first version
+  # Video presentation, excluded by 02_clean_abstracts.R:54. My first version
   # of this test simply forbade that, which is too strong: whoever drew the
   # sample can label whatever they like. What must hold is that a labelled
   # abstract the study does not analyse cannot contribute to a reported rate.

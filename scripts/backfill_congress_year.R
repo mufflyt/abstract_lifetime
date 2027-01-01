@@ -1,6 +1,13 @@
 #!/usr/bin/env Rscript
-# Backfill congress_year on existing Google Sheet rows. Also prefill new rows
-# for the 2022 cohort.
+# backfill_congress_year.R - fill the congress year in the review sheet
+#
+# Adds the column when the sheet lacks it, and fills only empty cells.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         shiny/adjudication_app/google_credentials.json, the Google Sheet
+# Writes: the Google Sheet, which reviewers use. It is rewritten in place
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/backfill_congress_year.R
 
 suppressPackageStartupMessages({
   library(googlesheets4); library(dplyr); library(readr); library(here)

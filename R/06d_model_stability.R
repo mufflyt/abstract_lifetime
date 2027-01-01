@@ -1,5 +1,4 @@
-# 06d_model_stability.R — How much do the regression findings depend on the
-# particular sample and the particular congresses?
+# 06d_model_stability.R - how much do the models depend on this sample?
 #
 # Why this exists
 # ---------------
@@ -27,9 +26,13 @@
 #
 # Reproducible: seeded from config.yml (pipeline$seed).
 #
-# Outputs:
-#   output/model_predictor_stability.csv
-#   output/model_leave_one_congress_out.csv
+# Reads:  config.yml, output/final_analytical_dataset.csv,
+#         output/model_variable_screen.csv
+# Writes: output/model_predictor_stability.csv,
+#         output/model_leave_one_congress_out.csv
+# Needs:  the mysterycall package. Without it the script does nothing and
+#         says so
+# Run:    Rscript R/06d_model_stability.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(tidyr)

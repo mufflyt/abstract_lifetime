@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09i_gender_from_openalex.R — Gender inference via OpenAlex works search
+# 09i_gender_from_openalex.R - first author gender, from names in OpenAlex
 #
 # Complements 09h (PubMed): searches the same 17 OB/GYN + MIS journals
 # using OpenAlex's works API (filter: journal ISSN + raw_author_name.search).
@@ -11,8 +11,12 @@
 # Extract: author.display_name → first word = first name
 #
 # Cache: data/cache/openalex_author/<last>_<init>.rds
+#
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         data/processed/gender_from_openalex.csv (from an earlier run)
 # Writes: data/processed/gender_from_openalex.csv
-# Updates: output/abstracts_with_matches.csv
+# Needs:  network access to OpenAlex and genderize.io, and the gender package
+# Run:    Rscript R/09i_gender_from_openalex.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -20,6 +24,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
@@ -59,6 +66,9 @@ JOURNAL_ISSNS <- paste(c(
 ), collapse = "|")
 
 #' Split "First M Last" into a surname and initials
+#' @param x Author name with the surname last.
+#' @return A list: `last` and `init` (everything before the surname, without
+#'   periods). Both NA for a missing name.
 #' @noRd
 parse_name <- function(x) {
   if (is.na(x) || nchar(x) < 2) return(list(last = NA_character_, init = NA_character_))

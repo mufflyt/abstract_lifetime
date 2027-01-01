@@ -1,4 +1,4 @@
-# 10_npi_matching.R — NPI matching for AAGL abstract first authors
+# 10_npi_matching.R - match US first authors to their NPI
 #
 # Matches US-based first authors to National Provider Identifiers using the
 # isochrones ABOG-NPI canonical dataset (60,846 board-certified OB/GYNs with
@@ -10,8 +10,23 @@
 # Uses 3-tier classification (high/ambiguous/no match) with conservative scoring.
 # Precision > recall.
 #
-# Requires: isochrones canonical ABOG-NPI file
-# Writes: data/processed/npi_matches.csv
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         output/abstracts_with_matches.csv,
+#         data/processed/author_characteristics.csv,
+#         data/processed/authors_pubmed.csv,
+#         data/processed/openalex_author_names.csv,
+#         data/processed/gender_from_pubmed.csv,
+#         data/processed/gender_from_obgyn_pubs.csv,
+#         data/processed/gender_from_openalex.csv,
+#         data/processed/gender_from_open_payments.csv,
+#         data/processed/gender_from_orcid.csv,
+#         data/processed/npi_matches.csv (to avoid replacing a fuller table)
+# Writes: data/processed/npi_matches.csv, or
+#         data/processed/npi_matches_nogender.csv when the new table would
+#         lose the gender column
+# Needs:  two files outside the repository: the ABOG-NPI list (ABOG_NPI_PATH)
+#         and the NPPES database (NPPES_DUCKDB_PATH)
+# Run:    Rscript R/10_npi_matching.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)
@@ -717,7 +732,7 @@ cli_alert_info("MIGS specialists matched: {migs_matches}")
 # Save.
 # Refuse to overwrite a richer sidecar with a poorer one. The upstream ABOG
 # export dropped its gender column at some point after the shipped
-# npi_matches.csv was built, and npi_gender is tier 1 of the gender waterfall.
+# npi_matches.csv was built, and npi_gender is tier 2 of the gender waterfall.
 # Silently rewriting the file from a pool that has no gender would delete 256
 # resolved genders and quietly change every gender-stratified result.
 out_path <- here("data", "processed", "npi_matches.csv")

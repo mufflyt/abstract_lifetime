@@ -1,4 +1,4 @@
-# extract_session_boundaries.R — read the oral/video boundary out of supplement PDFs.
+# extract_session_boundaries.R - find the page where the oral abstracts end
 #
 # WHY: ten of the twelve congresses are truncated. The ScienceDirect listing caps
 # at ~100 items, and for 2012-2021 every captured record carries an "Oral"
@@ -21,6 +21,11 @@
 #
 #   2022: Oral S1-S36, Video begins S37
 #   2023: Oral S1-S26, Video begins S27
+#
+# Reads:  data/raw/ (one PDF per congress)
+# Writes: output/supplement_session_boundaries.csv
+# Needs:  the supplement PDFs, which are not in the repository
+# Run:    Rscript scripts/extract_session_boundaries.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(cli)

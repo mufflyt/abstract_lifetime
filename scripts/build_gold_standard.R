@@ -1,12 +1,16 @@
 #!/usr/bin/env Rscript
-# Build a gold standard validation set by sampling abstracts and manually
-# verifying publication status via intensive PubMed search.
+# build_gold_standard.R - look up the papers of sampled abstracts
 #
-# Strategy: for each sampled abstract, perform a focused PubMed search using
-# the full title (quoted phrase search), then check first-author + last-author
-# searches. If any search returns a PMID whose title Jaccard >= 0.6 with the
-# abstract title, classify as published. This provides a more thorough search
-# than the pipeline's multi-strategy approach and serves as ground truth.
+# For each sampled abstract, searches PubMed by full title, then by first and
+# last author. A paper whose title similarity is at least 0.5 counts as its
+# publication. This is more thorough than the pipeline's own search, and the
+# result was checked by hand afterwards.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv
+# Writes: data/validation/gold_standard.csv. This replaces the hand-checked
+#         file, so do not run it again without a copy
+# Needs:  network access to PubMed. ENTREZ_KEY makes it faster
+# Run:    Rscript scripts/build_gold_standard.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)
@@ -18,6 +22,9 @@ source(here("R", "utils_text.R"))
 
 cfg <- config::get(file = here("config.yml"))
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 
@@ -42,6 +49,8 @@ delay <- if (has_key) 1 / cfg$pubmed$rate_limit_with_key else 1 / cfg$pubmed$rat
 #' Search PubMed by several routes for the paper of one abstract
 #'
 #' @param row One row of the cleaned abstracts.
+#' @return A one-row tibble with the best candidate by title similarity. It
+#'   counts as published from a similarity of 0.5, and the search stops at 0.7.
 #' @noRd
 verify_one <- function(row) {
   title <- row$title

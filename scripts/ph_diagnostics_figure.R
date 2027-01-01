@@ -1,4 +1,4 @@
-# ph_diagnostics_figure.R — what the PH remediation did, and what it cost.
+# ph_diagnostics_figure.R - draw what repairing the Cox model did
 #
 # The diagnostics artifacts carry four models and two very different kinds of
 # number. Drawing them together makes one thing visible that a table hides: the
@@ -7,7 +7,10 @@
 # absent bar for a reason is different from an absent bar for a failure, and the
 # figure says which.
 #
-# Usage: Rscript scripts/ph_diagnostics_figure.R
+# Reads:  output/cox_ph_model_comparison.csv, output/cox_ph_assumption.csv
+# Writes: output/figures/ph_remediation.png
+# Needs:  nothing else
+# Run:    Rscript scripts/ph_diagnostics_figure.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(ggplot2); library(tidyr)

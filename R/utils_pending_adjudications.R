@@ -8,6 +8,10 @@
 # log, and neither changes a committed result.
 
 #' Print one line to the console
+#' @param verbose TRUE to print.
+#' @param template Text for `sprintf()`.
+#' @param ... Values for the template.
+#' @return NULL, invisibly.
 #' @noRd
 say_pending <- function(verbose, template, ...) {
   if (verbose) message("[pending] ", sprintf(template, ...))
@@ -15,6 +19,9 @@ say_pending <- function(verbose, template, ...) {
 }
 
 #' Stop unless the rulings can be projected
+#' @param rulings Table of rulings, one row per abstract.
+#' @param cohort Analytical table with `abstract_id` and `final_published`.
+#' @return TRUE, invisibly. Otherwise an error that says what is wrong.
 #' @noRd
 check_rulings <- function(rulings, cohort) {
   assertthat::assert_that(is.data.frame(rulings), is.data.frame(cohort))
@@ -38,6 +45,9 @@ check_rulings <- function(rulings, cohort) {
 }
 
 #' Wilson interval in percent, as the headline rate uses
+#' @param n_published Number published.
+#' @param n_evaluated Number with a known outcome.
+#' @return Two numbers: the lower and upper 95% limits, in percent.
 #' @noRd
 wilson_percent <- function(n_published, n_evaluated) {
   # The closed form of prop.test(correct = FALSE), without its small-count

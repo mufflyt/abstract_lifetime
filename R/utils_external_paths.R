@@ -1,4 +1,4 @@
-# utils_external_paths.R — resolve paths to data that lives outside the repo.
+# utils_external_paths.R - find data that is kept outside the repository
 #
 # These files (the ABOG NPI export, the NPPES/Open Payments DuckDB mirror) are
 # large, licensed, or both, so they sit on the operator's machine rather than in

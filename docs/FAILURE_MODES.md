@@ -14,6 +14,7 @@ F11, F13, F14 and F17 are unfixed and each says why.
 F18 and F19 were added on 2026-12-26 and are unfixed. F20
 was added on 2026-12-31: its code is fixed and its re-run is outstanding. F21 and
 F22 were added the same day. F21 was fixed on 2027-01-01, and F22 is unfixed.
+F23 was added on 2027-01-01; nothing calls the function it describes.
 
 ---
 
@@ -45,7 +46,7 @@ congress so the ceiling is visible in the run log.
 
 ## F2 🔴 ~~`pubmed_candidates.csv` is stale relative to `match_scores.csv`~~ — **FIXED 2026-09-03**
 
-**Failure.** `R/03b_search_crossref.R:463` rewrites `pubmed_candidates.csv` in
+**Failure.** `R/03b_search_crossref.R` rewrites `pubmed_candidates.csv` in
 place at the end of every supplementary-search run. On 2026-04-19,
 `04_score_matches.R` ran at 09:21 and `03b` rewrote the candidate file at 09:47.
 The file now on disk is a **strict subset** of the pool that was scored:
@@ -57,7 +58,7 @@ The file now on disk is a **strict subset** of the pool that was scored:
 | Winning PMIDs (`best_pmid`) absent from the file | **283 of 1,102 (25.7%)** |
 | `abstract_id` values in the file that are not in the cohort | 610 (from the superseded 686-row 2023 scrape, `AAGL2023_099`–`AAGL2023_686`) |
 
-`R/05_adjudicate.R:22-29` joins publication metadata onto `best_pmid` from this
+`R/05_adjudicate.R:38-45` joins publication metadata onto `best_pmid` from this
 file. For the 283 unresolvable PMIDs the join yields `NA`, so `pub_title`,
 `pub_journal`, `pub_year`, `pub_doi`, `pub_first_author` and `months_to_pub` are
 blank **even for `definite` matches**.
@@ -238,7 +239,7 @@ overstates the disagreement rate by a factor of four.
 ## F5 🟠 A failed API call is indistinguishable from a genuine zero result — **latent, may already have occurred**
 
 **Failure.** `rate_limited_search()` catches every error, warns, and returns
-`NULL` (`R/utils_pubmed.R:95-99`); `search_abstract()` treats `NULL` exactly like
+`NULL` (`R/utils_pubmed.R:98-102`); `search_abstract()` treats `NULL` exactly like
 an empty hit list; `03_search_pubmed.R` records `n_results = 0` and marks the
 abstract complete in the checkpoint. No retry, no error column, no way to tell
 afterwards. `search_semantic_scholar()` retries once on HTTP 429 and then gives
@@ -274,10 +275,10 @@ and drop `completed_ids` when it changes.
 
 ## F7 🟠 Search-stage short-circuits skip silently — **has occurred**
 
-**Failure.** `R/01b_parse_web.R:338-348` skips the scrape entirely whenever the
+**Failure.** `R/01b_parse_web.R:376-386` skips the scrape entirely whenever the
 existing CSV has ≥ 80 rows per configured congress. The scrape has not run since
 2026-04-19 and will not run again while that file exists — which is how F1
-persists. Likewise `00_run_all.R:24-27` runs the PDF fallback only if
+persists. Likewise `00_run_all.R:44-47` runs the PDF fallback only if
 `abstracts_parsed.csv` is missing, and `01c_compare_sources.R` runs only if a
 file that has never existed is present.
 
@@ -312,9 +313,9 @@ against the documented 86.
 `10e_merge_demographics.R` as step 5h8, before the fidelity checks. A clean run
 of the master pipeline now produces the full demographics block.
 
-**Still outstanding.** The automatic variable screen in `06` still drops an
-absent term silently rather than failing; and `run_demographics.R` still wraps
-each step in `tryCatch()` and only warns.
+**Still outstanding.** The variable screen in `06` leaves out an absent term
+without failing, and `run_demographics.R` still wraps each step in `tryCatch()`
+and only warns.
 
 ---
 
@@ -343,7 +344,7 @@ its own `dedup_decisions()` because it deduplicates for display per
 
 ## F10 🟡 ~~`05_adjudicate.R` recreates the accumulator~~ — **FIXED 2026-09-03**
 
-**Failure.** `R/05_adjudicate.R:117` writes `output/abstracts_with_matches.csv`
+**Failure.** `R/05_adjudicate.R:133` writes `output/abstracts_with_matches.csv`
 from scratch with 45 columns. Six pieces of code later add columns to the same
 file in place. Re-running step 5 alone — the obvious thing to do after changing
 a threshold — destroys every enrichment column and every demographic variable.
@@ -452,7 +453,7 @@ median on post-congress publications only.
 
 ## F13 🟡 A missing decisions file changes the headline silently
 
-**Failure.** `R/06_analyze_results.R:33-40`: with no
+**Failure.** `R/06_analyze_results.R:77-84`: with no
 `output/manual_review_decisions.csv`, `final_published` becomes
 `classification == "definite"`, nothing is `NA`, and the reported rate becomes
 131/1,106 = 11.8% on a denominator of 1,106. Only a `cli` warning distinguishes
@@ -663,3 +664,19 @@ publication rate does not use it.
 
 **Prevention.** Remove those names before looking for a country, then re-run
 `02d` and the models.
+
+---
+
+## F23 🟡 The unused sheet clean-up could damage the decision log — **latent, never run from the code**
+
+**Failure.** `gs_dedup_sheet()` in `shiny/adjudication_app/app.R` is meant to
+leave one row per abstract and reviewer in the Google Sheet. It clears columns A
+to Z and writes the remaining rows back. The sheet can hold more columns than
+that: the committed export has 56. Cells from column AA onward would stay where
+they are, beside rows they do not belong to. The rows it writes back hold only
+the 24 columns the app knows, so the rest would be lost for good.
+
+**Detection.** None. Nothing calls the function today.
+
+**Prevention.** Do not call it. Remove duplicates when reading, as
+`dedup_decisions_for_analysis()` does, and leave the log as it is.

@@ -1,4 +1,4 @@
-# utils_states.R — US state name/abbreviation parsing from affiliation text.
+# utils_states.R - state and country from an affiliation
 
 library(stringr)
 

@@ -1,4 +1,4 @@
-# utils_classify.R — Text-based classifiers for abstract-level variables.
+# utils_classify.R - study design, topic and procedure from the text
 # Extracted from 02_clean_abstracts.R inline case_when blocks for testability.
 
 library(stringr)

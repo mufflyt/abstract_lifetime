@@ -1,4 +1,22 @@
-# 03_search_pubmed.R — Multi-strategy PubMed search for all abstracts
+# 03_search_pubmed.R - search PubMed for the paper of each abstract
+#
+# Runs up to six searches per abstract (see docs/PUBLICATION_SEARCH.md),
+# fetches the details of every paper found, drops records of the congress
+# supplement itself and keeps the rest as candidates.
+#
+# Progress is saved every few abstracts, and a finished abstract is never
+# searched again. After a change to a query, delete the checkpoint, or the
+# old results stay (docs/FAILURE_MODES.md F6).
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         data/cache/checkpoints/pubmed_search_checkpoint.rds
+# Writes: data/processed/pubmed_candidates.csv,
+#         data/processed/pubmed_strategy_results.csv,
+#         output/search_strategy_efficacy.csv,
+#         data/cache/checkpoints/pubmed_search_checkpoint.rds
+# Needs:  network access to PubMed, and hours on a first run. ENTREZ_KEY
+#         makes it faster
+# Run:    Rscript R/03_search_pubmed.R
 
 library(here)
 library(readr)

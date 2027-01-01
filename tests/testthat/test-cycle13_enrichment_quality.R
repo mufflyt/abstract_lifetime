@@ -113,7 +113,7 @@ test_that("npi_number is assigned only at high confidence", {
   skip_if(!all(c("npi_number", "npi_match_confidence") %in% names(f)), "columns absent")
   assigned <- f |> filter(!is.na(npi_number))
   skip_if(nrow(assigned) == 0, "no NPIs assigned")
-  # 10_npi_matching.R:441 assigns the NPI only when confidence == "high". If a
+  # 10_npi_matching.R:456 assigns the NPI only when confidence == "high". If a
   # lower tier carries one, every demographic derived from it inherits that
   # weaker evidence without saying so.
   expect_true(all(assigned$npi_match_confidence == "high"),

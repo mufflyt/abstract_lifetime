@@ -1,6 +1,13 @@
 #!/usr/bin/env Rscript
-# One-shot: populate sciencedirect_url on existing Google Sheet rows from
-# abstracts_cleaned.csv. Idempotent.
+# backfill_sciencedirect_url.R - fill the article link in the sheet
+#
+# A one-time repair that can be run again safely.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         shiny/adjudication_app/google_credentials.json, the Google Sheet
+# Writes: the Google Sheet, which reviewers use. It is rewritten in place
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/backfill_sciencedirect_url.R
 
 suppressPackageStartupMessages({
   library(googlesheets4); library(dplyr); library(readr); library(here)

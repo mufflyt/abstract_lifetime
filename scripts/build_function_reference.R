@@ -5,11 +5,15 @@
 # returns. It is generated, so it cannot say something the comments do not.
 # tests/testthat/test-function_docs.R fails when the two differ.
 #
-# Usage: Rscript scripts/build_function_reference.R
+# Reads:  the roxygen comments in R/, scripts/ and shiny/
+# Writes: docs/FUNCTION_REFERENCE.md
+# Needs:  nothing else
+# Run:    Rscript scripts/build_function_reference.R
 
 source(here::here("scripts", "function_docs_tools.R"))
 
 #' What each file of shared functions is for
+#' @return Topics named by file, in the order the guide lists them.
 #' @noRd
 shared_file_topics <- function() {
   c("utils_text" = "Titles, author names and keywords",
@@ -38,6 +42,9 @@ shared_file_topics <- function() {
 }
 
 #' Turn Rd markup into plain Markdown, on one line
+#' @param rd_text Text from a roxygen comment.
+#' @return The text on one line, with code in backticks and `|` escaped for a
+#'   table.
 #' @noRd
 rd_to_markdown <- function(rd_text) {
   rd_text |>
@@ -56,6 +63,9 @@ rd_to_markdown <- function(rd_text) {
 }
 
 #' The first sentence of a text
+#' @param text One or more strings.
+#' @return The text up to the first full stop that ends a sentence, or all of
+#'   it.
 #' @noRd
 first_sentence <- function(text) {
   protected <- stringr::str_replace_all(text, "(e\\.g|i\\.e|vs|etc)\\.",
@@ -66,6 +76,10 @@ first_sentence <- function(text) {
 }
 
 #' The first sentence, and the second too when the first only names a type
+#' @param text One string.
+#' @param short_length Number of characters up to which a first sentence is too
+#'   short to stand alone.
+#' @return One or two sentences, as one string.
 #' @noRd
 opening_sentences <- function(text, short_length = 30) {
   opening <- first_sentence(text)
@@ -74,7 +88,49 @@ opening_sentences <- function(text, short_length = 30) {
   paste(opening, first_sentence(remainder))
 }
 
+#' Name the files that use a function
+#' @param users Paths of those files, possibly none.
+#' @return One string. Tests are named only when nothing else uses it.
+#' @noRd
+describe_users <- function(users) {
+  outside_tests <- users[!stringr::str_starts(users, "tests/")]
+  if (length(outside_tests) > 0) {
+    return(paste(sprintf("`%s`", outside_tests), collapse = ", "))
+  }
+  if (length(users) > 0) return("tests only")
+  "nothing"
+}
+
+#' Table of the helpers in one file
+#' @param in_file Rows of `read_function_docs()` for that file, with the column
+#'   `used_by`.
+#' @return Character vector of Markdown lines.
+#' @noRd
+format_helpers <- function(in_file) {
+  without_stop <- function(text) {
+    stringr::str_remove(first_sentence(rd_to_markdown(text)), "\\.$")
+  }
+  call_text <- purrr::map2_chr(
+    in_file$function_name, in_file$arguments,
+    \(name, arguments) sprintf("%s(%s)", name,
+                               paste(arguments, collapse = ", ")))
+  what_it_does <- purrr::map2_chr(in_file$title, in_file$used_by,
+                                  \(title, users) {
+    described <- without_stop(stringr::str_remove(title, " Unused$"))
+    if (length(users) > 0) return(described)
+    paste0(described, if (!stringr::str_ends(described, "[?]")) ".",
+           " **Nothing uses it**")
+  })
+  c(sprintf("### `%s`", in_file$path[1]), "",
+    "| Function | What it does | Returns |", "|---|---|---|",
+    sprintf("| `%s` | %s | %s |", call_text, what_it_does,
+            purrr::map_chr(in_file$returns, without_stop)), "")
+}
+
 #' Lines that describe one main function
+#' @param one_function One row of `read_function_docs()`, with the column
+#'   `used_by` from `find_users()`.
+#' @return Character vector of Markdown lines.
 #' @noRd
 format_main_function <- function(one_function) {
   call_line <- sprintf("%s(%s)", one_function$function_name,
@@ -89,13 +145,17 @@ format_main_function <- function(one_function) {
     paste0(rd_to_markdown(summary_line), "."), "",
     paste("- **Returns:**",
           opening_sentences(rd_to_markdown(one_function$returns))),
+    paste("- **Used by:**", describe_users(one_function$used_by[[1]])),
     sprintf("- **Source:** `%s`, with %d worked examples", one_function$path,
             n_examples), "")
 }
 
 #' The whole guide, one element per line
+#' @param function_docs Result of `read_function_docs()`.
+#' @return Character vector of Markdown lines.
 #' @noRd
 format_function_reference <- function(function_docs) {
+  function_docs$used_by <- find_users(function_docs)
   main_functions <- dplyr::filter(function_docs, .data$is_main)
   helper_functions <- dplyr::filter(
     function_docs, !.data$is_main, .data$function_name != "%||%")
@@ -114,11 +174,12 @@ format_function_reference <- function(function_docs) {
   }) |>
     purrr::list_c()
 
-  helper_rows <- sprintf(
-    "| `%s` | `%s` | %s |", helper_functions$path,
-    helper_functions$function_name,
-    stringr::str_remove(first_sentence(rd_to_markdown(helper_functions$title)),
-                        "\\.$"))
+  helper_sections <- split(helper_functions,
+                           factor(helper_functions$path,
+                                  unique(helper_functions$path))) |>
+    purrr::map(format_helpers) |>
+    unname() |>
+    purrr::list_c()
 
   c("<!-- GENERATED FILE. Do not edit by hand.",
     "     Source: the roxygen comments in R/, scripts/ and shiny/",
@@ -133,6 +194,10 @@ format_function_reference <- function(function_docs) {
     "output. `tests/testthat/test-function_docs.R` runs the examples, so the",
     "output shown is what the code returns. Examples that ask PubMed or another",
     "public service are the exception, and say so.", "",
+    "\"Used by\" is worked out from the code. Where it says \"tests only\", no step",
+    "of the pipeline calls the function. For `classify_study_design()` and its",
+    "neighbours the scripts hold the same rules in a copy of their own, so a",
+    "change to one has to be made in the other.", "",
     "This repository is a set of scripts, not an installed package, so `?name`",
     "does not work. Load a file with `source()` before calling its functions:",
     "", "```r", "source(here::here(\"R\", \"utils_text.R\"))",
@@ -140,9 +205,9 @@ format_function_reference <- function(function_docs) {
     "#> [1] 1", "```", "",
     "## Shared functions", "", main_sections,
     "## Helpers", "",
-    "Used inside one file. `%||%`, defined in many of them, returns its right",
-    "side when its left side is empty.", "",
-    "| File | Function | What it does |", "|---|---|---|", helper_rows)
+    "Each serves one file, or one group of shared functions. `%||%`, defined in",
+    "many of them, returns its right side when its left side is empty.", "",
+    helper_sections[-length(helper_sections)])
 }
 
 if (sys.nframe() == 0L) {

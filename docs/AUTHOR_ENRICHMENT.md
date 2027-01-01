@@ -21,10 +21,10 @@ this document is the current one.
 | Stage | Field | Produced by | Note |
 |---|---|---|---|
 | Congress programme string | `authors_raw` | `R/01b_parse_web.R` | ScienceDirect format `"J Hayden, M Milla, …"`. **Truncated to 5 names with an ellipsis** for 336 of 1,106 abstracts. |
-| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:60-73` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
+| Split list | `authors_list` (dropped at save) | `R/02_clean_abstracts.R:78-91` | Credentials (`MD`, `PhD`, `FACOG`, …) and superscript digits stripped, split on commas, ellipsis entries removed. |
 | Normalised names | `first_author_normalized`, `last_author_normalized`, `all_authors_str` | `normalize_author()`, `R/utils_text.R:111` | `"LastName FI"`. Unicode dashes normalised to ASCII. `last_author_normalized` is forced `NA` when the list was truncated. |
 | Publication author names | `pub_first_author`, `pub_last_author`, `pub_all_authors` | `parse_pubmed_xml()` | `"LastName Initials"` from PubMed `<Author>`. |
-| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:127-146` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
+| Recovered given name | `first_author_first` | six sources coalesced in `00_run_all.R:147-166` | `coalesce(PubMed ForeName, gender_from_pubmed, ORCID, obgyn_pubs, OpenAlex, Open Payments, author_characteristics)`. 211 of 1,106. |
 
 The congress programme gives **initials only**. Every full given name in this
 project was recovered from an external source, which is why so much machinery
@@ -54,7 +54,7 @@ score built from: given-name agreement (full name > middle initial > initial
 only), practice city, OB/GYN taxonomy (+10), and temporal plausibility of the
 certification/enumeration date against the congress year.
 
-**Confidence tiers** (`R/10_npi_matching.R:351-369`, and the same rule again at
+**Confidence tiers** (`R/10_npi_matching.R:366-384`, and the same rule again at
 `:551-553` for the NPPES fallback):
 
 ```
@@ -108,7 +108,7 @@ no information.
 ## 4. Demographic inference — gender
 
 **The resolution hierarchy is defined in code, not in prose.**
-`R/10e_merge_demographics.R:285-308` builds `GENDER_PRIORITY` and writes it to
+`R/10e_merge_demographics.R:289-312` builds `GENDER_PRIORITY` and writes it to
 `data/processed/gender_resolution_policy.csv`; lines 361-380 apply it with a
 single `coalesce()` and a parallel `case_when()` that records `gender_source`.
 
@@ -124,7 +124,7 @@ single `coalesce()` and a parallel `case_when()` that records `gender_source`.
 | 8 | `open_payments` | `gender_opm` | full name | Given name from CMS Open Payments |
 | 9 | `senior_triangulation` | `gender_tri_sr` | full name | Given name via a senior-coauthor co-publication |
 | 10 | `second_triangulation` | `gender_tri_2nd` | full name | Never fires |
-| 11 | `ssa` | `first_author_gender` | **initial only** | SSA baby-name data via the `gender` package, then genderize.io for names SSA misses (`R/09c_author_characteristics.R:67-130`), plus a hand-curated 300-name international lookup (`data/validation/international_gender_lookup.csv`) |
+| 11 | `ssa` | `first_author_gender` | **initial only** | SSA baby-name data via the `gender` package, then genderize.io for names SSA misses (`R/09c_author_characteristics.R:75-138`), plus a hand-curated 300-name international lookup (`data/validation/international_gender_lookup.csv`) |
 
 **Tiers 1–2 are registry lookups; tiers 3–10 infer from a full given name; tier
 11 infers from a single initial.** That three-way distinction, not the tier
@@ -166,15 +166,15 @@ had rested on a single first initial. The fourth is the only NPPES/ABOG
 disagreement and is logged to
 `data/processed/gender_nppes_abog_conflicts.csv`.
 
-**Disagreement handling.** `R/10e_merge_demographics.R:314-338` computes, per
-abstract, the set of distinct non-`NA` values across all ten columns. An
+**Disagreement handling.** `R/10e_merge_demographics.R:318-342` computes, per
+abstract, the set of distinct non-`NA` values across all eleven columns. An
 abstract with more than one distinct value is written to
 `data/processed/gender_conflicts.csv` (231 abstracts in the committed copy, which
 predates the current dataset) and flagged
 `gender_conflict = TRUE`. The conflict is **resolved by priority, not
 adjudicated** — the highest-ranked source simply wins.
 
-**`gender_n_sources`** counts how many of the ten columns returned any value
+**`gender_n_sources`** counts how many of the eleven columns returned any value
 (0–4 in the current data). It is a confidence proxy: a value of 1 means the
 result rests on a single source with no corroboration.
 
@@ -211,12 +211,13 @@ is a probabilistic inference from a given name, and 179 of them from a single
 initial. Name-based inference is
 known to perform worse for non-Western names, which are heavily represented in
 this international cohort. Any estimate stratified by `gender_unified` —
-including the Cox term reported in the README — carries non-differential
+including the Cox term reported in
+[RESULTS.md](RESULTS.md) — carries non-differential
 misclassification at minimum, and possibly differential misclassification if
 name-inference accuracy correlates with the outcome through country of origin.
 
-The README already flags the Cox gender estimate as provisional pending a re-run
-on the unconflicted subset. That re-run has **not** been done.
+The Cox gender estimate should be checked on the abstracts whose sources agree.
+That has **not** been done.
 
 ---
 

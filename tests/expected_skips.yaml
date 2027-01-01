@@ -95,7 +95,7 @@ expected_skips:
     test: cached PubMed XML files clear the size floor the fetcher requires
     reason: >
       Asserts that no cached file is under the 100-byte floor at
-      R/02b_backfill_abstract_text.R:54. There is no cache in a clean checkout.
+      R/02b_backfill_abstract_text.R:65. There is no cache in a clean checkout.
     to_enable: >
       Cannot. This is a property of the cache itself, not of the analysis, and
       the coverage question it used to be conflated with is now answered by

@@ -1,5 +1,13 @@
-# 01_parse_pdf.R — PDF text extraction (fallback approach)
-# Uses state machine parser from utils_pdf.R
+# 01_parse_pdf.R - read the abstracts from a PDF, as a fallback
+#
+# The fallback for 01b_parse_web.R. It has never been needed. The parser is
+# in R/utils_pdf.R.
+#
+# Reads:  config.yml, data/raw/ (the PDF that config.yml names)
+# Writes: data/processed/abstracts_parsed_pdf.csv, and
+#         data/processed/abstracts_parsed.csv when that is missing
+# Needs:  the supplement PDF, which is not in the repository
+# Run:    Rscript R/01_parse_pdf.R
 
 library(here)
 library(readr)

@@ -1,4 +1,4 @@
-# utils_positivity.R — Classify abstract result direction from conclusion text.
+# utils_positivity.R - the direction of an abstract's result
 # Uses regex-based NLP to categorize as positive/negative/neutral/unclear.
 # Based on patterns validated in publication-bias literature (Cochrane MR000005).
 

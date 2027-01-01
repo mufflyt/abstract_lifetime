@@ -1,4 +1,48 @@
-# 06_analyze_results.R — Statistical analysis for all four research aims
+# 06_analyze_results.R - decide what was published and run the analysis
+#
+# Applies the human decisions (R/utils_decisions.R), dates the paper finally
+# credited, and counts a paper older than its congress as not published.
+# Then, for each aim:
+#   1. the publication rate, overall and by subgroup
+#   2. the time to publication: Kaplan-Meier and Cox models
+#   3. predictors of publication: logistic regression
+#   4. the yield of each search
+#   5. publication by direction of the result.
+#
+# docs/STATISTICAL_ANALYSIS.md describes the models. Without
+# pubmed_candidates.csv this runs, but gives 172 published and 16.4% instead
+# of 170 and 16.2%: see appendix A29 in docs/technical_appendix.Rmd.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/processed/pubmed_strategy_results.csv,
+#         data/processed/crossref_candidates.csv,
+#         data/processed/europmc_candidates.csv,
+#         data/processed/openalex_candidates.csv,
+#         data/processed/semantic_scholar_candidates.csv
+# Writes: output/final_analytical_dataset.csv,
+#         output/shared_publication_matches.csv,
+#         output/model_variable_screen.csv, output/sensitivity_analyses.csv;
+#         aim 1: output/aim1_publication_rate.csv,
+#         output/aim1_by_congress_year.csv, output/aim1_by_pub_type.csv,
+#         output/aim1_by_practice_type.csv, output/aim1_by_subspecialty.csv,
+#         output/aim1_by_category.csv (only with a category column); aim 2:
+#         output/aim2_time_to_pub.csv, output/aim2b_cox_regression.csv,
+#         output/aim2b_cox_regression_stratified.csv,
+#         output/aim2b_cox_regression_timevarying.csv,
+#         output/cox_ph_terms.csv, output/cox_ph_assumption.csv,
+#         output/cox_ph_remediation.csv, output/cox_ph_model_comparison.csv,
+#         output/cox_time_varying_hr.csv; aims 3 to 5:
+#         output/aim3_logistic_regression.csv,
+#         output/aim4_strategy_performance.csv,
+#         output/aim5_publication_bias.csv; models in data/processed/:
+#         km_fit.rds, cox_model.rds, cox_model_stratified.rds,
+#         cox_model_production.rds, cox_model_timevarying.rds,
+#         logistic_model.rds
+# Needs:  pubmed_candidates.csv, which is too large for git, to reproduce the
+#         committed numbers. The mysterycall package is optional
+# Run:    Rscript R/06_analyze_results.R
 
 library(here)
 library(readr)
@@ -198,6 +242,9 @@ cli_alert_success("Exported unified dataset to output/final_analytical_dataset.c
 #' flag when the first is more than three times the second.
 #' @param data Analytical table with `final_published`.
 #' @param var Name of the grouping column, as text.
+#' @return A tibble, one row per level, highest rate first: the level, `n`,
+#'   `n_published`, `rate` in percent, the two availability shares in percent
+#'   and `outcome_conditional_stratifier`.
 #' @noRd
 subgroup_rate <- function(data, var) {
   present <- !is.na(data[[var]])

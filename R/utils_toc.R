@@ -164,5 +164,8 @@ find_session_boundaries <- function(lines, min_items = 3L) {
 }
 
 #' Use `b` when `a` is NULL
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a)) b else a

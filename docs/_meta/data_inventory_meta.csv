@@ -57,7 +57,7 @@ output/aim1_by_pub_type.csv,final,CSV,R/06_analyze_results.R,manuscript,One cano
 output/aim2_time_to_pub.csv,final,CSV,R/06_analyze_results.R,manuscript,One reported metric,metric,yes,none,yes,"Reports n_published, n_with_dates, n_pre_congress and n_undated so the population is reconstructible. Median is computed on post-congress publications only."
 output/aim2b_cox_regression.csv,final,CSV,R/06_analyze_results.R,R/08_make_figures.R; manuscript,One model term,term,yes,none,yes,
 output/aim3_logistic_regression.csv,final,CSV,R/06_analyze_results.R,R/07_make_tables.R; manuscript,One model term,term,yes,none,yes,
-output/aim4_strategy_performance.csv,final,CSV,R/06_analyze_results.R,R/07_make_tables.R; R/08_make_figures.R,One search strategy or source,strategy,partly,none,no,Attribution is understated: it joins against the stale pubmed_candidates.csv.
+output/aim4_strategy_performance.csv,final,CSV,R/06_analyze_results.R,R/07_make_tables.R; R/08_make_figures.R,One search strategy or source,strategy,partly,none,no,Attribution is understated: pairs restored by scripts/rebuild_candidate_pool.R carry no strategy.
 output/aim5_publication_bias.csv,final,CSV,R/06_analyze_results.R,manuscript,One result-direction stratum,result_positivity,yes,none,yes,Regenerated 2026-09-03 after result_positivity was restored to R/05_adjudicate.R's select; the block had been silently gated off since 2026-04-17.
 output/sensitivity_analyses.csv,final,CSV,R/06_analyze_results.R,manuscript,One sensitivity scenario,scenario,yes,none,yes,Rows 1-2 use the cohort as denominator; rows 3+ use the evaluated set.
 output/cox_ph_assumption.csv,final,CSV,R/06_analyze_results.R,manuscript,One diagnostic test,test,yes,none,yes,

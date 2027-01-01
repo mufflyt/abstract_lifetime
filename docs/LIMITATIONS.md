@@ -1,0 +1,108 @@
+# Known limitations
+
+What to know before using a number from this study. Ordered by what it affects.
+The tags F1 to F23 refer to [FAILURE_MODES.md](FAILURE_MODES.md), and A13 to A29
+to the [technical appendix](technical_appendix.Rmd).
+
+---
+
+## The publication rate
+
+**1. The rate is probably too low, because the search lost papers it had found.**
+Until 2026-12-31 the step that merges the search results dropped two kinds of
+papers: every regular JMIG paper of 2012 to 2023, and every paper already listed
+for another abstract. Reviewers later linked papers to 32 abstracts that the
+pipeline had left unmatched, and the searches had found 27 of those papers. The
+code is fixed. The committed results are not re-run, so 16.2% still carries the
+loss (F20).
+
+**2. The abstracts are the first part of each program, not a random sample.**
+ScienceDirect's listing shows about 100 items per congress, against 392 to 852 in
+the full supplement: 1,154 of 7,711 items in all. What was captured is the first
+pages in printed order. Two congresses, 2022 and 2023, are complete for oral
+presentations. The other ten stop inside the oral block.
+
+- The rate falls weakly with position in the program (odds ratio 0.607 across the
+  captured pages, p = 0.080, adjusted for year), so a complete program would
+  probably give a lower rate. Randomized trials are more frequent in the last
+  captured fifth, which works the other way.
+- Read the rate as one for **oral presentations early in the program**.
+- It cannot be repaired today. ScienceDirect answers HTTP 403, no supplement PDFs
+  are held, and CrossRef does not say which items are orals. A23 gives the
+  evidence and a costed plan. (F1)
+
+"Supplement item" means a CrossRef record whose page begins with `S`. The same
+query also returns 526 regular articles, which gives 8,237 if they are counted.
+
+**3. 55 abstracts have no settled outcome, and they differ from the rest.** They
+are left out of the denominator. They differ in study design (p = 0.0004) and
+number of authors (p = 0.013), so they are not missing at random. The rate would
+be 15.4% if none of them was published and 20.3% if all were
+(`output/unresolved_vs_evaluated.csv`).
+
+**4. Two papers are each credited to two abstracts.** The 170 published abstracts
+rest on 168 papers. That can be right, because two abstracts can become one
+paper. They are marked in `final_pmid_shared` and listed in
+`output/shared_publication_matches.csv` (F17).
+
+**5. A failed search looks like an empty one.** When a service did not answer, the
+abstract was marked as searched with nothing found. Only the newest search, by
+author in OpenAlex, tells the two apart (F5). A finished abstract is also not
+searched again after a query has changed (F6).
+
+**6. Reviewers saw the algorithm's answer.** The app shows the score and selects
+the algorithm's choice beforehand, so the agreement between reviewers (98.1%,
+kappa 0.994) is partly agreement with the algorithm.
+
+## Time to publication
+
+**7. Dates are those of the printed issue.** Online publication is earlier and is
+not read. Eleven exclusions of papers older than their congress rest on a year
+alone, which counts as 1 January. A change would alter every score, and with it
+the basis of the human review (F14).
+
+**8. The 2022 congress is dated 25 days early** in `config.yml`, 6 November instead
+of 1 December. Its times run about 0.8 months too long. No outcome changes and
+the median stays at 13.6 months, but the lower quartile would move from 5.7 to
+5.0. Apart from 2023, the other years have not been checked (F19, A28).
+
+## The covariates
+
+**9. 2017 and 2018 have no abstract text** (1 of 97 and 0 of 95). Everything derived
+from the text is near zero for them, and the models do not include the year (F3).
+
+**10. The number of authors stops at 5,** because ScienceDirect cuts longer lists.
+49.0% of the abstracts in the models sit at that limit. The variable matters in
+both models.
+
+**11. Gender is mostly inferred from names.** It comes from a registry for 267 of
+1,082 abstracts. 179 rest on a single initial, and the sources disagree for 282.
+
+**12. 14 abstracts from US hospitals count as foreign,** because "Israel" is found in
+"Beth Israel" and "Mexico" in "New Mexico" (F22). The publication rate does not
+use this variable.
+
+**13. Two tables are not publication rates.** `aim1_by_practice_type.csv` and
+`aim1_by_subspecialty.csv` use the affiliation on the matched paper, which only
+published abstracts have. Columns in both files show this (F4).
+
+## The models
+
+**14. Two terms do not have a constant effect:** number of authors (p = 0.003) and US
+location (p = 0.005). The reported model stratifies on both, which restores the
+assumption (global p = 0.607). The effect of the number of authors is also given
+as it changes over time.
+
+**15. One of the ten parts of the matching score never adds a point.** The keyword
+part is 0 for every abstract. Repairing it would change every score, with the
+consequence named in point 7.
+
+## Reproducing the numbers
+
+**16. A fresh copy of the repository gives 172 and 16.4%, not 170 and 16.2%.** The
+committed figures are right. Two papers that a reviewer entered appeared before
+their congress, and their dates are in `data/processed/pubmed_candidates.csv`,
+which is too large for git. Without it 18 published abstracts lose their dates
+and those two are counted. With it, the same code gives every committed output
+exactly (A29). `scripts/rebuild_candidate_pool.R` repairs a damaged copy of that
+file but needs one to start from, so it cannot make the file in a fresh copy.

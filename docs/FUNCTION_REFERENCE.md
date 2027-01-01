@@ -4,13 +4,18 @@
 
 # Function reference
 
-240 functions: 74 shared ones, listed first, and 166 helpers that serve a single step.
+258 functions: 74 shared ones, listed first, and 184 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
 output. `tests/testthat/test-function_docs.R` runs the examples, so the
 output shown is what the code returns. Examples that ask PubMed or another
 public service are the exception, and say so.
+
+"Used by" is worked out from the code. Where it says "tests only", no step
+of the pipeline calls the function. For `classify_study_design()` and its
+neighbours the scripts hold the same rules in a copy of their own, so a
+change to one has to be made in the other.
 
 This repository is a set of scripts, not an installed package, so `?name`
 does not work. Load a file with `source()` before calling its functions:
@@ -30,6 +35,7 @@ jaccard_similarity("Fibroids and fertility", "Fertility and fibroids")
 Converts a title to lowercase, removes all non-alphanumeric characters (replacing them with spaces), and collapses runs of whitespace.
 
 - **Returns:** Character scalar. Lowercase, punctuation-free, whitespace-normalized title string.
+- **Used by:** `R/01c_compare_sources.R`, `R/02_clean_abstracts.R`, `R/09e_fidelity_checks.R`, `R/utils_scoring.R`, `R/utils_text.R`, `scripts/build_gold_standard.R`
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 **`normalize_author(name)`**
@@ -37,6 +43,7 @@ Converts a title to lowercase, removes all non-alphanumeric characters (replacin
 Converts a wide variety of author name formats (Last-First, First-Last, initials-last, particles) into the canonical `"lastname fi"` form (lowercase last name + uppercase first initial).
 
 - **Returns:** Character scalar in `"lastname fi"` format (e.g., `"smith J"`, `"van der berg A"`), or `NA_character_` for `NA` or empty input.
+- **Used by:** `R/02_clean_abstracts.R`, `R/10_npi_matching.R`, `R/10c_coauthor_triangulation.R`, `R/10f_senior_author_triangulation.R`, `R/10g_second_author_triangulation.R`, `R/utils_scoring.R`, `R/utils_text.R`
 - **Source:** `R/utils_text.R`, with 4 worked examples
 
 **`normalize_authors(names_vec)`**
@@ -44,6 +51,7 @@ Converts a wide variety of author name formats (Last-First, First-Last, initials
 Vectorized wrapper around `normalize_author()` that applies name normalization to each element of a character vector.
 
 - **Returns:** Character vector of the same length as `names_vec`, with each element normalized to `"lastname fi"` format (or `NA_character_` for missing/empty elements).
+- **Used by:** `R/02_clean_abstracts.R`, `R/utils_scoring.R`
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 **`extract_keywords(texts, top_n)`**
@@ -51,6 +59,7 @@ Vectorized wrapper around `normalize_author()` that applies name normalization t
 Tokenizes a list of abstract texts, removes stopwords, and returns the top `top_n` highest-frequency (term-frequency) keywords for each document.
 
 - **Returns:** A list of character vectors, one per input element.
+- **Used by:** `R/02_clean_abstracts.R`
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 **`jaccard_similarity(a, b)`**
@@ -58,6 +67,7 @@ Tokenizes a list of abstract texts, removes stopwords, and returns the top `top_
 Computes the Jaccard index (intersection over union) between the unique word-token sets of two strings after applying `normalize_title()`.
 
 - **Returns:** Numeric scalar in `[0, 1]`. Returns `0` if either input is `NA` or if either normalized token set is empty.
+- **Used by:** `R/01c_compare_sources.R`, `R/utils_scoring.R`, `scripts/build_gold_standard.R`
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 **`distinctive_phrase(title, n_words)`**
@@ -65,6 +75,7 @@ Computes the Jaccard index (intersection over union) between the unique word-tok
 Extracts a consecutive window of `n_words` tokens from a normalized title, preferring windows that avoid generic leading terms.
 
 - **Returns:** Character scalar. A space-separated phrase of up to `n_words` tokens.
+- **Used by:** `R/utils_pubmed.R`
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 **`abstract_hash(title, first_author)`**
@@ -72,6 +83,7 @@ Extracts a consecutive window of `n_words` tokens from a normalized title, prefe
 Generates a stable MD5 fingerprint by concatenating the normalized title and normalized first-author name.
 
 - **Returns:** Character scalar. A 32-character lowercase hexadecimal MD5 digest.
+- **Used by:** nothing
 - **Source:** `R/utils_text.R`, with 3 worked examples
 
 ### Searching PubMed
@@ -81,6 +93,7 @@ Generates a stable MD5 fingerprint by concatenating the normalized title and nor
 Submits a PubMed search query via `rentrez` while respecting NCBI's API rate limits (3 requests/second without an API key, up to 10/second with one).
 
 - **Returns:** An `entrez_search` result object (from `rentrez`) with `ids` and `count` fields, or `NULL` on error (a warning is emitted and the function sleeps 1 second before returning).
+- **Used by:** `R/utils_pubmed.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`fetch_pubmed_details(pmids, cfg)`**
@@ -88,6 +101,7 @@ Submits a PubMed search query via `rentrez` while respecting NCBI's API rate lim
 Retrieves full PubMed article metadata (title, authors, journal, date, DOI, keywords, publication types) for a vector of PMIDs.
 
 - **Returns:** A `tibble` with one row per PMID, combining all batch results.
+- **Used by:** `R/03_search_pubmed.R`, `R/utils_candidate_merge.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`parse_pubmed_xml(xml_text)`**
@@ -95,6 +109,7 @@ Retrieves full PubMed article metadata (title, authors, journal, date, DOI, keyw
 Parses raw PubMed XML (as returned by `rentrez::entrez_fetch()`) and coerces each `PubmedArticle` node into a one-row tibble, then combines all rows into a single tibble.
 
 - **Returns:** A `tibble` with columns: `pmid`, `pub_title`, `pub_abstract`, `pub_first_author`, `pub_last_author`, `pub_all_authors`, `pub_journal`, `pub_journal_abbrev`, `pub_volume`, `pub_issue`, `pub_year`, `pub_month`, `pub_day`, `pub_doi`, `pub_keywords`, `pub_types`.
+- **Used by:** `R/utils_pubmed.R`, `scripts/rebuild_candidate_pool.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`fetch_pubmed_xml(pmid, cache_dir, delay)`**
@@ -102,6 +117,7 @@ Parses raw PubMed XML (as returned by `rentrez::entrez_fetch()`) and coerces eac
 Retrieves the PubMed XML record for a single PMID, using a local disk cache to avoid redundant API calls.
 
 - **Returns:** Character scalar. Raw XML string on success, or `NA_character_` if the fetch fails.
+- **Used by:** `R/09_enrich_authors.R`, `R/09b_enrich_pub_types.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`build_date_filter(cfg)`**
@@ -109,6 +125,7 @@ Retrieves the PubMed XML record for a single PMID, using a local disk cache to a
 Constructs the `[PDAT]` Entrez date filter expression from config values, followed by a clause that leaves out letters, comments, editorials, errata and retraction notices.
 
 - **Returns:** Character scalar of the form `"YYYY/MM/DD:YYYY/MM/DD[PDAT] NOT (...)"`.
+- **Used by:** `R/utils_pubmed.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`is_supplement_article(details_row, cfg)`**
@@ -116,6 +133,7 @@ Constructs the `[PDAT]` Entrez date filter expression from config values, follow
 Identifies PubMed articles that belong to the AAGL conference supplement issue of the Journal of Minimally Invasive Gynecology (JMIG) so they can be excluded from publication matches.
 
 - **Returns:** Logical scalar. `TRUE` if the article is from the JMIG supplement issue defined in config; `FALSE` otherwise.
+- **Used by:** `R/03_search_pubmed.R`, `R/utils_candidate_merge.R`
 - **Source:** `R/utils_pubmed.R`, with 4 worked examples
 
 **`build_search_strategies(abstract_row, cfg)`**
@@ -123,6 +141,7 @@ Identifies PubMed articles that belong to the AAGL conference supplement issue o
 Builds up to six complementary PubMed Entrez query strings for a single abstract row, covering different combinations of title words, author names, keywords, and distinctive phrase fragments.
 
 - **Returns:** Named character list with up to six elements: `title`, `first_author`, `last_author`, `author_keywords`, `title_fragment`, `author_broad`.
+- **Used by:** `R/03_search_pubmed.R`, `R/utils_pubmed.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 **`search_abstract(abstract_row, cfg)`**
@@ -130,6 +149,7 @@ Builds up to six complementary PubMed Entrez query strings for a single abstract
 Runs each query returned by `build_search_strategies()` against PubMed and aggregates the resulting PMIDs into a deduplicated tibble that records which strategies found each candidate.
 
 - **Returns:** A `tibble` with columns: `pmid` (character), `strategies` (semicolon-separated strategy names that returned this PMID), `n_strategies` (integer), `first_query` (the query text of the first strategy that found this PMID).
+- **Used by:** `R/03_search_pubmed.R`
 - **Source:** `R/utils_pubmed.R`, with 3 worked examples
 
 ### Searching the four other indexes
@@ -139,6 +159,7 @@ Runs each query returned by `build_search_strategies()` against PubMed and aggre
 Queries the CrossRef REST API using bibliographic title search and returns a tidy tibble of candidate publications with DOI, authors, journal, year, and abstract text.
 
 - **Returns:** A `tibble` with columns: `doi`, `cr_title`, `cr_first_author`, `cr_last_author`, `cr_all_authors`, `cr_journal`, `cr_abstract`, `cr_year`, `cr_month`, `source` (always `"crossref"`).
+- **Used by:** `R/03b_search_crossref.R`
 - **Source:** `R/utils_crossref.R`, with 3 worked examples
 
 **`search_openalex(title, first_author, max_results, date_start, date_end)`**
@@ -146,6 +167,7 @@ Queries the CrossRef REST API using bibliographic title search and returns a tid
 Queries the OpenAlex API using up to two complementary search strategies (keywords-only and author-plus-keywords) and returns a deduplicated tibble of candidate publications.
 
 - **Returns:** A `tibble` with columns: `oa_id`, `pmid`, `doi`, `oa_title`, `oa_first_author`, `oa_last_author`, `oa_all_authors`, `oa_journal`, `oa_year`, `oa_pub_date`, `oa_affiliation`, `oa_country`, `oa_strategy`, `source` (`"openalex"`).
+- **Used by:** `R/03b_search_crossref.R`
 - **Source:** `R/utils_crossref.R`, with 3 worked examples
 
 **`search_europmc(title, first_author, max_results, year_start, year_end)`**
@@ -153,6 +175,7 @@ Queries the OpenAlex API using up to two complementary search strategies (keywor
 Queries the Europe PMC REST API using up to three complementary strategies and returns a deduplicated tibble of candidate publications.
 
 - **Returns:** A `tibble` with columns: `pmid`, `doi`, `epmc_title`, `epmc_first_author`, `epmc_journal`, `epmc_year`, `epmc_abstract`, `epmc_strategy`, `source` (`"europmc"`).
+- **Used by:** `R/03b_search_crossref.R`
 - **Source:** `R/utils_crossref.R`, with 3 worked examples
 
 **`search_semantic_scholar(title, first_author, max_results, year_start, year_end)`**
@@ -160,6 +183,7 @@ Queries the Europe PMC REST API using up to three complementary strategies and r
 Queries the Semantic Scholar Graph API bulk-search endpoint using keyword strategies and returns a deduplicated tibble of candidate publications with PMIDs extracted from external identifiers.
 
 - **Returns:** A `tibble` with columns: `s2_id`, `pmid`, `doi`, `s2_title`, `s2_first_author`, `s2_last_author`, `s2_all_authors`, `s2_journal`, `s2_year`, `s2_pub_date`, `s2_strategy`, `source` (`"semantic_scholar"`).
+- **Used by:** `R/03b_search_crossref.R`
 - **Source:** `R/utils_crossref.R`, with 3 worked examples
 
 ### Searching OpenAlex by author
@@ -169,6 +193,7 @@ Queries the Semantic Scholar Graph API bulk-search endpoint using keyword strate
 Looks for papers with the abstract's first author, and then its last author, in OpenAlex's author field, and at least one of the title's main words in the paper's title.
 
 - **Returns:** A tibble with one row per paper: `oa_id`, `pmid`, `doi`, `oa_title`, `oa_first_author`, `oa_last_author`, `oa_all_authors`, `oa_journal`, `oa_year`, `oa_pub_date`, `oa_strategy` and `source`.
+- **Used by:** `R/utils_openalex_author.R`
 - **Source:** `R/utils_openalex_author.R`, with 3 worked examples
 
 ### Adding search results to the candidate pool
@@ -178,6 +203,7 @@ Looks for papers with the abstract's first author, and then its last author, in 
 Takes the papers a supplementary search found, looks up the PubMed record of each paper that is new for its abstract, removes records of the congress supplement itself, and appends the rest to the candidate pool.
 
 - **Returns:** A tibble: the pool with the new candidates added, one row per abstract and PMID, every column stored as character.
+- **Used by:** `R/03b_search_crossref.R`
 - **Source:** `R/utils_candidate_merge.R`, with 3 worked examples
 
 ### Scoring a candidate paper
@@ -187,6 +213,7 @@ Takes the papers a supplementary search found, looks up the PubMed record of eac
 Computes a multi-component match score comparing a candidate PubMed publication to a conference abstract.
 
 - **Returns:** Named list with component scores and a `total` field: `title_sim`, `title_points`, `abstract_semantic`, `abstract_points`, `first_author_points`, `last_author_points`, `coauthor_points`, `author_team_bonus`, `journal_points`, `keyword_points`, `date_points`, `no_text_penalty`, `total`.
+- **Used by:** `R/utils_scoring.R`
 - **Source:** `R/utils_scoring.R`, with 3 worked examples
 
 **`compute_text_similarity(text_a, text_b)`**
@@ -194,6 +221,7 @@ Computes a multi-component match score comparing a candidate PubMed publication 
 Computes a cosine similarity score between two text strings using term- frequency vectors over a shared vocabulary, after removing stopwords and short tokens.
 
 - **Returns:** Numeric scalar in `[0, 1]`. Returns `0` when either input is `NA`, when all tokens are removed by the stopword filter, or when either TF vector has zero norm.
+- **Used by:** `R/utils_scoring.R`
 - **Source:** `R/utils_scoring.R`, with 3 worked examples
 
 **`classify_match(score, cfg, has_text_evidence, pre_conference)`**
@@ -201,6 +229,7 @@ Computes a cosine similarity score between two text strings using term- frequenc
 Maps a numeric match score to a Cochrane-aligned match-confidence category.
 
 - **Returns:** Character scalar. One of `"definite"`, `"probable"`, `"possible"`, `"no_match"`, or `"excluded"`.
+- **Used by:** `R/utils_scoring.R`
 - **Source:** `R/utils_scoring.R`, with 4 worked examples
 
 **`score_abstract_candidates(abstract_row, candidates_df, cfg)`**
@@ -208,6 +237,7 @@ Maps a numeric match score to a Cochrane-aligned match-confidence category.
 Applies `score_match()` to every candidate publication in `candidates_df`, selects the highest-scoring candidate, and returns its classification alongside score details for all candidates.
 
 - **Returns:** A `tibble` with one row containing: `abstract_id`, `best_pmid`, `best_score`, `classification`, `has_tie`, `n_candidates`, `score_details`.
+- **Used by:** `R/04_score_matches.R`
 - **Source:** `R/utils_scoring.R`, with 3 worked examples
 
 ### Deciding whether an abstract was published
@@ -217,6 +247,7 @@ Applies `score_match()` to every candidate publication in `candidates_df`, selec
 Reduce the decision log to one row per abstract.
 
 - **Returns:** A tibble with the columns of `decisions` and one row per `abstract_id`.
+- **Used by:** `R/06_analyze_results.R`, `R/07_make_tables.R`, `R/08_make_figures.R`
 - **Source:** `R/utils_decisions.R`, with 3 worked examples
 
 **`assign_final_published(results, decisions_deduped)`**
@@ -224,6 +255,7 @@ Reduce the decision log to one row per abstract.
 Assign final publication status.
 
 - **Returns:** `results` with `manual_decision`, `manual_pmid`, `final_published` (logical) and `final_pmid`, the reviewer's PMID where there is one and the algorithm's otherwise.
+- **Used by:** `R/06_analyze_results.R`, `R/07_make_tables.R`, `R/08_make_figures.R`
 - **Source:** `R/utils_decisions.R`, with 4 worked examples
 
 **`publication_rate_summary(results_with_fp)`**
@@ -231,6 +263,7 @@ Assign final publication status.
 Summarise the publication rate and its denominator.
 
 - **Returns:** One-row tibble: n_cohort, n_pending, n_evaluated, n_published, n_not_published, publication_rate.
+- **Used by:** tests only
 - **Source:** `R/utils_decisions.R`, with 3 worked examples
 
 **`apply_pre_congress_exclusion(results)`**
@@ -238,6 +271,7 @@ Summarise the publication rate and its denominator.
 Apply the pre-congress exclusion to an already-assigned outcome.
 
 - **Returns:** The same table with `final_published` set FALSE wherever the credited publication predates the congress.
+- **Used by:** `R/06_analyze_results.R`
 - **Source:** `R/utils_decisions.R`, with 3 worked examples
 
 **`adopt_analysis_outcome(results, fad_path)`**
@@ -245,6 +279,7 @@ Apply the pre-congress exclusion to an already-assigned outcome.
 Adopt the outcome R/06_analyze_results.R settled on.
 
 - **Returns:** `results` with `final_published` and `final_pmid` taken from the analytical dataset where it exists, unchanged otherwise.
+- **Used by:** `R/07_make_tables.R`, `R/08_make_figures.R`
 - **Source:** `R/utils_decisions.R`, with 3 worked examples
 
 ### Rulings not yet in the decision log
@@ -254,6 +289,7 @@ Adopt the outcome R/06_analyze_results.R settled on.
 Compare PI rulings with the decision log.
 
 - **Returns:** `rulings` with one added column, `observed_status`: `recorded` or `pending`.
+- **Used by:** tests only
 - **Source:** `R/utils_pending_adjudications.R`, with 3 worked examples
 
 **`project_pending_adjudications(rulings, cohort, verbose)`**
@@ -261,6 +297,7 @@ Compare PI rulings with the decision log.
 Project the publication rate once pending rulings are entered.
 
 - **Returns:** A one-row tibble: `n_evaluated`, `n_published_committed`, `rate_committed`, `n_pending_matches`, `n_published_projected`, `rate_projected`, `ci_lower_projected`, `ci_upper_projected`.
+- **Used by:** `docs/aagl_abstract_programmatic.Rmd`, `docs/abstract_results_section.Rmd`, `docs/technical_appendix.Rmd`
 - **Source:** `R/utils_pending_adjudications.R`, with 3 worked examples
 
 ### Counts for the flow diagram
@@ -270,6 +307,7 @@ Project the publication rate once pending rulings are entered.
 Derive every box in the STROBE participant-flow diagram.
 
 - **Returns:** A named list of integers, one per box: `parsed`, `video`, `cohort`, `pending`, `evaluated`, `published`, `not_published`, `pre_congress` and `no_pub_found`.
+- **Used by:** `R/strobe_flowchart.R`
 - **Source:** `R/utils_flow_counts.R`, with 3 worked examples
 
 ### Checks and repairs of the Cox model
@@ -279,6 +317,7 @@ Derive every box in the STROBE participant-flow diagram.
 Classify a covariate for remediation purposes.
 
 - **Returns:** Character scalar. `"numeric"`, `"logical"`, `"factor"` or `"character"`, the names of `PH_REMEDIATION_RULES`, or `"unsupported"`.
+- **Used by:** `R/utils_ph.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_identify_violators(zph, candidates, alpha)`**
@@ -286,6 +325,7 @@ Classify a covariate for remediation purposes.
 Identify every PH-violating covariate.
 
 - **Returns:** A list of three: `global_p`, the p-value of the whole model; `violators`, a character vector; and `table`, the test for each term.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_plan_remediation(violators, data, rules)`**
@@ -293,6 +333,7 @@ Identify every PH-violating covariate.
 Plan remediation for every violator, or refuse.
 
 - **Returns:** A data frame with one row per violator: `variable`, `variable_type`, `remediation` (used in the production model), `sensitivity` (used in the sensitivity model, or `NA`) and `rationale`.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_production_formula(all_terms, plan, surv_lhs)`**
@@ -300,6 +341,7 @@ Plan remediation for every violator, or refuse.
 Build the production remediated formula.
 
 - **Returns:** A formula. Stops when no unstratified term would be left.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_timevarying_formula(all_terms, plan, surv_lhs)`**
@@ -307,6 +349,7 @@ Build the production remediated formula.
 Build the time-varying sensitivity formula for numeric violators.
 
 - **Returns:** A formula, or `NULL` when no violator takes a time-varying rule.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_retest(fit)`**
@@ -314,6 +357,7 @@ Build the time-varying sensitivity formula for numeric violators.
 Post-remediation PH test, where one is defined.
 
 - **Returns:** A list of two: `global_p`, numeric or `NA`, and `status`, one of `"ok"`, `"undefined_for_tt_models"`, `"model_not_fitted"` and `"cox_zph_failed"`.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 **`ph_model_comparison(fits)`**
@@ -321,6 +365,7 @@ Post-remediation PH test, where one is defined.
 Model comparison that does not disappear when there are many violators.
 
 - **Returns:** A data frame with one row per model: `model`, `aic`, `n_terms` and `delta_aic_vs_original`, which is `NA` without an `original` fit.
+- **Used by:** `R/06_analyze_results.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_ph.R`, with 3 worked examples
 
 ### Congress dates
@@ -330,6 +375,7 @@ Model comparison that does not disappear when there are many violators.
 Converts the `congresses` list in a config object into a named `Date` vector keyed by congress year (as a character string).
 
 - **Returns:** Named `Date` vector. Names are congress years as character strings (e.g., `"2022"`, `"2023"`); values are the corresponding conference start dates.
+- **Used by:** `R/utils_congresses.R`
 - **Source:** `R/utils_congresses.R`, with 3 worked examples
 
 **`conference_date_for(congress_year, cfg)`**
@@ -337,6 +383,7 @@ Converts the `congresses` list in a config object into a named `Date` vector key
 Vectorized lookup that maps a vector of congress year values to their corresponding conference `Date` objects.
 
 - **Returns:** `Date` vector of the same length as `congress_year`.
+- **Used by:** `R/05_adjudicate.R`, `R/06_analyze_results.R`, `R/08_make_figures.R`, `R/utils_scoring.R`, `scripts/ph_diagnostics_report.R`, `scripts/regen_ph_diagnostics.R`
 - **Source:** `R/utils_congresses.R`, with 3 worked examples
 
 ### Study design, topic and procedure
@@ -346,6 +393,7 @@ Vectorized lookup that maps a vector of congress year values to their correspond
 Assigns a study-design category to an abstract using ordered regex rules applied to the full abstract text.
 
 - **Returns:** Character scalar. One of `"rct"`, `"systematic_review"`, `"prospective_cohort"`, `"retrospective_cohort"`, `"case_control"`, `"case_series"`, `"cross_sectional"`, `"quality_improvement"`, `"cost_analysis"`, `"simulation_lab"`, `"validation"`, or `"other"`.
+- **Used by:** tests only
 - **Source:** `R/utils_classify.R`, with 4 worked examples
 
 **`classify_research_category(text, study_design)`**
@@ -353,6 +401,7 @@ Assigns a study-design category to an abstract using ordered regex rules applied
 Assigns a broad research-domain category to an abstract using keyword detection applied to the full text.
 
 - **Returns:** Character scalar. One of `"basic_science"`, `"education"`, `"quality_improvement"`, `"health_services"`, `"device_technology"`, `"clinical"`, or `"other"`.
+- **Used by:** tests only
 - **Source:** `R/utils_classify.R`, with 4 worked examples
 
 **`classify_primary_procedure(text)`**
@@ -360,6 +409,7 @@ Assigns a broad research-domain category to an abstract using keyword detection 
 Identifies the dominant gynecologic surgical procedure described in an abstract using ordered keyword matching.
 
 - **Returns:** Character scalar. One of `"sacrocolpopexy"`, `"myomectomy"`, `"hysterectomy"`, `"endometriosis"`, `"adnexal_surgery"`, `"pelvic_floor"`, `"sterilization"`, `"ectopic_pregnancy"`, `"cerclage"`, `"fibroids"`, `"gynecologic_oncology"`, or `NA_character_` if no procedure keyword is detected.
+- **Used by:** tests only
 - **Source:** `R/utils_classify.R`, with 3 worked examples
 
 ### Direction of the result
@@ -369,6 +419,7 @@ Identifies the dominant gynecologic surgical procedure described in an abstract 
 Classifies the directional result of an abstract as positive, negative, neutral, or unclear using regex-based NLP pattern matching applied to conclusion or results text.
 
 - **Returns:** Character scalar. One of `"positive"`, `"negative"`, `"neutral"`, or `"unclear"`.
+- **Used by:** `R/02_clean_abstracts.R`, `R/02d_rederive_predictors.R`
 - **Source:** `R/utils_positivity.R`, with 5 worked examples
 
 ### Publication types
@@ -378,6 +429,7 @@ Classifies the directional result of an abstract as positive, negative, neutral,
 Takes a semicolon-delimited string of PubMed PublicationType tags (as stored in `pub_types` after parsing PubMed XML) and collapses it to a single canonical publication-type label using a priority hierarchy.
 
 - **Returns:** Character scalar. One of `"Review"`, `"RCT/Trial"`, `"Case Report"`, `"Editorial/Letter"`, `"Observational Study"`, or `"Journal Article"` (catch-all).
+- **Used by:** `R/09b_enrich_pub_types.R`
 - **Source:** `R/utils_pub_types.R`, with 4 worked examples
 
 ### Practice type, subspecialty and career stage
@@ -387,6 +439,7 @@ Takes a semicolon-delimited string of PubMed PublicationType tags (as stored in 
 Returns `TRUE` if the affiliation string contains the name of one of 2,754 ACGME-accredited teaching hospitals loaded from `data/validation/teaching_hospital_names.txt`.
 
 - **Returns:** Logical scalar. `TRUE` if the affiliation matches at least one known teaching hospital name; `FALSE` otherwise (including when the reference list has not been loaded).
+- **Used by:** `R/utils_affiliation.R`
 - **Source:** `R/utils_affiliation.R`, with 3 worked examples
 
 **`classify_practice_type(aff, all_aff, country)`**
@@ -394,6 +447,7 @@ Returns `TRUE` if the affiliation string contains the name of one of 2,754 ACGME
 Returns a single category label describing the institutional setting of a PubMed affiliation.
 
 - **Returns:** Character scalar. One of `"academic"`, `"community"`, `"private_practice"`, `"research_institute"`, `"military_va"`, or `NA_character_` if no signal is found.
+- **Used by:** `R/09c_author_characteristics.R`, `docs/abstract_results_section.Rmd`
 - **Source:** `R/utils_affiliation.R`, with 5 worked examples
 
 **`classify_subspecialty(aff)`**
@@ -401,6 +455,7 @@ Returns a single category label describing the institutional setting of a PubMed
 Detects the primary OB/GYN subspecialty of an author based on keywords found in their institutional affiliation or department name.
 
 - **Returns:** Character scalar. One of `"MIGS"`, `"REI"`, `"GYN_ONC"`, `"FPMRS"`, `"MFM"`, `"family_planning"`, `"general_OBGYN"`, `"obstetrics"`, `"urology"`, `"surgery_other"`, or `NA_character_` if no subspecialty keyword is detected.
+- **Used by:** `R/09c_author_characteristics.R`
 - **Source:** `R/utils_affiliation.R`, with 4 worked examples
 
 **`classify_career_stage(aff)`**
@@ -408,6 +463,7 @@ Detects the primary OB/GYN subspecialty of an author based on keywords found in 
 Infers whether an author is a medical student, resident, fellow, junior faculty, or senior faculty based on keywords in their affiliation string.
 
 - **Returns:** Character scalar. One of `"resident"`, `"fellow"`, `"student"`, `"faculty_junior"`, `"faculty_senior"`, or `NA_character_` if no career-stage signal is detected.
+- **Used by:** `R/09c_author_characteristics.R`
 - **Source:** `R/utils_affiliation.R`, with 3 worked examples
 
 ### States and countries
@@ -417,6 +473,7 @@ Infers whether an author is a medical student, resident, fellow, junior faculty,
 Extracts a 2-letter US state or territory abbreviation from a raw PubMed affiliation string using a four-strategy waterfall: institution name lookup, spelled-out state name, 2-letter code with optional ZIP, and city name lookup.
 
 - **Returns:** Character scalar. A 2-letter uppercase state abbreviation (e.g., `"TX"`, `"CA"`, `"DC"`) or `NA_character_` if no US state can be identified.
+- **Used by:** `R/09_enrich_authors.R`, `R/09c_author_characteristics.R`, `R/10_npi_matching.R`, `R/utils_states.R`
 - **Source:** `R/utils_states.R`, with 3 worked examples
 
 **`parse_country(aff)`**
@@ -424,6 +481,7 @@ Extracts a 2-letter US state or territory abbreviation from a raw PubMed affilia
 Identifies the country of origin for a PubMed affiliation using two strategies: checking the last comma-delimited token (where country typically appears) and scanning the full string for known country names.
 
 - **Returns:** Character scalar. A canonical country name from `.COUNTRY_CANONICAL` (e.g., `"USA"`, `"Japan"`, `"United Kingdom"`) or `NA_character_` if no country is identified.
+- **Used by:** `R/09_enrich_authors.R`, `R/09c_author_characteristics.R`
 - **Source:** `R/utils_states.R`, with 4 worked examples
 
 **`is_us_affiliation(aff)`**
@@ -431,6 +489,7 @@ Identifies the country of origin for a PubMed affiliation using two strategies: 
 Returns a logical indicator of whether a PubMed affiliation string belongs to a US-based institution.
 
 - **Returns:** Logical scalar. `TRUE` if the affiliation contains US signals ("USA", "United States", a parseable US state, or a trailing "US" token).
+- **Used by:** tests only
 - **Source:** `R/utils_states.R`, with 3 worked examples
 
 ### ACOG districts
@@ -440,6 +499,7 @@ Returns a logical indicator of whether a PubMed affiliation string belongs to a 
 Maps a 2-letter US state or territory abbreviation to its corresponding ACOG district Roman numeral.
 
 - **Returns:** Character scalar. A Roman numeral string ("I" through "XI") for recognized US/Canadian codes, "AFS" for Armed Forces Section codes, or `NA_character_` if the code is unrecognized or missing.
+- **Used by:** `R/09c_author_characteristics.R`, `R/10_npi_matching.R`
 - **Source:** `R/utils_acog.R`, with 4 worked examples
 
 ### Reading abstracts from a PDF
@@ -449,6 +509,7 @@ Maps a 2-letter US state or territory abbreviation to its corresponding ACOG dis
 Reads a PDF file and returns its text content as a character vector with one element per page, using the `pdftools` package.
 
 - **Returns:** Character vector. Each element contains the rendered text of one page.
+- **Used by:** `R/01_parse_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 **`is_title_line(line)`**
@@ -456,6 +517,7 @@ Reads a PDF file and returns its text content as a character vector with one ele
 Applies heuristic rules to decide whether a single PDF line represents an abstract title rather than body text or an author line.
 
 - **Returns:** Logical scalar. `TRUE` if the line likely represents a title.
+- **Used by:** `R/utils_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 **`is_author_line(line)`**
@@ -463,6 +525,7 @@ Applies heuristic rules to decide whether a single PDF line represents an abstra
 Applies heuristic rules to decide whether a single PDF line represents author names or institutional affiliations rather than title or body text.
 
 - **Returns:** Logical scalar. `TRUE` if the line is likely an author or affiliation line.
+- **Used by:** `R/utils_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 **`detect_section_header(line)`**
@@ -470,6 +533,7 @@ Applies heuristic rules to decide whether a single PDF line represents author na
 Checks whether a line begins with a recognized CONSORT/IMRAD section heading (e.g., "Objective:", "Results", "Conclusion:") and returns the canonical section name.
 
 - **Returns:** Character scalar. The matched section name (e.g., `"Objective"`, `"Results"`, `"Conclusion"`) or `NA_character_` if the line is not a section header.
+- **Used by:** `R/utils_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 **`parse_pdf_abstracts(pages_text)`**
@@ -477,6 +541,7 @@ Checks whether a line begins with a recognized CONSORT/IMRAD section heading (e.
 Iterates over extracted PDF page text and applies a four-state finite automaton to segment individual abstracts from the AAGL annual meeting supplement published in the Journal of Minimally Invasive Gynecology.
 
 - **Returns:** A list of named lists, one per detected abstract, each with elements: `title` (character), `authors` (character), `affiliation` (character), `body` (character), `sections` (named list of section text), `page` (integer).
+- **Used by:** `R/01_parse_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 **`abstracts_to_df(abstracts_list)`**
@@ -484,6 +549,7 @@ Iterates over extracted PDF page text and applies a four-state finite automaton 
 Converts the list output of `parse_pdf_abstracts()` into a tidy `tibble` suitable for downstream pipeline steps.
 
 - **Returns:** A `tibble` with columns: `abstract_id` (character, format `"AAGL2023_NNN"`), `title`, `authors_raw`, `affiliation_raw`, `abstract_objective`, `abstract_design`, `abstract_setting`, `abstract_patients_participants`, `abstract_intervention`, `abstract_measurements`, `abstract_conclusion`, `PDF_page` (integer), `source` (always `"pdf"`).
+- **Used by:** `R/01_parse_pdf.R`
 - **Source:** `R/utils_pdf.R`, with 3 worked examples
 
 ### Reading a supplement's table of contents
@@ -493,6 +559,7 @@ Converts the list output of `parse_pdf_abstracts()` into a tidy `tibble` suitabl
 Canonical session label for a table-of-contents heading.
 
 - **Returns:** Character vector as long as `x`: `"Oral"`, `"Video"`, `"Poster"`, or `NA_character_` for other text and for a heading that names both oral and video sessions.
+- **Used by:** `R/utils_toc.R`
 - **Source:** `R/utils_toc.R`, with 3 worked examples
 
 **`toc_page_number(x)`**
@@ -500,6 +567,7 @@ Canonical session label for a table-of-contents heading.
 Extract the S-page number from a line of table-of-contents text.
 
 - **Returns:** Integer vector as long as `x`: the first S-page of each line, or `NA` where there is none.
+- **Used by:** `R/utils_toc.R`
 - **Source:** `R/utils_toc.R`, with 3 worked examples
 
 **`find_session_boundaries(lines, min_items)`**
@@ -507,6 +575,7 @@ Extract the S-page number from a line of table-of-contents text.
 Locate session-block boundaries in supplement table-of-contents text.
 
 - **Returns:** A data frame with one row per session family, in page order: `section`, `heading`, `first_page`, `last_page`, `n_entries` and `sparse`, which is `TRUE` below `min_items`.
+- **Used by:** `scripts/extract_session_boundaries.R`
 - **Source:** `R/utils_toc.R`, with 4 worked examples
 
 ### Checking downloaded supplements
@@ -516,6 +585,7 @@ Locate session-block boundaries in supplement table-of-contents text.
 SHA-256 of a file.
 
 - **Returns:** Character scalar. The 64-character hash, or `NA_character_` if the file is missing or unreadable.
+- **Used by:** `R/utils_acquisition.R`, `scripts/acquire_supplements.R`
 - **Source:** `R/utils_acquisition.R`, with 3 worked examples
 
 **`is_real_pdf(path)`**
@@ -523,6 +593,7 @@ SHA-256 of a file.
 Does this file begin with a PDF magic number?.
 
 - **Returns:** Logical scalar. `TRUE` if the first bytes are `%PDF-`.
+- **Used by:** `R/utils_acquisition.R`
 - **Source:** `R/utils_acquisition.R`, with 3 worked examples
 
 **`year_from_filename(path)`**
@@ -530,6 +601,7 @@ Does this file begin with a PDF magic number?.
 Congress year implied by a filename.
 
 - **Returns:** Integer vector as long as `path`: the first year from 1900 to 2099 in each file name, or `NA` where there is none.
+- **Used by:** `R/utils_acquisition.R`, `scripts/acquire_supplements.R`
 - **Source:** `R/utils_acquisition.R`, with 3 worked examples
 
 **`check_acquisition(paths, expected_years)`**
@@ -537,6 +609,7 @@ Congress year implied by a filename.
 Check a set of raw supplement files for identity problems.
 
 - **Returns:** A data frame with one row per problem: `severity` (`"blocker"` or `"warning"`), `year`, `file` and `problem`.
+- **Used by:** `scripts/acquire_supplements.R`
 - **Source:** `R/utils_acquisition.R`, with 4 worked examples
 
 ### Checking tables against the data contract
@@ -546,6 +619,7 @@ Check a set of raw supplement files for identity problems.
 Build a pointblank agent from config/data_contract.yml.
 
 - **Returns:** A list of two: `agent`, a pointblank agent that has not been run, and `ids`, the name of the rule behind each step, in order.
+- **Used by:** `R/utils_data_contract.R`
 - **Source:** `R/utils_data_contract.R`, with 3 worked examples
 
 **`validate_data_contract(contract_path, root, report_dir)`**
@@ -553,6 +627,7 @@ Build a pointblank agent from config/data_contract.yml.
 Validate every dataset named in the contract.
 
 - **Returns:** A tibble of failures, one row per failing validation step, with `dataset`, `check`, `column`, `n_failed` and `detail`.
+- **Used by:** `scripts/check_data_contract.R`
 - **Source:** `R/utils_data_contract.R`, with 3 worked examples
 
 ### Reviewer pseudonyms
@@ -562,6 +637,7 @@ Validate every dataset named in the contract.
 Pseudonymise a study-staff reviewer identifier.
 
 - **Returns:** Character vector with human identifiers replaced by stable pseudonyms and the algorithmic marker preserved.
+- **Used by:** tests only
 - **Source:** `R/utils_reviewer_ids.R`, with 3 worked examples
 
 **`reviewer_identity_patterns()`**
@@ -569,6 +645,7 @@ Pseudonymise a study-staff reviewer identifier.
 Identifiers that must never appear in a tracked file.
 
 - **Returns:** Character vector of regular expressions, one per identifier.
+- **Used by:** tests only
 - **Source:** `R/utils_reviewer_ids.R`, with 3 worked examples
 
 ### Data kept outside the repository
@@ -578,6 +655,7 @@ Identifiers that must never appear in a tracked file.
 Resolve an external data path without hard-coding a personal location.
 
 - **Returns:** Character scalar. The path as it was set, with `~` expanded, or `""` when it is set nowhere.
+- **Used by:** `R/09j_gender_from_open_payments.R`, `R/10c_coauthor_triangulation.R`
 - **Source:** `R/utils_external_paths.R`, with 3 worked examples
 
 **`external_available(path)`**
@@ -585,151 +663,377 @@ Resolve an external data path without hard-coding a personal location.
 Is an external input actually available on this machine?.
 
 - **Returns:** Logical scalar. `FALSE` for `""` and for a path that does not exist.
+- **Used by:** `R/09j_gender_from_open_payments.R`, `R/10c_coauthor_triangulation.R`
 - **Source:** `R/utils_external_paths.R`, with 3 worked examples
 
 ## Helpers
 
-Used inside one file. `%||%`, defined in many of them, returns its right
-side when its left side is empty.
+Each serves one file, or one group of shared functions. `%||%`, defined in
+many of them, returns its right side when its left side is empty.
 
-| File | Function | What it does |
+### `R/01b_parse_web.R`
+
+| Function | What it does | Returns |
 |---|---|---|
-| `R/01b_parse_web.R` | `scrape_listing_page` | Scrape one page of the supplement listing Returns a list: items (XML nodesets), has_next (logical), next_url (character) |
-| `R/01b_parse_web.R` | `parse_sd_item` | Parse a single article list item from ScienceDirect |
-| `R/01b_parse_web.R` | `sd_pii_from_url` | Extract ScienceDirect PII from article URL for cache keying |
-| `R/01b_parse_web.R` | `fetch_sd_html_cached` | Fetch HTML with disk caching + retry/backoff |
-| `R/01b_parse_web.R` | `fetch_article_abstract` | Fetch structured abstract text from an individual article page |
-| `R/01d_tag_session_type.R` | `tag_one_congress` | Scrape session types (Oral/Video) from a ScienceDirect supplement TOC |
-| `R/01d_tag_session_type.R` | `pii_from_url` | Extract PII from a ScienceDirect article URL |
-| `R/01d_tag_session_type.R` | `merge_session` | Merge session_type tags into a pipeline CSV by PII or abstract_id |
-| `R/02b_backfill_abstract_text.R` | `write_backfill_coverage` | Record which abstracts the text backfill attempted |
-| `R/02b_backfill_abstract_text.R` | `fetch_pubmed_by_doi` | Fetch PubMed XML for a DOI via esearch + efetch, using file cache |
-| `R/02b_backfill_abstract_text.R` | `parse_abstract_from_xml` | Parse abstract text from PubMed XML string |
-| `R/03c_doi_chain_search.R` | `oa_get` | Rate-limited OpenAlex GET request |
-| `R/03c_doi_chain_search.R` | `find_citing_papers` | Find papers that cite a given DOI via OpenAlex reverse citation search |
-| `R/03c_doi_chain_search.R` | `doi_to_pmid` | Resolve a single DOI to a PMID via OpenAlex |
-| `R/03c_doi_chain_search.R` | `dois_to_pmids_batch` | Batch-resolve DOIs to PMIDs via OpenAlex |
-| `R/06_analyze_results.R` | `subgroup_rate` | Publication rate within each level of one variable |
-| `R/06_analyze_results.R` | `is_near_zero_var` | Is a vector near-zero-variance? |
-| `R/06_analyze_results.R` | `screen_model_vars` | Screen candidate model terms and record every decision |
-| `R/09_enrich_authors.R` | `parse_affiliation` | Parse a PubMed affiliation string into city, state, and country |
-| `R/09_enrich_authors.R` | `parse_authors` | Parse author list from a PubMed XML record |
-| `R/09b_enrich_pub_types.R` | `extract_types` | Extract PublicationType values from PubMed XML for a given PMID |
-| `R/09c_author_characteristics.R` | `clean_first_name` | Clean a given name for gender inference |
-| `R/09d_enrich_metrics.R` | `oa_get` | GET request to OpenAlex API with polite pool email |
-| `R/09e_enrich_orcid.R` | `parse_abstract_author` | Parse an AAGL author name into last name and initials for ORCID search |
-| `R/09e_enrich_orcid.R` | `is_non_medical` | Check if an ORCID role indicates a non-medical profession |
-| `R/09e_enrich_orcid.R` | `infer_career_stage` | Infer career stage from ORCID role and department text |
-| `R/09e_enrich_orcid.R` | `infer_subspecialty_orcid` | Infer OB/GYN subspecialty from ORCID role and department text |
-| `R/09e_enrich_orcid.R` | `search_orcid` | Search the ORCID public API for a researcher by name |
-| `R/09e_enrich_orcid.R` | `.orcid_get` | Fetch an ORCID API endpoint with disk caching |
-| `R/09e_enrich_orcid.R` | `fetch_orcid_person` | Name and biography section of an ORCID record, or NULL |
-| `R/09e_enrich_orcid.R` | `fetch_orcid_employments` | Employment section of an ORCID record, or NULL |
-| `R/09e_enrich_orcid.R` | `fetch_orcid_works` | Publications section of an ORCID record, or NULL |
-| `R/09f_enrich_gender_from_pubmed.R` | `parse_name` | Parse an AAGL author string into last name and initials |
-| `R/09f_enrich_gender_from_pubmed.R` | `extract_institution` | First institution named in an affiliation |
-| `R/09f_enrich_gender_from_pubmed.R` | `fetch_full_name` | Fetch an author's full first name from PubMed |
-| `R/09f_enrich_gender_from_pubmed.R` | `clean_first` | Title-case a first name for gender lookup |
-| `R/09g_gender_from_orcid.R` | `extract_first_name` | Extract first name from a cached ORCID person record |
-| `R/09h_gender_from_obgyn_pubs.R` | `parse_name` | Parse an AAGL author string into last name and initials |
-| `R/09h_gender_from_obgyn_pubs.R` | `fetch_obgyn_first_name` | Search PubMed OB/GYN journals for an author's full first name |
-| `R/09i_gender_from_openalex.R` | `parse_name` | Split "First M Last" into a surname and initials |
-| `R/09i_gender_from_openalex.R` | `display_to_first_init` | Extract first initial from an OpenAlex display name |
-| `R/09i_gender_from_openalex.R` | `fetch_openalex_first_name` | Search OpenAlex for an author's full first name |
-| `R/09k_gender_from_nppes.R` | `empty_out` | The output table with no rows, for when the registry is unavailable |
-| `R/10_npi_matching.R` | `normalize_dashes` | Normalize Unicode dashes/hyphens to ASCII |
-| `R/10e_merge_demographics.R` | `read_sidecar` | Read a sidecar CSV with graceful fallback |
-| `R/10e_merge_demographics.R` | `assert_unique_keys` | Assert that a sidecar has no duplicate abstract_id keys |
-| `R/10e_merge_demographics.R` | `safe_join` | Left join that refuses to change the left table's row count |
-| `R/10e_merge_demographics.R` | `assert_rows` | Assert that a tibble has exactly the expected number of rows |
-| `R/10e_merge_demographics.R` | `clean_first_name` | Clean a first name for gender lookup |
-| `R/10e_merge_demographics.R` | `extract_gender` | Extract gender from a sidecar tibble into a standard format |
-| `R/10e_merge_demographics.R` | `harmonise_subspecialty` | Collapse the two subspecialty vocabularies onto one set of labels |
-| `R/generate_decisions_pending.R` | `unwrap` | Put a wrapped YAML text on one line |
-| `R/generate_decisions_pending.R` | `build_decisions_markdown` | Lines of docs/DECISIONS_PENDING.md, built from the failure manifest |
-| `R/utils_affiliation.R` | `.normalize_aff` | Normalize an Affiliation String for Fixed-String Matching |
-| `R/utils_candidate_merge.R` | `say_merge` | Print one line to the console |
-| `R/utils_candidate_merge.R` | `standardise_pool` | Give an empty pool the two key columns, and store every column as text |
-| `R/utils_candidate_merge.R` | `find_new_pairs` | Pairs of abstract and PMID that the pool does not hold yet |
-| `R/utils_candidate_merge.R` | `drop_supplement_records` | Remove records of the congress supplement itself |
-| `R/utils_crossref.R` | `.epmc_query` | Run a Single Europe PMC REST Query and Parse Results |
-| `R/utils_crossref.R` | `.title_keywords` | Extract Distinctive Keywords from a Title for API Queries |
-| `R/utils_crossref.R` | `.author_lastname` | Extract Last Name from a Normalized Author String |
-| `R/utils_crossref.R` | `.openalex_query` | Execute a Single OpenAlex API Query and Parse Results |
-| `R/utils_crossref.R` | `.s2_query` | Execute a Single Semantic Scholar Bulk Search Query |
-| `R/utils_openalex_author.R` | `say_openalex` | Print one line to the console |
-| `R/utils_openalex_author.R` | `text_or_na` | Return a text value, or NA when the field is absent |
-| `R/utils_openalex_author.R` | `work_to_row` | Turn one OpenAlex work into a row |
-| `R/utils_openalex_author.R` | `fetch_or_stop` | Ask OpenAlex once, and stop if it did not answer |
-| `R/utils_openalex_author.R` | `run_openalex_author_search` | Run the author search for every abstract, resuming from a checkpoint |
-| `R/utils_pending_adjudications.R` | `say_pending` | Print one line to the console |
-| `R/utils_pending_adjudications.R` | `check_rulings` | Stop unless the rulings can be projected |
-| `R/utils_pending_adjudications.R` | `wilson_percent` | Wilson interval in percent, as the headline rate uses |
-| `scripts/audit_cohort_completeness.R` | `fetch_year` | Fetch one congress year's JMIG November deposit from Crossref, cached |
-| `scripts/backfill_affiliations_from_cache.R` | `parse_affiliations` | Affiliations of one ScienceDirect page, as a list named by affiliation ID |
-| `scripts/backfill_affiliations_from_cache.R` | `parse_affiliations_union` | Every distinct affiliation on one page, in printed order |
-| `scripts/backfill_affiliations_from_cache.R` | `parse_authors_json` | Authors of one ScienceDirect page, each with an affiliation |
-| `scripts/backfill_affiliations_from_cache.R` | `null_or_na` | Is a value NULL, empty or a single NA? |
-| `scripts/backfill_affiliations_from_cache.R` | `pii_from_doi` | Read the ScienceDirect article number (PII) from a link |
-| `scripts/backfill_sciencedirect_snippets.R` | `get_pii_from_crossref` | Ask CrossRef for the ScienceDirect article number (PII) of a DOI, or NA |
-| `scripts/backfill_sciencedirect_snippets.R` | `fetch_snippets` | Get the abstract text of one ScienceDirect article |
-| `scripts/backfill_sciencedirect_snippets.R` | `parse_snippets` | Abstract text of a downloaded page, or its preview when that is all |
-| `scripts/build_docs_metadata.R` | `inventory_paths` | Every data file that docs/DATA_INVENTORY.md has to list |
-| `scripts/build_docs_metadata.R` | `measure_file` | Measure one file: shape, size, age, git status |
-| `scripts/build_function_reference.R` | `shared_file_topics` | What each file of shared functions is for |
-| `scripts/build_function_reference.R` | `rd_to_markdown` | Turn Rd markup into plain Markdown, on one line |
-| `scripts/build_function_reference.R` | `first_sentence` | The first sentence of a text |
-| `scripts/build_function_reference.R` | `opening_sentences` | The first sentence, and the second too when the first only names a type |
-| `scripts/build_function_reference.R` | `format_main_function` | Lines that describe one main function |
-| `scripts/build_function_reference.R` | `format_function_reference` | The whole guide, one element per line |
-| `scripts/build_gold_standard.R` | `verify_one` | Search PubMed by several routes for the paper of one abstract |
-| `scripts/build_lockfile.R` | `record_for` | The renv.lock entry of one installed package, or NULL |
-| `scripts/completion_report.R` | `f` | Print one line of the report: a label and its value |
-| `scripts/completion_report.R` | `read_if` | Read a CSV file of the repository, or NULL when it is not there |
-| `scripts/elsevier_api_probe.R` | `hit` | Send one request to the Elsevier API |
-| `scripts/elsevier_api_probe.R` | `report` | Print the outcome of one request, and return its status code |
-| `scripts/elsevier_api_probe.R` | `.err_of` | Short reason for a refused Elsevier request |
-| `scripts/elsevier_api_probe.R` | `scopus_indexed` | How many Scopus records carry this DOI |
-| `scripts/estimand_drift_report.R` | `flatten_fp` | Flatten nested settings into one list, with names such as "a.b" |
-| `scripts/function_docs_tools.R` | `documented_files` | Files whose top-level functions must be documented |
-| `scripts/function_docs_tools.R` | `split_roxygen_tags` | Split a roxygen block into its tags |
-| `scripts/function_docs_tools.R` | `pick_tags` | All tags of one kind |
-| `scripts/function_docs_tools.R` | `tag_text` | One tag as a single squished string, or NA |
-| `scripts/function_docs_tools.R` | `title_text` | The title: @title, or the first paragraph of an untagged block |
-| `scripts/function_docs_tools.R` | `documented_arguments` | Argument names a block documents |
-| `scripts/function_docs_tools.R` | `documented_imports` | Outside functions a block imports, as "package::function" |
-| `scripts/function_docs_tools.R` | `is_function_definition` | Is this expression `name <- function(...)`? |
-| `scripts/function_docs_tools.R` | `read_file_docs` | Read the documentation of every top-level function in one file |
-| `scripts/function_docs_tools.R` | `read_function_docs` | Read the documentation of every function in the repository |
-| `scripts/function_docs_tools.R` | `split_examples` | Split examples at their numbered comments, "# 1 |
-| `scripts/function_docs_tools.R` | `examples_need_network` | Were these examples marked as not to be run? |
-| `scripts/function_docs_tools.R` | `unused_arguments` | Arguments one example never passes to the function |
-| `scripts/function_docs_tools.R` | `called_imports` | Outside functions a definition calls, as "package::function" |
-| `scripts/function_docs_tools.R` | `describe_doc_problems` | Everything wrong with one function's comment block |
-| `scripts/function_docs_tools.R` | `find_doc_problems` | Check every function against the documentation standard |
-| `scripts/function_docs_tools.R` | `load_shared_functions` | Load the shared functions without running library() or source() |
-| `scripts/function_docs_tools.R` | `run_example_code` | Run example code and write each result under the call that made it |
-| `scripts/function_docs_tools.R` | `find_wrong_outputs` | Examples whose shown output is not what R returns |
-| `scripts/ingest_jmig_2017_json.R` | `pii_to_sd` | Rewrite a printed article number (PII) the way ScienceDirect does |
-| `scripts/prefill_algorithm_decisions.R` | `pick` | First value of a column as text, or NA when there is none |
-| `scripts/rescue_2016.R` | `fetch_listing` | Download a listing page, waiting longer after each refusal |
-| `scripts/rescue_2016.R` | `parse_sd_item` | Turn one article of a ScienceDirect listing into a row |
-| `scripts/rescue_2016.R` | `sd_pii` | Article number (PII) in a ScienceDirect link |
-| `scripts/rescue_2016.R` | `fetch_cached` | Article page from the cache, or downloaded and then cached |
-| `scripts/rescue_2016.R` | `get_section` | Text of the first of these sections that the abstract has |
-| `scripts/warm_sd_cache.R` | `get_arg` | Value that follows a command-line option, or a default |
-| `deploy_shiny.R` | `copy_if` | Copy a file into the app folder, and warn when it is missing |
-| `shiny/adjudication_app/app.R` | `app_path` | Path of a data file: the deployed bundle first, then the repository |
-| `shiny/adjudication_app/app.R` | `get_sheet_id` | Get the Google Sheet ID from env or config |
-| `shiny/adjudication_app/app.R` | `gs_auth_init` | Attempt Google Sheets authentication via service account |
-| `shiny/adjudication_app/app.R` | `gs_available` | Check if Google Sheets backend is available |
-| `shiny/adjudication_app/app.R` | `empty_decisions` | A decision table with every column and no rows |
-| `shiny/adjudication_app/app.R` | `gs_read_decisions` | Read decisions from Google Sheets |
-| `shiny/adjudication_app/app.R` | `gs_ensure_headers` | Ensure the sheet's header row contains all DECISION_COLS |
-| `shiny/adjudication_app/app.R` | `gs_append_decision` | Append a single decision row to Google Sheet |
-| `shiny/adjudication_app/app.R` | `gs_all_decisions` | Read all decisions from Google Sheet then download as tibble |
-| `shiny/adjudication_app/app.R` | `gs_dedup_sheet` | Compact the Google Sheet by rewriting only the deduplicated rows |
-| `shiny/adjudication_app/app.R` | `load_data` | Read everything the app shows into one list |
-| `shiny/adjudication_app/app.R` | `dedup_decisions` | Deduplicate decisions: keep latest per (abstract_id, reviewer) pair |
-| `shiny/adjudication_app/app.R` | `help_icon` | A question mark that shows a hint when pointed at |
-| `shiny/adjudication_app/app.R` | `server` | Server side of the review app |
+| `scrape_listing_page(url)` | Download one page of the supplement listing and split it into articles | A list: `items` (the article nodes), `has_next` (TRUE when the page links to another) and `next_url` |
+| `parse_sd_item(element)` | Parse a single article list item from ScienceDirect | A one-row tibble: `subtype`, `title`, `authors_raw`, `page_range`, `doi`, `article_url` and `pdf_url` |
+| `sd_pii_from_url(article_url)` | Read the ScienceDirect article number (PII) from a link, to name its cache file | The article number, or NA when the link has none |
+| `fetch_sd_html_cached(article_url, cache_dir, polite_sleep, max_retries)` | Article page from the cache, or downloaded with retries and then cached | The page source as one string, or NA when it could not be fetched |
+| `fetch_article_abstract(article_url, cache_dir)` | Fetch structured abstract text from an individual article page | A list: `sections` (text named by its heading, such as "Objective") and `abstract_full` (the whole text, or NA) |
+
+### `R/01d_tag_session_type.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `tag_one_congress(toc_url, year)` | Scrape session types (Oral/Video) from a ScienceDirect supplement TOC | Tibble with columns `pii`, `congress_year`, `session_type` |
+| `pii_from_url(u)` | Extract PII from a ScienceDirect article URL | Character |
+| `merge_session(path)` | Merge session_type tags into a pipeline CSV by PII or abstract_id | Invisible NULL |
+
+### `R/02b_backfill_abstract_text.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `write_backfill_coverage(missing_df, cache_dir)` | Record which abstracts the text backfill attempted | The table it wrote: `abstract_id`, `congress_year` and `attempted` |
+| `fetch_pubmed_by_doi(doi_raw)` | Fetch PubMed XML for a DOI via esearch + efetch, using file cache | Character scalar |
+| `parse_abstract_from_xml(xml_str)` | Parse abstract text from PubMed XML string | Character scalar |
+
+### `R/03c_doi_chain_search.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `oa_get(url)` | Rate-limited OpenAlex GET request | Parsed JSON list, or NULL on failure |
+| `find_citing_papers(doi_bare)` | Find papers that cite a given DOI via OpenAlex reverse citation search | Tibble with `pub_title`, `pub_doi`, `pub_year`, `strategy` |
+| `doi_to_pmid(doi_bare)` | Resolve a single DOI to a PMID via OpenAlex. **Nothing uses it** | Character scalar |
+| `dois_to_pmids_batch(dois)` | Batch-resolve DOIs to PMIDs via OpenAlex | Named character vector (DOI -> PMID or NA) |
+
+### `R/06_analyze_results.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `subgroup_rate(data, var)` | Publication rate within each level of one variable | A tibble, one row per level, highest rate first: the level, `n`, `n_published`, `rate` in percent, the two availability shares in percent and `outcome_conditional_stratifier` |
+| `is_near_zero_var(x)` | Is a vector near-zero-variance? | Logical scalar |
+| `screen_model_vars(data, candidates, model_label)` | Screen candidate model terms and record every decision | Character vector of the terms that pass |
+
+### `R/09_enrich_authors.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_affiliation(aff)` | Parse a PubMed affiliation string into city, state, and country | Named list with `city`, `state`, `country` |
+| `parse_authors(xml_text, pmid, abstract_id)` | Parse author list from a PubMed XML record | Tibble with one row per author: `abstract_id`, `pmid`, `position`, `last_name`, `first_name`, `initials`, `affiliation`, `affiliation_city`, `affiliation_state`, `affiliation_country` |
+
+### `R/09b_enrich_pub_types.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `extract_types(pmid)` | Extract PublicationType values from PubMed XML for a given PMID | Character scalar |
+
+### `R/09c_author_characteristics.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `clean_first_name(n)` | Clean a given name for gender inference | Character scalar |
+
+### `R/09d_enrich_metrics.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `oa_get(url)` | GET request to OpenAlex API with polite pool email | Parsed JSON list, or `NULL` on failure |
+
+### `R/09e_enrich_orcid.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_abstract_author(x)` | Parse an AAGL author name into last name and initials for ORCID search | Named list with `last` and `initial` (full initials like "R.S.", not just the first, to narrow ORCID candidates) |
+| `is_non_medical(role)` | Check if an ORCID role indicates a non-medical profession | Logical |
+| `infer_career_stage(role, dept)` | Infer career stage from ORCID role and department text | Character scalar |
+| `infer_subspecialty_orcid(role, dept)` | Infer OB/GYN subspecialty from ORCID role and department text | Character scalar |
+| `search_orcid(last, first_word, aff)` | Search the ORCID public API for a researcher by name | Character scalar |
+| `.orcid_get(orcid, endpoint)` | Fetch an ORCID API endpoint with disk caching | Parsed JSON list, or NULL on failure |
+| `fetch_orcid_person(oid)` | Name and biography section of an ORCID record, or NULL | The parsed reply as a list, or NULL |
+| `fetch_orcid_employments(oid)` | Employment section of an ORCID record, or NULL | The parsed reply as a list, or NULL |
+| `fetch_orcid_works(oid)` | Publications section of an ORCID record, or NULL | The parsed reply as a list, or NULL |
+
+### `R/09f_enrich_gender_from_pubmed.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_name(x)` | Parse an AAGL author string into last name and initials | Named list with `last` (character) and `init` (character, periods stripped, e.g., "RS") |
+| `extract_institution(aff)` | First institution named in an affiliation | One name, or NA |
+| `fetch_full_name(last, init, institution)` | Fetch an author's full first name from PubMed | Character scalar |
+| `clean_first(n)` | Title-case a first name for gender lookup. **Nothing uses it** | Character scalar |
+
+### `R/09g_gender_from_orcid.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `extract_first_name(orcid_id)` | Extract first name from a cached ORCID person record | Character scalar |
+
+### `R/09h_gender_from_obgyn_pubs.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_name(x)` | Parse an AAGL author string into last name and initials | Named list with `last` and `init` |
+| `fetch_obgyn_first_name(last, init)` | Search PubMed OB/GYN journals for an author's full first name | Character scalar |
+
+### `R/09i_gender_from_openalex.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_name(x)` | Split "First M Last" into a surname and initials | A list: `last` and `init` (everything before the surname, without periods) |
+| `display_to_first_init(display_name, last)` | Extract first initial from an OpenAlex display name | Character scalar |
+| `fetch_openalex_first_name(last, init)` | Search OpenAlex for an author's full first name | Character scalar |
+
+### `R/09k_gender_from_nppes.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `empty_out()` | The output table with no rows, for when the registry is unavailable | A tibble with zero rows and the columns `abstract_id`, `npi_number`, `nppes_gender` and `nppes_sex_raw` |
+
+### `R/10_npi_matching.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `normalize_dashes(x)` | Normalize Unicode dashes/hyphens to ASCII | Character vector with all Unicode dashes replaced by ASCII hyphen |
+
+### `R/10e_merge_demographics.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `read_sidecar(path, label)` | Read a sidecar CSV with graceful fallback | A tibble (empty if file not found) |
+| `assert_unique_keys(tbl, source_label)` | Assert that a sidecar has no duplicate abstract_id keys | The input tibble (invisible), for pipe chaining |
+| `safe_join(left, right, by, label)` | Left join that refuses to change the left table's row count | `left` with `right`'s columns, same row count |
+| `assert_rows(tbl, source_label)` | Assert that a tibble has exactly the expected number of rows | The input tibble (invisible), for pipe chaining |
+| `clean_first_name(n)` | Clean a first name for gender lookup | Character scalar |
+| `extract_gender(tbl, gender_col, new_name)` | Extract gender from a sidecar tibble into a standard format | Tibble with columns `abstract_id` and `new_name`, one row per abstract (deduplicated), NAs removed |
+| `harmonise_subspecialty(x)` | Collapse the two subspecialty vocabularies onto one set of labels | Character vector using the short-code vocabulary |
+
+### `R/generate_decisions_pending.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `unwrap(x)` | Put a wrapped YAML text on one line | One string, with every run of spaces and line breaks as one space |
+| `build_decisions_markdown(manifest_path)` | Lines of docs/DECISIONS_PENDING.md, built from the failure manifest | The whole page as one string that ends in a line break |
+
+### `R/utils_affiliation.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `.normalize_aff(x)` | Normalize an Affiliation String for Fixed-String Matching | Character scalar or vector |
+
+### `R/utils_candidate_merge.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_merge(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `standardise_pool(candidate_pool)` | Give an empty pool the two key columns, and store every column as text | The pool with text columns, or an empty one with `abstract_id` and `pmid` |
+| `find_new_pairs(source_candidates, candidate_pool)` | Pairs of abstract and PMID that the pool does not hold yet | A tibble of distinct `abstract_id` and `pmid` pairs, without blank PMIDs |
+| `drop_supplement_records(publication_details, cfg, is_supplement)` | Remove records of the congress supplement itself | The rows that are not supplement records |
+
+### `R/utils_crossref.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `.epmc_query(query, max_results)` | Run a Single Europe PMC REST Query and Parse Results | A `tibble` with columns: `pmid`, `doi`, `epmc_title`, `epmc_first_author`, `epmc_journal`, `epmc_year`, `epmc_abstract`, `source` (`"europmc"`) |
+| `.title_keywords(title, n)` | Extract Distinctive Keywords from a Title for API Queries | Character vector of up to `n` unique lowercase keywords, each at least 4 characters long and not in the internal stopword list |
+| `.author_lastname(normalized_author)` | Extract Last Name from a Normalized Author String | Character scalar with the last-name portion, or `NULL` if the input is `NA` or empty |
+| `.openalex_query(base_url, search_term, date_filter, max_results, email)` | Execute a Single OpenAlex API Query and Parse Results | A `tibble` with `oa_id`, `pmid`, `doi`, `oa_title`, `oa_first_author`, `oa_last_author`, `oa_all_authors`, `oa_journal`, `oa_year`, `oa_pub_date`, `oa_affiliation`, `oa_country` |
+| `.s2_query(base_url, search_term, year_filter, max_results)` | Execute a Single Semantic Scholar Bulk Search Query | A `tibble` with `s2_id`, `pmid`, `doi`, `s2_title`, `s2_first_author`, `s2_last_author`, `s2_all_authors`, `s2_journal`, `s2_year`, `s2_pub_date` |
+
+### `R/utils_openalex_author.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_openalex(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `text_or_na(field_value)` | Return a text value, or NA when the field is absent | One string: the first value, or NA |
+| `work_to_row(work, strategy_label)` | Turn one OpenAlex work into a row | A one-row tibble: identifiers, title, first, last and all authors, journal, date, `oa_strategy` and `source` |
+| `fetch_or_stop(fetch_works, ...)` | Ask OpenAlex once, and stop if it did not answer | What `fetch_works` returned |
+| `run_openalex_author_search(abstracts, checkpoint_path, date_start, date_end, search_one, pause_seconds, verbose)` | Run the author search for every abstract, resuming from a checkpoint | A tibble of every paper found in this and earlier runs, with its `abstract_id` |
+
+### `R/utils_pending_adjudications.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_pending(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `check_rulings(rulings, cohort)` | Stop unless the rulings can be projected | TRUE, invisibly |
+| `wilson_percent(n_published, n_evaluated)` | Wilson interval in percent, as the headline rate uses | Two numbers: the lower and upper 95% limits, in percent |
+
+### `scripts/audit_cohort_completeness.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `fetch_year(year)` | Fetch one congress year's JMIG November deposit from Crossref, cached | List of Crossref work items |
+
+### `scripts/backfill_affiliations_from_cache.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `parse_affiliations(html_txt)` | Affiliations of one ScienceDirect page, as a list named by affiliation ID | A named list of affiliations |
+| `parse_affiliations_union(html_txt)` | Every distinct affiliation on one page, in printed order | Character vector of affiliations, each once |
+| `parse_authors_json(html_txt, aff_map)` | Authors of one ScienceDirect page, each with an affiliation | A tibble, one row per author: `position`, `given_name`, `surname` and `affiliation` (several joined with " \| ", or NA) |
+| `null_or_na(x)` | Is a value NULL, empty or a single NA? **Nothing uses it** | TRUE or FALSE |
+| `pii_from_doi(doi)` | Read the ScienceDirect article number (PII) from a link | The article number, or NA |
+
+### `scripts/backfill_sciencedirect_snippets.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `get_pii_from_crossref(doi)` | Ask CrossRef for the ScienceDirect article number (PII) of a DOI, or NA | The article number, or NA when CrossRef did not answer or does not hold it |
+| `fetch_snippets(pii)` | Get the abstract text of one ScienceDirect article | The abstract text, or NA |
+| `parse_snippets(html_txt)` | Abstract text of a downloaded page, or its preview when that is all | One string with the section headings left in, or NA |
+
+### `scripts/build_docs_metadata.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `inventory_paths()` | Every data file that docs/DATA_INVENTORY.md has to list | Character vector of full paths |
+| `measure_file(path, tracked)` | Measure one file: shape, size, age, git status | One-row tibble |
+
+### `scripts/build_function_reference.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `shared_file_topics()` | What each file of shared functions is for | Topics named by file, in the order the guide lists them |
+| `rd_to_markdown(rd_text)` | Turn Rd markup into plain Markdown, on one line | The text on one line, with code in backticks and `\|` escaped for a table |
+| `first_sentence(text)` | The first sentence of a text | The text up to the first full stop that ends a sentence, or all of it |
+| `opening_sentences(text, short_length)` | The first sentence, and the second too when the first only names a type | One or two sentences, as one string |
+| `describe_users(users)` | Name the files that use a function | One string |
+| `format_helpers(in_file)` | Table of the helpers in one file | Character vector of Markdown lines |
+| `format_main_function(one_function)` | Lines that describe one main function | Character vector of Markdown lines |
+| `format_function_reference(function_docs)` | The whole guide, one element per line | Character vector of Markdown lines |
+
+### `scripts/build_gold_standard.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `verify_one(row)` | Search PubMed by several routes for the paper of one abstract | A one-row tibble with the best candidate by title similarity |
+
+### `scripts/build_lockfile.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `record_for(p)` | The renv.lock entry of one installed package, or NULL | A list with the package's name, version and source, or NULL when it is not installed |
+
+### `scripts/build_script_reference.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `mark_files(text)` | Put the file names of a header field in backticks | The text as Markdown |
+| `format_script(one_script)` | Lines that describe one script | Character vector of Markdown lines |
+| `pipeline_steps(root)` | The steps of 00_run_all.R, with the scripts each one runs | A tibble with `step`, the printed heading, and `path` |
+| `format_script_reference(script_docs)` | The whole guide, one element per line | Character vector of Markdown lines |
+
+### `scripts/completion_report.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `f(k, v)` | Print one line of the report: a label and its value | NULL |
+| `read_if(p)` | Read a CSV file of the repository, or NULL when it is not there | A tibble, or NULL |
+
+### `scripts/elsevier_api_probe.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `hit(url, query, insttoken)` | Send one request to the Elsevier API | The httr response, or NULL |
+| `report(r, label)` | Print the outcome of one request, and return its status code | The HTTP status code, invisibly |
+| `.err_of(r)` | Short reason for a refused Elsevier request | The service's own status code, or the first 60 characters of its reply |
+| `scopus_indexed(doi)` | How many Scopus records carry this DOI | A whole number, or NA |
+
+### `scripts/estimand_drift_report.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `flatten_fp(x, prefix)` | Flatten nested settings into one list, with names such as "a.b" | A named list of strings |
+
+### `scripts/function_docs_tools.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `documented_files(root)` | Files whose top-level functions must be documented | Character vector of full paths |
+| `split_roxygen_tags(roxygen_lines)` | Split a roxygen block into its tags | A list with one entry per tag: its name, `tag`, and its `lines` |
+| `pick_tags(roxygen_tags, tag_name)` | All tags of one kind | The matching entries, possibly none |
+| `tag_text(roxygen_tags, tag_name)` | One tag as a single squished string, or NA | One string |
+| `title_text(roxygen_tags)` | The title: @title, or the first paragraph of an untagged block | One string, "" when there is no title |
+| `documented_arguments(roxygen_tags)` | Argument names a block documents | Character vector |
+| `documented_imports(roxygen_tags)` | Outside functions a block imports, as "package::function" | Character vector |
+| `is_function_definition(expression)` | Is this expression `name <- function(...)`? | TRUE or FALSE |
+| `read_file_docs(path, root)` | Read the documentation of every top-level function in one file | A tibble, one row per function: where it is, its arguments, and what its comment block says |
+| `read_function_docs(root, verbose)` | Read the documentation of every function in the repository | A tibble, one row per function, as `read_file_docs()` returns it |
+| `split_examples(example_lines)` | Split examples at their numbered comments, "# 1 | A list of character vectors, one per example |
+| `examples_need_network(example_lines)` | Were these examples marked as not to be run? | TRUE or FALSE |
+| `unused_arguments(example_lines, function_name, function_body)` | Arguments one example never passes to the function | Character vector of argument names |
+| `called_imports(function_body, own_names)` | Outside functions a definition calls, as "package::function" | Sorted character vector |
+| `find_users(function_docs, root)` | Files that use each function | A list with one character vector of paths per row, in the same order |
+| `describe_doc_problems(one_function, own_names)` | Everything wrong with one function's comment block | Character vector of problems |
+| `find_doc_problems(function_docs)` | Check every function against the documentation standard | A tibble with `path`, `function_name` and `problem` |
+| `load_shared_functions(root, last_file, parent_env)` | Load the shared functions without running library() or source() | An environment that holds the functions |
+| `run_example_code(example_lines, shared_functions)` | Run example code and write each result under the call that made it | The code, with `#>` lines holding what R printed |
+| `find_wrong_outputs(function_docs, root, parent_env)` | Examples whose shown output is not what R returns | A tibble, one row per function whose examples are wrong: the first line that differs, as `shown` and as `actual` |
+
+### `scripts/ingest_jmig_2017_json.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `pii_to_sd(jmig_pii)` | Rewrite a printed article number (PII) the way ScienceDirect does | The number without dashes and brackets, "S1553465017304533" |
+
+### `scripts/prefill_algorithm_decisions.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `pick(df, col)` | First value of a column as text, or NA when there is none | One string |
+
+### `scripts/rescue_2016.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `fetch_listing(url, max_attempts)` | Download a listing page, waiting longer after each refusal | The page source, as one string |
+| `parse_sd_item(el)` | Turn one article of a ScienceDirect listing into a row | A one-row tibble with the columns that `R/01b_parse_web.R` writes |
+| `sd_pii(u)` | Article number (PII) in a ScienceDirect link | The article number, or NA |
+| `fetch_cached(u, max_attempts)` | Article page from the cache, or downloaded and then cached | The page source as one string, or NA |
+| `get_section(d, ...)` | Text of the first of these sections that the abstract has | One string, or NA |
+
+### `scripts/script_docs_tools.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `script_files(root)` | Files whose header comment is checked | Character vector of full paths |
+| `is_function_file(relative_path)` | Does this file only define functions for other files? | TRUE or FALSE, one per path |
+| `header_lines(source_lines)` | The comment block at the top of a script | The lines up to the first line of code, without the leading `#` and without a `#!` line |
+| `header_field(header, field_name)` | One field of a header, such as "Reads" | The text on one line, or NA when the header has no such field |
+| `files_named_in(text)` | File names in a text, with "name.png,pdf" read as two files | Character vector of file names, without their folders |
+| `is_data_file(name)` | Is this the name of a data, settings, figure or document file? | TRUE or FALSE, one per name |
+| `files_used_by(script_expressions)` | Data files that the code of a script names | Character vector of file names, without their folders |
+| `sourced_scripts(path)` | Scripts that another script runs with source(), in order | Character vector of paths from the top of the repository |
+| `read_script_docs(root, verbose)` | Read the header of every script | A tibble, one row per script: `path`, `title`, `about` (the text between the title and the fields), `reads`, `writes`, `needs`, `run`, `files_used` and `in_run_all` |
+| `describe_script_problems(one_script)` | Everything wrong with one script's header | Character vector of problems |
+| `find_script_problems(script_docs)` | Check every header against the code under it | A tibble with `path` and `problem` |
+
+### `scripts/warm_sd_cache.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `get_arg(name, default)` | Value that follows a command-line option, or a default | The value as text, or `default` as given |
+
+### `deploy_shiny.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `copy_if(src, dst)` | Copy a file into the app folder, and warn when it is missing | Nothing of use |
+
+### `shiny/adjudication_app/app.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `app_path(...)` | Path of a data file: the deployed bundle first, then the repository | One path |
+| `get_sheet_id()` | ID of the Google Sheet, from GOOGLE_SHEETS_ID or else config.yml | One string, or NULL when neither holds it |
+| `gs_auth_init()` | Sign in to Google Sheets with the service account's key file | TRUE when a key file worked |
+| `gs_available()` | Can the app reach its Google Sheet? **Nothing uses it** | TRUE or FALSE |
+| `empty_decisions()` | A decision table with every column and no rows | A tibble with zero rows and the columns of `DECISION_COLS`, all text |
+| `gs_read_decisions(sheet_id)` | Read every decision from the Google Sheet | A tibble with the columns of `DECISION_COLS`, all text |
+| `gs_ensure_headers(sheet_id)` | Add missing `DECISION_COLS` to the right of the sheet's header row | TRUE, or FALSE with a warning when the sheet could not be changed |
+| `gs_append_decision(sheet_id, new_row)` | Add one decision below the last row of the Google Sheet | TRUE, or FALSE with a warning when nothing was saved |
+| `gs_all_decisions(sheet_id)` | Every decision in the Google Sheet. **Nothing uses it** | What `gs_read_decisions()` returns |
+| `gs_dedup_sheet(sheet_id)` | Rewrite the Google Sheet with one row per abstract and reviewer. **Nothing uses it** | NULL, invisibly, or the result of its last message |
+| `load_data(use_gs, sheet_id)` | Read everything the app shows into one list | A list of five tibbles: `review_queue`, `candidates`, `scores_detail`, `decisions` and `abstracts` |
+| `dedup_decisions(decisions)` | Keep the latest decision of each reviewer on each abstract | The remaining rows, with `reviewer` in capitals |
+| `help_icon(text)` | A question mark that shows a hint when pointed at | A Shiny tag |
+| `server(input, output, session)` | Server side of the review app | Nothing |

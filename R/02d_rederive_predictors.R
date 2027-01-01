@@ -1,4 +1,4 @@
-# 02d_rederive_predictors.R — Recompute the text-derived study characteristics
+# 02d_rederive_predictors.R - work out the study characteristics again, from the full text
 # AFTER the abstract-text backfills have run.
 #
 # Why this exists
@@ -56,6 +56,13 @@
 # abstract_pts == 0 in match_scores.csv. Verified before the change.
 #
 # Safe to re-run. Idempotent given the same input.
+#
+# Reads:  data/processed/abstracts_cleaned.csv,
+#         data/processed/abstract_affiliations.csv
+# Writes: data/processed/abstracts_cleaned.csv (covariates and degenerate
+#         text only)
+# Needs:  nothing else
+# Run:    Rscript R/02d_rederive_predictors.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(stringr)
@@ -70,6 +77,9 @@ abstracts_path <- here("data", "processed", "abstracts_cleaned.csv")
 abstracts <- read_csv(abstracts_path, show_col_types = FALSE)
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 for (col in c("affiliation_raw", "abstract_full_text", "abstract_design",

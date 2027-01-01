@@ -1,10 +1,15 @@
 #!/usr/bin/env Rscript
-# check_data_contract.R — run the row-level data contract and write the report.
+# check_data_contract.R - check the tables against the data contract
 #
-# Usage: Rscript scripts/check_data_contract.R
-# Writes: output/data_contract_violations.csv (always, even when empty, so the
-#         absence of violations is a recorded fact rather than a missing file)
 # Exit:   0 clean, 1 violations found.
+#
+# The report is written even when it is empty, so that "no violations" is a
+# recorded fact and not a missing file.
+#
+# Reads:  config/data_contract.yml, and the tables it names
+# Writes: output/data_contract_violations.csv, output/data_contract_reports/
+# Needs:  the pointblank package
+# Run:    Rscript scripts/check_data_contract.R
 
 suppressPackageStartupMessages({library(here); library(readr); library(cli); library(yaml)})
 source(here("R", "utils_data_contract.R"))

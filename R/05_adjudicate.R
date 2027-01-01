@@ -1,4 +1,20 @@
-# 05_adjudicate.R — Apply scoring thresholds and generate output files
+# 05_adjudicate.R - attach the chosen paper and list what to review
+#
+# Adds the paper's title, journal and date, and the months from congress to
+# publication. These stay empty when the candidate is not credible. Columns
+# that later steps added to an earlier version of the output are carried over
+# (docs/FAILURE_MODES.md F10).
+#
+# The review list holds every probable and possible match, and every tie.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         data/processed/match_scores.csv,
+#         data/processed/pubmed_candidates.csv,
+#         output/abstracts_with_matches.csv (from an earlier run, when there
+#         is one)
+# Writes: output/abstracts_with_matches.csv, output/manual_review_queue.csv
+# Needs:  pubmed_candidates.csv, which is too large for git
+# Run:    Rscript R/05_adjudicate.R
 
 library(here)
 library(readr)
@@ -97,7 +113,7 @@ results_out <- results |>
              "has_numeric_results", "is_database_study", "has_industry",
              "has_trial_registration", "has_irb_statement",
              "abstract_word_count",
-             # authors_truncated is computed at 02_clean_abstracts.R:56 and used
+             # authors_truncated is computed at 02_clean_abstracts.R:74 and used
              # there to suppress last-author credit, then was dropped here. With
              # it gone nothing downstream can tell a censored author list from a
              # genuinely short one, so author_count and n_authors read as real

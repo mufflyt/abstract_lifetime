@@ -4,7 +4,7 @@ Every number that appears in the README, the manuscript drafts, the technical
 appendix, the generated tables or the figures, mapped to the file and the code
 that produced it, with a verification status.
 
-Section 1 was re-verified against the committed outputs on 2026-12-26. Sections 2
+Section 1 was re-verified against the committed outputs on 2026-12-26. Sections 3
 to 5 are the record of the 2026-09-03 audit and describe the repository as it
 stood after the remediation pass in [FAILURE_MODES.md](FAILURE_MODES.md); their
 "current value" column means current on that date. **Status key**: ✅ current and correct · ⚠️ correct but easy to
@@ -17,10 +17,10 @@ misread · ❌ stale or wrong.
 | Claim | Current value | Source dataset | Code | Verification |
 |---|---:|---|---|---|
 | Total presentations parsed | 1,154 | `data/processed/abstracts_parsed_web.csv` | `R/01b_parse_web.R` | ✅ `nrow()` |
-| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:33-38` | ✅ |
+| Video presentations excluded | 48 | same | `R/02_clean_abstracts.R:51-56` | ✅ |
 | **Analytical cohort** | **1,106** | `output/final_analytical_dataset.csv` | `R/02_clean_abstracts.R` | ✅ `nrow()` |
 | Unresolved adjudication | 55 | same | `R/utils_decisions.R:164-170` | ✅ `sum(is.na(final_published))` |
-| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:56` | ✅ 1,106 − 55 |
+| **Publication-rate denominator** | **1,051** | same | `R/06_analyze_results.R:100` | ✅ 1,106 − 55 |
 | **Publications** | **170** | same | `R/utils_decisions.R` | ✅ `sum(final_published, na.rm=TRUE)`. 17 further matches await entry, appendix A27 |
 | Not published | 881 | same | | ✅ 1,051 − 170 |
 | **Publication rate** | **16.2%** (16.18%) | `output/aim1_publication_rate.csv` | `R/06_analyze_results.R` | ✅ 170/1,051; 17.8% once the pending matches are entered |
@@ -48,31 +48,18 @@ misread · ❌ stale or wrong.
 
 ---
 
-## 2. Numbers in `README.md`
+## 2. Numbers in the README, RESULTS and LIMITATIONS
 
-| Line | Claim | Status | Current value |
-|---|---|---|---|
-| 5 | badge "Tests: 392 passing" | ❌ | 519 passing, **1 failing**, 1 skipped |
-| 18–19 | headline | ✅ fixed — now states 178 of 1,051 evaluated, cohort 1,106 |
-| 19 | "A further 55 remain pending" | ✅ | 55 |
-| 21–22 | "Cochrane … pooled rate near 45%" | — | external claim, not verifiable here |
-| 24–27 | "Supersedes 17.2% … 39 abstracts — 35 unpublished, plus 4 with a confirmed match" | ✅ | 39 = 35 + 4 |
-| 33 | figure 1 alt text | ✅ fixed — rewritten to the current flow |
-| 60–62 | Cox narrative | ✅ fixed — the README now reports the fitted values and names which terms are not distinguishable from no effect |
-| 58 | figure 5 alt text | ✅ fixed |
-| 65–66 | gender conflicts | ✅ fixed — 228 |
-| 109, 250, 258 | test counts | ✅ fixed — the README now states the current counts and links to VALIDATION.md |
-| 219 | variable count | ✅ fixed — 91 in the final dataset |
-| 225 | gender coverage | ✅ fixed — 96.4% (1,066 of 1,106) |
-| 225 | "practice_type (18%)" | ✅ | 17.5% |
-| 225 | "subspecialty_unified (36%)" | ✅ | 35.0% |
-| 225 | "state_unified (31%)" | ✅ | 30.4% |
-| 226 | NPI high-confidence matches | ✅ fixed — 276 |
-| 295 | dataset dimensions | ✅ fixed — **1,106 × 91** |
-| 174–183 | "Six PubMed strategies … plus four supplementary databases and a DOI search" | ✅ | verified against `build_search_strategies()` |
-| 187 | "10-component composite score" | ⚠️ **unfixed** | ten components exist; `keyword_pts` is 0 for every abstract, so nine are live. Fixing it would change every score and invalidate the adjudication. |
-| 189–193 | classification thresholds | ✅ | match `config.yml` and `classify_match()` |
-| 317–318 | DuckDB and ABOG file paths | ✅ fixed — both moved to `config.yml: external_data`, overridable by env var. The earlier claim that neither file exists was **wrong**: both exist; the ABOG symlink points at a schema-drifted export and the DuckDB volume name has a suffix. See REPRODUCIBILITY.md. |
+[`manuscript_claims.csv`](manuscript_claims.csv) lists each number that matters,
+with its value, the file it comes from, the expression that computes it, and the
+documents that quote it (column `appears_in`).
+`tests/testthat/test-manuscript_claims.R` computes every one again on each push and
+fails when a value has moved. `test-docs_drift.R` and `test-figure1_flow_contract.R`
+check the headline and Figure 1 in the README itself.
+
+One description is looser than the code: the score is said to have ten components,
+and the one for keywords is 0 for every abstract. Repairing it would change every
+score and with it the basis of the human review.
 
 ---
 
@@ -103,7 +90,7 @@ stale *sentences*:
 | Location | Problem | Status |
 |---|---|---|
 | `aagl_abstract_programmatic.Rmd`, Results | "Multicenter studies were **also significantly more likely** to reach full publication (OR `r multi_or` …)" — the inline values it prints are OR 1.88, CI 0.86–3.88, p = 0.096 | ❌ the prose asserts significance that the numbers it prints contradict |
-| `aagl_abstract_programmatic.Rmd`, Interventions | "All probable algorithmic matches were confirmed via **blinded** human adjudication" | ❌ review is not blinded: the app displays the classification tier and every score component and pre-selects the algorithm's answer (`shiny/adjudication_app/app.R:1083-1090`) |
+| `aagl_abstract_programmatic.Rmd`, Interventions | "All probable algorithmic matches were confirmed via **blinded** human adjudication" | ❌ review is not blinded: the app displays the classification tier and every score component and pre-selects the algorithm's answer (`shiny/adjudication_app/app.R:1133-1140`) |
 | `aagl_abstract_programmatic.Rmd`, Results | "RCTs … more likely to be published than **observational studies**" | ❌ the reference category is `is_rct == FALSE`, i.e. every non-RCT design |
 | `aagl_abstract_programmatic.Rmd`, Interventions | "6-strategy search across … (PubMed, CrossRef, Europe PMC, OpenAlex)" | ⚠️ omits Semantic Scholar and the DOI chain; "6-strategy" describes PubMed alone |
 | `abstract_results_section.Rmd:46-47` | `n_community <- prac$n[prac$practice_type == "community"]` | ❌ **renders empty.** `classify_practice_type()` no longer emits a `community` level; `aim1_by_practice_type.csv` has `academic`, `military_va`, `private_practice`, `research_institute`. The inline `r n_community` on line 184 produces `numeric(0)`. |

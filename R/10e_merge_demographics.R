@@ -1,33 +1,37 @@
-# 10e_merge_demographics.R — SOLE MERGE POINT for all demographics
+# 10e_merge_demographics.R - join the author demographics onto the abstracts
 #
-# This is the only script that writes to output/abstracts_with_matches.csv.
-# All demographic producer scripts write sidecar CSVs to data/processed/;
-# this script reads them all and merges with a clear priority waterfall.
+# The one place where the gender, NPI, ORCID and triangulation tables meet.
+# Steps 09b, 09d and 09e add their own columns to
+# output/abstracts_with_matches.csv directly.
 #
-# Gender priority (highest → lowest):
-#   1. NPI (authoritative identity match)
-#   2. OpenAlex full name from abstract DOI (10b)
-#   3. PubMed full name search (09f)
-#   4. OB/GYN publication search (09h)
-#   5. OpenAlex author search (09i)
-#   6. ORCID (09g)
-#   7. Open Payments (09j)
-#   8. Senior author triangulation (10f)
-#   9. Second author triangulation (10g)
-#  10. SSA/genderize/intl from 09c (base)
+# When sources disagree on gender, the first of these that has a value wins:
+#    1. NPPES registry (09k)
+#    2. ABOG certification, from the NPI match (10_npi)
+#    3. OpenAlex full name, from the abstract's DOI (10b)
+#    4. PubMed full-name search (09f)
+#    5. OB/GYN journal search (09h)
+#    6. OpenAlex author search (09i)
+#    7. ORCID (09g)
+#    8. Open Payments (09j)
+#    9. last author triangulation (10f)
+#   10. second author triangulation (10g)
+#   11. the name in the program, often one initial (09c)
 #
-# Sidecar CSVs consumed:
-#   data/processed/author_characteristics.csv   (09c)
-#   data/processed/openalex_author_names.csv    (10b)
-#   data/processed/npi_matches.csv              (10_npi)
-#   data/processed/orcid_demographics.csv       (10d)
-#   data/processed/senior_triangulation.csv     (10f)
-#   data/processed/second_author_triangulation.csv (10g)
-#   data/processed/gender_from_pubmed.csv       (09f)
-#   data/processed/gender_from_orcid.csv        (09g)
-#   data/processed/gender_from_obgyn_pubs.csv   (09h)
-#   data/processed/gender_from_openalex.csv     (09i)
-#   data/processed/gender_from_open_payments.csv (09j)
+# docs/AUTHOR_ENRICHMENT.md explains the order.
+#
+# Reads:  output/abstracts_with_matches.csv,
+#         data/validation/international_gender_lookup.csv, and in
+#         data/processed/: author_characteristics.csv,
+#         openalex_author_names.csv, npi_matches.csv, orcid_demographics.csv,
+#         senior_triangulation.csv, second_author_triangulation.csv,
+#         gender_from_nppes.csv, gender_from_pubmed.csv,
+#         gender_from_orcid.csv, gender_from_obgyn_pubs.csv,
+#         gender_from_openalex.csv, gender_from_open_payments.csv
+# Writes: output/abstracts_with_matches.csv,
+#         data/processed/gender_resolution_policy.csv,
+#         data/processed/gender_conflicts.csv
+# Needs:  the gender package. The mysterycall package is optional
+# Run:    Rscript R/10e_merge_demographics.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)
@@ -225,7 +229,7 @@ if (nrow(char) > 0) {
   }
   cli_alert_info("Blanked {n_blanked} rows of PubMed-derived demographics (non-confirmed matches)")
   # NOTE: first_author_gender is NOT blanked here — it's derived from the name,
-  # not the matched publication. It serves as the base SSA gender (tier 10).
+  # not the matched publication. It serves as the base SSA gender (tier 11).
 }
 
 # ── 2. Build gender waterfall ────────────────────────────────────────────────
@@ -384,7 +388,7 @@ harmonise_subspecialty <- function(x) {
 # Priority order for gender inference. Higher-ranked sources are preferred.
 # Rationale: sources using full given names are more reliable than those
 # using initials only. NPI is authoritative (board certification records).
-# SSA (tier 10) uses initials only, which are low-resolution — a single
+# SSA (tier 11) uses initials only, which are low-resolution — a single
 # initial maps to hundreds of names spanning both genders, leading to
 # higher misclassification risk compared to full-name sources.
 GENDER_PRIORITY <- tibble::tibble(

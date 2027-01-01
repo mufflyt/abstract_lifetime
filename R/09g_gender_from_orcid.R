@@ -1,17 +1,20 @@
 #!/usr/bin/env Rscript
-# 09g_gender_from_orcid.R — Infer first-author gender from ORCID person records
+# 09g_gender_from_orcid.R - first author gender, from names in ORCID
 #
 # For each abstract with a matched ORCID iD (from 09e_enrich_orcid.R):
 #   1. Read cached _person.rds file from data/cache/orcid/
 #   2. Extract given-names → take first word as first name
 #   3. Run SSA + genderize.io on first name
-#   4. Coalesce with existing first_author_gender (never overwrite known values)
 #
-# Adds ~151 new gender values for no_match/possible abstracts where
-# 09c couldn't assign gender (ORCID found but no publication match).
+# This helps most for abstracts without a matched paper, where
+# 09c_author_characteristics.R has no name to work with.
 #
+# Reads:  data/processed/orcid_enrichment.csv,
+#         data/cache/orcid/<iD>_person.rds
 # Writes: data/processed/gender_from_orcid.csv
-# Updates: output/abstracts_with_matches.csv
+# Needs:  the cache that 09e_enrich_orcid.R fills, network access to
+#         genderize.io, and the gender package
+# Run:    Rscript R/09g_gender_from_orcid.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -19,6 +22,9 @@ suppressPackageStartupMessages({
 })
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 

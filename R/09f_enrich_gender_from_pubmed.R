@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 09f_enrich_gender_from_pubmed.R — Infer first-author gender via PubMed
+# 09f_enrich_gender_from_pubmed.R - first author gender, from full names in PubMed
 #
 # Strategy:
 #   1. Parse last name + initials from author_name_first ("R.S. Guido" → last="Guido", init="RS")
@@ -8,13 +8,13 @@
 #   4. From returned XML, find author whose LastName+Initials match → extract ForeName
 #   5. Run SSA + genderize.io on the full first name
 #
-# Output columns added to abstracts_with_matches.csv:
-#   pubmed_full_first   — full first name recovered from PubMed (e.g., "Robert")
-#   first_author_gender — male/female (filled where previously NA)
-#   first_author_gender_p — probability
-#
 # Cache: data/cache/pubmed_author/<last>_<init>.rds
-# Writes: data/processed/gender_from_pubmed.csv
+#
+# Reads:  data/processed/abstracts_cleaned.csv
+# Writes: data/processed/gender_from_pubmed.csv (with the recovered name in
+#         `pubmed_full_first`)
+# Needs:  network access to PubMed and genderize.io, and the gender package
+# Run:    Rscript R/09f_enrich_gender_from_pubmed.R
 
 suppressPackageStartupMessages({
   library(here); library(dplyr); library(readr); library(stringr)
@@ -24,6 +24,9 @@ suppressPackageStartupMessages({
 source(here("R", "utils_acog.R"))   # for any shared helpers
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || (length(a) == 1 && is.na(a))) b else a
 
@@ -74,6 +77,10 @@ SKIP_PREFIXES <- paste0(
 #'
 #' Skips departments, state codes and ZIP codes. Used to tell apart authors
 #' who share a surname and initial.
+#' @param aff Affiliation text. Several are separated by `|`, and the first is
+#'   used.
+#' @return One name, or NA. When every part is skipped, the part before the
+#'   last comma.
 #' @noRd
 extract_institution <- function(aff) {
   if (is.na(aff) || nchar(aff) < 5) return(NA_character_)

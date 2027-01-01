@@ -139,7 +139,7 @@ test_that("a variable dropped for missingness really is above the threshold", {
 test_that("only the two definitional variables carry the definitional label", {
   need(P_UNRES)
   u <- readr::read_csv(P_UNRES, show_col_types = FALSE)
-  # 06b_missingness.R:155 fixes DEFINITIONAL to best_score and n_candidates:
+  # 06b_missingness.R:156 fixes DEFINITIONAL to best_score and n_candidates:
   # unresolved abstracts ARE the mid-score band by construction, so a
   # difference in those two is meaningless while a difference in any other
   # covariate is a real signal about who fails to get adjudicated. Mislabelling

@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# build_docs_metadata.R — Regenerate the machine-readable documentation.
+# build_docs_metadata.R - write the data inventory and the data dictionary
 #
 # Why this exists
 # ---------------
@@ -25,7 +25,18 @@
 # disagree about which files or variables exist, so a new column or a deleted
 # file cannot pass unnoticed.
 #
-# Usage: Rscript scripts/build_docs_metadata.R
+# Reads:  output/final_analytical_dataset.csv,
+#         docs/_meta/data_inventory_meta.csv,
+#         docs/_meta/data_dictionary_meta.csv,
+#         docs/_meta/data_dictionary_warnings.md, and every file it measures,
+#         among them data/Published_only.rds,
+#         data/cache/jmig_2017_abstracts.json and
+#         shiny/adjudication_app/bundle_manifest.csv
+# Writes: docs/data_inventory.csv, docs/data_dictionary.csv,
+#         docs/DATA_DICTIONARY.md
+# Needs:  git, and a checkout that holds the files left out of git. Elsewhere
+#         the inventory loses their sizes
+# Run:    Rscript scripts/build_docs_metadata.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(purrr)
@@ -45,6 +56,7 @@ stopifnot(file.exists(META_INV), file.exists(META_DICT))
 cli_h2("data_inventory.csv")
 
 #' Every data file that docs/DATA_INVENTORY.md has to list
+#' @return Character vector of full paths.
 #' @noRd
 inventory_paths <- function() {
   c(

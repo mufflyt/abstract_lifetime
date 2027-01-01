@@ -50,3 +50,7 @@ stale_argument <- function(new_name, verbose = FALSE) {
 #' long_example(x = 3)
 #' #> [1] 3
 long_example <- function(x) x
+
+#' A helper that says what it is for and nothing else
+#' @noRd
+half_described_helper <- function(path, verbose) path

@@ -1,6 +1,14 @@
 #!/usr/bin/env Rscript
-# Backfill ALL available columns from the pipeline onto the Google Sheet.
-# Safe to re-run: overwrites existing values with current pipeline data.
+# backfill_pub_type_and_authors.R - refresh the review sheet
+#
+# Replaces the values in the sheet with the current ones, and can be run
+# again safely.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         shiny/adjudication_app/google_credentials.json, the Google Sheet
+# Writes: the Google Sheet, which reviewers use. It is rewritten in place
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/backfill_pub_type_and_authors.R
 
 suppressPackageStartupMessages({
   library(googlesheets4); library(dplyr); library(readr); library(here)

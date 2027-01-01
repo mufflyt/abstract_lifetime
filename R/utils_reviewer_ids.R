@@ -1,4 +1,4 @@
-# utils_reviewer_ids.R — stable pseudonyms for study staff.
+# utils_reviewer_ids.R - pseudonyms for the reviewers
 #
 # The adjudication log records who made each decision. Those are study staff,
 # not published authors, and their initials do not belong in a public

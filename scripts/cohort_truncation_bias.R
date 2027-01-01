@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# cohort_truncation_bias.R — how much does the ingestion ceiling matter?
+# cohort_truncation_bias.R - does the rate change with position in the supplement?
 #
 # scripts/audit_cohort_completeness.R measures the SIZE of the truncation: the
 # pipeline holds 1,154 of 7,711 supplement items because R/01b_parse_web.R
@@ -21,8 +21,11 @@
 # What this script cannot do, and why, is recorded in appendix A23: the session
 # type of an uncaptured item is unknowable from any source currently reachable.
 #
-# Usage:  Rscript scripts/cohort_truncation_bias.R
-# Output: output/cohort_truncation_bias.csv
+# Reads:  output/final_analytical_dataset.csv,
+#         data/processed/abstracts_parsed.csv
+# Writes: output/cohort_truncation_bias.csv
+# Needs:  nothing else
+# Run:    Rscript scripts/cohort_truncation_bias.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(stringr); library(cli)

@@ -1,4 +1,4 @@
-# 09k_gender_from_nppes.R — First-author gender from the NPPES registry.
+# 09k_gender_from_nppes.R - first author gender, from the NPPES registry
 #
 # Why this exists
 # ---------------
@@ -27,8 +27,13 @@
 # introduces no new identity claim - only a new attribute for identities that
 # were already accepted.
 #
-# Output: data/processed/gender_from_nppes.csv
 # Cache:  data/cache/nppes_gender/<npi>.rds (one file per NPI, resumable)
+#
+# Reads:  data/processed/npi_matches.csv
+# Writes: data/processed/gender_from_nppes.csv,
+#         data/processed/gender_nppes_abog_conflicts.csv
+# Needs:  network access to the NPPES registry, and the mysterycall package
+# Run:    Rscript R/09k_gender_from_nppes.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(cli); library(tibble)
@@ -42,6 +47,8 @@ cache_dir <- here("data", "cache", "nppes_gender")
 dir.create(cache_dir, showWarnings = FALSE, recursive = TRUE)
 
 #' The output table with no rows, for when the registry is unavailable
+#' @return A tibble with zero rows and the columns `abstract_id`, `npi_number`,
+#'   `nppes_gender` and `nppes_sex_raw`.
 #' @noRd
 empty_out <- function() {
   tibble(abstract_id = character(), npi_number = character(),

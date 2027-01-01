@@ -1,4 +1,4 @@
-# cohort_frame_composition.R — the cohort is two sampling frames, not one.
+# cohort_frame_composition.R - compare the complete congresses with the cut-off ones
 #
 # Ten congresses are front-truncated and two are complete censuses of their oral
 # block, and the two groups report publication rates differing by a factor of
@@ -12,7 +12,13 @@
 # the oral block was exhausted. In 2012-2021 every captured record carries an
 # Oral heading and no Video row exists, so ingestion stopped inside the block.
 #
-# Usage: Rscript scripts/cohort_frame_composition.R
+# Reads:  data/processed/abstracts_parsed.csv,
+#         output/final_analytical_dataset.csv,
+#         output/cohort_coverage_by_year.csv
+# Writes: output/cohort_frame_composition.csv,
+#         output/figures/cohort_frame_composition.png
+# Needs:  nothing else
+# Run:    Rscript scripts/cohort_frame_composition.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(ggplot2); library(tidyr)

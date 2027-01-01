@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# ph_diagnostics_report.R — the supporting figures behind the PH remediation.
+# ph_diagnostics_report.R - the numbers that justify the Cox model repair
 #
 # docs/STATISTICAL_ANALYSIS.md and appendix A16 quote several numbers that
 # justify how the proportional-hazards violation was handled: the model frame
@@ -14,8 +14,11 @@
 # is the producer. Its output is registered in docs/manuscript_claims.csv, so
 # the claims test recomputes them like every other reported figure.
 #
-# Usage: Rscript scripts/ph_diagnostics_report.R
+# Reads:  config.yml, output/final_analytical_dataset.csv,
+#         output/model_variable_screen.csv
 # Writes: output/cox_ph_support.csv
+# Needs:  nothing else
+# Run:    Rscript scripts/ph_diagnostics_report.R
 
 suppressPackageStartupMessages({
   library(survival); library(dplyr); library(readr); library(tidyr)

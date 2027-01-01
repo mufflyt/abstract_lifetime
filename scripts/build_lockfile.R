@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# build_lockfile.R — regenerate renv.lock from what this project actually uses.
+# build_lockfile.R - record the package versions in renv.lock
 #
 # This repository is a research compendium, not a package: there is no
 # DESCRIPTION, and CI installs dependencies from a hand-maintained
@@ -14,7 +14,10 @@
 # `renv::restore()` consumes it directly when someone wants to rebuild the
 # environment, without imposing renv on everyone who just wants to run a script.
 #
-# Usage: Rscript scripts/build_lockfile.R
+# Reads:  the packages installed on this machine, and the code that uses them
+# Writes: renv.lock
+# Needs:  every package the project uses, installed
+# Run:    Rscript scripts/build_lockfile.R
 
 suppressPackageStartupMessages({library(renv)})
 
@@ -43,6 +46,9 @@ pkgs <- sort(setdiff(union(unique(deps$Package), RUNTIME_ONLY), BASE))
 OPTIONAL <- c("shinytest2")
 
 #' The renv.lock entry of one installed package, or NULL
+#' @param p Name of the package.
+#' @return A list with the package's name, version and source, or NULL when it
+#'   is not installed.
 #' @noRd
 record_for <- function(p) {
   if (!requireNamespace(p, quietly = TRUE)) return(NULL)
@@ -78,6 +84,9 @@ record_for <- function(p) {
   list(Package = p, Version = ver, Source = "Repository", Repository = "CRAN")
 }
 #' Use `b` when `a` is NULL, empty, NA or ""
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || !length(a) || is.na(a[1]) || !nzchar(a[1])) b else a
 

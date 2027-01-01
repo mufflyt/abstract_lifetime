@@ -12,6 +12,19 @@ OPENALEX_MAILTO=your_email@example.com
 # Contact address sent to Crossref / ScienceDirect polite pools.
 PIPELINE_EMAIL=your_email@example.com
 
+# genderize.io (optional). Without a key: 100 names a day
+#GENDERIZE_API_KEY=your_api_key_here
+
+# OpenAlex key for the author search (optional). openalexR reads this name
+#openalexR.apikey=your_api_key_here
+
+# Review app: use another Google Sheet than the one in config.yml (optional)
+#GOOGLE_SHEETS_ID=your_sheet_id_here
+
+# scripts/elsevier_api_probe.R only. The token comes from a library
+#ELSEVIER_API_KEY=your_api_key_here
+#ELSEVIER_INSTTOKEN=your_token_here
+
 # --- External data outside the repository (optional; both skip when unset) ---
 # These live on the operator's machine, so their paths are personal and are
 # deliberately absent from config.yml. See R/utils_external_paths.R.

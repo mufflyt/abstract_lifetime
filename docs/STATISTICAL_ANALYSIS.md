@@ -7,7 +7,7 @@ text, so what is written here is what actually ran.
 All models are fitted on `output/abstracts_with_matches.csv` joined to
 `output/manual_review_decisions.csv`; the joined frame is exported unchanged as
 `output/final_analytical_dataset.csv` **before** any analysis
-(`R/06_analyze_results.R:43`).
+(`R/06_analyze_results.R:87`).
 
 ---
 
@@ -143,7 +143,7 @@ pre-congress papers are no longer counted as published.
 ### Cox proportional hazards
 
 Variables are selected **automatically at run time**
-(`R/06_analyze_results.R:203-217`) from the candidate set
+(`R/06_analyze_results.R:250-264`) from the candidate set
 
 ```
 is_rct, log_sample_size, is_academic, is_us_based, session_type,

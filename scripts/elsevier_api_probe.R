@@ -1,4 +1,4 @@
-# elsevier_api_probe.R — what can this Elsevier API key actually reach?
+# elsevier_api_probe.R - what can this Elsevier API key reach?
 #
 # A23 records that the cohort cannot be completed because ScienceDirect returns
 # HTTP 403. That 403 came from scraping the HTML listing with rvest, so the
@@ -27,7 +27,12 @@
 # entitlement or an institutional token (sent as the X-ELS-Insttoken header).
 #
 # Set ELSEVIER_API_KEY in .Renviron (gitignored). Never commit the key.
-# Usage: Rscript scripts/elsevier_api_probe.R
+#
+# Reads:  nothing
+# Writes: nothing. It prints
+# Needs:  network access to api.elsevier.com and ELSEVIER_API_KEY.
+#         ELSEVIER_INSTTOKEN is optional
+# Run:    Rscript scripts/elsevier_api_probe.R
 
 suppressPackageStartupMessages({library(httr); library(jsonlite)})
 
@@ -43,6 +48,10 @@ ORAL_DOI  <- "10.1016/j.jmig.2022.09.016"   # AAGL2022_001, Page S1,  Oral
 VIDEO_DOI <- "10.1016/j.jmig.2022.09.120"   # AAGL2022_091, Page S37, Video
 
 #' Send one request to the Elsevier API. NULL on a network error
+#' @param url Address of the service.
+#' @param query Named list of query settings, or NULL.
+#' @param insttoken Institutional token. "" sends none.
+#' @return The httr response, or NULL.
 #' @noRd
 hit <- function(url, query = NULL, insttoken = Sys.getenv("ELSEVIER_INSTTOKEN", "")) {
   hdr <- c(`X-ELS-APIKey` = key, Accept = "application/json")
@@ -52,6 +61,9 @@ hit <- function(url, query = NULL, insttoken = Sys.getenv("ELSEVIER_INSTTOKEN", 
 }
 
 #' Print the outcome of one request, and return its status code
+#' @param r Response from `hit()`, or NULL.
+#' @param label Name of the request, printed in front of its status.
+#' @return The HTTP status code, invisibly. NA after a network error.
 #' @noRd
 report <- function(r, label) {
   if (is.null(r)) { cat(sprintf("  %-34s NETWORK ERROR\n", label)); return(invisible(NA)) }
@@ -62,6 +74,9 @@ report <- function(r, label) {
 }
 
 #' Short reason for a refused Elsevier request
+#' @param r Response from `hit()`.
+#' @return The service's own status code, or the first 60 characters of its
+#'   reply.
 #' @noRd
 .err_of <- function(r) {
   txt <- content(r, "text", encoding = "UTF-8")
@@ -84,6 +99,8 @@ sd_full <- report(hit(paste0("https://api.elsevier.com/content/article/doi/", OR
 # The question this was built to answer.
 cat("\nCan any reachable endpoint separate an Oral from a Video?\n")
 #' How many Scopus records carry this DOI. NA if the request failed
+#' @param doi DOI to look up.
+#' @return A whole number, or NA.
 #' @noRd
 scopus_indexed <- function(doi) {
   r <- hit("https://api.elsevier.com/content/search/scopus",

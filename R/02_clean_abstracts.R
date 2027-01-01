@@ -1,4 +1,19 @@
-# 02_clean_abstracts.R — Clean and normalize parsed abstracts
+# 02_clean_abstracts.R - define the cohort and clean titles and authors
+#
+# The only step that removes abstracts from the study: 48 videos, which takes
+# 1,154 presentations to the cohort of 1,106. It then
+#   1. removes session numbers from titles and normalizes them for comparison
+#   2. splits the author list, and leaves the last author empty when ScienceDirect cut the list short
+#   3. builds `abstract_text` and picks ten keywords from it
+#   4. derives the study characteristics used as covariates.
+#
+# For 2012 to 2018 the text arrives later, in steps 2b and 2c, so
+# R/02d_rederive_predictors.R repeats part 4 once it is there.
+#
+# Reads:  config.yml, data/processed/abstracts_parsed.csv
+# Writes: data/processed/abstracts_cleaned.csv
+# Needs:  nothing else
+# Run:    Rscript R/02_clean_abstracts.R
 
 library(here)
 library(readr)
@@ -12,6 +27,9 @@ source(here("R", "utils_text.R"))
 
 cfg <- config::get(file = here("config.yml"))
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0) b else a
 

@@ -1,4 +1,4 @@
-# utils_scoring.R — Match scoring algorithm for abstract-to-publication matching
+# utils_scoring.R - score a candidate paper against an abstract
 
 library(stringdist)
 library(dplyr)

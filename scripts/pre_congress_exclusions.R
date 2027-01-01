@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# pre_congress_exclusions.R — the abstracts the pre-congress rule removes.
+# pre_congress_exclusions.R - list papers that appeared before their congress
 #
 # PI decision, 2026-09-05: a publication that appeared before the congress
 # cannot be a conference-to-publication conversion, and neither a `definite`
@@ -14,8 +14,10 @@
 # This regenerates it from the analytical dataset, on the decided basis, so the
 # evidence and the rule are the same thing measured once.
 #
-# Usage: Rscript scripts/pre_congress_exclusions.R
+# Reads:  output/final_analytical_dataset.csv
 # Writes: output/excluded_pre_congress_publications.csv
+# Needs:  nothing else
+# Run:    Rscript scripts/pre_congress_exclusions.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(cli)

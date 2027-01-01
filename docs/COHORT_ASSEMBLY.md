@@ -95,10 +95,10 @@ in the cohort and counted as unpublished. See
 
 | Reduction | n | Code |
 |---|---:|---|
-| Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R:386-392` |
-| Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R:391-392` |
-| Video presentations dropped | 48 | `R/02_clean_abstracts.R:33-38` |
-| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R:56` (`n_evaluated <- n_total - n_pending`) |
+| Non-abstract front matter dropped from the listing | see §5 | `R/01b_parse_web.R:424-430` |
+| Duplicate DOI / duplicate title collapsed | see §5 | `R/01b_parse_web.R:429-430` |
+| Video presentations dropped | 48 | `R/02_clean_abstracts.R:51-56` |
+| Unresolved adjudication removed from the rate | 55 | `R/06_analyze_results.R:100` (`n_evaluated <- n_total - n_pending`) |
 
 `R/strobe_flowchart.R` renders this chain and asserts the arithmetic with
 `stopifnot()` before drawing, so the diagram cannot drift from the data.
@@ -112,8 +112,8 @@ in the cohort and counted as unpublished. See
 `R/01b_parse_web.R` fetches one ScienceDirect issue-listing page per congress
 and parses the `li.js-article-list-item` elements it returns. Offset pagination
 is attempted only when the first page returns exactly 100 items
-(`R/01b_parse_web.R:360`), and when it is attempted, ScienceDirect returns the
-same first page again, so the loop breaks (`R/01b_parse_web.R:368`). The
+(`R/01b_parse_web.R:398`), and when it is attempted, ScienceDirect returns the
+same first page again, so the loop breaks (`R/01b_parse_web.R:406`). The
 practical effect is a hard ceiling of roughly 100 items per congress.
 
 Crossref holds the complete deposit for each supplement. Querying
@@ -183,7 +183,7 @@ This has **not** been fixed as part of this documentation pass. See
 
 ## 6. Duplicate handling inside the parser
 
-`R/01b_parse_web.R:385-396` applies, in order:
+`R/01b_parse_web.R:423-434` applies, in order:
 
 1. `str_detect(tolower(subtype), "abstract|conference") | is.na(subtype)` —
    keeps only items ScienceDirect types as a conference abstract. Every one of
@@ -213,10 +213,10 @@ the join to `output/manual_review_decisions.csv`.
 `R/01d_tag_session_type.R` walks the supplement table of contents in DOM order,
 pairing every `li.js-article-list-item` with the nearest preceding
 `h3.section-title`, and collapses the heading text to `Oral` / `Video` /
-`Poster` by substring match (`R/01d_tag_session_type.R:74-82`). The result is
+`Poster` by substring match (`R/01d_tag_session_type.R:86-94`). The result is
 joined back onto the pipeline CSVs by ScienceDirect PII.
 
-`R/02_clean_abstracts.R:33-38` then imputes `NA` session types to `Oral` before
+`R/02_clean_abstracts.R:51-56` then imputes `NA` session types to `Oral` before
 filtering out `Video`. In the current data no row is `NA`, so the imputation is
 inert, but it would silently admit an untagged video if the TOC scrape were to
 fail for a congress. No `Poster` row exists in the parsed data — consistent with

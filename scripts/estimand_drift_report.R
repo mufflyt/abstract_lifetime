@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# estimand_drift_report.R — detect silent changes to what is being estimated.
+# estimand_drift_report.R - has the question being answered changed?
 #
 # The tests in this repository check that VALUES are right. Nothing checks that
 # the question stayed the same. Those are different failures, and the second is
@@ -14,9 +14,14 @@
 # is not treated as an error to be fixed automatically: it is surfaced, and the
 # baseline has to be updated deliberately, which is the point.
 #
-# Usage: Rscript scripts/estimand_drift_report.R [--update-baseline]
-# Writes: output/estimand_drift.csv, output/estimand_current.yml
 # Exit:   0 no drift, 1 drift detected.
+#
+# Reads:  config.yml, output/final_analytical_dataset.csv,
+#         docs/estimand_baseline.yml
+# Writes: output/estimand_current.yml, output/estimand_drift.csv, and
+#         docs/estimand_baseline.yml with --update-baseline
+# Needs:  nothing else
+# Run:    Rscript scripts/estimand_drift_report.R [--update-baseline]
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(yaml); library(cli)
@@ -28,6 +33,9 @@ update_baseline <- "--update-baseline" %in% args
 cfg <- config::get(file = here("config.yml"))
 
 #' Use `b` when `a` is NULL or empty
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || !length(a)) b else a
 
@@ -91,6 +99,10 @@ fingerprint <- list(
 )
 
 #' Flatten nested settings into one list, with names such as "a.b"
+#' @param x Named list, which can hold other lists.
+#' @param prefix Name to put in front. Used by the function when it calls
+#'   itself.
+#' @return A named list of strings. Several values are joined with ", ".
 #' @noRd
 flatten_fp <- function(x, prefix = "") {
   out <- list()

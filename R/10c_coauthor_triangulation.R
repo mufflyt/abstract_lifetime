@@ -1,4 +1,4 @@
-# 10c_coauthor_triangulation.R — Coauthor triangulation for NPI disambiguation
+# 10c_coauthor_triangulation.R - settle unclear NPI matches through coauthors
 #
 # For ambiguous NPI matches (multiple ABOG candidates), searches PubMed for
 # papers where the first author co-published with AAGL coauthors. If a unique
@@ -6,6 +6,16 @@
 #
 # Also recovers names with accent mismatches (Şahin vs SAHIN) by finding
 # the ASCII-normalized name via PubMed.
+#
+# No other script runs this one. Its last run added no match.
+#
+# Reads:  data/processed/npi_matches.csv,
+#         data/processed/abstracts_cleaned.csv
+# Writes: data/processed/npi_matches.csv,
+#         data/processed/coauthor_triangulation.csv
+# Needs:  network access to PubMed, and the ABOG-NPI list outside the
+#         repository (ABOG_NPI_PATH)
+# Run:    Rscript R/10c_coauthor_triangulation.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)

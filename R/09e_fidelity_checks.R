@@ -1,8 +1,15 @@
-# 09e_fidelity_checks.R — Abstract-to-paper fidelity checks for matched pairs.
-# For each definite/probable match, compares the AAGL abstract to the published
-# paper on title, authors, sample size, and conclusion direction.
+# 09e_fidelity_checks.R - compare each abstract with the paper it became
 #
+# For every definite or probable match, compares title, authors, sample size
+# and the direction of the conclusion. Descriptive only: nothing in the
+# outcome uses it.
+#
+# Reads:  output/abstracts_with_matches.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/processed/authors_pubmed.csv
 # Writes: data/processed/fidelity_checks.csv
+# Needs:  nothing else
+# Run:    Rscript R/09e_fidelity_checks.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)

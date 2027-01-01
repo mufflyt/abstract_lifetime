@@ -29,12 +29,12 @@ described in aggregate below rather than enumerated row by row.
 | File | Grain | Rows × Cols | Why it matters |
 |---|---|---|---|
 | `data/processed/abstracts_parsed_web.csv` | one presentation | 1,154 × 20 | The only record of what was scraped. Truncated — see [COHORT_ASSEMBLY.md](COHORT_ASSEMBLY.md) §5. |
-| `data/processed/abstracts_cleaned.csv` | one eligible oral presentation | 1,106 × 49 | **The cohort.** Every downstream row count traces here. |
+| `data/processed/abstracts_cleaned.csv` | one eligible oral presentation | 1,106 × 50 | **The cohort.** Every downstream row count traces here. |
 | `data/processed/match_scores.csv` | one abstract, best candidate | 1,106 × 17 | **Authoritative for `classification` and `best_pmid`.** |
 | `data/processed/match_scores_detailed.rds` | one abstract; list-column of all candidates | 1,106 × 7 | Holds all 64,718 scored pairs — the only surviving record of the full candidate pool. |
-| `data/processed/pubmed_candidates.csv` | one (abstract × PMID) pair | 48,984 × 19 | **Stale and contaminated.** Gitignored. See [FAILURE_MODES.md](FAILURE_MODES.md) F2. |
+| `data/processed/pubmed_candidates.csv` | one (abstract × PMID) pair | 65,697 × 19 | Each paper's details. Too large for git, so a fresh copy has none. `scripts/rebuild_candidate_pool.R` repairs a damaged one. Without the file the rate comes out as 16.4%. See [LIMITATIONS.md](LIMITATIONS.md). |
 | `output/manual_review_decisions.csv` | one decision by one reviewer at one time | 2,372 × 56 | **The adjudication record.** Manual; a snapshot of the Google Sheet. |
-| `output/abstracts_with_matches.csv` | one eligible oral presentation | 1,106 × 86 | The enrichment accumulator. **Six scripts write it.** |
+| `output/abstracts_with_matches.csv` | one eligible oral presentation | 1,106 × 88 | The enrichment accumulator. **Seven pieces of code write it.** |
 | `output/final_analytical_dataset.csv` | one eligible oral presentation | 1,106 × 90 | **The analytical dataset.** |
 
 ---
@@ -76,11 +76,8 @@ reason.
 
 | File | Dated | Why it is stale |
 |---|---|---|
-| `data/processed/pubmed_candidates.csv` | 2026-04-19 09:47 | Written **after** `match_scores.csv` (09:21) by a `03b` re-run. Missing 283 of the 1,102 winning PMIDs; carries 610 `abstract_id`s from the superseded 686-row 2023 scrape. |
 | `data/processed/pubmed_strategy_results.csv` | 2026-04-19 09:47 | 8,698 rows keyed to 1,738 abstract_ids from the same contaminated era. |
 | `output/search_strategy_efficacy.csv` | 2026-04-19 09:47 | `n_abstracts_searched` = 1,738/1,742; `title` yield 0.2% — a pre-correction measurement that the April 2026 title fix invalidated. Do not quote. |
-| `output/aim5_publication_bias.csv` | 2026-04-17 18:10 | `06_analyze_results.R` only writes it when `result_positivity` is present in `abstracts_with_matches.csv`, and `05_adjudicate.R` no longer carries that column. The block has not run since. |
-| `shiny/adjudication_app/bundle/**` | 2026-04-19 | 135 days behind `data/processed/`. `tests/testthat/test-shiny_app.R:458` fails on exactly this. |
 
 ### Legacy / orphan
 
@@ -110,7 +107,7 @@ reason.
 |---|---|---|
 | `$NPPES_DUCKDB_PATH` | `config.yml: external_data$nppes_duckdb_path` | **Path wrong, file present.** The 84 GB mirror is at `$NPPES_DUCKDB_PATH`; the volume suffix depends on how many copies of the drive macOS has mounted. The taxonomy fallback is skipped with a warning. |
 | `~/isochrones/data/canonical_abog/canonical_abog_npi_LATEST.csv` | `config.yml: external_data$abog_npi_path` | **Present, but schema-drifted.** The `LATEST` symlink now points at an ABOG *workforce* export (79,400 rows, `first`/`last`/`middle`/`subspecialty_name`, no gender column, NPI on only 411 rows). `R/10_npi_matching.R` maps the renamed columns and completes, but yields 1 NPI and no gender, so it refuses to overwrite the shipped sidecar. |
-| `data/processed/abstracts_parsed_pdf.csv` | `00_run_all.R:25`, `R/01c_compare_sources.R` | Never produced; the comparison step never fires. |
+| `data/processed/abstracts_parsed_pdf.csv` | `00_run_all.R:45`, `R/01c_compare_sources.R` | Never produced; the comparison step never fires. |
 | `data/raw/` | `.gitignore` | Directory does not exist. The PDF fallback has no input. |
 
 Both NPI inputs live outside the repository. They are now declared in

@@ -78,7 +78,7 @@ recovery from the external drive.
 - **Problem.** The 2013, 2017, 2018 and 2021 congress programmes prefix titles
   with a session number (`"12 - Laparoscopic …"`). The prefix entered the PubMed
   `[TI]` phrase and matched nothing.
-- **Affected files.** `R/02_clean_abstracts.R:45`, `R/utils_text.R`.
+- **Affected files.** `R/02_clean_abstracts.R:63`, `R/utils_text.R`.
 - **Direction.** Downward, and **differentially by year** — four congresses out
   of twelve, so it confounded the reported time trend.
 - **Correction.** `str_remove(title, "^[0-9]+\\s+[-–]\\s*")`.
@@ -91,7 +91,7 @@ recovery from the external drive.
 - **Problem.** Letters, comments, editorials, errata and retractions were
   eligible candidates. They carry the title and authors of the paper they
   discuss, so they can outrank the genuine publication.
-- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R:437-446`.
+- **Affected file.** `build_date_filter()`, `R/utils_pubmed.R:440-449`.
 - **Direction.** Downward.
 - **Correction.** `NOT ("Letter"[PT] OR "Comment"[PT] OR "Editorial"[PT] OR
   "Published Erratum"[PT] OR "Retraction of Publication"[PT])`.
@@ -109,7 +109,7 @@ recovery from the external drive.
   which excluded **every regular JMIG article sharing a volume with a congress
   supplement** — precisely the journal where AAGL abstracts are most likely to
   publish.
-- **Affected file.** `R/utils_pubmed.R:504-524`; `pub_issue` added to
+- **Affected file.** `R/utils_pubmed.R:507-527`; `pub_issue` added to
   `parse_pubmed_xml()` to support the fix.
 - **Direction.** Downward, and concentrated on the single most likely
   destination journal.
@@ -128,7 +128,7 @@ recovery from the external drive.
   `[TI]` phrase was built. Dropping words from a phrase does not shorten it — it
   produces a word sequence that appears in no title, disabling the
   highest-precision strategy entirely.
-- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R:602-620`.
+- **Affected file.** `build_search_strategies()`, `R/utils_pubmed.R:605-623`.
 - **Direction.** Downward.
 - **Correction.** Strategy 1 now takes a **consecutive** 8-word window starting
   at the first word of ≥ 3 characters, preserving stopwords.
@@ -161,7 +161,7 @@ Four documented GAPs in [VALIDATION.md](VALIDATION.md) §2.
 - **Affected files.** `R/05_adjudicate.R`; everything downstream of
   `output/abstracts_with_matches.csv`.
 - **Correction** (`1781d59`). The `filter()` was removed and replaced with the
-  explanatory comment now at `R/05_adjudicate.R:58-88`. No downstream change was
+  explanatory comment now at `R/05_adjudicate.R:74-104`. No downstream change was
   needed: `06`, `07`, `08` and the Shiny app already map `excluded` to
   `published = FALSE`.
 - **Searches re-run?** No — the search results were unaffected.

@@ -1,16 +1,16 @@
-# 10g_second_author_triangulation.R — Resolve first author full names via
-# PubMed co-author search with the SECOND listed author.
+# 10g_second_author_triangulation.R - full names through the second author
 #
-# For authors missing gender where we have a second coauthor name:
-# Search PubMed for "FirstAuthorLastName[AU] AND SecondAuthorLastName[AU]"
-# Extract the first author's full first name from the PubMed XML result.
-# Then run gender inference on that name.
+# As 10f_senior_author_triangulation.R, with the second author instead of the
+# last. The second author is often a closer colleague, such as a fellow
+# resident, so joint papers are more likely. 10e_merge_demographics.R joins
+# the result.
 #
-# Rationale: the second author is typically a closer collaborator (co-resident,
-# research partner) than the senior author, so co-publications are more likely.
-#
+# Reads:  output/abstracts_with_matches.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/validation/international_gender_lookup.csv
 # Writes: data/processed/second_author_triangulation.csv
-# Updates: output/abstracts_with_matches.csv (gender_unified)
+# Needs:  network access to PubMed, and the gender package
+# Run:    Rscript R/10g_second_author_triangulation.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)

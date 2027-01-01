@@ -1,12 +1,17 @@
-# 10d_orcid_demographics.R — ORCID-based demographics for unmatched authors
+# 10d_orcid_demographics.R - country and institution of authors without an NPI, from ORCID
 #
 # For 215 unmatched authors who have ORCIDs (from OpenAlex), queries the
 # ORCID public API to extract: country, institution, department, role.
-# Uses country as a definitive US/international classifier (fixes false
-# is_us_based flags). For confirmed US authors found via ORCID, attempts
-# a final NPI match with the ORCID-verified institution as disambiguation.
+# The country marks each author as US or international in `is_us_orcid` and
+# `is_intl_orcid`. Without a job on record, the place of education is used.
 #
-# Writes: data/processed/orcid_demographics.csv
+# Reads:  data/processed/npi_matches.csv,
+#         data/processed/openalex_author_names.csv,
+#         data/cache/orcid_demographics_checkpoint.rds
+# Writes: data/processed/orcid_demographics.csv,
+#         data/cache/orcid_demographics_checkpoint.rds
+# Needs:  network access to ORCID's public service. No key
+# Run:    Rscript R/10d_orcid_demographics.R
 
 suppressPackageStartupMessages({
   library(here); library(cli); library(dplyr); library(readr)

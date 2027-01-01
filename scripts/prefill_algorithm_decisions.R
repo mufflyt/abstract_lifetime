@@ -1,14 +1,20 @@
 #!/usr/bin/env Rscript
-# Prefill the Google Sheet with the algorithm's automatic decisions.
+# prefill_algorithm_decisions.R - add the algorithm's decisions to the sheet
 #
-# For every abstract that does NOT already have a saved decision (any reviewer),
-# append a row tagged reviewer="AUTO" with the pipeline's verdict:
-#   classification == "accept"        -> manual_decision = "match", PMID filled
-#   classification == "reject"        -> manual_decision = "no_match"
-#   classification == "no_candidates" -> manual_decision = "no_match"
-#   classification == "review"        -> skipped (left for humans)
+# For every abstract without a decision, adds a row with reviewer "AUTO":
+#   definite: match, with its PMID
+#   no_match, no_candidates, excluded: no_match
+#   probable, possible: skip, because a person has to decide.
 #
-# Idempotent — re-running will only add rows for abstracts still missing one.
+# It can be run again safely: abstracts that have a row are left alone.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/processed/pubmed_candidates.csv,
+#         shiny/adjudication_app/google_credentials.json, the Google Sheet
+# Writes: new rows in the Google Sheet, which reviewers use
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/prefill_algorithm_decisions.R
 
 suppressPackageStartupMessages({
   library(googlesheets4)
@@ -51,6 +57,9 @@ if (nrow(auto_fill) == 0) {
 }
 
 #' First value of a column as text, or NA when there is none
+#' @param df Table to read from.
+#' @param col Name of the column.
+#' @return One string.
 #' @noRd
 pick <- function(df, col) {
   if (!col %in% names(df) || nrow(df) == 0) return(NA_character_)
@@ -116,6 +125,9 @@ for (col in setdiff(header, names(new_rows))) new_rows[[col]] <- NA_character_
 new_rows <- new_rows[, header, drop = FALSE]
 
 #' Use `b` when `a` is NULL, empty or NA
+#' @param a Value to use when there is one.
+#' @param b Value to use otherwise.
+#' @return `a` or `b`.
 #' @noRd
 `%||%` <- function(a, b) if (is.null(a) || length(a) == 0 || is.na(a)) b else a
 

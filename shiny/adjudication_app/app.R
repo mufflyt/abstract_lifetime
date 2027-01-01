@@ -1,6 +1,23 @@
-# Shiny Adjudication App — Manual review of abstract-to-publication matches
-# Left panel: score breakdown chart; Right panel: candidate papers with scores
-# Backend: Google Sheets (service account) with local CSV fallback
+# app.R - the app in which reviewers decide whether a paper is the abstract's
+#
+# Shows one abstract beside its candidate papers, with the score of each
+# split into its parts. Every decision is added to the Google Sheet as a new
+# row, and none there is overwritten. The local CSV file is a backup: each
+# save rewrites it with the latest decision per reviewer and abstract.
+# docs/ADJUDICATION.md describes the review.
+#
+# Reads:  config.yml, output/abstracts_with_matches.csv,
+#         output/manual_review_decisions.csv,
+#         data/processed/abstracts_cleaned.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/processed/match_scores_detailed.rds, each from bundle/ first;
+#         google_credentials.json; the Google Sheet
+# Writes: the Google Sheet when it can be reached, and always
+#         output/manual_review_decisions.csv
+# Needs:  google_credentials.json (not in git) to reach the sheet.
+#         GOOGLE_SHEETS_ID replaces the sheet named in config.yml
+# Run:    Rscript -e 'shiny::runApp("shiny/adjudication_app")', not
+#         shiny/adjudication_app/app.R alone
 
 library(shiny)
 library(bslib)
@@ -20,6 +37,8 @@ library(googlesheets4)
 APP_DIR <- tryCatch(normalizePath(".", mustWork = FALSE), error = function(e) ".")
 
 #' Path of a data file: the deployed bundle first, then the repository
+#' @param ... Parts of a path from the top of the repository.
+#' @return One path. It can name a file that does not exist.
 #' @noRd
 app_path <- function(...) {
   local <- file.path(APP_DIR, "bundle", ...)
@@ -29,7 +48,8 @@ app_path <- function(...) {
 
 # --- Google Sheets helpers ---
 
-#' Get the Google Sheet ID from env or config
+#' ID of the Google Sheet, from GOOGLE_SHEETS_ID or else config.yml
+#' @return One string, or NULL when neither holds it.
 #' @noRd
 get_sheet_id <- function() {
 
@@ -44,7 +64,9 @@ get_sheet_id <- function() {
   if (nchar(id) == 0) NULL else id
 }
 
-#' Attempt Google Sheets authentication via service account
+#' Sign in to Google Sheets with the service account's key file
+#' @return TRUE when a key file worked. FALSE otherwise, and the app then works
+#'   without signing in.
 #' @noRd
 gs_auth_init <- function() {
   json_paths <- c(
@@ -64,7 +86,8 @@ gs_auth_init <- function() {
   FALSE
 }
 
-#' Check if Google Sheets backend is available
+#' Can the app reach its Google Sheet? Unused
+#' @return TRUE or FALSE.
 #' @noRd
 gs_available <- function() {
   id <- get_sheet_id()
@@ -94,6 +117,8 @@ DECISION_COLS <- c(
 )
 
 #' A decision table with every column and no rows
+#' @return A tibble with zero rows and the columns of `DECISION_COLS`, all
+#'   text.
 #' @noRd
 empty_decisions <- function() {
   out <- as_tibble(setNames(
@@ -103,7 +128,11 @@ empty_decisions <- function() {
   out
 }
 
-#' Read decisions from Google Sheets
+#' Read every decision from the Google Sheet
+#' @param sheet_id ID of the sheet.
+#' @return A tibble with the columns of `DECISION_COLS`, all text. NULL when
+#'   the sheet could not be read, which is not the same as a sheet without
+#'   rows.
 #' @noRd
 gs_read_decisions <- function(sheet_id) {
   tryCatch({
@@ -132,8 +161,9 @@ gs_read_decisions <- function(sheet_id) {
   })
 }
 
-#' Ensure the sheet's header row contains all DECISION_COLS. Existing columns
-#' keep their position; missing columns are appended to the right.
+#' Add missing `DECISION_COLS` to the right of the sheet's header row
+#' @param sheet_id ID of the sheet.
+#' @return TRUE, or FALSE with a warning when the sheet could not be changed.
 #' @noRd
 gs_ensure_headers <- function(sheet_id) {
   tryCatch({
@@ -157,8 +187,11 @@ gs_ensure_headers <- function(sheet_id) {
   })
 }
 
-#' Append a single decision row to Google Sheet. Reorders columns to match the
-#' sheet's header so values land in the correct cells.
+#' Add one decision below the last row of the Google Sheet
+#' @param sheet_id ID of the sheet.
+#' @param new_row One-row table. Its columns are put in the order of the
+#'   sheet's header, and those the sheet lacks are left out.
+#' @return TRUE, or FALSE with a warning when nothing was saved.
 #' @noRd
 gs_append_decision <- function(sheet_id, new_row) {
   tryCatch({
@@ -177,14 +210,21 @@ gs_append_decision <- function(sheet_id, new_row) {
   })
 }
 
-#' Read all decisions from Google Sheet then download as tibble
+#' Every decision in the Google Sheet. Unused
+#' @param sheet_id ID of the sheet.
+#' @return What `gs_read_decisions()` returns.
 #' @noRd
 gs_all_decisions <- function(sheet_id) {
   gs_read_decisions(sheet_id)
 }
 
-#' Compact the Google Sheet by rewriting only the deduplicated rows.
-#' Removes duplicate rows that accumulate from repeated sheet_append() calls.
+#' Rewrite the Google Sheet with one row per abstract and reviewer. Unused
+#'
+#' Nothing calls this, and it should not be run as it stands. It clears columns
+#' A to Z only, although the sheet can be wider, and puts back only the columns
+#' of `DECISION_COLS`. See docs/FAILURE_MODES.md F23.
+#' @param sheet_id ID of the sheet.
+#' @return NULL, invisibly, or the result of its last message.
 #' @noRd
 gs_dedup_sheet <- function(sheet_id) {
   tryCatch({
@@ -204,6 +244,9 @@ gs_dedup_sheet <- function(sheet_id) {
 #'
 #' @param use_gs TRUE to read decisions from Google Sheets.
 #' @param sheet_id ID of that sheet.
+#' @return A list of five tibbles: `review_queue`, `candidates`,
+#'   `scores_detail`, `decisions` and `abstracts`. A missing file gives an
+#'   empty one.
 #' @noRd
 load_data <- function(use_gs = FALSE, sheet_id = NULL) {
   # Primary queue is the FULL cohort with its algorithm classification, not
@@ -281,9 +324,12 @@ load_data <- function(use_gs = FALSE, sheet_id = NULL) {
   )
 }
 
-#' Deduplicate decisions: keep latest per (abstract_id, reviewer) pair.
-#' If any human reviewer has decided an abstract, all AUTO rows for that
-#' abstract are dropped — the human decision supersedes the algorithm.
+#' Keep the latest decision of each reviewer on each abstract
+#'
+#' Once a person has decided an abstract, its AUTO rows are dropped: the human
+#' decision replaces the algorithm's.
+#' @param decisions Table of decisions, or NULL.
+#' @return The remaining rows, with `reviewer` in capitals.
 #' @noRd
 dedup_decisions <- function(decisions) {
   if (is.null(decisions)) return(empty_decisions())
@@ -399,6 +445,8 @@ $(document).on('change blur', '#reviewer_initials', function() {
 # Small "?" icon that shows a tooltip on hover. Place next to a label or
 # control when the meaning might not be obvious.
 #' A question mark that shows a hint when pointed at
+#' @param text The hint.
+#' @return A Shiny tag.
 #' @noRd
 help_icon <- function(text) {
   bslib::tooltip(
@@ -733,6 +781,8 @@ ui <- page_sidebar(
 #'
 #' Loads the queue, shows one abstract with its candidates, and appends each
 #' decision to the log. A decision is never overwritten.
+#' @param input,output,session Supplied by Shiny.
+#' @return Nothing. Called for what it sets up.
 #' @noRd
 server <- function(input, output, session) {
   # --- Restore reviewer initials from browser localStorage ---

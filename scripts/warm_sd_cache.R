@@ -1,12 +1,14 @@
 #!/usr/bin/env Rscript
-# warm_sd_cache.R — One-time (resumable) ScienceDirect HTML cache warmer.
+# warm_sd_cache.R - download the article pages into the cache
 #
-# ScienceDirect hosts the AAGL 2023 meeting abstracts (686 items, fixed dataset).
-# This script politely fetches each article page to data/cache/sd_html/<pii>.html
-# with long backoff on 403/429. Safe to Ctrl-C and re-run — already-cached PIIs
-# are skipped. Once all 686 are cached, Step 1 is effectively free forever.
+# Fetches the page of every parsed abstract slowly, and waits longer after each
+# refusal. It can be stopped and started again: pages in the cache are skipped.
 #
-# Usage: Rscript scripts/warm_sd_cache.R [--sleep 4] [--retries 5]
+# Reads:  data/processed/abstracts_parsed_web.csv
+# Writes: data/cache/sd_html/<PII>.html
+# Needs:  network access to sciencedirect.com, which now refuses it (HTTP
+#         403)
+# Run:    Rscript scripts/warm_sd_cache.R [--sleep 4] [--retries 5]
 
 suppressMessages({
   library(here); library(readr); library(dplyr); library(stringr); library(cli)
@@ -16,6 +18,9 @@ source(here("R", "01b_parse_web.R"))  # loads fetch_sd_html_cached + sd_pii_from
 
 args <- commandArgs(trailingOnly = TRUE)
 #' Value that follows a command-line option, or a default
+#' @param name The option, such as "--sleep".
+#' @param default Value to use when the option is absent.
+#' @return The value as text, or `default` as given.
 #' @noRd
 get_arg <- function(name, default) {
   i <- which(args == name)

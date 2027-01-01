@@ -1,6 +1,6 @@
 # Cycle 20 of 24. Mix: 3 BVA, 4 semantic, 3 adversarial.
 #
-# Target: the gender resolution waterfall at R/10e_merge_demographics.R:464.
+# Target: the gender resolution waterfall at R/10e_merge_demographics.R:468.
 # gender_unified is an Aim-3 covariate and a subgroup in Table 2 and Figure 4,
 # and it is assembled from eleven sources of very different evidentiary weight:
 # tier 1 is NPPES registrant-reported sex, tier 11 is an SSA lookup on an

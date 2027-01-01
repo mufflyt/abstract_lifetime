@@ -1,6 +1,6 @@
-# Generate docs/DECISIONS_PENDING.md from tests/expected_failures.yaml.
+# generate_decisions_pending.R - write the list of open decisions
 #
-# Sixteen tests in this repository fail on purpose. Each marks a question that
+# Some tests in this repository fail on purpose. Each marks a question that
 # belongs to the author rather than a defect in the code, and every one already
 # carries a reason and the decision it waits on. The problem was distribution:
 # that information existed only inside a YAML file read by CI, so the person who
@@ -12,6 +12,11 @@
 # that has already been settled.
 # tests/testthat/test-decisions_pending_current.R fails if the committed file
 # and the manifest disagree.
+#
+# Reads:  tests/expected_failures.yaml
+# Writes: docs/DECISIONS_PENDING.md
+# Needs:  nothing else
+# Run:    Rscript R/generate_decisions_pending.R
 
 suppressPackageStartupMessages({
   library(yaml)
@@ -22,6 +27,8 @@ suppressPackageStartupMessages({
 # are an artifact of how the file is typed, not of the sentence, so reflow to
 # single-spaced prose and let Markdown wrap it.
 #' Put a wrapped YAML text on one line. NULL and NA become ""
+#' @param x One text, NULL or NA.
+#' @return One string, with every run of spaces and line breaks as one space.
 #' @noRd
 unwrap <- function(x) {
   if (is.null(x) || is.na(x)) return("")
@@ -32,6 +39,7 @@ unwrap <- function(x) {
 #'
 #' Kept apart from writing the file, so a test can compare the two.
 #' @param manifest_path Path of `tests/expected_failures.yaml`.
+#' @return The whole page as one string that ends in a line break.
 #' @noRd
 build_decisions_markdown <- function(manifest_path = here::here("tests", "expected_failures.yaml")) {
   m <- yaml::yaml.load_file(manifest_path)

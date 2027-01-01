@@ -1,13 +1,12 @@
 #!/usr/bin/env Rscript
-# run_demographics.R — Demographics pipeline orchestrator
+# run_demographics.R - run every author-demographics step, then merge them
 #
-# Runs all demographic producer scripts in dependency order, then merges.
-# Each producer writes its own sidecar CSV to data/processed/.
-# Only 10e_merge_demographics.R writes to output/abstracts_with_matches.csv.
+# Each step writes its own table to data/processed/, and the last one,
+# 10e_merge_demographics.R, joins them onto output/abstracts_with_matches.csv.
+# To repeat only the join, run Rscript R/10e_merge_demographics.R.
 #
-# Usage:
-#   Rscript R/run_demographics.R          # full pipeline
-#   Rscript R/10e_merge_demographics.R    # re-merge only (after manual edits)
+# 00_run_all.R runs the same steps, so this is for refreshing the author data
+# alone.
 #
 # Dependency order:
 #   09c (base demographics) → 10b (OpenAlex names) → 10_npi (NPI matching) →
@@ -15,6 +14,12 @@
 #   09f (PubMed gender) → 09g (ORCID gender) → 09h (OB/GYN pubs gender) →
 #   09i (OpenAlex gender) → 09j (Open Payments gender) →
 #   09k (NPPES registry gender, needs 10_npi) → 10e (MERGE)
+#
+# Reads:  what the steps below read
+# Writes: what the steps below write
+# Needs:  what the steps below need. A step that fails is reported and
+#         skipped, so read the log before relying on the result
+# Run:    Rscript R/run_demographics.R
 
 suppressPackageStartupMessages(library(here))
 

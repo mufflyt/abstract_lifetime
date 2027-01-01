@@ -1,16 +1,17 @@
-# 03c_doi_chain_search.R — DOI-chain search via OpenAlex
+# 03c_doi_chain_search.R - find papers that cite the abstract itself
 #
-# Two strategies per abstract:
-#   1. Reverse citation: find papers that CITE the conference abstract DOI.
-#      If a full paper references the abstract, it's very likely the published
-#      version (or closely related).
-#   2. Same-author follow-up: look up the abstract's first author in OpenAlex,
-#      filter to papers published after the conference date in JMIG or related
-#      journals, within 36 months.
+# A full paper often cites the abstract it grew from. For each abstract's DOI
+# this asks OpenAlex which papers cite it, and finds their PMIDs.
 #
-# Produces new candidate rows in the same schema as pubmed_candidates.csv.
-# These get merged into the main candidate pool by 03b_search_crossref.R's
-# merge step (or can be run standalone).
+# The results join the candidate pool the next time 03b_search_crossref.R runs.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         data/processed/pubmed_candidates.csv,
+#         data/cache/checkpoints/doi_chain_checkpoint.rds
+# Writes: data/processed/doi_chain_candidates.csv,
+#         data/cache/checkpoints/doi_chain_checkpoint.rds
+# Needs:  network access to OpenAlex. PIPELINE_EMAIL is sent when it is set
+# Run:    Rscript R/03c_doi_chain_search.R
 
 suppressPackageStartupMessages({
   library(here); library(config); library(cli); library(dplyr); library(readr)

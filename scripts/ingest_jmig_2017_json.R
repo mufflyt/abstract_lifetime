@@ -1,7 +1,15 @@
 #!/usr/bin/env Rscript
-# ingest_jmig_2017_json.R
-# Reads jmig_2017_abstracts.json (produced by jmig_2017_scraper.js run in Chrome)
-# and patches abstracts_cleaned.csv with the recovered abstract text.
+# ingest_jmig_2017_json.R - add the abstract text recovered for 2017
+#
+# Reads what scripts/jmig_2017_scraper.js saved from a browser, and fills in
+# the missing text. The browser route failed, so this has nothing to add
+# today.
+#
+# Reads:  data/cache/jmig_2017_abstracts.json,
+#         data/processed/abstracts_cleaned.csv
+# Writes: data/processed/abstracts_cleaned.csv (`abstract_text` only)
+# Needs:  the JSON file, which is not in git
+# Run:    Rscript scripts/ingest_jmig_2017_json.R
 
 suppressPackageStartupMessages({
   library(here); library(readr); library(dplyr); library(jsonlite); library(stringr); library(cli)
@@ -19,6 +27,8 @@ cli_alert_info("With text: {sum(!is.na(jmig$abstract_text) & nchar(jmig$abstract
 # Map PII back to abstract_id using the cached ScienceDirect PII filenames
 # PII format S1553-4650(17)30453-3 → S1553465017304533
 #' Rewrite a printed article number (PII) the way ScienceDirect does
+#' @param jmig_pii Article number as printed, such as "S1553-4650(17)30453-3".
+#' @return The number without dashes and brackets, "S1553465017304533".
 #' @noRd
 pii_to_sd <- function(jmig_pii) {
   x <- str_remove_all(jmig_pii, "[-()]")   # remove dashes and parens

@@ -1,6 +1,14 @@
 #!/usr/bin/env Rscript
-# One-shot: fill session_type on existing Google Sheet decision rows that
-# predate the session-type feature. Idempotent.
+# backfill_session_type.R - fill the session type in the review sheet
+#
+# A one-time repair for rows from before the column existed. It can be run
+# again safely.
+#
+# Reads:  config.yml, data/processed/abstracts_cleaned.csv,
+#         shiny/adjudication_app/google_credentials.json, the Google Sheet
+# Writes: the Google Sheet, which reviewers use. It is rewritten in place
+# Needs:  network access to Google Sheets and the key file
+# Run:    Rscript scripts/backfill_session_type.R
 
 suppressPackageStartupMessages({
   library(googlesheets4); library(dplyr); library(readr); library(here)
