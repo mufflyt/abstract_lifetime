@@ -24,6 +24,8 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
   because they hold the names of the abstracts' authors.
 - The rate is also given for 2012 to 2017 (11.5%) and 2018 to 2023 (25.7%), because
   reviewers looked at 9 of 572 abstracts of the first period and 370 of 385 of the second.
+- The main text went from about 5,000 to 2,800 words. Detail on the searches, the scores and
+  the model checks stays in the technical appendix, and nine limitations became five.
 - `tests/testthat/test-manuscript_sections.R` checks the sections, the references and that
   the corrected claims stay out.
 
