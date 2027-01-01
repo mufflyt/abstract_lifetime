@@ -4,7 +4,7 @@
 
 # Function reference
 
-304 functions: 96 shared ones, listed first, and 208 helpers that serve a single step.
+305 functions: 97 shared ones, listed first, and 208 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -298,6 +298,14 @@ Project the publication rate once pending rulings are entered.
 
 - **Returns:** A one-row tibble: `n_evaluated`, `n_published_committed`, `rate_committed`, `n_pending_matches`, `n_published_projected`, `rate_projected`, `ci_lower_projected`, `ci_upper_projected`.
 - **Used by:** `docs/aagl_abstract_programmatic.Rmd`, `docs/abstract_results_section.Rmd`, `docs/technical_appendix.Rmd`
+- **Source:** `R/utils_pending_adjudications.R`, with 3 worked examples
+
+**`keep_independent_reviews(decision_log, verbose)`**
+
+Keep the decisions that reviewers made on their own.
+
+- **Returns:** `decision_log` without the rulings.
+- **Used by:** `R/10_interrater.R`, `docs/abstract_results_section.Rmd`
 - **Source:** `R/utils_pending_adjudications.R`, with 3 worked examples
 
 ### Taking videos out of the study

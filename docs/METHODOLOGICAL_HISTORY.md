@@ -39,6 +39,7 @@ estimating one.
 | 2027-01-01 | PR 59 | Every result rebuilt from a fresh copy and compared on each change (A32). The interval of one odds ratio moved from 1.69–4.56 to 1.68–4.57 |
 | 2027-01-01 | see CHANGELOG | Found while reading everything: the gold standard is a computer's list (F26), and two reviewers had marked 149 cohort abstracts as videos (F27) |
 | **2027-01-01** | see CHANGELOG | **The 149 videos left out**, on the PI's ruling: cohort 1,106 → **957**, published 170 → **162**, rate 16.2% → **17.4%** (A33) |
+| **2027-01-01** | see CHANGELOG | **The PI's 17 matches of 2026-12-25 entered**: published 162 → **179**, rate 17.4% → **19.2%** (A27) |
 
 ---
 
@@ -234,8 +235,9 @@ congress never counts, which took it from 178 to 171 (appendix A19). A human
 became 16.2%.
 
 On 2026-12-25 the PI applied those rules to 29 more abstracts and found 17
-matches. They will take the numerator to 187 and the rate to 17.8% once they are
-in the decision log (appendix A27). Nothing about the method changed.
+matches. They entered the decision log on 2027-01-01, after the videos were out, and took
+the numerator from 162 to 179 and the rate from 17.4% to 19.2% (appendix A27). Nothing
+about the method changed.
 
 ---
 
@@ -252,8 +254,8 @@ the first analysis had been seen, so that analysis is kept in
 **Effect.** 1,106 → 957 abstracts, 170 → 162 published, 1,051 → 933 evaluated. The rate
 rose from 16.2% to 17.4%, because 8 of the 118 evaluated videos had a paper (6.8%). Two
 differences fell below p = 0.05 that were just above it: US against other countries, and
-male against female first authors. Neither holds up in the stability checks. Full account
-in appendix A33.
+male against female first authors. The 17 rulings of the same day took the first back above
+0.05. Full account in appendix A33.
 
 ---
 
@@ -266,19 +268,20 @@ in appendix A33.
 | 1,067 abstracts | the cohort with the denominator defect live | **957** |
 | 1,106 abstracts | the cohort while it still held 149 videos, until 2027-01-01 | **957** |
 | 1,051 abstracts | the denominator while the videos were in | **933** |
-| 174 publications | numerator with the denominator defect live | **162** |
-| 178 publications, 16.9% | before the two PI decisions of 2026-09-05 | **162**, **17.4%** |
-| 171 publications, 16.3% | after the first of those decisions only | **162**, **17.4%** |
-| 172 publications, 16.4% | what `06` reported until 2027-01-01 without the gitignored candidate pool | **162**, **17.4%** |
-| 170 publications, 16.2% | with the videos in, until 2027-01-01 | **162**, **17.4%**; 179, 19.2% once the 17 ruled matches are entered |
-| 187 publications, 17.8% | the same with the 17 ruled matches, videos in | 179, 19.2% |
-| 17.2% | rate with the denominator defect live | **17.4%** |
-| 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **17.4%** |
-| 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 17.4% against 933 |
+| 174 publications | numerator with the denominator defect live | **179** |
+| 178 publications, 16.9% | before the two PI decisions of 2026-09-05 | **179**, **19.2%** |
+| 171 publications, 16.3% | after the first of those decisions only | **179**, **19.2%** |
+| 172 publications, 16.4% | what `06` reported until 2027-01-01 without the gitignored candidate pool | **179**, **19.2%** |
+| 170 publications, 16.2% | with the videos in, until 2027-01-01 | **179**, **19.2%** |
+| 162 publications, 17.4% | without the videos and before the PI's 17 matches, for some hours of 2027-01-01 | **179**, **19.2%** |
+| 187 publications, 17.8% | the projection of 2026-12 with the 17 matches, videos in | **179**, **19.2%** |
+| 17.2% | rate with the denominator defect live | **19.2%** |
+| 16.6% | the rate computed during the issue-#2 investigation with the 39 restored but before the 4 reviewer matches were credited | **19.2%** |
+| 16.1% | 178/1,106 — the rate against the cohort rather than the denominator | 19.2% against 933 |
 | 55 "skipped" records | the unresolved abstracts while the videos were in. 31 of them were videos (F27) | **24** unresolved. **64** carry a `skip`, and other rules settle 40 of them |
 | 277, 228 or 231 gender conflicts | earlier runs; the committed log still lists 231 | **228** flagged in the dataset |
-| OR 1.262 and HR 1.218 per author; 88.6% retention | author lists cut at five names, until 2027-01-01 | 1.046, 1.035 and 22.8% with full counts and without the videos (A30, A33) |
-| HR 1.991, OR 2.441 for randomized design | the same models | **1.934**, **2.320** |
+| OR 1.262 and HR 1.218 per author; 88.6% retention | author lists cut at five names, until 2027-01-01 | 1.067, 1.052 and 43.8% with full counts, without the videos and with the 17 matches (A30, A33, A27) |
+| HR 1.991, OR 2.441 for randomized design | the same models | **1.986**, **2.373** |
 | "Trials were published sooner" | a reading of the hazard ratio | more often, not sooner (A31) |
 | 1,738 abstracts searched | `search_strategy_efficacy.csv`, contaminated by the superseded 2023 ID scheme | 953 of the 957 of the study |
 

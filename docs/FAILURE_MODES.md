@@ -218,8 +218,8 @@ decision for the author.
 ## F17 🟠 One publication credited to two abstracts — **surfaced 2026-09-03, narrowed 2026-09-05**
 
 **Failure.** Two PMIDs are each credited to two abstracts counted as published,
-so four of the 162 numerator rows rest on two publications: the numerator covers
-160 distinct papers, not 162. Found by
+so four of the 179 numerator rows rest on two publications: the numerator covers
+177 distinct papers, not 179. Found by
 `tests/testthat/test-cycle06_scoring_composite.R`.
 
 | PMID | abstracts | what it is |
@@ -242,7 +242,7 @@ at run time, and writes the evidence to
 per-abstract quantity, and two abstracts from one group can legitimately resolve
 to one paper — companion analyses merged before submission. Cochrane MR000005
 counts these per abstract. Deciding which abstract owns each PMID is
-adjudication, not code, so 162 stands and the flag makes the exposure visible.
+adjudication, not code, so 179 stands and the flag makes the exposure visible.
 
 **Not to be confused with the AUTO prefills.** Four abstracts carry
 `classification == "definite"` alongside `manual_decision == "no_match"`, and
@@ -589,15 +589,15 @@ appendix A32.
 
 **Failure.** `config.yml` has 2022-11-06 and the meeting opened on 2022-12-01.
 Every 2022 interval is about 0.8 months too long. No abstract changes outcome. The
-overall median stays at 13.7 months, and the lower quartile would move from 5.0
-to 4.8.
+overall median stays at 13.6 months, and the lower quartile would move from 5.7
+to 5.0.
 
 **Detection.** `tests/testthat/test-congress_dates.R` compares the configured
 dates with the meetings checked against a source, so far 2022 and 2023. The
 failing assertion is registered in `tests/expected_failures.yaml`.
 
 **Prevention.** Check the other ten dates, correct the configuration once, and
-re-run the analysis with the pending rulings. See appendix A28.
+re-run the analysis. See appendix A28.
 
 ---
 
@@ -679,9 +679,9 @@ it.
 Beth Israel, one Bronx Lebanon and one New Mexico. At least one more, AAGL2012_088 from
 Pittsburgh, is missed because the state is misspelled in the program. The committed split is 525
 TRUE, 418 FALSE and 14 missing. The covariate is stratified in the Cox model. The
-publication rate does not use it. Since the videos were left out, the chance of a paper is
-clearly lower for US abstracts (6.3 points, p = 0.020). The 14 do not explain that: with
-them corrected, the difference is 6.4 points.
+publication rate does not use it. The chance of a paper is not clearly different for US
+abstracts (3.6 points lower, p = 0.20), and correcting the 14 does not change that: the
+difference would be 3.7 points, p = 0.18.
 
 **Detection.** None.
 
@@ -713,7 +713,7 @@ abstracts of 2016 or the 52 of 2020, and only for 12 of the 52 of 2019. In the o
 years OpenAlex offered papers for 747 of 757. The search of April 2026 took refused
 requests for empty answers and recorded those abstracts as done.
 
-**Size.** OpenAlex found the paper of 53 of the 162 published abstracts. Papers of those three
+**Size.** OpenAlex found the paper of 55 of the 179 published abstracts. Papers of those three
 years that only OpenAlex would have found were missed. `search_openalex_by_author()` has
 covered all abstracts since 2026-12-31, and what it found waits for rulings.
 
@@ -767,8 +767,8 @@ all but one: 5 of 2018, 44 of 2019, 43 of 2020 and 57 of 2021. Nothing read the 
 abstracts stayed in.
 
 **Size.** 8 of the 149 counted as published, 110 as not published, and 31 had no outcome.
-With them the rate was 170 of 1,051, 16.2%. Without them it is 162 of 933, **17.4%** (95% CI
-15.1 to 19.9).
+With them the rate was 170 of 1,051, 16.2%. Without them it was 162 of 933, **17.4%** (95% CI
+15.1 to 19.9), before the 17 rulings of appendix A27 were entered.
 
 **What was done.** On 2027-01-01 the principal investigator ruled that they are left out.
 `data/saved_inputs/video_presentations.csv` names them, `exclude_videos()` in

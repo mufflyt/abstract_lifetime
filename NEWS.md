@@ -1,5 +1,20 @@
 # NEWS
 
+## 2027-01-01 - seventeen more papers, and the rate is 19.2%
+
+In December we went back to 29 talks that had been marked as never published, because a
+paper had turned up for each. The principal investigator read them all and accepted 17. They
+are now in the results: 179 of 933 talks became a paper, 19.2%, and not 17.4%.
+
+One finding is gone. For a few hours it looked as if talks from the United States were
+published less often than others. With the 17 papers in, the gap is small enough to be
+chance. Randomized trials still do best, with 34 papers from every 100 against 18. Talks
+with a male first author were published less often, 16 against 23, but that is less sure once
+the year of the congress is allowed for.
+
+A result that comes and goes with 17 papers was never firm, which is why we had not built on
+it. More likely papers wait for a person to look at them, so the rate may still rise.
+
 ## 2027-01-01 - the manuscript is a whole paper now
 
 It has an abstract, a discussion, a conclusion and a list of references. Writing the

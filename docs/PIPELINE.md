@@ -34,7 +34,7 @@ The steps marked ● are the ones that `reproduce.R` runs.
 | review | the [review app](https://mufflyt.shinyapps.io/aagl-adjudication/) | People decide. Not part of any run | the decision log |
 | 5b to 5h8 | `09*.R` and `10*.R`, [listed below](#5b-to-5h8-authors-and-papers) | Add publication types, citations and author details | 88 columns per abstract |
 | 5i ● | `09e_fidelity_checks.R` | Compares each abstract with its paper | a description that nothing else uses |
-| 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **162 of 933 published** |
+| 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **179 of 933 published** |
 | 6a2 to 6c ● | `06d_model_stability.R`, `06e_publication_models.R`, `06f_publication_sources.R`, `06b_missingness.R`, `validation_gold_standard.R`, `10_interrater.R` | Chances, robustness, sources, missing data, validation, agreement | tables in `output/` |
 | 7, 8, 8b ● | `07_make_tables.R`, `08_make_figures.R`, `strobe_flowchart.R` | Tables, figures and the flow chart | `output/tables/`, `output/figures/` |
 | 9 | `deploy.R` | Refreshes the review app's data | |
@@ -57,7 +57,7 @@ flowchart TD
   REV --> LOG[("Decision log<br/>manual_review_decisions.csv")]
   S5 --> ENR["Add author details<br/>ORCID, NPPES, genderize.io and others"]
   ENR --> ACC[("abstracts_with_matches.csv<br/>957 x 88")]
-  ACC --> S6["Analyze<br/>162 of 933 published"]
+  ACC --> S6["Analyze<br/>179 of 933 published"]
   LOG --> S6
   S6 --> FIN[("final_analytical_dataset.csv<br/>957 x 93")]
   FIN --> OUT["Tables, figures, sentences"]

@@ -1,30 +1,30 @@
 abstract_id,review_round,ruling,ruled_pmid,reason_code,reason,ruling_date,record_status
-AAGL2021_019,1,match,39021507,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
-AAGL2021_067,1,match,39277104,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
-AAGL2022_026,1,match,37422052,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2021_019,1,match,39021507,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
+AAGL2021_067,1,match,39277104,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
+AAGL2022_026,1,match,37422052,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
 AAGL2022_046,1,no_match,NA,no_pmid,"Same study, no PubMed record found",2026-12-25,recorded
-AAGL2022_050,1,match,37690282,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
-AAGL2022_059,1,match,36740018,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2022_050,1,match,37690282,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
+AAGL2022_059,1,match,36740018,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
 AAGL2023_031,1,no_match,35513301,before_congress,"Same study, published before the congress",2026-12-25,recorded
 AAGL2023_036,1,no_match,36191941,before_congress,"Same study, published before the congress",2026-12-25,recorded
 AAGL2023_037,1,no_match,NA,partial_fit,The paper covers only part of the abstract,2026-12-25,recorded
-AAGL2018_081,2,match,31279776,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,pending
-AAGL2018_082,2,match,32272239,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,pending
-AAGL2018_094,2,match,31004795,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,pending
-AAGL2021_035,2,match,35781056,same_study,Same study; the reoperation effect changed direction between abstract and paper,2026-12-25,pending
-AAGL2021_037,2,match,34343712,same_study,"Counts because the print issue date decides, not the online date",2026-12-25,pending
-AAGL2021_064,2,match,35123041,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
-AAGL2021_087,2,match,35472598,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
-AAGL2022_006,2,match,37245673,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2018_081,2,match,31279776,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,recorded
+AAGL2018_082,2,match,32272239,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,recorded
+AAGL2018_094,2,match,31004795,same_study,Judged on title and authors; no 2018 abstract text survives,2026-12-25,recorded
+AAGL2021_035,2,match,35781056,same_study,Same study; the reoperation effect changed direction between abstract and paper,2026-12-25,recorded
+AAGL2021_037,2,match,34343712,same_study,"Counts because the print issue date decides, not the online date",2026-12-25,recorded
+AAGL2021_064,2,match,35123041,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
+AAGL2021_087,2,match,35472598,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
+AAGL2022_006,2,match,37245673,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
 AAGL2022_008,2,no_match,NA,no_pmid,"Same study, DOI not found in PubMed on 2026-12-25",2026-12-25,recorded
 AAGL2022_013,2,no_match,NA,after_cutoff,"Same study, June 2026; no PubMed record found either",2026-12-25,recorded
-AAGL2022_016,2,match,36103970,same_study,"Counts because the print issue date decides, not the online date",2026-12-25,pending
-AAGL2022_020,2,match,36921892,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2022_016,2,match,36103970,same_study,"Counts because the print issue date decides, not the online date",2026-12-25,recorded
+AAGL2022_020,2,match,36921892,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
 AAGL2022_057,2,no_match,NA,no_pmid_recheck,"Same study; PubMed look-up still to be done, becomes a match if a PMID exists",2026-12-25,recorded
 AAGL2022_066,2,no_match,35865828,before_congress,"Same study, published before the congress",2026-12-25,recorded
 AAGL2022_075,2,no_match,NA,before_congress,"Same study, October 2021 issue",2026-12-25,recorded
-AAGL2023_010,2,match,38307222,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2023_010,2,match,38307222,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded
 AAGL2023_033,2,no_match,37192723,before_congress,"Same study, published before the congress",2026-12-25,recorded
 AAGL2023_034,2,no_match,37495092,before_congress,November 2023 issue resolves to 1 November; same rule as AAGL2023_048,2026-12-25,recorded
 AAGL2023_035,2,no_match,42704740,after_cutoff,"Same study, published after the 2026-04-01 cutoff",2026-12-25,recorded
-AAGL2023_058,2,match,39053009,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,pending
+AAGL2023_058,2,match,39053009,same_study,"Same study, published after the congress and before the cutoff",2026-12-25,recorded

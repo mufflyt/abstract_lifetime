@@ -605,7 +605,7 @@ Some of these change the sheet in which reviewers record their decisions.
 
 **`scripts/compare_with_videos.R`**: what did leaving out the 149 videos change?
 
-- **Reads:** `docs/results_with_videos/aim1_publication_rate.csv`, `docs/results_with_videos/aim2_time_to_pub.csv`, `docs/results_with_videos/publication_chances.csv`, `output/aim1_publication_rate.csv`, `output/aim2_time_to_pub.csv`, `output/publication_chances.csv`
+- **Reads:** `docs/results_with_videos/aim1_publication_rate.csv`, `docs/results_with_videos/aim2_time_to_pub.csv`, `docs/results_with_videos/publication_chances.csv`, `docs/results_before_rulings/aim1_publication_rate.csv`, `docs/results_before_rulings/aim2_time_to_pub.csv`, `docs/results_before_rulings/publication_chances.csv`
 - **Writes:** `docs/results_with_videos/comparison.csv`
 - **Run:** `Rscript scripts/compare_with_videos.R`
 

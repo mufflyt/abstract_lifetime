@@ -179,7 +179,7 @@ becomes 1 January. `months_to_pub = (that date − congress date) / 30.44`. See
 
 ## Important caveat on the time-to-publication outcome
 
-`months_to_pub` is available for **all 162 published abstracts**. Until
+`months_to_pub` is available for **all 179 published abstracts**. Until
 2026-09-03 it was available for 104 of 178, because the candidate file was stale
 ([FAILURE_MODES.md](FAILURE_MODES.md) F2).
 

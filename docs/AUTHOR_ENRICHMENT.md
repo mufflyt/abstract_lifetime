@@ -235,7 +235,7 @@ That has **not** been done.
 | `first_author_country` | `parse_country()` | `R/utils_states.R` | 179 |
 | `first_author_acog_district` | `acog_district_for_state()` | `R/utils_acog.R` | 179 |
 | `practice_type` | `classify_practice_type()` | `R/utils_affiliation.R` | 176 |
-| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R` | 162 |
+| `subspecialty` | `classify_subspecialty()` | `R/utils_affiliation.R` | 179 |
 | `career_stage` | `classify_career_stage()` | `R/utils_affiliation.R` | 3 |
 
 All six are parsed from the **matched publication's** PubMed affiliation string,

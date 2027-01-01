@@ -1,6 +1,6 @@
 practice_type,n,n_published,rate,availability_among_published,availability_among_unpublished,outcome_conditional_stratifier
-community,3,3,100,84,3,TRUE
-research_institute,3,3,100,84,3,TRUE
-academic,149,128,85.9,84,3,TRUE
-military_va,3,2,66.7,84,3,TRUE
-private_practice,1,0,0,84,3,TRUE
+community,3,3,100,76,3.1,TRUE
+research_institute,3,3,100,76,3.1,TRUE
+academic,149,128,85.9,76,3.1,TRUE
+military_va,3,2,66.7,76,3.1,TRUE
+private_practice,1,0,0,76,3.1,TRUE

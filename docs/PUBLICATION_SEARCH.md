@@ -8,16 +8,16 @@ taken from the code.
 Each abstract was looked up in five indexes, in April 2026. Everything that came back
 was pooled, scored and, where unclear, reviewed. No single index found all the papers:
 
-![UpSet chart of the sources that found each of the 162 published abstracts' papers. The largest groups are 31 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
+![UpSet chart of the sources that found each of the 179 published abstracts' papers. The largest groups are 31 found by PubMed, Europe PMC, Semantic Scholar and OpenAlex together, and 31 found by PubMed alone.](../output/figures/publication_sources.png)
 
-| Source | Found, of the 162 abstracts with a paper |
+| Source | Found, of the 179 abstracts with a paper |
 |---|---|
-| PubMed | 124 |
-| Europe PMC | 101 |
-| Semantic Scholar | 97 |
-| OpenAlex | 53 |
+| PubMed | 133 |
+| Europe PMC | 111 |
+| Semantic Scholar | 105 |
+| OpenAlex | 55 |
 | CrossRef | 5 |
-| a reviewer, by hand | 4, and only one of them was in no search |
+| a reviewer, by hand | 21, and 3 of them were in no search |
 
 A paper can be in several rows. The sources cannot be ranked by these numbers:
 CrossRef was asked only where PubMed had found little, and OpenAlex answered nothing

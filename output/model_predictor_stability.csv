@@ -1,8 +1,8 @@
 predictor,retention_count,retention_frequency,n_boot,interpretation
-is_rct,454,90.8,500,robust
-is_us_based,333,66.6,500,unstable - not a reliable finding
-gender_unified,266,53.2,500,unstable - not a reliable finding
-is_multicenter,116,23.2,500,unstable - not a reliable finding
-log_sample_size,114,22.8,500,unstable - not a reliable finding
-is_academic,114,22.8,500,unstable - not a reliable finding
-n_authors,114,22.8,500,unstable - not a reliable finding
+is_rct,470,94,500,robust
+gender_unified,369,73.8,500,moderate - report with caution
+n_authors,219,43.8,500,unstable - not a reliable finding
+is_multicenter,141,28.2,500,unstable - not a reliable finding
+is_academic,132,26.4,500,unstable - not a reliable finding
+is_us_based,132,26.4,500,unstable - not a reliable finding
+log_sample_size,119,23.8,500,unstable - not a reliable finding

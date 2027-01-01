@@ -270,7 +270,7 @@ from the files, and stops when the two disagree about which files or columns exi
 
 Done since this list was first written: `renv.lock`, the NPI paths in
 `config.yml`, the script that makes the candidate pool, the demographics merge as part
-of `00_run_all.R`, and a fresh copy that gives 162 of 933.
+of `00_run_all.R`, and a fresh copy that gives 179 of 933.
 
 ---
 

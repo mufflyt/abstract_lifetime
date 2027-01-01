@@ -116,8 +116,8 @@ The tags F1, F5 and F26 refer to [FAILURE_MODES.md](FAILURE_MODES.md).
 |---|---|
 | `test-decision_precedence_bva.R` | The rules that turn scores and decisions into the outcome, at every edge |
 | `test-decision_mutation.R` | That the tests above still notice planted faults |
-| `test-cycle22_decision_log.R` | The 2,372 rows of the decision log |
-| `test-pending_adjudications.R` | The rulings not yet in the log, and the rate they would give |
+| `test-cycle22_decision_log.R` | The 2,389 rows of the decision log |
+| `test-pending_adjudications.R` | That the PI's rulings are in the log, and that they stay out of the agreement between reviewers |
 
 ### Variables, models and figures
 

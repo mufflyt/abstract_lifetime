@@ -27,7 +27,7 @@ outcome:
     the congress date, and never against a human no_match (PI decisions, 2026-09-05)
   human_no_match_overrides: yes; an AUTO no_match does not
   pre_congress_excluded: always; no classification or reviewer verdict overrides it
-  n_events: 162
+  n_events: 179
 time:
   origin: congress date
   censoring: administrative at the end of the search window

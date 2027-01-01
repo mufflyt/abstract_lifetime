@@ -155,8 +155,8 @@ test_that("the documented numerator and denominator agree with the dataset", {
   expect_equal(n_cohort, 957L)
   expect_equal(n_pending, 24L)
   expect_equal(n_evaluated, 933L)
-  expect_equal(n_published, 162L)
-  expect_equal(round(n_published / n_evaluated * 100, 1), 17.4)
+  expect_equal(n_published, 179L)
+  expect_equal(round(n_published / n_evaluated * 100, 1), 19.2)
 })
 
 test_that("aim1_publication_rate.csv agrees with the dataset it summarises", {
@@ -443,14 +443,22 @@ test_that("the numbers of the gold standard finding are still what the documents
 test_that("what the videos changed is told with the saved numbers (F27)", {
   flow <- read_csv(here::here("output", "flow_counts.csv"), show_col_types = FALSE)
   fad <- read_csv(fad_path, show_col_types = FALSE)
-  rate <- paste(sum(fad$final_published, na.rm = TRUE), "of",
-                sum(!is.na(fad$final_published)))
+  # FAILURE_MODES.md tells it as it was that day, the README as it is now.
+  that_day <- read_csv(here::here("docs", "results_before_rulings",
+                                  "aim1_publication_rate.csv"),
+                       show_col_types = FALSE)
+  that_day <- stats::setNames(that_day$value, that_day$metric)
+  rates <- c(
+    paste(that_day[["n_published"]], "of", that_day[["n_evaluated"]]),
+    paste(sum(fad$final_published, na.rm = TRUE), "of",
+          sum(!is.na(fad$final_published))))
   expect_equal(nrow(read_csv(here::here("data", "saved_inputs",
                                         "video_presentations.csv"),
                              show_col_types = FALSE)), 149L)
-  for (path in c(file.path(docs_dir, "FAILURE_MODES.md"), here::here("README.md"))) {
-    expect_match(text_of(path), rate, fixed = TRUE)
-    expect_match(text_of(path), "149", fixed = TRUE)
+  pages <- c(file.path(docs_dir, "FAILURE_MODES.md"), here::here("README.md"))
+  for (page in seq_along(pages)) {
+    expect_match(text_of(pages[page]), rates[page], fixed = TRUE)
+    expect_match(text_of(pages[page]), "149", fixed = TRUE)
   }
 })
 

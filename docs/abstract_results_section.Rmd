@@ -53,6 +53,8 @@ rate_headline_hi <- aim1_get("ci_upper")
 
 # PI rulings the decision log has not received. See technical appendix A27.
 source(here::here("R", "utils_pending_adjudications.R"))
+ruling_list <- readr::read_csv(here::here("docs", "pending_adjudications.csv"),
+                               show_col_types = FALSE)
 med_ttp <- ttp$value[ttp$metric == "median_months"]
 q1_ttp <- ttp$value[ttp$metric == "q1_months"]
 q3_ttp <- ttp$value[ttp$metric == "q3_months"]
@@ -234,7 +236,12 @@ n_pre_congress <- sum(!is.na(.fad$months_to_pub) & .fad$months_to_pub < 0, na.rm
 # ---- Who looked at the matches ---------------------------------------------
 decision_log <- readr::read_csv(
   here::here("output", "manual_review_decisions.csv"), show_col_types = FALSE)
-seen_by_people <- unique(decision_log$abstract_id[decision_log$reviewer != "AUTO"])
+# The answers of the reviewers themselves. The rulings came later and name
+# papers that the algorithm had not proposed.
+review_answers <- keep_independent_reviews(decision_log, verbose = FALSE) |>
+  dplyr::filter(reviewer != "AUTO") |>
+  dplyr::slice_max(review_timestamp, n = 1, with_ties = FALSE, by = "abstract_id")
+seen_by_people <- review_answers$abstract_id
 evaluated <- .fad |>
   dplyr::filter(!is.na(final_published)) |>
   dplyr::mutate(
@@ -260,10 +267,11 @@ seen_text <- function(is_early) {
   one_period <- seen_all[seen_all$early == is_early, ]
   sprintf("%d of %d", one_period$seen, one_period$n)
 }
-people_answers <- .fad |>
-  dplyr::filter(abstract_id %in% seen_by_people,
-                manual_decision %in% c("match", "no_match")) |>
-  dplyr::summarise(accepted = sum(manual_decision == "match"), n = dplyr::n(),
+people_answers <- review_answers |>
+  dplyr::select(abstract_id, answer = manual_decision) |>
+  dplyr::inner_join(.fad, by = "abstract_id") |>
+  dplyr::filter(answer %in% c("match", "no_match")) |>
+  dplyr::summarise(accepted = sum(answer == "match"), n = dplyr::n(),
                    .by = "classification")
 accepted_text <- function(class_name) {
   one_class <- people_answers[people_answers$classification == class_name, ]
@@ -306,18 +314,17 @@ rate_2018 <- pub_yr[pub_yr$congress_year == 2018, ]
 # The wording of the discussion rests on these. If one fails, the results have
 # changed and the text has to be read again.
 stopifnot(
-  rate_headline > 100 / 6.5, rate_headline < 100 / 5.5,
+  rate_headline > 100 / 5.5, rate_headline < 100 / 4.5,
   rate_headline_hi < 35.1, rate_2018$rate < 35.1,
   period_published("early") / period_n("early") <
     period_published("late") / period_n("late"),
   chance_sentences$clear_difference[
-    chance_sentences$predictor %in% c("is_rct", "is_us_based", "gender_unified")],
+    chance_sentences$predictor %in% c("is_rct", "gender_unified")],
   !chance_sentences$clear_difference[
-    chance_sentences$predictor %in% c("is_academic", "is_multicenter")],
+    chance_sentences$predictor %in% c("is_academic", "is_us_based", "is_multicenter")],
   clear_count("is_rctTRUE") == n_congresses,
-  # Randomized design is the only one that is clear in every analysis.
-  sum(vapply(unique(left_out$term), clear_count, numeric(1)) == n_congresses) == 1,
-  year_p("is_us_basedTRUE") < 0.05, year_p("gender_unifiedmale") > 0.05,
+  clear_count("gender_unifiedmale") == n_congresses,
+  year_p("is_rctTRUE") < 0.05, year_p("gender_unifiedmale") > 0.05,
   bias$rate[bias$result_positivity == "positive"] <
     bias$rate[bias$result_positivity == "negative"])
 ```
@@ -326,7 +333,7 @@ stopifnot(
 
 `r if (pending$n_pending_matches > 0) sprintf("**Draft note, to be removed before submission.** The results below describe the committed decision log. The principal investigator has since ruled that %d further abstracts are matches. They are pending entry, and with them the publication rate becomes %d of %s (%.1f%%, 95%% CI %.1f-%.1f). Every figure that rests on the published set, including time to publication and both regression models, has to be regenerated once they are in.", pending$n_pending_matches, pending$n_published_projected, format(pending$n_evaluated, big.mark = ","), pending$rate_projected, pending$ci_lower_projected, pending$ci_upper_projected)`
 
-**Still to add before submission:** the author list and affiliations, the ethics determination, funding and conflicts of interest, a statement on the use of artificial intelligence, the STROBE checklist, and a check of the matching by a person who does not see the algorithm's answers.
+**Still to do before submission:** the rulings on the further matches that a repaired search found, the author list and affiliations, the ethics determination, funding and conflicts of interest, a statement on the use of artificial intelligence, the STROBE checklist, and a check of the matching by a person who does not see the algorithm's answers.
 
 ## Abstract
 
@@ -340,9 +347,9 @@ stopifnot(
 
 **Interventions:** None.
 
-**Measurements and Main Results:** We searched PubMed and four other databases for a full paper from each presentation, scored each candidate by computer, and had reviewers decide on uncertain matches, mostly for the congresses from 2018 on. Of `r n_evaluated_total` presentations with a settled outcome, `r n_published_total` were published (`r rate_headline`%, 95% CI `r rate_headline_lo`-`r rate_headline_hi`), after a median of `r med_ttp` months (interquartile range `r q1_ttp`-`r q3_ttp`). The rate was `r wilson_text(period_published("late"), period_n("late"))` for 2018 to 2023, where reviewers checked nearly every presentation, and `r wilson_text(period_published("early"), period_n("early"))` for 2012 to 2017, where they checked few. `r say("is_rct")` `r say("is_us_based")` The difference between abstracts with a male and a female first author was not clear once congress year was taken into account.
+**Measurements and Main Results:** We searched PubMed and four other databases for a full paper from each presentation, scored each candidate by computer, and had reviewers decide on uncertain matches, mostly for the congresses from 2018 on. Of `r n_evaluated_total` presentations with a settled outcome, `r n_published_total` were published (`r rate_headline`%, 95% CI `r rate_headline_lo`-`r rate_headline_hi`), after a median of `r med_ttp` months (interquartile range `r q1_ttp`-`r q3_ttp`). The rate was `r wilson_text(period_published("late"), period_n("late"))` for 2018 to 2023, where reviewers checked nearly every presentation, and `r wilson_text(period_published("early"), period_n("early"))` for 2012 to 2017, where they checked few. `r say("is_rct")` `r say("gender_unified")` This second difference was weaker when congress year was taken into account.
 
-**Conclusion:** We found a full paper for about one in six oral presentations at the AAGL Global Congress. Our search probably missed papers, above all for the older congresses, so the true rate for these presentations is probably higher. Randomized trials were published more often than other studies, and most of them still had no full paper that we could find.
+**Conclusion:** We found a full paper for about one in five oral presentations at the AAGL Global Congress. Our search probably missed papers, above all for the older congresses, so the true rate for these presentations is probably higher. Randomized trials were published more often than other studies, and most of them still had no full paper that we could find.
 
 ## Introduction
 
@@ -372,7 +379,7 @@ We searched from each congress to April 2026, which gave `r round(followup_max, 
 
 Each candidate paper was scored on the likeness of title and text, first, last and other authors, journal, keywords and date. A match was **definite** (score of 7 or more), **probable** (3 to 7) or **possible** (3 or more, but without enough likeness in title or text, or tied with another paper). A paper could not match on its authors alone. The supplement gives the searches and the scores in full.
 
-Reviewers decided whether the best candidate was the full paper of the abstract. They saw the score and the proposed answer while deciding. We report how often they accepted a match in each class and how often two reviewers of the same abstract agreed. Because the reviewers were not blinded and did not see a random sample, these figures do not measure sensitivity or specificity.
+Reviewers decided whether the best candidate was the full paper of the abstract. They saw the score and the proposed answer while deciding. We report how often they accepted a match in each class and how often two reviewers of the same abstract agreed. Because the reviewers were not blinded and did not see a random sample, these figures do not measure sensitivity or specificity. Later, papers were found for `r nrow(ruling_list)` abstracts that reviewers had marked as having none. The principal investigator judged these, knowing the earlier answers, and accepted `r sum(ruling_list$ruling == "match")`. They count for the outcome and not for the agreement between reviewers.
 
 ### Outcomes
 
@@ -414,7 +421,7 @@ Subspecialty was known for `r sub_spec$availability_among_published[1]`% of the 
 
 ## Discussion
 
-We found a full paper for `r n_published_total` of `r n_evaluated_total` oral presentations from `r n_congresses` AAGL Global Congresses, or `r rate_headline`%, after a median of `r med_ttp` months. Randomized trials were published more often than other studies. That result held whichever congress we left out. No other characteristic did.
+We found a full paper for `r n_published_total` of `r n_evaluated_total` oral presentations from `r n_congresses` AAGL Global Congresses, or `r rate_headline`%, after a median of `r med_ttp` months. Randomized trials were published more often than other studies, and that result held in every analysis.
 
 **Our rate is lower than in earlier studies.** The closest comparison is with Fitzsimmons and colleagues, who found papers for 35.1% of the 2018 AAGL oral abstracts by November 2023.[@fitzsimmons2025] For the same congress we found `r rate_2018$n_published` of `r rate_2018$n` (`r sprintf("%.1f", rate_2018$rate)`%), with more than two further years of follow-up. They studied all 205 oral abstracts and searched by hand in PubMed, EMBASE and Google Scholar. We studied the first part of the program and searched by computer first. They did not say how they treated videos or papers that appeared before the meeting. We left videos out and did not count such papers. The gap may come from any of these differences, but papers that our search missed are a likely part of it. Other societies report more: 73.8% of oral abstracts for the American Urogynecologic Society in 2018,[@fitzsimmons2025] 64.9% for the same society in 2019,[@sarker2025] 53% to 86% for the Society of Gynecologic Oncology,[@fitzsimmons2025; @chua2023; @sarker2025; @milki2021] and 43% to 82% for the Society of Gynecologic Surgeons.[@fitzsimmons2025; @propst2015] Fitzsimmons and colleagues used one method for all four societies, and AAGL was still the lowest. A lower rate at AAGL is therefore unlikely to come from our method alone.
 
@@ -424,7 +431,7 @@ We found a full paper for `r n_published_total` of `r n_evaluated_total` oral pr
 
 **Randomized design is the most reliable finding.** `r say("is_rct")` The Cochrane review and the 2018 study of gynecologic surgery societies found the same direction.[@scherer2018; @fitzsimmons2025] Trials did not reach print sooner. Abstracts with one author were published `r curve_at(1)`% of the time and those with four `r curve_at(4)`%. Three earlier studies of gynecologic societies also found more publication with more authors.[@muffly2014; @muffly2016; @propst2015] Authors with a team may have more help with writing, but we did not measure that.
 
-**The other differences are less certain.** Abstracts from the United States were published less often than those from other countries. The difference remained when each congress had its own level, but it was clear in only `r clear_count("is_us_basedTRUE")` of `r n_congresses` analyses that left out one congress. Abstracts with a male first author were published less often, and that difference was no longer clear when each congress had its own level (p`r fmt_p(year_p("gender_unifiedmale"))`). Gender was mostly inferred from names. Academic affiliation made no clear difference here, although it did in other studies.[@scherer2018; @fitzsimmons2025; @propst2015] We read affiliation from short printed addresses, which may hide a real difference.
+**The other differences are less certain.** Abstracts with a male first author were published less often. The difference held whichever congress we left out, but it was weaker when each congress had its own level (p`r fmt_p(year_p("gender_unifiedmale"))`). Gender was mostly inferred from names, and we know of no reason for the difference that our data could test. Abstracts from the United States and from other countries were published at similar rates. Academic affiliation made no clear difference here, although it did in other studies.[@scherer2018; @fitzsimmons2025; @propst2015] We read affiliation from short printed addresses, which may hide a real difference.
 
 **We did not see more publication of positive results.** Papers followed `r bias_text("positive")` abstracts with positive conclusions and `r bias_text("negative")` with negative ones. The Cochrane review found that significant results were published more often.[@scherer2018] Few of our abstracts had negative conclusions, and a computer sorted them by their wording, so our data cannot rule out such a bias at AAGL.
 
@@ -446,6 +453,6 @@ We found a full paper for `r n_published_total` of `r n_evaluated_total` oral pr
 
 ## Conclusion
 
-We found a full paper for about one in six oral presentations at the AAGL Global Congress from `r yr_min` to `r yr_max`, and for about one in `r c("one", "two", "three", "four", "five")[round(period_n("late") / period_published("late"))]` from 2018 to 2023, where the search was checked most closely. For the presentations that we studied, both figures are probably too low, because papers were missed. Randomized trials were published more often than other studies, but most of them had no full paper that we could find. Results presented at the congress should be treated as preliminary until the full paper appears.
+We found a full paper for about one in five oral presentations at the AAGL Global Congress from `r yr_min` to `r yr_max`, and for about `r c("one", "two", "three", "four", "five")[round(10 * period_published("late") / period_n("late"))]` in ten from 2018 to 2023, where the search was checked most closely. For the presentations that we studied, both figures are probably too low, because papers were missed. Randomized trials were published more often than other studies, but most of them had no full paper that we could find. Results presented at the congress should be treated as preliminary until the full paper appears.
 
 ## References
