@@ -449,7 +449,7 @@ test_that("what the videos changed is told with the saved numbers (F27)", {
                        show_col_types = FALSE)
   that_day <- stats::setNames(that_day$value, that_day$metric)
   rates <- c(
-    paste(that_day[["n_published"]], "of", that_day[["n_evaluated"]]),
+    paste(that_day[["published"]], "of", that_day[["n_evaluated"]]),
     paste(sum(fad$final_published, na.rm = TRUE), "of",
           sum(!is.na(fad$final_published))))
   expect_equal(nrow(read_csv(here::here("data", "saved_inputs",

@@ -2867,7 +2867,12 @@ before_rulings <- read_csv(here("docs", "results_before_rulings", "aim1_publicat
 stopifnot(projection$n_pending_matches == 0)
 before_rulings |>
   inner_join(aim1_a27, by = "metric", suffix = c("_before", "_with")) |>
-  filter(metric %in% c("n_published", "n_evaluated", "publication_rate", "ci_lower", "ci_upper")) |>
+  mutate(quantity = recode(metric, published = "Published", n_evaluated = "Denominator",
+                           publication_rate = "Publication rate, %",
+                           ci_lower = "95% CI, lower end", ci_upper = "95% CI, upper end")) |>
+  filter(quantity != metric) |>
+  select(quantity, value_before, value_with) |>
+  arrange(match(quantity, c("Published", "Denominator"))) |>
   kable(col.names = c("quantity", "before the rulings", "with them"),
         caption = "The publication rate before and with the 17 matches")
 ```
