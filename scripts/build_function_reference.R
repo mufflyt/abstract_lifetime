@@ -32,6 +32,7 @@ shared_file_topics <- function() {
     "utils_publication_models" = "Chances, the congress year and a curve",
     "utils_chance_report" = "Sentences and figures for the Results section",
     "utils_source_chart" = "Which searches found the papers, as an UpSet chart",
+    "utils_senior_author" = "The senior author's experience",
     "utils_saved_inputs" = "What came from outside, saved for a rerun",
     "utils_reproduction" = "Comparing a rerun with the saved results",
     "utils_congresses" = "Congress dates",

@@ -50,7 +50,7 @@ html_cache <- fmt_cache(html_cache_n, "ScienceDirect HTML")
 This appendix tells how the study came to be as it is: what was tried, what was found
 wrong, and what was decided. It is **not** the place to look up how things are now. That
 is in the documents below, which are checked against the data. Where the two differ,
-**the document in `docs/` is right.** Sections A13 to A33 were written one after the
+**the document in `docs/` is right.** Sections A13 to A34 were written one after the
 other, so a later one can overrule an earlier one.
 
 Until 2027-01-01 the study still counted 149 abstracts that two reviewers had marked as
@@ -63,7 +63,7 @@ that this document computes do not. A33 says what changed.
 | The pipeline, the sources and the matching, as built in April 2026 | A1 to A12 |
 | Who is counted, and why | A13, A14, A18 to A20, A23, A25, A27 to A29, A33 |
 | The covariates | A15, A21, A22, A30 |
-| The models | A16, A26, A30, A31 |
+| The models | A16, A26, A30, A31, A34 |
 | Using the pipeline for other societies | A11 |
 | Running it again | A9, A29, A32 |
 
@@ -3293,3 +3293,53 @@ should be told both. The Methods say so, and the first analysis is kept in
 - **2012 to 2017 were not looked at.** A person has decided on 9 of those 572 abstracts.
   The title of AAGL2012_063 suggests a video.
 - **The review app** still shows the videos until it is deployed again.
+
+## A34. The Senior Author's Experience
+
+**Added 2027-01-02, on the PI's choice, after the results were known.**
+
+### A34.1 Where the idea comes from
+
+Eight studies of the same kind were read for ideas. One followed the 2018 talks of four
+gynecologic surgery societies, AAGL among them, and found more papers when the last author
+had a higher h-index (odds ratio 1.02 per point; Arch Gynecol Obstet 2025;311:723). None of
+the eight shares its analysis code.
+
+An h-index looked up today counts what came after the congress, and the paper itself. That
+alone would make published talks look as if they had more experienced authors. So
+`fetch_senior_author_papers()` counts only articles and reviews in PubMed from the years
+before the congress.
+
+### A34.2 What came out
+
+```{r a34-tables, echo=FALSE, message=FALSE}
+read_csv(here("output", "senior_author_chances.csv"), show_col_types = FALSE) |>
+  select(experience, chance_pct, conf_low_pct, conf_high_pct, abstracts_in_group) |>
+  kable(digits = 1,
+        col.names = c("papers before the congress", "chance, %", "from", "to", "abstracts"),
+        caption = "Chance of a full paper, the other characteristics held equal")
+read_csv(here("output", "senior_author_checks.csv"), show_col_types = FALSE) |>
+  kable(digits = c(NA, 2, 2, 2, 3, 0),
+        col.names = c("check", "odds ratio", "from", "to", "p", "abstracts"),
+        caption = "Odds ratio for about twice as many earlier papers")
+```
+
+The difference lies between five papers or fewer and more than five. It does not keep rising
+after that.
+
+### A34.3 How far to trust it
+
+- **Not clear for 2018 to 2023,** the congresses that people looked through. In 2012 to 2017
+  the papers were found by the computer alone, and it searches by the last author's name. A
+  prolific author's paper may simply be easier to find.
+- **Not clear among senior authors with at least one earlier paper.** OpenAlex can split one
+  person into two, so a count of 0 can be wrong.
+- **It does not change the result for randomized trials.**
+
+### A34.4 What was tried and left out
+
+- **Predicting publication by machine learning.** The logistic model tells published from
+  unpublished talks with an area under the curve of 0.62 after correction for optimism. A
+  study of spine surgery abstracts reached 0.69.
+- **Estimating the missed papers from the overlap of the searches** (capture-recapture). It
+  gave about 15 missed papers. The likely matches that wait for a ruling are already more.

@@ -42,6 +42,7 @@ steps <- c(
   "R/06d_model_stability.R",
   "R/06e_publication_models.R",
   "R/06f_publication_sources.R",
+  "R/06g_senior_author.R",
   "R/06b_missingness.R",
   "R/validation_gold_standard.R",
   "R/10_interrater.R",

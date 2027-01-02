@@ -1,7 +1,7 @@
 # Known limitations
 
 What to know before using a number from this study. Ordered by what it affects.
-The tags F1 to F27 refer to [FAILURE_MODES.md](FAILURE_MODES.md), and A1 to A33
+The tags F1 to F27 refer to [FAILURE_MODES.md](FAILURE_MODES.md), and A1 to A34
 to the [technical appendix](technical_appendix.Rmd).
 
 ---

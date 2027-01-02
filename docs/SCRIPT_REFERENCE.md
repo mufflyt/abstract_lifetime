@@ -4,8 +4,8 @@
 
 # Script reference
 
-85 scripts: 47 that `00_run_all.R` runs, in the order below, and 38 for other work.
-Another 34 files only define functions.
+87 scripts: 49 that `00_run_all.R` runs, in the order below, and 38 for other work.
+Another 35 files only define functions.
 
 The file names come from the scripts' headers, and
 `tests/testthat/test-script_docs.R` checks each header against the code. Run
@@ -112,6 +112,15 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Writes:** `data/processed/openalex_author_counts.csv`
 - **Needs:** network access to OpenAlex, and the openalexR package
 - **Run:** `Rscript R/02e_full_author_counts.R`
+
+### Step 2g: Senior Authors' Earlier Papers (OpenAlex)
+
+**`R/02g_senior_author_papers.R`**: count the senior author's earlier papers
+
+- **Reads:** `data/processed/abstracts_cleaned.csv`, `data/saved_inputs/senior_author_papers.csv` (when there is one)
+- **Writes:** `data/saved_inputs/senior_author_papers.csv`
+- **Needs:** network access to OpenAlex, and the openalexR package
+- **Run:** `Rscript R/02g_senior_author_papers.R`
 
 ### Step 3: PubMed Search
 
@@ -364,6 +373,15 @@ functions, see [FUNCTION_REFERENCE.md](FUNCTION_REFERENCE.md).
 - **Writes:** `output/publication_sources.csv`, `output/publication_source_combinations.csv`, `output/figures/publication_sources.{png,pdf,tiff}`
 - **Needs:** a row in `pubmed_search_hits.csv` for every paper counted as published. `scripts/update_saved_inputs.R` adds the missing ones
 - **Run:** `Rscript R/06f_publication_sources.R`
+
+### Step 6a5: The Senior Author's Experience
+
+**`R/06g_senior_author.R`**: publication by the senior author's experience
+
+- **Reads:** `output/final_analytical_dataset.csv`, `output/model_variable_screen.csv`, `data/saved_inputs/senior_author_papers.csv`
+- **Writes:** `output/senior_author_chances.csv`, `output/senior_author_checks.csv`, `output/senior_author_model.csv`, `output/figures/senior_author_experience.{png,pdf,tiff}`
+- **Needs:** the packages marginaleffects and lme4. Stops without them
+- **Run:** `Rscript R/06g_senior_author.R`
 
 ### Step 6b0: Missing-Data Analysis
 
@@ -719,6 +737,7 @@ Some of these change the sheet in which reviewers record their decisions.
 | `R/utils_reviewer_ids.R` | pseudonyms for the reviewers |
 | `R/utils_saved_inputs.R` | what came from outside, saved so that a rerun agrees |
 | `R/utils_scoring.R` | score a candidate paper against an abstract |
+| `R/utils_senior_author.R` | does the senior author's experience matter? |
 | `R/utils_source_chart.R` | an UpSet chart of the searches that found the papers |
 | `R/utils_states.R` | state and country from an affiliation |
 | `R/utils_text.R` | clean titles and author names, and compare them |

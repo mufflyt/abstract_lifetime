@@ -115,3 +115,7 @@ data/saved_inputs/video_presentations.csv,manual,CSV,the notes of two reviewers,
 output/flow_counts.csv,final,CSV,R/strobe_flowchart.R,docs,One box of the flow chart,box,yes,none,yes,Every number of Figure 1.
 output/publication_sources.csv,final,CSV,R/06f_publication_sources.R,docs,One published abstract,abstract_id,yes,none,yes,Which sources found its paper.
 output/publication_source_combinations.csv,final,CSV,R/06f_publication_sources.R,docs/technical_appendix.Rmd,One combination of sources,combination,yes,none,yes,The numbers of the UpSet chart.
+data/saved_inputs/senior_author_papers.csv,raw,CSV,R/02g_senior_author_papers.R,R/06g_senior_author.R,One abstract,abstract_id,no,OpenAlex,yes,"The OpenAlex id of the last author, and how many articles and reviews in PubMed that person had from before the year of the congress. Empty where OpenAlex does not know the person."
+output/senior_author_chances.csv,final,CSV,R/06g_senior_author.R,docs/abstract_results_section.Rmd,One group of senior authors,experience,yes,none,yes,Chance of publication by the senior author's earlier papers.
+output/senior_author_checks.csv,final,CSV,R/06g_senior_author.R,docs/abstract_results_section.Rmd,One setting,check,yes,none,yes,Odds ratio for twice as many earlier papers in five settings.
+output/senior_author_model.csv,final,CSV,R/06g_senior_author.R,docs,One model term,term,yes,none,yes,The logistic model with and without the senior author's earlier papers.

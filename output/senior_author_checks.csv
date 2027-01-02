@@ -1,0 +1,6 @@
+check,odds_ratio,conf_low,conf_high,p_value,n_abstracts
+All talks,1.10121,1.02048,1.18833,0.0130699,852
+A level for each congress,1.11716,1.0317,1.20969,0.00635986,852
+Only senior authors with earlier papers,1.0796,0.975133,1.19526,0.14021,679
+Congresses of 2012 to 2017,1.15207,1.01982,1.30147,0.022881,498
+Congresses of 2018 to 2023,1.05019,0.948647,1.1626,0.345234,354

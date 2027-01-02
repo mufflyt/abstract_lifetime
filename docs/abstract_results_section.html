@@ -564,9 +564,11 @@ multicenter conduct. We report its results as chances: the average
 predicted probability when every abstract is given each value of a
 characteristic and its other characteristics stay as they are. The
 number of authors entered as a curve, a choice made after seeing that a
-straight line did not fit. Reported funding was known for only 7
-abstracts and was left out. We repeated the model with a level for each
-congress and with each congress left out in turn. Cox regression
+straight line did not fit. In a further model, we included how many
+articles and reviews the last author had in PubMed before the year of
+the congress, as listed by OpenAlex. Reported funding was known for only
+7 abstracts and was left out. We repeated the model with a level for
+each congress and with each congress left out in turn. Cox regression
 compared time to publication, with abstracts that had no paper censored
 at the end of the search. Where a characteristic did not meet the
 proportional-hazards assumption, we stratified by it.</p>
@@ -639,6 +641,11 @@ difference was 6.7 percentage points (95% CI -4.5 to 17.8, p = 0.240).
 The odds ratios are in Table 3. When each congress was given its own
 level, the result for randomized trials held (OR 2.75, 95% CI 1.67-4.53,
 p&lt;0.001).</p>
+<p>Abstracts were published more often when the senior author had more
+earlier papers: 13.8% when there were none and 22.5% with more than 60
+(p = 0.013). This was not clear in two checks: only senior authors with
+earlier papers, and congresses of 2018 to 2023. This model covers the
+852 abstracts with a known senior author.</p>
 <p>In the Cox model, randomized design (HR 1.99, 95% CI 1.34-2.94,
 p=0.001) and inferred male first author (HR 0.65, 95% CI 0.47-0.89,
 p=0.007) were associated with time to publication. Country and number of
@@ -710,7 +717,11 @@ know of no reason for the difference that our data could test. Abstracts
 from the United States and from other countries were published at
 similar rates. Academic affiliation made no clear difference here,
 although it did in other studies.<span class="citation"><sup><a href="#ref-scherer2018">1</a>,<a href="#ref-fitzsimmons2025">5</a>,<a href="#ref-propst2015">10</a></sup></span> We read affiliation from
-short printed addresses, which may hide a real difference.</p>
+short printed addresses, which may hide a real difference. Talks with an
+experienced senior author were published more often, as in the 2018
+study.<span class="citation"><sup><a href="#ref-fitzsimmons2025">5</a></sup></span> We did not see this
+clearly in the later congresses, where reviewers checked nearly every
+presentation, and papers by prolific authors may be easier to find.</p>
 <p><strong>We did not see more publication of positive results.</strong>
 Papers followed 51 of 233 (21.9%) abstracts with positive conclusions
 and 15 of 48 (31.2%) with negative ones. The Cochrane review found that

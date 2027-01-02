@@ -202,6 +202,13 @@ n_gender_registry <- sum(.fad$gender_source %in% c("nppes", "npi"))
 # report_publication_chances() in R/06e_publication_models.R.
 chance_sentences <- readr::read_csv(
   here::here("output", "results_sentences.csv"), show_col_types = FALSE)
+# The senior author's experience, from R/06g_senior_author.R.
+source(here::here("R", "utils_senior_author.R"))
+senior_checks <- readr::read_csv(
+  here::here("output", "senior_author_checks.csv"), show_col_types = FALSE)
+senior_sentence <- write_senior_author_sentence(
+  readr::read_csv(here::here("output", "senior_author_chances.csv"),
+                  show_col_types = FALSE), senior_checks, verbose = FALSE)
 flow_counts <- readr::read_csv(here::here("output", "flow_counts.csv"),
                                show_col_types = FALSE)
 flow_box <- function(box_name) flow_counts$n[flow_counts$box == box_name]
@@ -387,7 +394,7 @@ An abstract counted as published when it had a definite match or a reviewer acce
 
 ### Statistical Analysis
 
-We give the publication rate with a Wilson 95% confidence interval and times as medians with interquartile ranges. A logistic regression model compared abstracts by randomized design, sample size, academic affiliation, country, number of authors, first-author gender and multicenter conduct. We report its results as chances: the average predicted probability when every abstract is given each value of a characteristic and its other characteristics stay as they are. The number of authors entered as a curve, a choice made after seeing that a straight line did not fit. Reported funding was known for only `r n_funded` abstracts and was left out. We repeated the model with a level for each congress and with each congress left out in turn. Cox regression compared time to publication, with abstracts that had no paper censored at the end of the search. Where a characteristic did not meet the proportional-hazards assumption, we stratified by it.
+We give the publication rate with a Wilson 95% confidence interval and times as medians with interquartile ranges. A logistic regression model compared abstracts by randomized design, sample size, academic affiliation, country, number of authors, first-author gender and multicenter conduct. We report its results as chances: the average predicted probability when every abstract is given each value of a characteristic and its other characteristics stay as they are. The number of authors entered as a curve, a choice made after seeing that a straight line did not fit. In a further model, we included how many articles and reviews the last author had in PubMed before the year of the congress, as listed by OpenAlex. Reported funding was known for only `r n_funded` abstracts and was left out. We repeated the model with a level for each congress and with each congress left out in turn. Cox regression compared time to publication, with abstracts that had no paper censored at the end of the search. Where a characteristic did not meet the proportional-hazards assumption, we stratified by it.
 
 We also gave the rate for definite matches alone, for definite and probable matches together, and at 12, 24, 36, and 48 months of follow-up, and compared positive with negative conclusions. A title counted as changed when its word overlap with the paper's title (Jaccard similarity) was below 0.7.
 
@@ -413,6 +420,8 @@ The median time from congress to publication was `r med_ttp` months (interquarti
 
 `r chance_paragraph` The odds ratios are in Table 3. When each congress was given its own level, the result for randomized trials held (OR `r sprintf("%.2f", year_rct$odds_ratio)`, 95% CI `r sprintf("%.2f", year_rct$conf_low)`-`r sprintf("%.2f", year_rct$conf_high)`, p`r fmt_p(year_rct$p_value)`).
 
+`r senior_sentence` This model covers the `r senior_checks$n_abstracts[1]` abstracts with a known senior author.
+
 In the Cox model, `r cox_sig_txt` were associated with time to publication. Country and number of authors were used as strata, because their effect changed over time.
 
 ### The Published Papers
@@ -431,7 +440,7 @@ We found a full paper for `r n_published_total` of `r n_evaluated_total` oral pr
 
 **Randomized design is the most reliable finding.** `r say("is_rct")` The Cochrane review and the 2018 study of gynecologic surgery societies found the same direction.[@scherer2018; @fitzsimmons2025] Trials did not reach print sooner. Abstracts with one author were published `r curve_at(1)`% of the time and those with four `r curve_at(4)`%. Three earlier studies of gynecologic societies also found more publication with more authors.[@muffly2014; @muffly2016; @propst2015] Authors with a team may have more help with writing, but we did not measure that.
 
-**The other differences are less certain.** Abstracts with a male first author were published less often. The difference held whichever congress we left out, but it was weaker when each congress had its own level (p`r fmt_p(year_p("gender_unifiedmale"))`). Gender was mostly inferred from names, and we know of no reason for the difference that our data could test. Abstracts from the United States and from other countries were published at similar rates. Academic affiliation made no clear difference here, although it did in other studies.[@scherer2018; @fitzsimmons2025; @propst2015] We read affiliation from short printed addresses, which may hide a real difference.
+**The other differences are less certain.** Abstracts with a male first author were published less often. The difference held whichever congress we left out, but it was weaker when each congress had its own level (p`r fmt_p(year_p("gender_unifiedmale"))`). Gender was mostly inferred from names, and we know of no reason for the difference that our data could test. Abstracts from the United States and from other countries were published at similar rates. Academic affiliation made no clear difference here, although it did in other studies.[@scherer2018; @fitzsimmons2025; @propst2015] We read affiliation from short printed addresses, which may hide a real difference. Talks with an experienced senior author were published more often, as in the 2018 study.[@fitzsimmons2025] We did not see this clearly in the later congresses, where reviewers checked nearly every presentation, and papers by prolific authors may be easier to find.
 
 **We did not see more publication of positive results.** Papers followed `r bias_text("positive")` abstracts with positive conclusions and `r bias_text("negative")` with negative ones. The Cochrane review found that significant results were published more often.[@scherer2018] Few of our abstracts had negative conclusions, and a computer sorted them by their wording, so our data cannot rule out such a bias at AAGL.
 

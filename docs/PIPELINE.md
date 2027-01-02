@@ -28,6 +28,7 @@ The steps marked ● are the ones that `reproduce.R` runs.
 | 2f ● | `02f_restore_fetched_fields.R` | Puts the saved texts back where they cannot be fetched today | |
 | 2d ● | `02d_rederive_predictors.R` | Works out design, sample size, location and so on | 682 abstracts with text, 50 columns each |
 | 2e | `02e_full_author_counts.R` | Counts all authors, because the listing stops at five | |
+| 2g | `02g_senior_author_papers.R` | Counts the papers each senior author had before the congress | |
 | 3, 3b, 3c | `03_search_pubmed.R`, `03b_search_crossref.R`, `03c_doi_chain_search.R` | Search five indexes for papers | 65,697 pairs of abstract and paper |
 | 4 | `04_score_matches.R` | Scores every pair and picks the best | one class per abstract |
 | 5 ● | `05_adjudicate.R` | Attaches the chosen paper, lists what people must review | 243 abstracts to review |
@@ -35,7 +36,7 @@ The steps marked ● are the ones that `reproduce.R` runs.
 | 5b to 5h8 | `09*.R` and `10*.R`, [listed below](#5b-to-5h8-authors-and-papers) | Add publication types, citations and author details | 88 columns per abstract |
 | 5i ● | `09e_fidelity_checks.R` | Compares each abstract with its paper | a description that nothing else uses |
 | 6 ● | `06_analyze_results.R` | Decides what was published, fits the main models | **179 of 933 published** |
-| 6a2 to 6c ● | `06d_model_stability.R`, `06e_publication_models.R`, `06f_publication_sources.R`, `06b_missingness.R`, `validation_gold_standard.R`, `10_interrater.R` | Chances, robustness, sources, missing data, validation, agreement | tables in `output/` |
+| 6a2 to 6c ● | `06d_model_stability.R`, `06e_publication_models.R`, `06f_publication_sources.R`, `06g_senior_author.R`, `06b_missingness.R`, `validation_gold_standard.R`, `10_interrater.R` | Chances, robustness, sources, missing data, validation, agreement | tables in `output/` |
 | 7, 8, 8b ● | `07_make_tables.R`, `08_make_figures.R`, `strobe_flowchart.R` | Tables, figures and the flow chart | `output/tables/`, `output/figures/` |
 | 9 | `deploy.R` | Refreshes the review app's data | |
 | 10 | `06c_session_snapshot.R` | Records the R version and the packages | |
@@ -179,6 +180,13 @@ For every step: what goes **in**, what happens to it, and what comes **out**.
   by the abstract's DOI, and saves it in `data/processed/openalex_author_counts.csv`.
   Step 6 uses it for the 335 lists that were cut.
 
+### 2g. `R/02g_senior_author_papers.R`: the senior author's earlier papers
+
+- Asks OpenAlex who the last author of each abstract is, and how many articles and reviews
+  that person had in PubMed from the years before the congress. Saved in
+  `data/saved_inputs/senior_author_papers.csv`, so a rerun asks nothing. Only step 6a5
+  uses it.
+
 ### 3. `R/03_search_pubmed.R`: search PubMed, six ways
 
 - **In**: `abstracts_cleaned.csv`; resume state in
@@ -269,6 +277,7 @@ far each value can be trusted.
 | 6a2 | `R/06d_model_stability.R` | Do the findings hold in other samples? | `model_predictor_stability.csv`, `model_leave_one_congress_out.csv` |
 | 6a3 | `R/06e_publication_models.R` | What is the chance of a paper in each group? | `publication_chances.csv`, `congress_year_model.csv`, `author_count_curve.csv`, `results_sentences.csv`, two figures |
 | 6a4 | `R/06f_publication_sources.R` | Which searches found the papers? | `publication_sources.csv`, `publication_source_combinations.csv`, the UpSet chart |
+| 6a5 | `R/06g_senior_author.R` | Does the senior author's experience go with publication? | `senior_author_chances.csv`, `senior_author_checks.csv`, `senior_author_model.csv`, one figure |
 | 6b0 | `R/06b_missingness.R` | What is missing, and do the unresolved abstracts differ? | `missingness_*`, `unresolved_vs_evaluated.csv` |
 | 6b | `R/validation_gold_standard.R` | How does the matching compare with another search, on 50 abstracts, 44 of them in the study? | `validation_metrics.csv` |
 | 6c | `R/10_interrater.R` | How often do two reviewers agree? | `interrater_agreement.csv` |

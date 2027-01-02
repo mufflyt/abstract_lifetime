@@ -88,6 +88,7 @@ The tags F1, F5 and F26 refer to [FAILURE_MODES.md](FAILURE_MODES.md).
 | `test-video_exclusion.R` | That the 149 abstracts marked as videos are left out everywhere, which sets the cohort of 957, and that the flow chart adds up |
 | `test-cycle21_id_integrity.R` | `abstract_id`, the key that joins every file |
 | `test-cycle11_authors_and_queue.R` | Author lists cut at five names, and the list of abstracts to review |
+| `test-senior_author.R` | That only papers from before the congress count, that an unknown author is not counted as inexperienced, and that the sentence names every check that does not support it |
 | `test-author_counts.R` | The full author counts from OpenAlex, and that they replace only the lists that were cut |
 | `test-cycle15_backfill_contract.R` | The step that fetches missing abstract text from PubMed |
 | `test-utils_acquisition.R` | That a supplement PDF is the right file before it is used |

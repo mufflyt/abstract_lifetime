@@ -1,5 +1,13 @@
 # NEWS
 
+## 2027-01-02 - does it help to have an experienced senior author?
+
+A little, perhaps. We counted how many papers each talk's last author had before the
+congress. With five or fewer, about 13 of every 100 talks became a paper. With more than
+five, about 23 did. But most of that comes from the older congresses. For 2018 to 2023, where
+people checked nearly every talk, the difference could be chance. We report it with that
+caution, and randomized trials remain the one finding that held in every check.
+
 ## 2027-01-01 - seventeen more papers, and the rate is 19.2%
 
 In December we went back to 29 talks that had been marked as never published, because a

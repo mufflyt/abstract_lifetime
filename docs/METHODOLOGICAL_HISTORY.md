@@ -4,7 +4,7 @@ Chronological record of the corrections that changed the reported numbers, so
 that the Methods documentation does not have to carry a changelog.
 
 Sources: git history (`git log --date=short`), `CHANGELOG.md`, `NEWS.md`,
-technical appendix sections A12 to A33, and the diffs themselves. Where a
+technical appendix sections A12 to A34, and the diffs themselves. Where a
 quantitative impact was never measured, this document says so rather than
 estimating one.
 
