@@ -449,7 +449,9 @@ itself. So this counts the last author's articles and reviews in PubMed from the
 before the congress, as OpenAlex lists them.
 
 The model holds `log2(1 + papers)`, so its odds ratio is for about twice as many papers.
-852 of the 901 abstracts of the main model have a known senior author.
+It covers 852 of the 933 evaluated abstracts. Left out are 53 whose senior author's earlier
+papers are unknown, and 28 more without the first author's gender (19) or an affiliation (9),
+which the main model needs too.
 
 | Check | odds ratio (95% CI) | p | n |
 |---|---:|---:|---:|

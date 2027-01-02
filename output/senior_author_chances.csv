@@ -1,6 +1,6 @@
-experience,chance_pct,conf_low_pct,conf_high_pct,abstracts_in_group,n_abstracts
-None,13.7771,8.45975,19.0944,173,852
-1 to 5,12.9594,7.56715,18.3517,154,852
-6 to 20,24.4078,18.7359,30.0796,212,852
-21 to 60,22.9544,16.316,29.5928,148,852
-More than 60,22.4595,15.9383,28.9807,165,852
+experience,chance_pct,conf_low_pct,conf_high_pct,abstracts_in_group,n_abstracts,n_evaluated,n_senior_unknown,n_other_missing
+None,13.7771,8.45975,19.0944,173,852,933,53,28
+1 to 5,12.9594,7.56715,18.3517,154,852,933,53,28
+6 to 20,24.4078,18.7359,30.0796,212,852,933,53,28
+21 to 60,22.9544,16.316,29.5928,148,852,933,53,28
+More than 60,22.4595,15.9383,28.9807,165,852,933,53,28

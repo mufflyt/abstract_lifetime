@@ -38,8 +38,8 @@ evaluated_abstracts <- read_csv(here("output", "final_analytical_dataset.csv"),
   mutate(log_sample_size = log1p(coalesce(sample_size, 0))) |>
   left_join(senior_papers, by = "abstract_id", relationship = "one-to-one")
 cli_alert_info("Input: {nrow(evaluated_abstracts)} evaluated abstracts, \\
-  {sum(is.na(evaluated_abstracts$papers_before_congress))} without a known \\
-  senior author")
+  {sum(is.na(evaluated_abstracts$papers_before_congress))} whose senior \\
+  author's earlier papers are unknown")
 
 # The same terms as 06: a fixed core, and what its screen kept.
 variable_screen <- read_csv(here("output", "model_variable_screen.csv"),

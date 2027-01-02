@@ -206,9 +206,10 @@ chance_sentences <- readr::read_csv(
 source(here::here("R", "utils_senior_author.R"))
 senior_checks <- readr::read_csv(
   here::here("output", "senior_author_checks.csv"), show_col_types = FALSE)
-senior_sentence <- write_senior_author_sentence(
-  readr::read_csv(here::here("output", "senior_author_chances.csv"),
-                  show_col_types = FALSE), senior_checks, verbose = FALSE)
+senior_chances <- readr::read_csv(
+  here::here("output", "senior_author_chances.csv"), show_col_types = FALSE)
+senior_sentence <- write_senior_author_sentence(senior_chances, senior_checks,
+                                                verbose = FALSE)
 flow_counts <- readr::read_csv(here::here("output", "flow_counts.csv"),
                                show_col_types = FALSE)
 flow_box <- function(box_name) flow_counts$n[flow_counts$box == box_name]
@@ -420,7 +421,7 @@ The median time from congress to publication was `r med_ttp` months (interquarti
 
 `r chance_paragraph` The odds ratios are in Table 3. When each congress was given its own level, the result for randomized trials held (OR `r sprintf("%.2f", year_rct$odds_ratio)`, 95% CI `r sprintf("%.2f", year_rct$conf_low)`-`r sprintf("%.2f", year_rct$conf_high)`, p`r fmt_p(year_rct$p_value)`).
 
-`r senior_sentence` This model covers the `r senior_checks$n_abstracts[1]` abstracts with a known senior author.
+`r senior_sentence` This model covers `r senior_chances$n_abstracts[1]` of the `r senior_chances$n_evaluated[1]` abstracts. The senior author's earlier papers were unknown for `r senior_chances$n_senior_unknown[1]`, and the first author's gender or affiliation for `r senior_chances$n_other_missing[1]` more.
 
 In the Cox model, `r cox_sig_txt` were associated with time to publication. Country and number of authors were used as strata, because their effect changed over time.
 

@@ -119,6 +119,25 @@ test_that("unknown experience leaves the model, and is not counted as none", {
   expect_equal(effect$chances$abstracts_in_group[1], 110)
 })
 
+test_that("every talk that is left out has its reason in the note", {
+  # 2027-01-02: the note blamed the senior author for talks that were left out
+  # because the first author's gender or affiliation was missing.
+  with_gaps <- study
+  with_gaps$papers_before_congress[1:50] <- NA
+  with_gaps$is_rct[41:70] <- NA
+  chances <- estimate_senior_author_effect(with_gaps, "is_rct",
+                                           verbose = FALSE)$chances
+  expect_equal(chances$n_evaluated[1], 800)
+  expect_equal(chances$n_senior_unknown[1], 50)
+  expect_equal(chances$n_other_missing[1], 20)
+  expect_equal(chances$n_abstracts[1] + 50 + 20, 800)
+  note <- draw_senior_author_figure(
+    chances, missing_traits = "study design", verbose = FALSE)$labels$caption
+  expect_match(note, "730 of 800 talks", fixed = TRUE)
+  expect_match(note, "50 whose senior author's earlier papers are", fixed = TRUE)
+  expect_match(note, "20 whose study design is unknown", fixed = TRUE)
+})
+
 test_that("the sentence says when the finding is not firm", {
   effect <- estimate_senior_author_effect(study, "is_rct", verbose = FALSE)
   firm <- write_senior_author_sentence(effect$chances, effect$checks,

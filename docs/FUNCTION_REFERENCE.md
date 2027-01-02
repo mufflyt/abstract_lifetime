@@ -530,7 +530,7 @@ Looks up each abstract in OpenAlex by its DOI, takes the last author, and counts
 
 Adds the senior author's earlier papers to the logistic model.
 
-- **Returns:** A list of three tibbles. `chances`: one row per group, in percent.
+- **Returns:** A list of three tibbles. `chances`: one row per group, in percent, with how many abstracts were left out because the senior author's papers (`n_senior_unknown`) or only another value (`n_other_missing`) are unknown.
 - **Used by:** `R/06g_senior_author.R`
 - **Source:** `R/utils_senior_author.R`, with 3 worked examples
 
@@ -542,7 +542,7 @@ Says what the chance was without and with experience.
 - **Used by:** `R/06g_senior_author.R`, `docs/abstract_results_section.Rmd`
 - **Source:** `R/utils_senior_author.R`, with 3 worked examples
 
-**`draw_senior_author_figure(chances, verbose)`**
+**`draw_senior_author_figure(chances, missing_traits, verbose)`**
 
 The chance of a full paper for five groups of senior authors, by the number of papers they had before the congress, with the number of abstracts in each.
 

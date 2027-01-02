@@ -3324,6 +3324,9 @@ read_csv(here("output", "senior_author_checks.csv"), show_col_types = FALSE) |>
         caption = "Odds ratio for about twice as many earlier papers")
 ```
 
+These are 852 of the 933 evaluated abstracts. For 53 the senior author's earlier papers are
+unknown, and for 28 more the first author's gender (19) or affiliation (9).
+
 The difference lies between five papers or fewer and more than five. It does not keep rising
 after that.
 

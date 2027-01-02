@@ -203,7 +203,10 @@ check_senior_effect <- function(model_rows, predictors, check_name) {
 #' @param verbose Logical scalar. Print the progress to the console. Defaults to
 #'   \code{TRUE}.
 #'
-#' @return A list of three tibbles. \code{chances}: one row per group, in percent.
+#' @return A list of three tibbles. \code{chances}: one row per group, in percent,
+#'   with how many abstracts were left out because the senior author's papers
+#'   (\code{n_senior_unknown}) or only another value (\code{n_other_missing}) are
+#'   unknown.
 #'   \code{checks}: one row per setting. \code{model}: one row per term, with
 #'   \code{odds_ratio_without} from the same abstracts.
 #'
@@ -267,7 +270,10 @@ estimate_senior_author_effect <- function(abstract_table, predictors,
     dplyr::left_join(
       dplyr::count(known, experience, name = "abstracts_in_group"),
       by = "experience") |>
-    dplyr::mutate(n_abstracts = nrow(known))
+    dplyr::mutate(
+      n_abstracts = nrow(known), n_evaluated = nrow(abstract_table),
+      n_senior_unknown = sum(is.na(abstract_table$papers_before_congress)),
+      n_other_missing = n_evaluated - n_abstracts - n_senior_unknown)
 
   by_congress <- fit_congress_year_model(
     known, c(predictors, "log2_papers"), verbose = FALSE) |>
@@ -392,15 +398,19 @@ write_senior_author_sentence <- function(chances, checks, alpha = 0.05,
 #'
 #' @description
 #' The chance of a full paper for five groups of senior authors, by the number of
-#' papers they had before the congress, with the number of abstracts in each.
+#' papers they had before the congress, with the number of abstracts in each. The
+#' note says how many abstracts are left out, and why.
 #'
 #' @param chances Data frame from \code{estimate_senior_author_effect()$chances}.
+#' @param missing_traits Character scalar. In words, the other characteristics
+#'   that are unknown for the abstracts in \code{n_other_missing}. Defaults to
+#'   those of the AAGL study.
 #' @param verbose Logical scalar. Print what is drawn to the console. Defaults to
 #'   \code{TRUE}.
 #'
 #' @return A ggplot object.
 #'
-#' @importFrom assertthat assert_that has_name is.flag
+#' @importFrom assertthat assert_that has_name is.flag is.string
 #' @importFrom dplyr mutate
 #' @importFrom ggplot2 aes element_blank element_line geom_linerange geom_point
 #' @importFrom ggplot2 geom_text ggplot labs scale_y_continuous theme
@@ -409,31 +419,39 @@ write_senior_author_sentence <- function(chances, checks, alpha = 0.05,
 #' groups <- data.frame(
 #'   experience = c("None", "1 to 5", "6 to 20"), chance_pct = c(12, 14, 23),
 #'   conf_low_pct = c(8, 9, 18), conf_high_pct = c(17, 20, 29),
-#'   abstracts_in_group = c(179, 157, 221), n_abstracts = 557)
+#'   abstracts_in_group = c(179, 157, 221), n_abstracts = 557,
+#'   n_evaluated = 600, n_senior_unknown = 30, n_other_missing = 13)
 #'
 #' # 1. An ordinary ggplot object.
-#' figure <- draw_senior_author_figure(chances = groups, verbose = FALSE)
+#' figure <- draw_senior_author_figure(
+#'   chances = groups, missing_traits = "first author's gender",
+#'   verbose = FALSE)
 #' inherits(figure, "ggplot")
 #' #> [1] TRUE
 #'
 #' # 2. The groups stay in their order, with their size below.
 #' levels(draw_senior_author_figure(
-#'   chances = groups, verbose = FALSE)$data$axis_label)
+#'   chances = groups, missing_traits = "first author's gender",
+#'   verbose = FALSE)$data$axis_label)
 #' #> [1] "None\n(179)"    "1 to 5\n(157)"  "6 to 20\n(221)"
 #'
-#' # 3. The note under the figure gives the number of abstracts.
+#' # 3. The note under the figure says who is left out.
 #' draw_senior_author_figure(
-#'   chances = transform(groups, n_abstracts = 1557),
+#'   chances = groups, missing_traits = "first author's gender",
 #'   verbose = FALSE)$labels$caption |>
-#'   substr(1, 50)
-#' #> [1] "1,557 abstracts presented at the AAGL congress, 20"
+#'   substr(106, 160)
+#' #> [1] "unknown, and 13 whose first author's gender is unknown."
 #' @export
-draw_senior_author_figure <- function(chances, verbose = TRUE) {
+draw_senior_author_figure <- function(
+    chances, missing_traits = "first author's gender or affiliation",
+    verbose = TRUE) {
   assertthat::assert_that(is.data.frame(chances))
   assertthat::assert_that(assertthat::has_name(
     chances, c("experience", "chance_pct", "conf_low_pct", "conf_high_pct",
-               "abstracts_in_group", "n_abstracts")))
-  assertthat::assert_that(assertthat::is.flag(verbose))
+               "abstracts_in_group", "n_abstracts", "n_evaluated",
+               "n_senior_unknown", "n_other_missing")))
+  assertthat::assert_that(assertthat::is.string(missing_traits),
+                          assertthat::is.flag(verbose))
   say_senior_author(verbose, "drawing %d groups", nrow(chances))
   labels_in_order <- sprintf("%s\n(%d)", chances$experience,
                              as.integer(chances$abstracts_in_group))
@@ -460,9 +478,13 @@ draw_senior_author_figure <- function(chances, verbose = TRUE) {
                  "(number of abstracts in brackets)"),
       y = "Chance of becoming a full paper",
       caption = sprintf(
-        paste("%s abstracts presented at the AAGL congress, 2012 to 2023, with",
-              "a known senior author."),
-        format(chances$n_abstracts[1], big.mark = ","))) +
+        paste0("%s of %s talks at the AAGL congress, 2012 to 2023. Left out: %d ",
+               "whose senior author's earlier papers are\nunknown, and %d whose ",
+               "%s is unknown."),
+        format(chances$n_abstracts[1], big.mark = ","),
+        format(chances$n_evaluated[1], big.mark = ","),
+        as.integer(chances$n_senior_unknown[1]),
+        as.integer(chances$n_other_missing[1]), missing_traits)) +
     journal_look() +
     ggplot2::theme(
       panel.grid.major.x = ggplot2::element_blank(),
