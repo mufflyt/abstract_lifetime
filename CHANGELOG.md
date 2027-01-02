@@ -13,6 +13,16 @@ they describe. `NEWS.md` carries the same history with fuller narrative, and
 149 videos in the study, and 162 of 933 (17.4%) before 17 rulings were entered the same day.
 The papers that the later searches found still wait for rulings.
 
+### Added: the senior author's experience
+
+- `R/02g_senior_author_papers.R` counts the papers that each abstract's last author had in
+  PubMed before the congress, and `R/06g_senior_author.R` adds that to the logistic model,
+  beside the main one. 13.8% of talks became a paper when the senior author had no earlier
+  paper, and 22.5% with more than 60 (p = 0.013). Not clear for 2018 to 2023 alone
+  (p = 0.35). Randomized trials: unchanged (appendix A34).
+- New functions: `fetch_senior_author_papers()`, `estimate_senior_author_effect()`,
+  `write_senior_author_sentence()` and `draw_senior_author_figure()`.
+
 ### Changed: the 17 matches of 2026-12-25 are entered
 
 - **17 abstracts that the principal investigator ruled published are now counted**

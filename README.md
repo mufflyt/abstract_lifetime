@@ -179,7 +179,7 @@ the three tables below.
 | Where do gender and affiliation come from? | [AUTHOR_ENRICHMENT](docs/AUTHOR_ENRICHMENT.md) |
 | Which models were fitted? | [STATISTICAL_ANALYSIS](docs/STATISTICAL_ANALYSIS.md) |
 | Which file does a number come from? | [RESULTS_PROVENANCE](docs/RESULTS_PROVENANCE.md) |
-| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A33 |
+| What is the detailed evidence? | [technical_appendix.Rmd](docs/technical_appendix.Rmd), sections A1 to A34 |
 
 **The code and the data**
 

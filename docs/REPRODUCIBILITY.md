@@ -40,6 +40,7 @@ Text has to be identical.
 | `data/saved_inputs/linked_papers.csv` | PubMed | PubMed corrects its records. One credited paper has since changed its first author and its date |
 | `data/saved_inputs/pubmed_search_hits.csv` | PubMed, repeated on 2027-01-01 | The original record was lost (F2) |
 | `data/processed/openalex_author_counts.csv` | OpenAlex | It adds authors over time |
+| `data/saved_inputs/senior_author_papers.csv` | OpenAlex, on 2027-01-02 | It keeps sorting its authors, so a later count can differ |
 | `output/manual_review_decisions.csv` | Three reviewers | People decided them |
 | `data/saved_inputs/video_presentations.csv` | The notes of two reviewers in the decision log | The 149 abstracts they marked as videos, which the cohort leaves out |
 | The author columns of `output/abstracts_with_matches.csv` | ORCID, NPPES, genderize.io and others | Some need files outside this repository ([section 5](#5-what-can-be-made-again-and-what-cannot)) |

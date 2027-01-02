@@ -8,7 +8,7 @@ findings in plain words, see [RESULTS.md](RESULTS.md).
 |---|---|---|
 | [1. How many abstracts are published?](#aim-1--publication-proportion) | proportion with a Wilson interval | `R/06_analyze_results.R` |
 | [2. How long does it take?](#aim-2--time-to-publication) | Kaplan-Meier curve, Cox model | same |
-| [3. Which abstracts are published?](#aim-3--predictors-of-publication-logistic-regression) | logistic regression, chances from it, a level per congress, a curve for team size | same, and `R/06e_publication_models.R` |
+| [3. Which abstracts are published?](#aim-3--predictors-of-publication-logistic-regression) | logistic regression, chances from it, a level per congress, a curve for team size, the senior author's experience | same, `R/06e_publication_models.R` and `R/06g_senior_author.R` |
 | [4. Which searches find the papers?](#aim-4--search-strategy-performance) | counts, UpSet chart | `R/06_analyze_results.R`, `R/06f_publication_sources.R` |
 | [5. Are positive results published more?](#aim-5--publication-bias-by-result-direction) | rates by direction of the result | `R/06_analyze_results.R` |
 | [Would other samples say the same?](#model-stability) | bootstrap, leaving out one congress at a time | `R/06d_model_stability.R` |
@@ -438,6 +438,45 @@ Added in January 2027 by `R/06e_publication_models.R`, with the same predictors.
 
 The second row was at 0.068 while the videos were still in. The reasons for caution above
 hold here too.
+
+### The senior author's experience
+
+Added on 2027-01-02 by `R/06g_senior_author.R`, after the results were known. It stands
+beside the model above and does not change it. The idea is from a study of four societies,
+which found more papers when the last author had a higher h-index (Arch Gynecol Obstet
+2025;311:723). An h-index of today holds what was written after the congress, even the paper
+itself. So this counts the last author's articles and reviews in PubMed from the years
+before the congress, as OpenAlex lists them.
+
+The model holds `log2(1 + papers)`, so its odds ratio is for about twice as many papers.
+It covers 852 of the 933 evaluated abstracts. Left out are 53 whose senior author's earlier
+papers are unknown, and 28 more without the first author's gender (19) or an affiliation (9),
+which the main model needs too.
+
+| Check | odds ratio (95% CI) | p | n |
+|---|---:|---:|---:|
+| All talks | 1.10 (1.02–1.19) | 0.013 | 852 |
+| A level for each congress | 1.12 (1.03–1.21) | 0.006 | 852 |
+| Only senior authors with earlier papers | 1.08 (0.98–1.20) | 0.14 | 679 |
+| Congresses of 2012 to 2017 | 1.15 (1.02–1.30) | 0.023 | 498 |
+| Congresses of 2018 to 2023 | 1.05 (0.95–1.16) | 0.35 | 354 |
+
+| Papers before the congress | chance (95% CI) | n |
+|---|---:|---:|
+| none | 13.8% (8.5–19.1) | 173 |
+| 1 to 5 | 13.0% (7.6–18.4) | 154 |
+| 6 to 20 | 24.4% (18.7–30.1) | 212 |
+| 21 to 60 | 23.0% (16.3–29.6) | 148 |
+| more than 60 | 22.5% (15.9–29.0) | 165 |
+
+Three cautions. The last two checks are not clear, and the last one is for the congresses
+that people looked through. OpenAlex can split one person into two, so some of the 173
+without papers may have had some. And the papers of a prolific author may be easier to find,
+because the search uses the last author's name.
+
+The other predictors barely move on the same 852 abstracts: randomized trials 2.31 to 2.37,
+academic center 1.23 to 1.17, male first author 0.66 to 0.64
+(`output/senior_author_model.csv`).
 
 `broom::tidy(conf.int = TRUE)` is wrapped in `tryCatch`; if the profile
 likelihood fails the script silently falls back to point estimates without

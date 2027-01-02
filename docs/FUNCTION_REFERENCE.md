@@ -4,7 +4,7 @@
 
 # Function reference
 
-305 functions: 97 shared ones, listed first, and 208 helpers that serve a single step.
+313 functions: 101 shared ones, listed first, and 212 helpers that serve a single step.
 
 The full description of a function stands above it in the source: every
 argument, what comes back, and at least three worked examples with their
@@ -429,7 +429,7 @@ Model comparison that does not disappear when there are many violators.
 Fits the logistic model and turns it into chances.
 
 - **Returns:** A tibble with one row per predictor and group: `predictor`, `group`, `chance_pct`, `conf_low_pct`, `conf_high_pct`, the difference from the first group with its 95% interval and p value (NA for the first group), and `n_abstracts`.
-- **Used by:** `R/utils_chance_report.R`
+- **Used by:** `R/utils_chance_report.R`, `R/utils_senior_author.R`
 - **Source:** `R/utils_publication_models.R`, with 3 worked examples
 
 **`fit_congress_year_model(abstract_table, predictors, verbose)`**
@@ -437,7 +437,7 @@ Fits the logistic model and turns it into chances.
 The publication rate differs between congresses.
 
 - **Returns:** A tibble with one row per term, without the intercept: `term`, `odds_ratio` with its 95% Wald interval and `p_value`, `odds_ratio_without_year`, `congress_year_sd` (spread of the congresses on the log-odds scale), `congress_year_p_value`, `n_congresses` and `n_abstracts`.
-- **Used by:** `R/06e_publication_models.R`
+- **Used by:** `R/06e_publication_models.R`, `R/utils_senior_author.R`
 - **Source:** `R/utils_publication_models.R`, with 3 worked examples
 
 **`estimate_author_curve(abstract_table, predictors, author_values, knots, verbose)`**
@@ -515,6 +515,40 @@ An UpSet chart replaces a Venn diagram when there are more than three sets.
 - **Returns:** A ggplot object. Save it about 10 inches wide and 6.5 high.
 - **Used by:** `R/06f_publication_sources.R`
 - **Source:** `R/utils_source_chart.R`, with 3 worked examples
+
+### The senior author's experience
+
+**`fetch_senior_author_papers(congress_abstracts, batch_size, fetch_works, verbose)`**
+
+Looks up each abstract in OpenAlex by its DOI, takes the last author, and counts that person's articles and reviews in PubMed from the years before the congress.
+
+- **Returns:** A tibble in the order of `congress_abstracts`: `abstract_id`, `openalex_author_id` and `papers_before_congress`.
+- **Used by:** `R/02g_senior_author_papers.R`
+- **Source:** `R/utils_senior_author.R`, with 3 worked examples
+
+**`estimate_senior_author_effect(abstract_table, predictors, verbose)`**
+
+Adds the senior author's earlier papers to the logistic model.
+
+- **Returns:** A list of three tibbles. `chances`: one row per group, in percent, with how many abstracts were left out because the senior author's papers (`n_senior_unknown`) or only another value (`n_other_missing`) are unknown.
+- **Used by:** `R/06g_senior_author.R`
+- **Source:** `R/utils_senior_author.R`, with 3 worked examples
+
+**`write_senior_author_sentence(chances, checks, alpha, verbose)`**
+
+Says what the chance was without and with experience.
+
+- **Returns:** Character scalar.
+- **Used by:** `R/06g_senior_author.R`, `docs/abstract_results_section.Rmd`
+- **Source:** `R/utils_senior_author.R`, with 3 worked examples
+
+**`draw_senior_author_figure(chances, missing_traits, verbose)`**
+
+The chance of a full paper for five groups of senior authors, by the number of papers they had before the congress, with the number of abstracts in each.
+
+- **Returns:** A ggplot object.
+- **Used by:** `R/06g_senior_author.R`
+- **Source:** `R/utils_senior_author.R`, with 3 worked examples
 
 ### What came from outside, saved for a rerun
 
@@ -1127,6 +1161,15 @@ many of them, returns its right side when its left side is empty.
 | Function | What it does | Returns |
 |---|---|---|
 | `say_saved_inputs(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+
+### `R/utils_senior_author.R`
+
+| Function | What it does | Returns |
+|---|---|---|
+| `say_senior_author(verbose, template, ...)` | Print one line to the console | NULL, invisibly |
+| `count_papers_by_year(author_id, fetch_works)` | Count the earlier papers of one author, by year, in OpenAlex | A tibble with `paper_year` and `paper_count` |
+| `group_senior_experience(earlier_papers)` | Sort the number of earlier papers into five groups | An ordered set of groups as a factor |
+| `check_senior_effect(model_rows, predictors, check_name)` | Odds ratio for twice as many earlier papers, with its interval | One row: the check, the odds ratio, its interval and p value, and the number of abstracts |
 
 ### `R/utils_source_chart.R`
 

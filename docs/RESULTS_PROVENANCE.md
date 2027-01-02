@@ -43,6 +43,7 @@ says what to watch out for: ✅ use as it stands · ⚠️ correct, but easy to 
 | Chance of a paper, US against other countries | 18.3% against 21.8% (difference −3.6 points, −9.0 to 1.9), p = 0.198 | same | same | ✅ not clear; it was −6.3, p = 0.020, before the 17 rulings; 14 US abstracts are coded as foreign (F22) |
 | Chance of a paper, male against female first author | 16.3% against 23.2% (difference −7.0 points, −12.2 to −1.8), p = 0.008 | same | same | ⚠️ p = 0.068 while the videos were counted, and 0.057 with a level per congress |
 | Trials, allowing for the congress year | OR **2.75** (1.67–4.53) | `output/congress_year_model.csv` | same | ✅ |
+| Chance of a paper by the senior author's earlier papers | 13.8% with none, 22.5% with more than 60; OR 1.10 (1.02–1.19) for twice as many, p = 0.013 | `output/senior_author_chances.csv`, `output/senior_author_checks.csv` | `R/06g_senior_author.R` | ⚠️ added after the results were known; p = 0.35 for 2018 to 2023 alone |
 | Papers that PubMed found | 133 of 179 | `output/publication_sources.csv` | `R/06f_publication_sources.R` | ⚠️ the sources were not asked about the same abstracts |
 | Gold-standard sensitivity, predictive value | 1.00, 0.48 | `output/validation_metrics.csv` | `R/validation_gold_standard.R` | ⚠️ **do not quote.** The list of 50 misses papers ([F26](FAILURE_MODES.md)) |
 | Interrater agreement | 97.3% raw, κ = 0.987, over 370 abstracts | `output/interrater_agreement.csv` | `R/10_interrater.R` | ⚠️ reviewers saw the algorithm's answer, and κ rests almost only on R01 and R02 |
@@ -90,6 +91,7 @@ longer be used, see
 | `figure2`–`figure8`, `figureS1`–`figureS4`, `classification_tiers` | `R/08_make_figures.R` | `figure4` mixes in the two tables of section 5 |
 | `chances_by_group`, `chances_by_team_size` | `R/06e_publication_models.R` | ✅ |
 | `publication_sources` | `R/06f_publication_sources.R` | ✅ |
+| `senior_author_experience` | `R/06g_senior_author.R` | ✅ |
 | `cohort_frame_composition` | `scripts/cohort_frame_composition.R` | run by hand |
 | `ph_remediation` | `scripts/ph_diagnostics_figure.R` | run by hand |
 | `output/aim4_strategy_performance.csv`, `table4` | `R/06_analyze_results.R` | ⚠️ which search found which paper comes from searches repeated on 2027-01-01 |

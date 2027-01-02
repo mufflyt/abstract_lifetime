@@ -185,6 +185,15 @@ differs between the twelve congresses more than chance allows (p < 0.001). With 
 congress given its own level, the odds ratio for trials is 2.75 (95% CI 1.67–4.53),
 against 2.37 without.
 
+![Dot chart of the chance of a full paper by the number of papers that the senior author had in PubMed before the congress, with 95% confidence intervals: none 14 percent, 1 to 5 papers 13, 6 to 20 papers 24, 21 to 60 papers 23, more than 60 papers 22.](../output/figures/senior_author_experience.png)
+
+**Talks with an experienced senior author became papers more often,** 22 to 24% when that
+person had more than five earlier papers and 13 to 14% with fewer (p = 0.013 for the
+trend). This is not a firm finding. It was added after the results were known. It is not
+clear for 2018 to 2023 alone (p = 0.35), or among senior authors with at least one earlier
+paper (p = 0.14). The result for randomized trials stays the same with it
+([details](STATISTICAL_ANALYSIS.md#the-senior-authors-experience)).
+
 The sentences for the manuscript come from `output/results_sentences.csv`, written by
 `report_publication_chances()` in `R/utils_chance_report.R`.
 

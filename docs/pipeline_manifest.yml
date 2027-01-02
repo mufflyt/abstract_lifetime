@@ -261,6 +261,30 @@ stages:
       count stays in abstracts_with_matches.csv. The committed file covers the
       cohort, so a rerun asks OpenAlex nothing. Delete it to count again.
 
+  - id: "02g"
+    name: The senior author's papers from before the congress, from OpenAlex
+    script: R/02g_senior_author_papers.R
+    in_run_all: true
+    functions: [fetch_senior_author_papers]
+    inputs:
+      - data/processed/abstracts_cleaned.csv
+      - data/saved_inputs/senior_author_papers.csv
+    outputs:
+      - data/saved_inputs/senior_author_papers.csv
+    external_sources: [OpenAlex]
+    grain_in: one eligible oral presentation
+    grain_out: one eligible oral presentation
+    primary_key: abstract_id
+    cache: data/saved_inputs/senior_author_papers.csv
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-senior_author.R]
+    notes: >
+      Counts articles and reviews in PubMed from the years before the congress
+      year. The committed file covers the cohort, so a rerun asks OpenAlex
+      nothing. Delete it to count again; the answer can then differ, because
+      OpenAlex keeps sorting its authors. Used by 06g only.
+
   - id: "03"
     name: Six-strategy PubMed search
     script: R/03_search_pubmed.R
@@ -1153,6 +1177,35 @@ stages:
     notes: >
       The searches covered different abstracts, so their totals are not
       comparable. OpenAlex answered nothing for 2016 and 2020 in April 2026.
+
+  - id: "06g"
+    name: Publication by the senior author's experience
+    script: R/06g_senior_author.R
+    in_run_all: true
+    functions:
+      - estimate_senior_author_effect
+      - write_senior_author_sentence
+      - draw_senior_author_figure
+    inputs:
+      - output/final_analytical_dataset.csv
+      - output/model_variable_screen.csv
+      - data/saved_inputs/senior_author_papers.csv
+    outputs:
+      - output/senior_author_chances.csv
+      - output/senior_author_checks.csv
+      - output/senior_author_model.csv
+      - "output/figures/senior_author_experience.{png,pdf,tiff}"
+    external_sources: []
+    grain_in: one evaluated abstract
+    grain_out: one group of experience, one check or one model term
+    primary_key: experience / check / term
+    cache: null
+    manual_step: false
+    reproducible: true
+    tests: [tests/testthat/test-senior_author.R]
+    notes: >
+      Added on 2027-01-02, after the results were known. It stands beside the
+      logistic model of 06 and does not change it.
 
   - id: update_saved_inputs
     name: Save what a new ruling or a new search needs

@@ -92,6 +92,10 @@ source(here("R", "02d_rederive_predictors.R"))
 cli_h2("Step 2e: Full Author Counts (OpenAlex)")
 source(here("R", "02e_full_author_counts.R"))
 
+# Step 2g: The papers that the senior author had before the congress.
+cli_h2("Step 2g: Senior Authors' Earlier Papers (OpenAlex)")
+source(here("R", "02g_senior_author_papers.R"))
+
 # Step 3: Search PubMed
 cli_h2("Step 3: PubMed Search")
 source(here("R", "03_search_pubmed.R"))
@@ -234,6 +238,10 @@ source(here("R", "06e_publication_models.R"))
 # Step 6a4: Which searches found the published papers, as an UpSet chart.
 cli_h2("Step 6a4: Where the Papers Were Found")
 source(here("R", "06f_publication_sources.R"))
+
+# Step 6a5: Does the senior author's experience go with publication?
+cli_h2("Step 6a5: The Senior Author's Experience")
+source(here("R", "06g_senior_author.R"))
 
 # Step 6b0: Missing-data analysis. Reports item-level missingness, Little's
 # MCAR test, and whether the 55 unresolved abstracts differ from the evaluated
