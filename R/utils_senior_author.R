@@ -439,7 +439,7 @@ write_senior_author_sentence <- function(chances, checks, alpha = 0.05,
 #' draw_senior_author_figure(
 #'   chances = groups, missing_traits = "first author's gender",
 #'   verbose = FALSE)$labels$caption |>
-#'   substr(106, 160)
+#'   substr(108, 162)
 #' #> [1] "unknown, and 13 whose first author's gender is unknown."
 #' @export
 draw_senior_author_figure <- function(
